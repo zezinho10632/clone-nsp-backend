@@ -1,0 +1,15 @@
+package com.nsp.dashboard.organization.usecase.query
+
+import com.nsp.dashboard.organization.domain.Sector
+import com.nsp.dashboard.organization.usecase.port.SectorRepositoryPort
+import com.nsp.dashboard.shared.domain.NotFoundException
+import org.springframework.data.domain.Pageable
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+
+@Component
+class ListSectorsQuery(private val repository: SectorRepositoryPort) {
+    @Transactional(readOnly = true)
+    fun execute(pageable: Pageable) = repository.findAll(pageable)
+}

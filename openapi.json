@@ -1,0 +1,5625 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "NSP Dashboard API",
+    "description" : "API de indicadores de segurança do paciente. Base /api/v1.",
+    "version" : "1.0.0"
+  },
+  "servers" : [ {
+    "url" : "http://localhost/api/v1",
+    "description" : "Generated server url"
+  } ],
+  "security" : [ {
+    "bearerAuth" : [ ]
+  } ],
+  "paths" : {
+    "/users/{id}/password" : {
+      "put" : {
+        "tags" : [ "users" ],
+        "operationId" : "userChangePassword",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/roles/{role}/permissions/{permissionId}" : {
+      "put" : {
+        "tags" : [ "roles" ],
+        "operationId" : "roleGrant",
+        "parameters" : [ {
+          "name" : "role",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER" ]
+          }
+        }, {
+          "name" : "permissionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "roles" ],
+        "operationId" : "roleRevoke",
+        "parameters" : [ {
+          "name" : "role",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER" ]
+          }
+        }, {
+          "name" : "permissionId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/users" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "operationId" : "userList",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePageResponseUserResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "users" ],
+        "operationId" : "userCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sectors" : {
+      "get" : {
+        "tags" : [ "sector-controller" ],
+        "operationId" : "sectorList",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePageResponseSectorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "sector-controller" ],
+        "operationId" : "sectorCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSectorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSectorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/professional-categories" : {
+      "get" : {
+        "tags" : [ "professional-category-controller" ],
+        "operationId" : "professionalCategoryList",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePageResponseProfessionalCategoryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "professional-category-controller" ],
+        "operationId" : "professionalCategoryCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateProfessionalCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfessionalCategoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/periods" : {
+      "get" : {
+        "tags" : [ "period-controller" ],
+        "operationId" : "periodList",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "sectorIds",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePeriodsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "period-controller" ],
+        "operationId" : "periodCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatePeriodsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseCreatePeriodsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/totals" : {
+      "post" : {
+        "tags" : [ "notification-total-controller" ],
+        "operationId" : "notificationTotalCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateNotificationTotalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationTotalResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/totals/batch" : {
+      "post" : {
+        "tags" : [ "notification-total-controller" ],
+        "operationId" : "notificationTotalBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NotificationTotalBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/self-notifications" : {
+      "post" : {
+        "tags" : [ "self-notification-controller" ],
+        "operationId" : "selfNotificationCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSelfNotificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSelfNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/self-notifications/batch" : {
+      "post" : {
+        "tags" : [ "self-notification-controller" ],
+        "operationId" : "selfNotificationBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SelfNotificationBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/professional-categories" : {
+      "post" : {
+        "tags" : [ "notification-by-professional-category-controller" ],
+        "operationId" : "notificationByProfessionalCategoryCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateNotificationByProfessionalCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationByProfessionalCategoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/professional-categories/batch" : {
+      "post" : {
+        "tags" : [ "notification-by-professional-category-controller" ],
+        "operationId" : "notificationByProfessionalCategoryBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NotificationByProfessionalCategoryBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/growth-rates" : {
+      "get" : {
+        "tags" : [ "notification-growth-rate-controller" ],
+        "operationId" : "notificationGrowthRateList",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationGrowthRateResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "notification-growth-rate-controller" ],
+        "operationId" : "notificationGrowthRateCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateNotificationGrowthRateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationGrowthRateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/growth-rates/batch" : {
+      "post" : {
+        "tags" : [ "notification-growth-rate-controller" ],
+        "operationId" : "notificationGrowthRateBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NotificationGrowthRateBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/descriptions" : {
+      "post" : {
+        "tags" : [ "notification-by-description-controller" ],
+        "operationId" : "notificationByDescriptionCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateNotificationByDescriptionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationByDescriptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/descriptions/batch" : {
+      "post" : {
+        "tags" : [ "notification-by-description-controller" ],
+        "operationId" : "notificationByDescriptionBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NotificationByDescriptionBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/classifications" : {
+      "post" : {
+        "tags" : [ "notification-by-classification-controller" ],
+        "operationId" : "notificationByClassificationCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateNotificationByClassificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationByClassificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/classifications/batch" : {
+      "post" : {
+        "tags" : [ "notification-by-classification-controller" ],
+        "operationId" : "notificationByClassificationBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NotificationByClassificationBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/adverse-events" : {
+      "get" : {
+        "tags" : [ "adverse-event-controller" ],
+        "operationId" : "adverseEventList",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAdverseEventReportResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "adverse-event-controller" ],
+        "operationId" : "adverseEventCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAdverseEventRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAdverseEventResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/adverse-events/batch" : {
+      "post" : {
+        "tags" : [ "adverse-event-controller" ],
+        "operationId" : "adverseEventBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AdverseEventBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/pressure-injury" : {
+      "post" : {
+        "tags" : [ "pressure-injury-risk-assessment-controller" ],
+        "operationId" : "pressureInjuryRiskAssessmentCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreatePressureInjuryRiskAssessmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePressureInjuryRiskAssessmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/pressure-injury/batch" : {
+      "post" : {
+        "tags" : [ "pressure-injury-risk-assessment-controller" ],
+        "operationId" : "pressureInjuryRiskAssessmentBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PressureInjuryRiskAssessmentBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIndicatorBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/fall-risk" : {
+      "post" : {
+        "tags" : [ "fall-risk-assessment-controller" ],
+        "operationId" : "fallRiskAssessmentCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateFallRiskAssessmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFallRiskAssessmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/fall-risk/batch" : {
+      "post" : {
+        "tags" : [ "fall-risk-assessment-controller" ],
+        "operationId" : "fallRiskAssessmentBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/FallRiskAssessmentBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIndicatorBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/compliance" : {
+      "post" : {
+        "tags" : [ "compliance-indicator-controller" ],
+        "operationId" : "complianceIndicatorCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateComplianceIndicatorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseComplianceIndicatorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/compliance/batch" : {
+      "post" : {
+        "tags" : [ "compliance-indicator-controller" ],
+        "operationId" : "complianceIndicatorBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ComplianceIndicatorBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseIndicatorBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/files/spreadsheet-import" : {
+      "post" : {
+        "tags" : [ "spreadsheet-import-controller" ],
+        "summary" : "Importar todos os blocos resolvidos em uma transação",
+        "description" : "Exige as permissões CREATE dos recursos presentes no arquivo. Pendências são devolvidas; qualquer falha de persistência reverte todos os blocos e a auditoria.",
+        "operationId" : "importSpreadsheet",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SpreadsheetUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "Resultado por bloco e pendências",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpreadsheetImportResponse"
+                }
+              }
+            }
+          },
+          "409" : {
+            "description" : "PERIOD_CLOSED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "400" : {
+            "description" : "BAD_REQUEST ou VALIDATION_ERROR",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "ACCESS_DENIED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "INTERNAL_ERROR; na gravação, toda a transação é revertida",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/files/spreadsheet-import/preview" : {
+      "post" : {
+        "tags" : [ "spreadsheet-import-controller" ],
+        "summary" : "Revisar importação mensal sem gravar",
+        "operationId" : "previewSpreadsheetImport",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SpreadsheetUploadRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "400" : {
+            "description" : "BAD_REQUEST ou VALIDATION_ERROR",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "description" : "UNAUTHORIZED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "403" : {
+            "description" : "ACCESS_DENIED",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "500" : {
+            "description" : "INTERNAL_ERROR; na gravação, toda a transação é revertida",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "200" : {
+            "description" : "Revisão e conferência da planilha",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSpreadsheetPreviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/classifications" : {
+      "get" : {
+        "tags" : [ "classification-controller" ],
+        "operationId" : "classificationList",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePageResponseClassificationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "classification-controller" ],
+        "operationId" : "classificationCreate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateClassificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseClassificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/refresh" : {
+      "post" : {
+        "tags" : [ "auth" ],
+        "operationId" : "authRefresh",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseTokenRefreshResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/auth/login" : {
+      "post" : {
+        "tags" : [ "auth" ],
+        "operationId" : "authLogin",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLoginResponse"
+                }
+              }
+            }
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/users/{id}" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "operationId" : "userGet",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "users" ],
+        "operationId" : "userDeactivate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "users" ],
+        "operationId" : "userUpdate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateUserRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sectors/{id}" : {
+      "get" : {
+        "tags" : [ "sector-controller" ],
+        "operationId" : "sectorGet",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSectorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "sector-controller" ],
+        "operationId" : "sectorDelete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "sector-controller" ],
+        "operationId" : "sectorUpdate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSectorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSectorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/professional-categories/{id}" : {
+      "get" : {
+        "tags" : [ "professional-category-controller" ],
+        "operationId" : "professionalCategoryGet",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfessionalCategoryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "professional-category-controller" ],
+        "operationId" : "professionalCategoryDelete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "professional-category-controller" ],
+        "operationId" : "professionalCategoryUpdate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateProfessionalCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseProfessionalCategoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/periods/{id}" : {
+      "get" : {
+        "tags" : [ "period-controller" ],
+        "operationId" : "periodGet",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePeriodResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "period-controller" ],
+        "operationId" : "periodUpdate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePeriodStatusRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePeriodResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/totals/{id}" : {
+      "get" : {
+        "tags" : [ "notification-total-controller" ],
+        "operationId" : "notificationTotalGet",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationTotalResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "notification-total-controller" ],
+        "operationId" : "notificationTotalPatch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateNotificationTotalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationTotalResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/self-notifications/{id}" : {
+      "patch" : {
+        "tags" : [ "self-notification-controller" ],
+        "operationId" : "selfNotificationPatch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSelfNotificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSelfNotificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/professional-categories/{id}" : {
+      "delete" : {
+        "tags" : [ "notification-by-professional-category-controller" ],
+        "operationId" : "notificationByProfessionalCategoryDelete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "notification-by-professional-category-controller" ],
+        "operationId" : "notificationByProfessionalCategoryPatch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateNotificationByProfessionalCategoryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationByProfessionalCategoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/growth-rates/{id}" : {
+      "patch" : {
+        "tags" : [ "notification-growth-rate-controller" ],
+        "operationId" : "notificationGrowthRatePatch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateNotificationGrowthRateRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationGrowthRateResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/descriptions/{id}" : {
+      "delete" : {
+        "tags" : [ "notification-by-description-controller" ],
+        "operationId" : "notificationByDescriptionDelete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "notification-by-description-controller" ],
+        "operationId" : "notificationByDescriptionPatch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateNotificationByDescriptionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationByDescriptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/classifications/{id}" : {
+      "delete" : {
+        "tags" : [ "notification-by-classification-controller" ],
+        "operationId" : "notificationByClassificationDelete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "notification-by-classification-controller" ],
+        "operationId" : "notificationByClassificationPatch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateNotificationByClassificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationByClassificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications/adverse-events/{id}" : {
+      "patch" : {
+        "tags" : [ "adverse-event-controller" ],
+        "operationId" : "adverseEventPatch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAdverseEventRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAdverseEventResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/pressure-injury/{id}" : {
+      "patch" : {
+        "tags" : [ "pressure-injury-risk-assessment-controller" ],
+        "operationId" : "pressureInjuryRiskAssessmentPatch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePressureInjuryRiskAssessmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePressureInjuryRiskAssessmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/fall-risk/{id}" : {
+      "patch" : {
+        "tags" : [ "fall-risk-assessment-controller" ],
+        "operationId" : "fallRiskAssessmentPatch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateFallRiskAssessmentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseFallRiskAssessmentResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/compliance/{id}" : {
+      "get" : {
+        "tags" : [ "compliance-indicator-controller" ],
+        "operationId" : "complianceIndicatorGet",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseComplianceIndicatorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "compliance-indicator-controller" ],
+        "operationId" : "complianceIndicatorDelete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "compliance-indicator-controller" ],
+        "operationId" : "complianceIndicatorPatch",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateComplianceIndicatorRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseComplianceIndicatorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/classifications/{id}" : {
+      "get" : {
+        "tags" : [ "classification-controller" ],
+        "operationId" : "classificationGet",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseClassificationResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "classification-controller" ],
+        "operationId" : "classificationDelete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "classification-controller" ],
+        "operationId" : "classificationUpdate",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateClassificationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseClassificationResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/me" : {
+      "get" : {
+        "tags" : [ "users" ],
+        "operationId" : "userMe",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/roles" : {
+      "get" : {
+        "tags" : [ "roles" ],
+        "operationId" : "roleList",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePageResponseRole"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/roles/{role}/permissions" : {
+      "get" : {
+        "tags" : [ "roles" ],
+        "operationId" : "rolePermissions",
+        "parameters" : [ {
+          "name" : "role",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListPermissionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/self-notifications" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingSelf",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonthlyReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/notifications/total" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingTotal",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonthlyReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/notifications/professional-category" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingCategory",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonthlyReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/notifications/description" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingDescription",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonthlyReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/notifications/consistency-audit" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingAudit",
+        "parameters" : [ {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseConsistencyAuditResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/notifications/classification" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingClassification",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonthlyReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/indicators/pressure-injury" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingPressure",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonthlyReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/indicators/fall-risk" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingFall",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonthlyReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/indicators/compliance" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingCompliance",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonthlyReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/dashboard" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingDashboard",
+        "parameters" : [ {
+          "name" : "years",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        }, {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDashboardReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/permissions" : {
+      "get" : {
+        "tags" : [ "permissions" ],
+        "operationId" : "permissionList",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePageResponsePermissionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/audit-logs" : {
+      "get" : {
+        "tags" : [ "audit-log-controller" ],
+        "operationId" : "auditLogList",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "action",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "resource",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "userEmail",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sectorName",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "month",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponsePageResponseAuditLogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ChangePasswordRequest" : {
+        "type" : "object",
+        "properties" : {
+          "newPassword" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 8
+          }
+        }
+      },
+      "CreateUserRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : "(?s).*\\S.*"
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 320,
+            "minLength" : 0,
+            "pattern" : "^\\s*[^@\\s]+@[^@\\s]+\\.[^@\\s]+\\s*$"
+          },
+          "password" : {
+            "type" : "string",
+            "maxLength" : 128,
+            "minLength" : 8
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER" ]
+          }
+        }
+      },
+      "ApiResponseUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/UserResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "UserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER" ]
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "profileImageUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "CreateSectorRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : "(?s).*\\S.*"
+          }
+        }
+      },
+      "ApiResponseSectorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SectorResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SectorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }
+      },
+      "CreateProfessionalCategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : "(?s).*\\S.*"
+          }
+        }
+      },
+      "ApiResponseProfessionalCategoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ProfessionalCategoryResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ProfessionalCategoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreatePeriodsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "years" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "maxItems" : 5,
+            "minItems" : 1
+          },
+          "sectorIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "maxItems" : 2147483647,
+            "minItems" : 1
+          },
+          "startMonth" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 12,
+            "minimum" : 1
+          },
+          "endMonth" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 12,
+            "minimum" : 1
+          }
+        }
+      },
+      "ApiResponseCreatePeriodsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CreatePeriodsResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "CreatePeriodsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ignored" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "failed" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "years" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "sectors" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "createdIds" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            }
+          }
+        }
+      },
+      "CreateNotificationTotalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "totalQuantity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }
+      },
+      "ApiResponseNotificationTotalResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationTotalResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "NotificationTotalResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "totalQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "NotificationTotalBatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreateNotificationTotalRequest"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "AdverseEventResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantityCases" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quantityNotifications" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ApiResponseNotificationBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationBatchResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "NotificationBatchItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "index" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "CREATED", "UPDATED", "DUPLICATE" ]
+          },
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationTotalResponse"
+            }, {
+              "$ref" : "#/components/schemas/NotificationByClassificationResponse"
+            }, {
+              "$ref" : "#/components/schemas/NotificationByDescriptionResponse"
+            }, {
+              "$ref" : "#/components/schemas/NotificationByProfessionalCategoryResponse"
+            }, {
+              "$ref" : "#/components/schemas/SelfNotificationResponse"
+            }, {
+              "$ref" : "#/components/schemas/AdverseEventResponse"
+            }, {
+              "$ref" : "#/components/schemas/NotificationGrowthRateResponse"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "NotificationBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "duplicates" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationBatchItemResponse"
+            }
+          }
+        }
+      },
+      "NotificationByClassificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "classificationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "classificationName" : {
+            "type" : "string"
+          },
+          "classificationQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "NotificationByDescriptionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "descriptionQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "NotificationByProfessionalCategoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalCategoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalCategory" : {
+            "type" : "string"
+          },
+          "professionalQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "NotificationGrowthRateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "growthPercentage" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "SelfNotificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "notificationQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notificationPercentage" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "CreateSelfNotificationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "notificationQuantity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "notificationPercentage" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100.0,
+            "minimum" : 0.0
+          }
+        }
+      },
+      "ApiResponseSelfNotificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SelfNotificationResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SelfNotificationBatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreateSelfNotificationRequest"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CreateNotificationByProfessionalCategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "professionalCategoryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }
+      },
+      "ApiResponseNotificationByProfessionalCategoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationByProfessionalCategoryResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "NotificationByProfessionalCategoryBatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreateNotificationByProfessionalCategoryRequest"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CreateNotificationGrowthRateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 2000
+          },
+          "growthPercentage" : {
+            "type" : "number",
+            "format" : "double"
+          }
+        }
+      },
+      "ApiResponseNotificationGrowthRateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationGrowthRateResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "NotificationGrowthRateBatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreateNotificationGrowthRateRequest"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CreateNotificationByDescriptionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "description" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "descriptionQuantity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        },
+        "required" : [ "description" ]
+      },
+      "ApiResponseNotificationByDescriptionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationByDescriptionResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "NotificationByDescriptionBatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreateNotificationByDescriptionRequest"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CreateNotificationByClassificationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "classificationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }
+      },
+      "ApiResponseNotificationByClassificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationByClassificationResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "NotificationByClassificationBatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreateNotificationByClassificationRequest"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CreateAdverseEventRequest" : {
+        "type" : "object",
+        "properties" : {
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quantityCases" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "quantityNotifications" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }
+      },
+      "ApiResponseAdverseEventResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AdverseEventResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AdverseEventBatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreateAdverseEventRequest"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CreatePressureInjuryRiskAssessmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assessedOnAdmission" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "veryHigh" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "highRisk" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "mediumRisk" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "lowRisk" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "moderateRisk" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "notAssessed" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        }
+      },
+      "ApiResponsePressureInjuryRiskAssessmentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PressureInjuryRiskAssessmentResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PressureInjuryRiskAssessmentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assessedOnAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "veryHigh" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "highRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "mediumRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "lowRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "moderateRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "notAssessed" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PressureInjuryRiskAssessmentBatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreatePressureInjuryRiskAssessmentRequest"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "ApiResponseIndicatorBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/IndicatorBatchResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "IndicatorBatchItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "index" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "CREATED", "UPDATED", "DUPLICATE" ]
+          },
+          "data" : {
+            "type" : "null"
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "IndicatorBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "duplicates" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/IndicatorBatchItemResponse"
+            }
+          }
+        }
+      },
+      "CreateFallRiskAssessmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assessedOnAdmission" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "highRisk" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "mediumRisk" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "lowRisk" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        }
+      },
+      "ApiResponseFallRiskAssessmentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/FallRiskAssessmentResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "FallRiskAssessmentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "assessedOnAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "highRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "mediumRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "lowRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "FallRiskAssessmentBatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreateFallRiskAssessmentRequest"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "CreateComplianceIndicatorRequest" : {
+        "type" : "object",
+        "properties" : {
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "completeWristband" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "patientCommunication" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "medicationIdentified" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "handHygieneAdherence" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "fallRiskAssessment" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "pressureInjuryRiskAssessment" : {
+            "type" : "number",
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "fallRiskAssessmentAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "pressureInjuryRiskAssessmentAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        }
+      },
+      "ApiResponseComplianceIndicatorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ComplianceIndicatorResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ComplianceIndicatorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "completeWristband" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "patientCommunication" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "medicationIdentified" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "handHygieneAdherence" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "fallRiskAssessment" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "pressureInjuryRiskAssessment" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "fallRiskAssessmentAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "pressureInjuryRiskAssessmentAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ComplianceIndicatorBatchRequest" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CreateComplianceIndicatorRequest"
+            },
+            "minItems" : 1
+          }
+        },
+        "required" : [ "items" ]
+      },
+      "SpreadsheetUploadRequest" : {
+        "type" : "object",
+        "properties" : {
+          "file" : {
+            "type" : "string",
+            "format" : "binary"
+          },
+          "month" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 12,
+            "minimum" : 1
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 2000
+          }
+        },
+        "required" : [ "file", "month", "year" ]
+      },
+      "ApiError" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "details" : {
+            "type" : "null"
+          },
+          "requestId" : {
+            "type" : "string"
+          },
+          "timestamp" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiErrorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "success" : {
+            "type" : "boolean"
+          },
+          "error" : {
+            "$ref" : "#/components/schemas/ApiError"
+          }
+        }
+      },
+      "ApiResponseSpreadsheetImportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SpreadsheetImportResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SpreadsheetBlockResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "block" : {
+            "type" : "string"
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pending" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SpreadsheetImportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "blocks" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpreadsheetBlockResultResponse"
+            }
+          },
+          "pending" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpreadsheetPendingResponse"
+            }
+          }
+        }
+      },
+      "SpreadsheetPendingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "block" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "field" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseSpreadsheetPreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SpreadsheetPreviewResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SpreadsheetPreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sectors" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpreadsheetSectorResponse"
+            }
+          },
+          "unrecognized" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "pending" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpreadsheetPendingResponse"
+            }
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/SpreadsheetSummaryResponse"
+          }
+        }
+      },
+      "SpreadsheetSectorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sectorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "sectorName" : {
+            "type" : "string"
+          },
+          "spellings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "periodId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "density" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "blocks" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "number",
+                "format" : "double"
+              }
+            }
+          },
+          "missing" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          }
+        }
+      },
+      "SpreadsheetSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "units" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "resolvedUnits" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notificationRows" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notificationTotal" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "adverseCases" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "adverseNotifications" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "goalAverages" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          },
+          "goalAverage" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "CreateClassificationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : "(?s).*\\S.*"
+          }
+        }
+      },
+      "ApiResponseClassificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ClassificationResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ClassificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "RefreshTokenRequest" : {
+        "type" : "object",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseTokenRefreshResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/TokenRefreshResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "TokenRefreshResponse" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          },
+          "refreshToken" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LoginRequest" : {
+        "type" : "object",
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "password" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseLoginResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LoginResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "LoginResponse" : {
+        "type" : "object",
+        "properties" : {
+          "token" : {
+            "type" : "string"
+          },
+          "refreshToken" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER" ]
+          },
+          "profileImageUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "UpdateUserRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : "(?s).*\\S.*"
+          },
+          "role" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "ADMIN", "MANAGER" ]
+          },
+          "active" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }
+      },
+      "UpdateSectorRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : "(?s).*\\S.*"
+          },
+          "active" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }
+      },
+      "UpdateProfessionalCategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : "(?s).*\\S.*"
+          },
+          "active" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }
+      },
+      "UpdatePeriodStatusRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "pattern" : "OPEN|CLOSED"
+          }
+        }
+      },
+      "ApiResponsePeriodResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PeriodResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PeriodResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "OPEN", "CLOSED" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "sectorName" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "UpdateNotificationTotalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "totalQuantity" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }
+      },
+      "UpdateSelfNotificationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "notificationQuantity" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "notificationPercentage" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100.0,
+            "minimum" : 0.0
+          }
+        }
+      },
+      "UpdateNotificationByProfessionalCategoryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "professionalCategoryId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "quantity" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }
+      },
+      "UpdateNotificationGrowthRateRequest" : {
+        "type" : "object",
+        "properties" : {
+          "growthPercentage" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "UpdateNotificationByDescriptionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "description" : {
+            "type" : [ "string", "null" ],
+            "pattern" : "(?s).*\\S.*"
+          },
+          "descriptionQuantity" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }
+      },
+      "UpdateNotificationByClassificationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "classificationId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "quantity" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }
+      },
+      "UpdateAdverseEventRequest" : {
+        "type" : "object",
+        "properties" : {
+          "quantityCases" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "quantityNotifications" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }
+      },
+      "UpdatePressureInjuryRiskAssessmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "assessedOnAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "veryHigh" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "highRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "mediumRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "lowRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "moderateRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "notAssessed" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        }
+      },
+      "UpdateFallRiskAssessmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "assessedOnAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "highRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "mediumRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "lowRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        }
+      },
+      "UpdateComplianceIndicatorRequest" : {
+        "type" : "object",
+        "properties" : {
+          "completeWristband" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "patientCommunication" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "medicationIdentified" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "handHygieneAdherence" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "fallRiskAssessment" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "pressureInjuryRiskAssessment" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "fallRiskAssessmentAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          },
+          "pressureInjuryRiskAssessmentAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double",
+            "maximum" : 100,
+            "minimum" : 0
+          }
+        }
+      },
+      "UpdateClassificationRequest" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 120,
+            "minLength" : 1,
+            "pattern" : "(?s).*\\S.*"
+          },
+          "active" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }
+      },
+      "ApiResponsePageResponseUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PageResponseUserResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PageResponseUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UserResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePageResponseSectorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PageResponseSectorResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PageResponseSectorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SectorResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePageResponseRole" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PageResponseRole"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PageResponseRole" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "ADMIN", "MANAGER" ]
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListPermissionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/PermissionResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PermissionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "active" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMonthlyReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonthlyReportResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonthlyReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorName" : {
+            "type" : "string"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "data" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : { }
+            }
+          }
+        }
+      },
+      "ApiResponseConsistencyAuditResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConsistencyAuditResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ConsistencyAuditResponse" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "summary" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "rows" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "additionalProperties" : { }
+            }
+          }
+        }
+      },
+      "ApiResponseListDashboardReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/DashboardReportResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "DashboardReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sectorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "periods" : {
+            "type" : "array",
+            "items" : {
+              "type" : "object",
+              "additionalProperties" : { }
+            }
+          }
+        }
+      },
+      "ApiResponsePageResponseProfessionalCategoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PageResponseProfessionalCategoryResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PageResponseProfessionalCategoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ProfessionalCategoryResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePageResponsePermissionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PageResponsePermissionResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PageResponsePermissionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PermissionResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePeriodsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PeriodsResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PeriodSectorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorName" : {
+            "type" : "string"
+          },
+          "years" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PeriodYearResponse"
+            }
+          }
+        }
+      },
+      "PeriodYearResponse" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "periods" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PeriodResponse"
+            }
+          }
+        }
+      },
+      "PeriodsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "mode" : {
+            "type" : "string"
+          },
+          "periods" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PeriodResponse"
+            }
+          },
+          "years" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PeriodYearResponse"
+            }
+          },
+          "sectors" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PeriodSectorResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AdverseEventMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "adverseEvent" : {
+            "type" : "null"
+          }
+        }
+      },
+      "AdverseEventReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorName" : {
+            "type" : "string"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "data" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/AdverseEventMonthResponse"
+            }
+          }
+        }
+      },
+      "ApiResponseAdverseEventReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AdverseEventReportResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePageResponseClassificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PageResponseClassificationResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "PageResponseClassificationResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ClassificationResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponsePageResponseAuditLogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PageResponseAuditLogResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AuditLogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "userEmail" : {
+            "type" : "string"
+          },
+          "userName" : {
+            "type" : "string"
+          },
+          "periodMonth" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "periodYear" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "sectorName" : {
+            "type" : [ "string", "null" ]
+          },
+          "action" : {
+            "type" : "string"
+          },
+          "resource" : {
+            "type" : "string"
+          },
+          "details" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "PageResponseAuditLogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AuditLogResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "first" : {
+            "type" : "boolean"
+          },
+          "last" : {
+            "type" : "boolean"
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "bearerAuth" : {
+        "type" : "http",
+        "scheme" : "bearer",
+        "bearerFormat" : "JWT"
+      }
+    }
+  }
+}

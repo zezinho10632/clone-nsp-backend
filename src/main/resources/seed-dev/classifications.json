@@ -1,0 +1,72 @@
+[
+ {
+  "id": "2c3cd631-8a1d-5102-a77c-2fc4d3069d3f",
+  "name": "EVENTO SEM DANO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "73703f13-5246-561e-9235-be1114bb5e6f",
+  "name": "EVENTO COM DANO LEVE",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "fd7319b1-5e4b-5e61-9a53-0c1b50e36d35",
+  "name": "EVENTO COM DANO MODERADO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "8d139fb8-3276-59d6-a2be-a4e522ae5bba",
+  "name": "EVENTO COM DANO GRAVE",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "ab82400c-0a19-5758-b913-e7ec3fa64c68",
+  "name": "EVENTO COM DANO GRAVISSIMO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "e4c46987-c532-5b4f-b44b-d3161160c584",
+  "name": "QUASE EVENTO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "0f72ea4c-44aa-5e23-b961-7f72e03e9827",
+  "name": "CIRCUNSTANCIA DE RISCO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "60353c35-bfa0-59bb-8402-6e7bd23aefdd",
+  "name": "FALHA DE PROCESSO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "3efd71df-1d49-5977-b5d6-2115dac5af92",
+  "name": "FALHA DE COMUNICACAO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "7981bf92-5e9a-5a7a-bbe7-a4170421c7bb",
+  "name": "OUTRA NATUREZA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ }
+]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Spring API Architecture"
+  short_description: "Pragmatic Spring API architecture rules"
+  default_prompt: "Use $spring-api-architecture-standard to implement or review a Kotlin/Spring API module following the project architecture standard."

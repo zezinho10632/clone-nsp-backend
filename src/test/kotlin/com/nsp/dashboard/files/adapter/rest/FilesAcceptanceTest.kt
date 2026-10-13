@@ -1,0 +1,171 @@
+package com.nsp.dashboard.files.adapter.rest
+
+import com.nsp.dashboard.TestcontainersConfiguration
+import com.nsp.dashboard.identity.domain.*
+import com.nsp.dashboard.identity.usecase.port.*
+import com.nsp.dashboard.files.domain.SpreadsheetMessages
+import org.apache.poi.xssf.usermodel.XSSFWorkbook
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.mock.web.MockMultipartFile
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.MvcResult
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.JsonNode
+import java.io.ByteArrayOutputStream
+import java.time.Instant
+import java.util.UUID
+import kotlin.test.*
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration::class)
+class FilesAcceptanceTest {
+    @Autowired lateinit var mvc: MockMvc
+    @Autowired lateinit var mapper: ObjectMapper
+    @Autowired lateinit var jdbc: JdbcTemplate
+    @Autowired lateinit var users: UserRepositoryPort
+    @Autowired lateinit var passwords: PasswordHasherPort
+    @Autowired lateinit var permissions: PermissionRepositoryPort
+    private lateinit var token: String
+    private lateinit var sector: UUID
+    private lateinit var period: UUID
+    @BeforeEach fun setup() {
+        jdbc.update("DELETE FROM periods"); jdbc.update("DELETE FROM sectors")
+        jdbc.update("DELETE FROM classifications"); jdbc.update("DELETE FROM professional_categories")
+        sector = UUID.randomUUID(); period = UUID.randomUUID()
+        seedSector("Ala Fictícia", sector, period)
+        jdbc.update("INSERT INTO classifications(id,name,active,created_at,updated_at) VALUES (?,'Classe Fictícia',true,now(),now())",UUID.randomUUID())
+        jdbc.update("INSERT INTO professional_categories(id,name,active,created_at,updated_at) VALUES (?,'Categoria Fictícia',true,now(),now())",UUID.randomUUID())
+        val password = "senha-ficticia-123"
+        val u = users.save(User.create("Importador Fictício", "${UUID.randomUUID()}@exemplo.test", passwords.hash(password), Role.ADMIN, null, Instant.now()))
+        val result = mvc.perform(post("/api/v1/auth/login").contextPath("/api/v1").contentType("application/json")
+            .content(mapper.writeValueAsString(mapOf("email" to u.email,"password" to password)))).andReturn()
+        token = json(result)["data"]["token"].asString()
+    }
+    private fun seedSector(name: String, id: UUID = UUID.randomUUID(), periodId: UUID = UUID.randomUUID()) {
+        jdbc.update("INSERT INTO sectors(id,name,active,created_at,updated_at) VALUES (?,?,true,now(),now())",id,name)
+        jdbc.update("INSERT INTO periods(id,sector_id,month,year,status,active,created_at,updated_at) VALUES (?,?,1,2030,'OPEN',true,now(),now())",periodId,id)
+    }
+    private fun spreadsheet(names: List<String> = listOf("Ala Fictícia"), modify: (XSSFWorkbook) -> Unit = {}): ByteArray = XSSFWorkbook().use { workbook ->
+        fun add(name: String, header: List<String>, rowValues: List<String>) {
+            val s = workbook.createSheet(name); val h = s.createRow(0)
+            header.forEachIndexed { i,v -> h.createCell(i).setCellValue(v) }
+            names.forEachIndexed { index,n -> val r=s.createRow(index+1); (listOf(n)+rowValues).forEachIndexed { i,v -> r.createCell(i).setCellValue(v) } }
+        }
+        add("NOTIFICACOES",listOf("SETOR NOTIFICADOR","SETOR NOTIFICADO","CATEGORIA DO PROFISSIONAL NOTIFICADOR","CLASSIFICACAO DO EVENTO","DESCRICAO DO EVENTO COMPLEMENTAR"),listOf("", "Categoria Fictícia", "Classe Fictícia", "Descrição Fictícia"))
+        names.forEachIndexed { index, name -> workbook.getSheet("NOTIFICACOES").getRow(index + 1).getCell(1).setCellValue(name) }
+        add("METAS",listOf("UNIDADE"),listOf("91","92","93","94","95","96","97","98"))
+        add("RISCO QUEDA",listOf("UNIDADE"),listOf("10","20","30","3","4"))
+        add("RISCO LP",listOf("UNIDADE"),listOf("5","10","15","20","25","30","2","4"))
+        add("EVENTOS ADVERSOS",listOf("SETOR","Casos","Notificações"),listOf("5","12"))
+        modify(workbook)
+        ByteArrayOutputStream().use { output -> workbook.write(output); output.toByteArray() }
+    }
+    private fun upload(bytes: ByteArray, preview: Boolean = false, auth: String = token, month: String? = "1"): MvcResult {
+        val request = multipart("/api/v1/files/spreadsheet-import${if (preview) "/preview" else ""}").contextPath("/api/v1")
+            .file(MockMultipartFile("file","ficticia.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",bytes))
+            .param("year","2030").header("Authorization","Bearer $auth")
+        month?.let { request.param("month",it) }
+        return mvc.perform(request).andReturn()
+    }
+    private fun json(result: MvcResult) = mapper.readTree(result.response.contentAsString)
+    private fun data(result: MvcResult): JsonNode { status(result,200); return json(result)["data"] }
+    private fun status(result: MvcResult, expected: Int) = assertEquals(expected,result.response.status,result.response.contentAsString)
+    private fun count(table: String) = jdbc.queryForObject("SELECT count(*) FROM $table",Long::class.java)!!
+    @Test fun `criterio 1 sem coluna chave informa mensagem exata`() {
+        val result = upload(spreadsheet { it.getSheet("NOTIFICACOES").getRow(0).getCell(0).setCellValue("OUTRA COLUNA") })
+        status(result,400)
+        assertEquals("VALIDATION_ERROR",json(result)["error"]["code"].asString())
+        assertEquals(SpreadsheetMessages.NO_SECTOR_COLUMN,json(result)["error"]["details"]["fields"][0]["message"].asString())
+        assertNotNull(result.response.getHeader("X-Request-Id"))
+    }
+    @Test fun `criterio 2 importa cinco blocos oito metas e auditoria`() {
+        val auditsBefore=count("audit_logs")
+        val result = data(upload(spreadsheet()))
+        assertEquals(5,result["blocks"].size()); assertTrue(result["pending"].isEmpty)
+        assertEquals(9,result["blocks"].sumOf { it["created"].asInt() })
+        for (table in listOf("compliance_indicators","fall_risk_assessments","pressure_injury_risk_assessments","adverse_events","notification_totals","self_notifications","notifications_by_classification","notifications_by_professional_category","notifications_by_description")) assertEquals(1L,count(table),table)
+        assertEquals(95.0,jdbc.queryForObject("SELECT fall_risk_assessment_admission FROM compliance_indicators",Double::class.java))
+        assertEquals(97.0,jdbc.queryForObject("SELECT pressure_injury_risk_assessment_admission FROM compliance_indicators",Double::class.java))
+        assertEquals(75.0,jdbc.queryForObject("SELECT assessed_on_admission FROM fall_risk_assessments",Double::class.java))
+        assertEquals(15.0,jdbc.queryForObject("SELECT moderate_risk FROM pressure_injury_risk_assessments",Double::class.java))
+        assertEquals(auditsBefore+10,count("audit_logs"))
+        assertTrue(jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE resource='SpreadsheetImport' AND action='UPSERT_BATCH' AND period_year=2030 AND period_month=1",Int::class.java)!!>0)
+    }
+    @Test fun `criterio 3 reimporta atualizando e reporta todas as pendencias`() {
+        data(upload(spreadsheet()))
+        val id = jdbc.queryForObject("SELECT id FROM compliance_indicators",UUID::class.java)
+        val result = data(upload(spreadsheet(listOf("Ala Fictícia","Grafia Desconhecida")) { it.getSheet("METAS").getRow(1).getCell(1).setCellValue("82") }))
+        assertEquals(0,result["blocks"].sumOf { it["created"].asInt() }); assertEquals(9,result["blocks"].sumOf { it["updated"].asInt() })
+        assertFalse(result["pending"].isEmpty); assertTrue(result["pending"].any { it["sector"].asString() == "Grafia Desconhecida" })
+        assertEquals(id,jdbc.queryForObject("SELECT id FROM compliance_indicators",UUID::class.java))
+        assertEquals(82.0,jdbc.queryForObject("SELECT complete_wristband FROM compliance_indicators",Double::class.java))
+    }
+    @Test fun `criterio 4 tres renomeacoes usam alvos corrigidos`() {
+        listOf("2A ONCOHEMATO","2B - CARDIO","UTI ONCOHEMATO").forEach { seedSector(it) }
+        val result = data(upload(spreadsheet(listOf("ENFERMARIA 2 A","2B CARDIO","UTI ONCOHEMATOLOGIA")),preview=true))
+        assertTrue(result["unrecognized"].isEmpty)
+        assertEquals(setOf("2A ONCOHEMATO","2B - CARDIO","UTI ONCOHEMATO"),result["sectors"].toList().map { it["sectorName"].asString() }.toSet())
+    }
+    @Test fun `criterio 5 todas as 53 grafias resolvem sem descarte silencioso`() {
+        val aliases = javaClass.getResourceAsStream("/files/sector-aliases.json")!!.use(mapper::readTree)
+        assertEquals(53,aliases.size())
+        listOf("1A","1B","1C","2A - GASTRO","2A ONCOHEMATO","2B - CARDIO","2B NEUROCLINICA","2C","3A","3B","4A ONCOHEMATO","4B","4C",
+            "CENTRO OBSTÉTRICO","EMERGÊNCIA ADULTO","EMERGÊNCIA PEDIÁTRICA","INTERMEDIÁRIO B","INTERMEDIÁRIO C",
+            "UTI CARDIOVASCULAR","UTI GERAL 1","UTI GERAL 2","UTI NEUROLÓGICA","UTI ONCOHEMATO").forEach { seedSector(it) }
+        val result = data(upload(spreadsheet(aliases.properties().map { it.key }),preview=true))
+        assertTrue(result["unrecognized"].isEmpty)
+        assertEquals(53,result["sectors"].sumOf { it["spellings"].size() })
+        assertEquals(53,result["summary"]["notificationRows"].asInt())
+        assertEquals(0L,count("compliance_indicators"))
+    }
+    @Test fun `criterio 6 PDF continua no frontend sem rota de servidor`() {
+        for (path in listOf("/files/dashboard.pdf","/files/historical-series.pdf"))
+            status(mvc.perform(get("/api/v1$path").contextPath("/api/v1").header("Authorization","Bearer $token")).andReturn(),404)
+    }
+    @Test fun `falha depois dos indicadores reverte registros e auditorias`() {
+        val auditBefore=count("audit_logs")
+        jdbc.execute("CREATE FUNCTION fail_fictitious_adverse() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RAISE EXCEPTION ''falha fictícia''; END'")
+        jdbc.execute("CREATE TRIGGER fail_fictitious_adverse BEFORE INSERT ON adverse_events FOR EACH ROW EXECUTE FUNCTION fail_fictitious_adverse()")
+        try {
+            status(upload(spreadsheet()),500)
+            for (table in listOf("compliance_indicators","fall_risk_assessments","pressure_injury_risk_assessments","notification_totals","adverse_events")) assertEquals(0L,count(table),table)
+            assertEquals(auditBefore,count("audit_logs"))
+        } finally { jdbc.execute("DROP TRIGGER fail_fictitious_adverse ON adverse_events"); jdbc.execute("DROP FUNCTION fail_fictitious_adverse()") }
+    }
+    @Test fun `preview mostra totais medias ordenacao e nao escreve`() {
+        val before=count("audit_logs"); val bytes=spreadsheet()
+        val result = upload(bytes,preview=true); val plan=data(result)
+        assertEquals(SpreadsheetMessages.READY,json(result)["message"].asString())
+        assertEquals(94.5,plan["summary"]["goalAverage"].asDouble()); assertEquals(5,plan["summary"]["adverseCases"].asInt())
+        assertEquals(before,count("audit_logs")); assertEquals(0L,count("compliance_indicators"))
+    }
+    @Test fun `dados parciais sao sinalizados e bloco incompleto nao apaga valores existentes`() {
+        data(upload(spreadsheet()))
+        val result = data(upload(spreadsheet { it.getSheet("METAS").getRow(1).getCell(5).setCellValue("-"); it.getSheet("RISCO QUEDA").getRow(1).getCell(5).setCellValue("0") }))
+        assertTrue(result["pending"].any { it["field"].asString()=="fallRiskAssessmentAdmission" })
+        assertTrue(result["pending"].any { it["field"].asString()=="assessedOnAdmission" })
+        assertEquals(95.0,jdbc.queryForObject("SELECT fall_risk_assessment_admission FROM compliance_indicators",Double::class.java))
+    }
+    @Test fun `FILE_VIEW e CREATE sao independentes e validacao precede permissao`() {
+        val fileView=permissions.findByRole(Role.ADMIN).single { it.name == "FILE_VIEW" }; val compliance=permissions.findByRole(Role.ADMIN).single { it.name == "COMPLIANCE_INDICATOR_CREATE" }
+        permissions.revoke(Role.ADMIN,fileView.id)
+        try {
+            status(upload(spreadsheet(),preview=true),403)
+            status(upload(spreadsheet { it.getSheet("NOTIFICACOES").getRow(0).getCell(0).setCellValue("OUTRA") },preview=true),400)
+            status(upload(spreadsheet()),200)
+        } finally { permissions.grant(Role.ADMIN,fileView.id) }
+        permissions.revoke(Role.ADMIN,compliance.id)
+        try { status(upload(spreadsheet()),403); status(upload(spreadsheet(),preview=true),200) }
+        finally { permissions.grant(Role.ADMIN,compliance.id) }
+        status(upload("ilegivel".toByteArray()),400); status(upload(spreadsheet(),month=null),400)
+        assertEquals("BAD_REQUEST",json(upload("ilegivel".toByteArray()))["error"]["code"].asString())
+    }
+}

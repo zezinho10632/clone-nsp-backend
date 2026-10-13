@@ -1,0 +1,67 @@
+spring:
+  application:
+    name: nsp-dashboard
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/nsp_dashboard
+    username: nsp
+    password: nsp_dev_only
+    hikari:
+      maximum-pool-size: 10
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+  # As mensagens de validação fazem parte do contrato e são em português
+  # ("não deve estar em branco", "deve ser menor ou igual a 100").
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api/v1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+nsp:
+  security:
+    # Somente para desenvolvimento local. Em produção, defina NSP_JWT_SECRET.
+    jwt-secret: ${NSP_JWT_SECRET:dev-only-secret-nao-use-em-producao-comprido-o-suficiente-para-hs512}
+    access-token-ttl-minutes: 30
+    refresh-token-ttl-days: 7
+    # Origens do frontend autorizadas (CORS). Ex.: NSP_ALLOWED_ORIGINS=https://painel.exemplo.org
+    allowed-origins: ${NSP_ALLOWED_ORIGINS:}
+    # Contas garantidas na subida (só cria as que faltam). Em produção, o
+    # primeiro ADMIN entra por variáveis de ambiente:
+    #   NSP_SECURITY_BOOTSTRAP_USERS_0_NAME / _EMAIL / _PASSWORD / _ROLE

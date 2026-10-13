@@ -1,0 +1,14 @@
+# Perfil de desenvolvimento local: ./gradlew bootRun --args='--spring.profiles.active=dev'
+# Usuários FICTÍCIOS, com senha conhecida (plano §7). Nunca ative este perfil em produção.
+nsp:
+  security:
+    allowed-origins: http://localhost:5173
+    bootstrap-users:
+      - name: Admin de Desenvolvimento
+        email: admin@nsp.local
+        password: nsp-dev-admin
+        role: ADMIN
+      - name: Gestor de Desenvolvimento
+        email: gestor@nsp.local
+        password: nsp-dev-gestor
+        role: MANAGER

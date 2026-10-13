@@ -1,0 +1,142 @@
+[
+ {
+  "id": "26c1cdb0-e58b-5c4e-98f7-21b781bbf1c1",
+  "name": "ENFERMEIRO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "6b78985d-b71f-551e-88ab-758a795b7a66",
+  "name": "TECNICO DE ENFERMAGEM",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "94a28732-101f-5273-9246-272b2c9fb731",
+  "name": "AUXILIAR DE ENFERMAGEM",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "44313b89-60c2-55aa-9d69-3c887a78448d",
+  "name": "MEDICO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "4491cf90-0063-5c04-85fb-e87b6808afc8",
+  "name": "FISIOTERAPEUTA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "f1556895-dcb1-5e48-a04f-e2ff8c092787",
+  "name": "NUTRICIONISTA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "aa031f47-c9f1-5e31-9bcc-0018fde91429",
+  "name": "PSICOLOGO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "f104ead5-d67d-56f2-b2e3-2906b2aedeb9",
+  "name": "FARMACEUTICO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "276cd1e0-bf1f-5df8-b0ad-36b067059cfa",
+  "name": "ASSISTENTE SOCIAL",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "7934b4c1-dcdf-5b8a-b3c4-b46a025b02d3",
+  "name": "TERAPEUTA OCUPACIONAL",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "5ce4eda8-dc47-551c-8918-68f0d3dd3bb4",
+  "name": "ODONTOLOGO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "0152319f-0b4c-5cd4-a322-766d8f84bfb2",
+  "name": "BIOMEDICO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "a8985339-0af7-5fbe-8388-975e7d37005b",
+  "name": "ENFERMEIRO AUDITOR",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "06821c1c-ad86-5d8a-a0d1-11ff0a4f1886",
+  "name": "TECNICO DE LABORATORIO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "e9a9b15a-46b9-58c5-b102-7b25847548e5",
+  "name": "TECNICO DE RADIOLOGIA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "fb66bce8-8d6d-505a-9dfd-f7f2cb0cf866",
+  "name": "AUXILIAR ADMINISTRATIVO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "8ab903f6-9f23-55b9-bcb6-38ab201b1722",
+  "name": "RECEPCIONISTA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "341e7512-448d-5d17-82a9-73c656565919",
+  "name": "SEGURANCA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "dc7e1f22-aa08-5687-a601-0f7ac269b0ab",
+  "name": "HIGIENIZACAO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "5d4b5b8f-a0cb-5f63-879d-84b9dd282b3d",
+  "name": "MANUTENCAO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ }
+]

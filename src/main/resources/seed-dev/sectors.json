@@ -1,0 +1,212 @@
+[
+ {
+  "id": "287c81ad-1126-504c-a96f-935584776eb5",
+  "name": "ALA NORTE",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "2849f0ce-53b0-530d-a0e9-2018463a7433",
+  "name": "ALA SUL",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "34d74070-e2ce-53ad-b734-9e45735a98a7",
+  "name": "ALA LESTE",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "612c7ef0-66a3-5f08-80c0-3ce0429bcc12",
+  "name": "ALA OESTE",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "0f18f11c-f6a3-5cef-9b13-408e1e35eada",
+  "name": "UNIDADE INTENSIVA A",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "7c319627-0113-5c5b-9981-41cbdb2a47d1",
+  "name": "UNIDADE INTENSIVA B",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "3baabca6-21c2-5885-8a61-f3880e9b1409",
+  "name": "UNIDADE INTENSIVA C",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "6fb2380c-a58c-5682-b0b4-43dffca46eae",
+  "name": "PRONTO ATENDIMENTO ADULTO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "3df37f34-9b01-5837-b347-af4acf1cf366",
+  "name": "PRONTO ATENDIMENTO INFANTIL",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "24f5b599-309a-5d1f-965a-29be4dda564c",
+  "name": "ENFERMARIA CLINICA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "0d65da2e-a73a-5601-8ff1-9945bad83603",
+  "name": "ENFERMARIA CIRURGICA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "b5116d65-060c-566a-82ac-12fa9c566c48",
+  "name": "ENFERMARIA PEDIATRICA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "b6b99ef7-ee71-5ba4-a900-268f9b980e04",
+  "name": "CENTRO CIRURGICO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "367066bf-4251-5087-b290-1c014ee4ab79",
+  "name": "CENTRO OBSTETRICO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "ba7ee4ed-189b-575f-bb40-86dffd4177d5",
+  "name": "MATERNIDADE",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "973b7b0b-ec37-5d57-aa08-c3daa72f5c7e",
+  "name": "UNIDADE CORONARIANA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "a0364860-7be3-55e3-bc4d-870e144fa1ef",
+  "name": "UNIDADE DE AVC",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "014f4174-b0f7-5747-a4f9-65d1d3b70135",
+  "name": "UNIDADE DE QUEIMADOS",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "ed5ab259-a6ca-5034-9521-b4d509edb06c",
+  "name": "SEMI INTENSIVO 1",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "7458ea27-b072-5566-af36-3ff62747d000",
+  "name": "SEMI INTENSIVO 2",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "5dde454e-e62b-53b9-ade3-6ccd691be54a",
+  "name": "SEMI INTENSIVO 3",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "04652476-066d-5f7a-94d1-2c2c8d92197c",
+  "name": "AMBULATORIO GERAL",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "62d9675a-3ec8-5471-be0c-d4338080e406",
+  "name": "AMBULATORIO ESPECIALIZADO",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "24d634a0-2823-5238-919c-85368b331d4f",
+  "name": "HEMODIALISE",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "518da65a-6262-5a0c-a391-dadbaf2fcae6",
+  "name": "ONCOLOGIA CLINICA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "a0e1ddf6-b9a0-5434-8c2f-7cdf68f6aa69",
+  "name": "ONCOLOGIA CIRURGICA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "08c0fa85-1846-5dbd-9704-94afc43ef4cc",
+  "name": "TRANSPLANTE",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "8639bee4-3fa4-50fa-aa4e-f8e8c9d6c79e",
+  "name": "INFECTOLOGIA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "ac64c958-df5d-5fa0-b2c1-c63cab145e52",
+  "name": "GERIATRIA",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "5a970ade-1d49-516e-b496-33ef0df166ac",
+  "name": "CUIDADOS PALIATIVOS",
+  "active": true,
+  "createdAt": "2026-01-01T00:00:00Z",
+  "updatedAt": "2026-01-01T00:00:00Z"
+ }
+]

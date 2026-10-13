@@ -1,0 +1,143 @@
+package com.nsp.dashboard
+
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration
+import org.springframework.context.annotation.Configuration
+import org.springframework.context.annotation.Profile
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.context.annotation.Import
+import org.springframework.test.context.bean.override.mockito.MockitoBean
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
+import tools.jackson.databind.ObjectMapper
+import java.nio.file.Path
+import java.nio.file.Files
+import kotlin.test.*
+
+/** Contrato HTTP real via springdoc/MockMvc; mocks apenas dos casos de uso, nenhuma persistência necessária. */
+@SpringBootTest(classes = [OpenApiContractConfiguration::class])
+@ActiveProfiles("openapi-contract")
+@AutoConfigureMockMvc(addFilters = false)
+@MockitoBean(types = [
+    com.nsp.dashboard.audit.usecase.query.ListAuditLogsQuery::class,
+    com.nsp.dashboard.files.usecase.command.ImportSpreadsheetUseCase::class,
+    com.nsp.dashboard.files.usecase.port.SpreadsheetReaderPort::class,
+    com.nsp.dashboard.files.usecase.query.PreviewSpreadsheetImportQuery::class,
+    com.nsp.dashboard.identity.usecase.command.AuthenticateUserUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.ChangePasswordUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.CreateUserUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.DeactivateUserUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.GrantRolePermissionUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.RefreshTokenUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.RevokeRolePermissionUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.UpdateUserUseCase::class,
+    com.nsp.dashboard.identity.usecase.query.GetCurrentUserQuery::class,
+    com.nsp.dashboard.identity.usecase.query.GetUserQuery::class,
+    com.nsp.dashboard.identity.usecase.query.ListPermissionsQuery::class,
+    com.nsp.dashboard.identity.usecase.query.ListRolePermissionsQuery::class,
+    com.nsp.dashboard.identity.usecase.query.ListRolesQuery::class,
+    com.nsp.dashboard.identity.usecase.query.ListUsersQuery::class,
+    com.nsp.dashboard.indicators.usecase.command.CreateIndicatorUseCase::class,
+    com.nsp.dashboard.indicators.usecase.command.DeleteComplianceIndicatorUseCase::class,
+    com.nsp.dashboard.indicators.usecase.command.UpdateComplianceIndicatorUseCase::class,
+    com.nsp.dashboard.indicators.usecase.command.UpdateFallRiskAssessmentUseCase::class,
+    com.nsp.dashboard.indicators.usecase.command.UpdatePressureInjuryRiskAssessmentUseCase::class,
+    com.nsp.dashboard.indicators.usecase.command.UpsertIndicatorBatchUseCase::class,
+    com.nsp.dashboard.indicators.usecase.query.GetIndicatorQuery::class,
+    com.nsp.dashboard.notifications.adapter.rest.NotificationMapper::class,
+    com.nsp.dashboard.notifications.usecase.command.CreateNotificationUseCase::class,
+    com.nsp.dashboard.notifications.usecase.command.DeleteNotificationUseCase::class,
+    com.nsp.dashboard.notifications.usecase.command.UpdateNotificationUseCase::class,
+    com.nsp.dashboard.notifications.usecase.command.UpsertNotificationBatchUseCase::class,
+    com.nsp.dashboard.notifications.usecase.query.GetNotificationQuery::class,
+    com.nsp.dashboard.notifications.usecase.query.ReadAdverseEventReportQuery::class,
+    com.nsp.dashboard.organization.usecase.command.CreateClassificationUseCase::class,
+    com.nsp.dashboard.organization.usecase.command.CreatePeriodsUseCase::class,
+    com.nsp.dashboard.organization.usecase.command.CreateProfessionalCategoryUseCase::class,
+    com.nsp.dashboard.organization.usecase.command.CreateSectorUseCase::class,
+    com.nsp.dashboard.organization.usecase.command.DeleteClassificationUseCase::class,
+    com.nsp.dashboard.organization.usecase.command.DeleteProfessionalCategoryUseCase::class,
+    com.nsp.dashboard.organization.usecase.command.DeleteSectorUseCase::class,
+    com.nsp.dashboard.organization.usecase.command.UpdateClassificationUseCase::class,
+    com.nsp.dashboard.organization.usecase.command.UpdatePeriodStatusUseCase::class,
+    com.nsp.dashboard.organization.usecase.command.UpdateProfessionalCategoryUseCase::class,
+    com.nsp.dashboard.organization.usecase.command.UpdateSectorUseCase::class,
+    com.nsp.dashboard.organization.usecase.query.GetClassificationQuery::class,
+    com.nsp.dashboard.organization.usecase.query.GetPeriodQuery::class,
+    com.nsp.dashboard.organization.usecase.query.GetProfessionalCategoryQuery::class,
+    com.nsp.dashboard.organization.usecase.query.GetSectorQuery::class,
+    com.nsp.dashboard.organization.usecase.query.ListClassificationsQuery::class,
+    com.nsp.dashboard.organization.usecase.query.ListPeriodsQuery::class,
+    com.nsp.dashboard.organization.usecase.query.ListProfessionalCategoriesQuery::class,
+    com.nsp.dashboard.organization.usecase.query.ListSectorsQuery::class,
+    com.nsp.dashboard.reporting.usecase.query.GetDashboardReportQuery::class,
+    com.nsp.dashboard.reporting.usecase.query.GetMonthlyReportQuery::class,
+    com.nsp.dashboard.reporting.usecase.query.GetNotificationConsistencyAuditQuery::class
+])
+class OpenApiSnapshotTest {
+    @Autowired lateinit var mvc: MockMvc
+    @Autowired lateinit var mapper: ObjectMapper
+    @Test fun `gera OpenAPI real com operationIds unicos e schemas nomeados`() {
+        val result = mvc.perform(get("/api/v1/v3/api-docs").contextPath("/api/v1")).andReturn()
+        assertEquals(200,result.response.status,result.response.contentAsString)
+        val document = mapper.readTree(result.response.contentAsString)
+        val operations = document["paths"].properties().flatMap { path -> path.value.properties().filter { it.key in setOf("get","post","put","patch","delete") }.map { it.value } }
+        val ids=operations.map { it["operationId"].asString() }
+        assertTrue(ids.all { it.isNotBlank() }); assertEquals(ids.size,ids.distinct().size)
+        assertTrue(document["components"]["schemas"].size()>20)
+        assertNull(document["components"]["schemas"]["ApiResponseObject"],"Respostas de recursos devem ter schema concreto")
+        assertNotNull(document["components"]["schemas"]["SpreadsheetUploadRequest"])
+        assertNotNull(document["components"]["schemas"]["ApiErrorResponse"])
+        assertEquals("previewSpreadsheetImport",document["paths"]["/files/spreadsheet-import/preview"]["post"]["operationId"].asString())
+        for ((path,schema) in listOf("/files/spreadsheet-import" to "ApiResponseSpreadsheetImportResponse", "/files/spreadsheet-import/preview" to "ApiResponseSpreadsheetPreviewResponse"))
+            assertEquals("#/components/schemas/$schema",document["paths"][path]["post"]["responses"]["200"]["content"]["application/json"]["schema"]["\$ref"].asString())
+        val request=document["components"]["schemas"]["SpreadsheetUploadRequest"]
+        assertEquals("binary",request["properties"]["file"]["format"].asString())
+        val artifact=mapper.writerWithDefaultPrettyPrinter().writeValueAsString(document)+"\n"
+        Files.writeString(Path.of("openapi.json"),artifact)
+    }
+}
+
+@Configuration(proxyBeanMethods = false)
+@Profile("openapi-contract")
+@EnableAutoConfiguration(excludeName = [
+    "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration",
+    "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration",
+    "org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration",
+    "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration"
+])
+@Import(
+    com.nsp.dashboard.config.OpenApiConfig::class,
+    com.nsp.dashboard.shared.web.GlobalExceptionHandler::class,
+    com.nsp.dashboard.indicators.adapter.rest.IndicatorExceptionHandler::class,
+    com.nsp.dashboard.notifications.adapter.rest.NotificationExceptionHandler::class,
+    com.nsp.dashboard.reporting.adapter.rest.ReportingExceptionHandler::class,
+    com.nsp.dashboard.files.adapter.rest.FilesExceptionHandler::class,
+    com.nsp.dashboard.identity.adapter.rest.PermissionController::class,
+    com.nsp.dashboard.identity.adapter.rest.UserController::class,
+    com.nsp.dashboard.identity.adapter.rest.AuthController::class,
+    com.nsp.dashboard.identity.adapter.rest.RoleController::class,
+    com.nsp.dashboard.reporting.adapter.rest.ReportingController::class,
+    com.nsp.dashboard.indicators.adapter.rest.ComplianceIndicatorController::class,
+    com.nsp.dashboard.indicators.adapter.rest.FallRiskAssessmentController::class,
+    com.nsp.dashboard.indicators.adapter.rest.PressureInjuryRiskAssessmentController::class,
+    com.nsp.dashboard.organization.adapter.rest.PeriodController::class,
+    com.nsp.dashboard.organization.adapter.rest.ProfessionalCategoryController::class,
+    com.nsp.dashboard.organization.adapter.rest.SectorController::class,
+    com.nsp.dashboard.organization.adapter.rest.ClassificationController::class,
+    com.nsp.dashboard.audit.adapter.rest.AuditLogController::class,
+    com.nsp.dashboard.notifications.adapter.rest.AdverseEventController::class,
+    com.nsp.dashboard.notifications.adapter.rest.NotificationByProfessionalCategoryController::class,
+    com.nsp.dashboard.notifications.adapter.rest.NotificationGrowthRateController::class,
+    com.nsp.dashboard.notifications.adapter.rest.SelfNotificationController::class,
+    com.nsp.dashboard.notifications.adapter.rest.NotificationByDescriptionController::class,
+    com.nsp.dashboard.notifications.adapter.rest.NotificationByClassificationController::class,
+    com.nsp.dashboard.notifications.adapter.rest.NotificationTotalController::class,
+    com.nsp.dashboard.files.adapter.rest.SpreadsheetImportController::class,
+    com.nsp.dashboard.files.config.FilesWebConfig::class,
+    com.nsp.dashboard.files.adapter.rest.SpreadsheetUploadResolver::class
+)
+class OpenApiContractConfiguration

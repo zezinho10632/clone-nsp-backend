@@ -1,0 +1,85 @@
+-- Catálogo de permissões e vínculo papel -> permissão.
+--
+-- Gerado a partir de analise/dados/base/permissions.json e role-{ADMIN,MANAGER}-permissions.json.
+-- É dado de referência do sistema (nomes técnicos RECURSO_ACAO), não dado pessoal.
+-- Os ids e a ordem (sort_order) são os do sistema analisado, para a migração
+-- preservar chaves (plano §1.5 / D4). ADMIN = 60, MANAGER = 51.
+
+INSERT INTO permissions (id, name, description, active, sort_order) VALUES
+    ('6108f05a-c0ca-4a39-b601-0f87260635de', 'USER_CREATE', 'Permission to USER_CREATE', true, 0),
+    ('d6a598fa-a1a5-4f0c-946c-d2c730420468', 'USER_UPDATE', 'Permission to USER_UPDATE', true, 1),
+    ('3a0a5c91-a471-47e4-992f-39ee0c84cfee', 'USER_DELETE', 'Permission to USER_DELETE', true, 2),
+    ('fd1df0d6-35cd-4345-b9ca-3df491d447f5', 'USER_VIEW', 'Permission to USER_VIEW', true, 3),
+    ('6bc9f312-0eac-4aa6-a677-4a187b758e48', 'SECTOR_CREATE', 'Permission to SECTOR_CREATE', true, 4),
+    ('8fd3e16a-5e20-4c5c-9d3c-9dd3c2b02de5', 'SECTOR_UPDATE', 'Permission to SECTOR_UPDATE', true, 5),
+    ('84824d3e-d2e8-4595-917a-957f18ec57b1', 'SECTOR_DELETE', 'Permission to SECTOR_DELETE', true, 6),
+    ('eef5901c-68c9-4c11-a744-004bddc6dcd6', 'SECTOR_VIEW', 'Permission to SECTOR_VIEW', true, 7),
+    ('c663b883-e1ec-4d2a-93c1-66b4c8350af2', 'AUDIT_LOG_VIEW', 'Permission to AUDIT_LOG_VIEW', true, 8),
+    ('f77f4ca5-530d-404c-8098-924fdd06f8f2', 'REPORT_VIEW', 'Permission to REPORT_VIEW', true, 9),
+    ('13d07e7e-5548-4c36-aef2-ede15da1dd30', 'ADVERSE_EVENT_VIEW', 'Permission to ADVERSE_EVENT_VIEW', true, 10),
+    ('f4a9dfc1-3765-4a0a-8067-57a196b7763e', 'PERIOD_VIEW', 'Permission to PERIOD_VIEW', true, 11),
+    ('d1d3a0a3-53f1-4c83-b724-ac2f5c1eb8a6', 'PERIOD_BATCH', 'Permission to PERIOD_BATCH', true, 12),
+    ('a4b4db29-c8fc-4584-95be-9c785f1611e6', 'PERIOD_PATCH', 'Permission to PERIOD_PATCH', true, 13),
+    ('3c4b6131-d4a1-4773-9c75-2e5b716ca8ea', 'PERMISSION_VIEW', 'Permission to PERMISSION_VIEW', true, 14),
+    ('631a7bbf-807c-45e3-a583-348aa8bfbc69', 'ROLE_VIEW', 'Permission to ROLE_VIEW', true, 15),
+    ('b8650569-389d-47b6-8fd8-3e17750573b6', 'ROLE_PERMISSION_VIEW', 'Permission to ROLE_PERMISSION_VIEW', true, 16),
+    ('29d43c03-41e2-45a8-a4d9-1815405f4a04', 'ROLE_PERMISSION_UPDATE', 'Permission to ROLE_PERMISSION_UPDATE', true, 17),
+    ('fe43c9a6-8f6d-40eb-9594-36fd96471763', 'ROLE_PERMISSION_DELETE', 'Permission to ROLE_PERMISSION_DELETE', true, 18),
+    ('be766244-9339-459e-b154-d9f13c852d45', 'COMPLIANCE_INDICATOR_VIEW', 'Permission to COMPLIANCE_INDICATOR_VIEW', true, 19),
+    ('9d10345b-808f-47b9-bead-00c6112630e9', 'COMPLIANCE_INDICATOR_CREATE', 'Permission to COMPLIANCE_INDICATOR_CREATE', true, 20),
+    ('4e99e791-1675-4bf4-adc8-57884375f62b', 'COMPLIANCE_INDICATOR_UPDATE', 'Permission to COMPLIANCE_INDICATOR_UPDATE', true, 21),
+    ('99785172-b278-42eb-90fd-b9ffb6b8eaac', 'FALL_RISK_INDICATOR_VIEW', 'Permission to FALL_RISK_INDICATOR_VIEW', true, 22),
+    ('8c36ad88-1ecc-4ad6-830e-8ff4ddc66dfd', 'FALL_RISK_INDICATOR_CREATE', 'Permission to FALL_RISK_INDICATOR_CREATE', true, 23),
+    ('28364fcf-1024-4939-b4c9-1e7750b463ac', 'FALL_RISK_INDICATOR_UPDATE', 'Permission to FALL_RISK_INDICATOR_UPDATE', true, 24),
+    ('f6f08c0a-7de9-4ddf-bdf4-c66baa239787', 'PRESSURE_INJURY_INDICATOR_VIEW', 'Permission to PRESSURE_INJURY_INDICATOR_VIEW', true, 25),
+    ('a568e614-4df8-4ead-b74e-5cb9aa177457', 'PRESSURE_INJURY_INDICATOR_CREATE', 'Permission to PRESSURE_INJURY_INDICATOR_CREATE', true, 26),
+    ('49013cc9-85d4-4e70-8924-5c28db205ccc', 'PRESSURE_INJURY_INDICATOR_UPDATE', 'Permission to PRESSURE_INJURY_INDICATOR_UPDATE', true, 27),
+    ('da58b9cc-0ff3-42a6-8561-7ec5566dc399', 'ADVERSE_EVENT_CREATE', 'Permission to ADVERSE_EVENT_CREATE', true, 28),
+    ('d789e37f-786b-4166-be89-e262f02da0ec', 'ADVERSE_EVENT_UPDATE', 'Permission to ADVERSE_EVENT_UPDATE', true, 29),
+    ('8ea63c97-6eea-4580-a236-cc139a0bd67f', 'SELF_NOTIFICATION_VIEW', 'Permission to SELF_NOTIFICATION_VIEW', true, 30),
+    ('31390ea6-1b12-40fe-b3b5-a3188cc836d5', 'SELF_NOTIFICATION_CREATE', 'Permission to SELF_NOTIFICATION_CREATE', true, 31),
+    ('ec3a9bd4-d26d-4d4d-9a01-7f34f8e425f8', 'SELF_NOTIFICATION_UPDATE', 'Permission to SELF_NOTIFICATION_UPDATE', true, 32),
+    ('27933da8-2b2e-4858-99ac-56bf004e2b37', 'PROFESSIONAL_CATEGORY_VIEW', 'Permission to PROFESSIONAL_CATEGORY_VIEW', true, 33),
+    ('2d4298cb-80fe-42bf-93fc-dbf92c2901a1', 'PROFESSIONAL_CATEGORY_CREATE', 'Permission to PROFESSIONAL_CATEGORY_CREATE', true, 34),
+    ('cfb84913-d398-4711-934c-4d3b657b480d', 'PROFESSIONAL_CATEGORY_UPDATE', 'Permission to PROFESSIONAL_CATEGORY_UPDATE', true, 35),
+    ('3f041025-4147-4173-b7a3-1bf23db22b53', 'PROFESSIONAL_CATEGORY_DELETE', 'Permission to PROFESSIONAL_CATEGORY_DELETE', true, 36),
+    ('eb48c091-acd2-49b6-90c8-6ed41a861cc1', 'NOTIFICATION_BY_CLASSIFICATION_VIEW', 'Permission to NOTIFICATION_BY_CLASSIFICATION_VIEW', true, 37),
+    ('1acaba39-b0e4-4b4f-bc51-599713e825b6', 'NOTIFICATION_BY_CLASSIFICATION_CREATE', 'Permission to NOTIFICATION_BY_CLASSIFICATION_CREATE', true, 38),
+    ('e387cfcd-876b-4fab-9f22-f72d1e515205', 'NOTIFICATION_BY_CLASSIFICATION_UPDATE', 'Permission to NOTIFICATION_BY_CLASSIFICATION_UPDATE', true, 39),
+    ('29a68653-6841-4c9e-93f2-6988822963d9', 'NOTIFICATION_BY_CLASSIFICATION_DELETE', 'Permission to NOTIFICATION_BY_CLASSIFICATION_DELETE', true, 40),
+    ('8421dac8-22b1-44cd-bd6e-5f014a273577', 'NOTIFICATION_BY_DESCRIPTION_VIEW', 'Permission to NOTIFICATION_BY_DESCRIPTION_VIEW', true, 41),
+    ('f80975ee-fd78-444a-9040-e37364573a3f', 'NOTIFICATION_BY_DESCRIPTION_CREATE', 'Permission to NOTIFICATION_BY_DESCRIPTION_CREATE', true, 42),
+    ('9fec6e8a-f613-4865-8efb-82720fffd9ee', 'NOTIFICATION_BY_DESCRIPTION_UPDATE', 'Permission to NOTIFICATION_BY_DESCRIPTION_UPDATE', true, 43),
+    ('eb75fe13-7afe-47d8-8ce4-befea551940e', 'NOTIFICATION_BY_DESCRIPTION_DELETE', 'Permission to NOTIFICATION_BY_DESCRIPTION_DELETE', true, 44),
+    ('a373feb2-89fb-46a1-bdb2-e87f21690b29', 'NOTIFICATION_BY_PROFESSIONAL_CATEGORY_VIEW', 'Permission to NOTIFICATION_BY_PROFESSIONAL_CATEGORY_VIEW', true, 45),
+    ('71ce818d-eb5c-41a2-a75d-1380108c672c', 'NOTIFICATION_BY_PROFESSIONAL_CATEGORY_CREATE', 'Permission to NOTIFICATION_BY_PROFESSIONAL_CATEGORY_CREATE', true, 46),
+    ('cfc146db-f1e1-4b13-85cc-e7c0fbb3eb91', 'NOTIFICATION_BY_PROFESSIONAL_CATEGORY_UPDATE', 'Permission to NOTIFICATION_BY_PROFESSIONAL_CATEGORY_UPDATE', true, 47),
+    ('7bd11d19-fb90-492d-9e4c-992fdbefac48', 'NOTIFICATION_BY_PROFESSIONAL_CATEGORY_DELETE', 'Permission to NOTIFICATION_BY_PROFESSIONAL_CATEGORY_DELETE', true, 48),
+    ('5fc9d4b1-2003-43f6-af62-e5eef4db9ab4', 'NOTIFICATION_TOTAL_VIEW', 'Permission to NOTIFICATION_TOTAL_VIEW', true, 49),
+    ('770d3962-f8a1-4307-bdad-40113790b96f', 'NOTIFICATION_TOTAL_CREATE', 'Permission to NOTIFICATION_TOTAL_CREATE', true, 50),
+    ('cfc55f0f-fae1-451d-83f3-31cfb0722c42', 'NOTIFICATION_TOTAL_UPDATE', 'Permission to NOTIFICATION_TOTAL_UPDATE', true, 51),
+    ('a83b9001-0492-4d71-aec2-b9d6a8834653', 'CLASSIFICATION_VIEW', 'Permission to CLASSIFICATION_VIEW', true, 52),
+    ('82f83e46-4943-4e8f-94b0-545637ca5b16', 'CLASSIFICATION_CREATE', 'Permission to CLASSIFICATION_CREATE', true, 53),
+    ('80bd21bc-8827-418b-a60f-f2e88e171be6', 'CLASSIFICATION_UPDATE', 'Permission to CLASSIFICATION_UPDATE', true, 54),
+    ('48f86bae-6608-4067-b87f-cdb103c6cf19', 'CLASSIFICATION_DELETE', 'Permission to CLASSIFICATION_DELETE', true, 55),
+    ('3046d2e2-89ed-44fa-8311-0dfa4d3833fe', 'FILE_VIEW', 'Permission to FILE_VIEW', true, 56),
+    ('5ac3db8c-8d1b-4cf1-b003-c3b4845c5cb2', 'NOTIFICATION_GROWTH_RATE_VIEW', 'Permission to NOTIFICATION_GROWTH_RATE_VIEW', true, 57),
+    ('9f3d22f3-56d5-43a0-8f2a-bd6fcaba1f60', 'NOTIFICATION_GROWTH_RATE_CREATE', 'Permission to NOTIFICATION_GROWTH_RATE_CREATE', true, 58),
+    ('1b09669c-e986-470f-91de-bee04d991157', 'NOTIFICATION_GROWTH_RATE_UPDATE', 'Permission to NOTIFICATION_GROWTH_RATE_UPDATE', true, 59);
+
+INSERT INTO role_permissions (role, permission_id)
+SELECT 'ADMIN', id FROM permissions;
+
+INSERT INTO role_permissions (role, permission_id)
+SELECT 'MANAGER', id FROM permissions
+WHERE name NOT IN (
+    'USER_CREATE',
+    'USER_DELETE',
+    'SECTOR_DELETE',
+    'AUDIT_LOG_VIEW',
+    'PERMISSION_VIEW',
+    'ROLE_VIEW',
+    'ROLE_PERMISSION_VIEW',
+    'ROLE_PERMISSION_UPDATE',
+    'ROLE_PERMISSION_DELETE'
+);
