@@ -23,7 +23,7 @@ class IndicatorPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate) 
     private fun record(kind: IndicatorKind, rs: ResultSet) = IndicatorRecords.restore(
         kind, rs.getObject("id", UUID::class.java), rs.getObject("period_id", UUID::class.java), rs.getObject("sector_id", UUID::class.java),
         fields(kind).mapValues { (_, column) -> (rs.getObject(column) as Number?)?.toDouble() },
-        rs.getObject("created_by", UUID::class.java), rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(),
+        rs.getObject("created_by", UUID::class.java), rs.getTimestamp("created_at")?.toInstant(), rs.getTimestamp("updated_at")?.toInstant(),
     )
     override fun findById(kind: IndicatorKind, id: UUID) = jdbc.query("SELECT * FROM ${table(kind)} WHERE id = :id", mapOf("id" to id)) { rs, _ -> record(kind, rs) }.singleOrNull()
     override fun findByPeriod(kind: IndicatorKind, periodId: UUID) = jdbc.query("SELECT * FROM ${table(kind)} WHERE period_id = :id", mapOf("id" to periodId)) { rs, _ -> record(kind, rs) }.singleOrNull()
@@ -31,7 +31,7 @@ class IndicatorPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate) 
         if (periodIds.isEmpty()) emptyList() else jdbc.query("SELECT * FROM ${table(kind)} WHERE period_id IN (:ids) ORDER BY period_id", mapOf("ids" to periodIds)) { rs, _ -> record(kind, rs) }
     private fun parameters(r: IndicatorRecord): Map<String, Any?> = r.values() + mapOf(
         "id" to r.id, "periodId" to r.periodId, "sectorId" to r.sectorId, "createdBy" to r.createdBy,
-        "createdAt" to Timestamp.from(r.createdAt), "updatedAt" to Timestamp.from(r.updatedAt),
+        "createdAt" to r.createdAt?.let(Timestamp::from), "updatedAt" to r.updatedAt?.let(Timestamp::from),
     )
     override fun insert(kind: IndicatorKind, record: IndicatorRecord): Boolean {
         val fields = fields(kind)

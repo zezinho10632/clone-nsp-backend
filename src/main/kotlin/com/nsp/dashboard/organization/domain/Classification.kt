@@ -11,8 +11,8 @@ class Classification(
     @Id val id: UUID,
     @Column(nullable = false, length = 120) var name: String,
     @Column(nullable = false) var active: Boolean = true,
-    @Column(name = "created_at", nullable = false) val createdAt: Instant,
-    @Column(name = "updated_at", nullable = false) var updatedAt: Instant,
+    @Column(name = "created_at") val createdAt: Instant?,
+    @Column(name = "updated_at") var updatedAt: Instant?,
 ) {
     fun rename(value: String, now: Instant) {
         name = OrganizationNames.validate(value)

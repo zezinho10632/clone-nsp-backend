@@ -1,0 +1,68 @@
+{
+  "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+  "sectorName": "Unidade Fictícia 2",
+  "year": 2030,
+  "data": {
+    "1": {
+      "month": 1,
+      "complianceIndicator": {
+        "id": "a245109c-f22f-5c7c-9dfb-04d1c7abd042",
+        "periodId": "7f325302-912b-598b-82b4-37e7f0890581",
+        "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+        "createdBy": "770d2ccf-4c40-52f9-8806-77c0f593892f",
+        "createdAt": "2030-01-01T12:00:00.123456Z",
+        "updatedAt": "2030-01-01T12:00:00.123456Z",
+        "completeWristband": 0,
+        "patientCommunication": 0,
+        "medicationIdentified": 0,
+        "handHygieneAdherence": 0,
+        "fallRiskAssessment": 0,
+        "pressureInjuryRiskAssessment": 0
+      }
+    },
+    "2": {
+      "month": 2,
+      "complianceIndicator": null
+    },
+    "3": {
+      "month": 3,
+      "complianceIndicator": null
+    },
+    "4": {
+      "month": 4,
+      "complianceIndicator": null
+    },
+    "5": {
+      "month": 5,
+      "complianceIndicator": null
+    },
+    "6": {
+      "month": 6,
+      "complianceIndicator": null
+    },
+    "7": {
+      "month": 7,
+      "complianceIndicator": null
+    },
+    "8": {
+      "month": 8,
+      "complianceIndicator": null
+    },
+    "9": {
+      "month": 9,
+      "complianceIndicator": null
+    },
+    "10": {
+      "month": 10,
+      "complianceIndicator": null
+    },
+    "11": {
+      "month": 11,
+      "complianceIndicator": null
+    },
+    "12": {
+      "month": 12,
+      "complianceIndicator": null
+    }
+  }
+}

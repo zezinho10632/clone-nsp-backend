@@ -13,6 +13,6 @@ data class NotificationByProfessionalCategoryResponse(
     val professionalCategory: String,
     val professionalQuantity: Int,
     val createdBy: UUID?,
-    val createdAt: Instant,
-    val updatedAt: Instant,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
 )

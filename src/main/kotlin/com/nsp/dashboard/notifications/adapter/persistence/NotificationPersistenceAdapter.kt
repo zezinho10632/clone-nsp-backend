@@ -37,7 +37,7 @@ class NotificationPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplat
             "description" -> rs.getString(column)
             "notificationPercentage", "growthPercentage" -> rs.getDouble(column)
             else -> rs.getInt(column)
-        } }, rs.getObject("created_by", UUID::class.java), rs.getTimestamp("created_at").toInstant(), rs.getTimestamp("updated_at").toInstant(),
+        } }, rs.getObject("created_by", UUID::class.java), rs.getTimestamp("created_at")?.toInstant(), rs.getTimestamp("updated_at")?.toInstant(),
     )
     override fun findById(kind: NotificationKind, id: UUID) = jdbc.query("SELECT * FROM ${table(kind)} WHERE id = :id", mapOf("id" to id)) { rs, _ -> record(kind, rs) }.singleOrNull()
     override fun findByKey(kind: NotificationKind, input: NotificationInput): NotificationRecord? {
@@ -52,7 +52,7 @@ class NotificationPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplat
     }
     override fun findByPeriods(kind: NotificationKind, periodIds: List<UUID>): List<NotificationRecord> =
         if(periodIds.isEmpty() || kind == NotificationKind.GROWTH) emptyList() else jdbc.query("SELECT * FROM ${table(kind)} WHERE period_id IN (:ids) ORDER BY period_id, created_at, id", mapOf("ids" to periodIds)) { rs, _ -> record(kind, rs) }
-    private fun parameters(r: NotificationRecord): Map<String, Any?> = r.values() + mapOf("id" to r.id, "sectorId" to r.sectorId, "periodId" to r.periodId, "year" to r.year, "createdBy" to r.createdBy, "createdAt" to Timestamp.from(r.createdAt), "updatedAt" to Timestamp.from(r.updatedAt))
+    private fun parameters(r: NotificationRecord): Map<String, Any?> = r.values() + mapOf("id" to r.id, "sectorId" to r.sectorId, "periodId" to r.periodId, "year" to r.year, "createdBy" to r.createdBy, "createdAt" to r.createdAt?.let(Timestamp::from), "updatedAt" to r.updatedAt?.let(Timestamp::from))
     override fun insert(kind: NotificationKind, record: NotificationRecord): Boolean {
         val f = fields(kind)
         val coordinate = if (kind == NotificationKind.GROWTH) "year" else "period_id"

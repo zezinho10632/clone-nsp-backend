@@ -1,0 +1,298 @@
+{
+  "mode": "GROUPED_BY_SECTOR",
+  "years": [],
+  "page": 0,
+  "size": 100,
+  "totalElements": 24,
+  "totalPages": 1,
+  "first": true,
+  "last": true,
+  "sectors": [
+    {
+      "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+      "sectorName": "Unidade Fictícia 1",
+      "years": [
+        {
+          "year": 2030,
+          "periods": [
+            {
+              "id": "6553d801-bcef-5a24-ab5d-f09f07d0698f",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 1,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "c6ee048c-621b-5fb7-b7e5-00de09f5a912",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 2,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "dd0e057b-a2fa-59af-b931-61b6143bfe3b",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 3,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "bbb61e35-2751-5900-811d-6251bb17fbe9",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 4,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "36cd44a0-c817-5e17-ac91-3ef0e8ac6b2a",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 5,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "118f1e0c-dffa-5048-a952-0908b9698235",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 6,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "c169f1f8-66fe-5dc7-92c5-a551c5cfce56",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 7,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "7e08c1b4-46f7-5980-9148-fdd0087d527a",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 8,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "af8c201e-3af1-5a8d-97a5-26f2751218b8",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 9,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "a64cb70a-2c3c-539e-9644-c92e7876b1ff",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 10,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "7155fe07-2482-5725-9c06-8ade812ff977",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 11,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            },
+            {
+              "id": "c12eaf3f-8560-5c73-a11d-aea6cf7ce0f7",
+              "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+              "month": 12,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+      "sectorName": "Unidade Fictícia 2",
+      "years": [
+        {
+          "year": 2030,
+          "periods": [
+            {
+              "id": "7f325302-912b-598b-82b4-37e7f0890581",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 1,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "4b042f6a-86cf-57c0-8cb8-cbbb23a37d68",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 2,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "762ac802-2d93-54f6-9a1b-4dfc59cb5350",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 3,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "f95e14aa-5239-5477-9bdb-85f5910f2f7f",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 4,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "7f755a86-ae48-590f-acc7-f691473948e5",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 5,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "8aaad134-04b2-516e-aedf-b87cd6743c79",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 6,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "67c6b483-8bc0-50ac-adf9-23f5654e30a9",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 7,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "e34a4755-4f65-587c-9b1a-947622006078",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 8,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "8a51737e-eb12-5cf7-909e-47f580494eaf",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 9,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "29fdc1e8-18b6-562f-ac11-3d0f31008320",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 10,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "87ddc2e5-ae0e-5b8c-a9ab-efa2c682a874",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 11,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            },
+            {
+              "id": "3350ed3e-7d2c-5922-8f9a-b5ac82a9c395",
+              "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+              "month": 12,
+              "year": 2030,
+              "active": true,
+              "status": "OPEN",
+              "createdAt": "2030-01-01T12:00:00.123456Z",
+              "updatedAt": "2030-01-01T12:00:00.123456Z",
+              "sectorName": "Unidade Fictícia 2"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

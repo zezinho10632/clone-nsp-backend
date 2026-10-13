@@ -12,6 +12,6 @@ data class NotificationByDescriptionResponse(
     val description: String,
     val descriptionQuantity: Int,
     val createdBy: UUID?,
-    val createdAt: Instant,
-    val updatedAt: Instant,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
 )

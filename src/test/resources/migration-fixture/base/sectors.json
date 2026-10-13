@@ -1,0 +1,16 @@
+[
+  {
+    "id": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+    "name": "Unidade Fictícia 1",
+    "active": true,
+    "createdAt": "2030-01-01T12:00:00.123456Z",
+    "updatedAt": "2030-01-01T12:00:00.123456Z"
+  },
+  {
+    "id": "9be40918-6e32-5e25-9945-f906970d9c00",
+    "name": "Unidade Fictícia 2",
+    "active": true,
+    "createdAt": "2030-01-01T12:00:00.123456Z",
+    "updatedAt": "2030-01-01T12:00:00.123456Z"
+  }
+]

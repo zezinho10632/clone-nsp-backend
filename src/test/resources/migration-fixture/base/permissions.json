@@ -1,0 +1,362 @@
+[
+  {
+    "id": "6108f05a-c0ca-4a39-b601-0f87260635de",
+    "name": "USER_CREATE",
+    "description": "Permission to USER_CREATE",
+    "active": true
+  },
+  {
+    "id": "d6a598fa-a1a5-4f0c-946c-d2c730420468",
+    "name": "USER_UPDATE",
+    "description": "Permission to USER_UPDATE",
+    "active": true
+  },
+  {
+    "id": "3a0a5c91-a471-47e4-992f-39ee0c84cfee",
+    "name": "USER_DELETE",
+    "description": "Permission to USER_DELETE",
+    "active": true
+  },
+  {
+    "id": "fd1df0d6-35cd-4345-b9ca-3df491d447f5",
+    "name": "USER_VIEW",
+    "description": "Permission to USER_VIEW",
+    "active": true
+  },
+  {
+    "id": "6bc9f312-0eac-4aa6-a677-4a187b758e48",
+    "name": "SECTOR_CREATE",
+    "description": "Permission to SECTOR_CREATE",
+    "active": true
+  },
+  {
+    "id": "8fd3e16a-5e20-4c5c-9d3c-9dd3c2b02de5",
+    "name": "SECTOR_UPDATE",
+    "description": "Permission to SECTOR_UPDATE",
+    "active": true
+  },
+  {
+    "id": "84824d3e-d2e8-4595-917a-957f18ec57b1",
+    "name": "SECTOR_DELETE",
+    "description": "Permission to SECTOR_DELETE",
+    "active": true
+  },
+  {
+    "id": "eef5901c-68c9-4c11-a744-004bddc6dcd6",
+    "name": "SECTOR_VIEW",
+    "description": "Permission to SECTOR_VIEW",
+    "active": true
+  },
+  {
+    "id": "c663b883-e1ec-4d2a-93c1-66b4c8350af2",
+    "name": "AUDIT_LOG_VIEW",
+    "description": "Permission to AUDIT_LOG_VIEW",
+    "active": true
+  },
+  {
+    "id": "f77f4ca5-530d-404c-8098-924fdd06f8f2",
+    "name": "REPORT_VIEW",
+    "description": "Permission to REPORT_VIEW",
+    "active": true
+  },
+  {
+    "id": "13d07e7e-5548-4c36-aef2-ede15da1dd30",
+    "name": "ADVERSE_EVENT_VIEW",
+    "description": "Permission to ADVERSE_EVENT_VIEW",
+    "active": true
+  },
+  {
+    "id": "f4a9dfc1-3765-4a0a-8067-57a196b7763e",
+    "name": "PERIOD_VIEW",
+    "description": "Permission to PERIOD_VIEW",
+    "active": true
+  },
+  {
+    "id": "d1d3a0a3-53f1-4c83-b724-ac2f5c1eb8a6",
+    "name": "PERIOD_BATCH",
+    "description": "Permission to PERIOD_BATCH",
+    "active": true
+  },
+  {
+    "id": "a4b4db29-c8fc-4584-95be-9c785f1611e6",
+    "name": "PERIOD_PATCH",
+    "description": "Permission to PERIOD_PATCH",
+    "active": true
+  },
+  {
+    "id": "3c4b6131-d4a1-4773-9c75-2e5b716ca8ea",
+    "name": "PERMISSION_VIEW",
+    "description": "Permission to PERMISSION_VIEW",
+    "active": true
+  },
+  {
+    "id": "631a7bbf-807c-45e3-a583-348aa8bfbc69",
+    "name": "ROLE_VIEW",
+    "description": "Permission to ROLE_VIEW",
+    "active": true
+  },
+  {
+    "id": "b8650569-389d-47b6-8fd8-3e17750573b6",
+    "name": "ROLE_PERMISSION_VIEW",
+    "description": "Permission to ROLE_PERMISSION_VIEW",
+    "active": true
+  },
+  {
+    "id": "29d43c03-41e2-45a8-a4d9-1815405f4a04",
+    "name": "ROLE_PERMISSION_UPDATE",
+    "description": "Permission to ROLE_PERMISSION_UPDATE",
+    "active": true
+  },
+  {
+    "id": "fe43c9a6-8f6d-40eb-9594-36fd96471763",
+    "name": "ROLE_PERMISSION_DELETE",
+    "description": "Permission to ROLE_PERMISSION_DELETE",
+    "active": true
+  },
+  {
+    "id": "be766244-9339-459e-b154-d9f13c852d45",
+    "name": "COMPLIANCE_INDICATOR_VIEW",
+    "description": "Permission to COMPLIANCE_INDICATOR_VIEW",
+    "active": true
+  },
+  {
+    "id": "9d10345b-808f-47b9-bead-00c6112630e9",
+    "name": "COMPLIANCE_INDICATOR_CREATE",
+    "description": "Permission to COMPLIANCE_INDICATOR_CREATE",
+    "active": true
+  },
+  {
+    "id": "4e99e791-1675-4bf4-adc8-57884375f62b",
+    "name": "COMPLIANCE_INDICATOR_UPDATE",
+    "description": "Permission to COMPLIANCE_INDICATOR_UPDATE",
+    "active": true
+  },
+  {
+    "id": "99785172-b278-42eb-90fd-b9ffb6b8eaac",
+    "name": "FALL_RISK_INDICATOR_VIEW",
+    "description": "Permission to FALL_RISK_INDICATOR_VIEW",
+    "active": true
+  },
+  {
+    "id": "8c36ad88-1ecc-4ad6-830e-8ff4ddc66dfd",
+    "name": "FALL_RISK_INDICATOR_CREATE",
+    "description": "Permission to FALL_RISK_INDICATOR_CREATE",
+    "active": true
+  },
+  {
+    "id": "28364fcf-1024-4939-b4c9-1e7750b463ac",
+    "name": "FALL_RISK_INDICATOR_UPDATE",
+    "description": "Permission to FALL_RISK_INDICATOR_UPDATE",
+    "active": true
+  },
+  {
+    "id": "f6f08c0a-7de9-4ddf-bdf4-c66baa239787",
+    "name": "PRESSURE_INJURY_INDICATOR_VIEW",
+    "description": "Permission to PRESSURE_INJURY_INDICATOR_VIEW",
+    "active": true
+  },
+  {
+    "id": "a568e614-4df8-4ead-b74e-5cb9aa177457",
+    "name": "PRESSURE_INJURY_INDICATOR_CREATE",
+    "description": "Permission to PRESSURE_INJURY_INDICATOR_CREATE",
+    "active": true
+  },
+  {
+    "id": "49013cc9-85d4-4e70-8924-5c28db205ccc",
+    "name": "PRESSURE_INJURY_INDICATOR_UPDATE",
+    "description": "Permission to PRESSURE_INJURY_INDICATOR_UPDATE",
+    "active": true
+  },
+  {
+    "id": "da58b9cc-0ff3-42a6-8561-7ec5566dc399",
+    "name": "ADVERSE_EVENT_CREATE",
+    "description": "Permission to ADVERSE_EVENT_CREATE",
+    "active": true
+  },
+  {
+    "id": "d789e37f-786b-4166-be89-e262f02da0ec",
+    "name": "ADVERSE_EVENT_UPDATE",
+    "description": "Permission to ADVERSE_EVENT_UPDATE",
+    "active": true
+  },
+  {
+    "id": "8ea63c97-6eea-4580-a236-cc139a0bd67f",
+    "name": "SELF_NOTIFICATION_VIEW",
+    "description": "Permission to SELF_NOTIFICATION_VIEW",
+    "active": true
+  },
+  {
+    "id": "31390ea6-1b12-40fe-b3b5-a3188cc836d5",
+    "name": "SELF_NOTIFICATION_CREATE",
+    "description": "Permission to SELF_NOTIFICATION_CREATE",
+    "active": true
+  },
+  {
+    "id": "ec3a9bd4-d26d-4d4d-9a01-7f34f8e425f8",
+    "name": "SELF_NOTIFICATION_UPDATE",
+    "description": "Permission to SELF_NOTIFICATION_UPDATE",
+    "active": true
+  },
+  {
+    "id": "27933da8-2b2e-4858-99ac-56bf004e2b37",
+    "name": "PROFESSIONAL_CATEGORY_VIEW",
+    "description": "Permission to PROFESSIONAL_CATEGORY_VIEW",
+    "active": true
+  },
+  {
+    "id": "2d4298cb-80fe-42bf-93fc-dbf92c2901a1",
+    "name": "PROFESSIONAL_CATEGORY_CREATE",
+    "description": "Permission to PROFESSIONAL_CATEGORY_CREATE",
+    "active": true
+  },
+  {
+    "id": "cfb84913-d398-4711-934c-4d3b657b480d",
+    "name": "PROFESSIONAL_CATEGORY_UPDATE",
+    "description": "Permission to PROFESSIONAL_CATEGORY_UPDATE",
+    "active": true
+  },
+  {
+    "id": "3f041025-4147-4173-b7a3-1bf23db22b53",
+    "name": "PROFESSIONAL_CATEGORY_DELETE",
+    "description": "Permission to PROFESSIONAL_CATEGORY_DELETE",
+    "active": true
+  },
+  {
+    "id": "eb48c091-acd2-49b6-90c8-6ed41a861cc1",
+    "name": "NOTIFICATION_BY_CLASSIFICATION_VIEW",
+    "description": "Permission to NOTIFICATION_BY_CLASSIFICATION_VIEW",
+    "active": true
+  },
+  {
+    "id": "1acaba39-b0e4-4b4f-bc51-599713e825b6",
+    "name": "NOTIFICATION_BY_CLASSIFICATION_CREATE",
+    "description": "Permission to NOTIFICATION_BY_CLASSIFICATION_CREATE",
+    "active": true
+  },
+  {
+    "id": "e387cfcd-876b-4fab-9f22-f72d1e515205",
+    "name": "NOTIFICATION_BY_CLASSIFICATION_UPDATE",
+    "description": "Permission to NOTIFICATION_BY_CLASSIFICATION_UPDATE",
+    "active": true
+  },
+  {
+    "id": "29a68653-6841-4c9e-93f2-6988822963d9",
+    "name": "NOTIFICATION_BY_CLASSIFICATION_DELETE",
+    "description": "Permission to NOTIFICATION_BY_CLASSIFICATION_DELETE",
+    "active": true
+  },
+  {
+    "id": "8421dac8-22b1-44cd-bd6e-5f014a273577",
+    "name": "NOTIFICATION_BY_DESCRIPTION_VIEW",
+    "description": "Permission to NOTIFICATION_BY_DESCRIPTION_VIEW",
+    "active": true
+  },
+  {
+    "id": "f80975ee-fd78-444a-9040-e37364573a3f",
+    "name": "NOTIFICATION_BY_DESCRIPTION_CREATE",
+    "description": "Permission to NOTIFICATION_BY_DESCRIPTION_CREATE",
+    "active": true
+  },
+  {
+    "id": "9fec6e8a-f613-4865-8efb-82720fffd9ee",
+    "name": "NOTIFICATION_BY_DESCRIPTION_UPDATE",
+    "description": "Permission to NOTIFICATION_BY_DESCRIPTION_UPDATE",
+    "active": true
+  },
+  {
+    "id": "eb75fe13-7afe-47d8-8ce4-befea551940e",
+    "name": "NOTIFICATION_BY_DESCRIPTION_DELETE",
+    "description": "Permission to NOTIFICATION_BY_DESCRIPTION_DELETE",
+    "active": true
+  },
+  {
+    "id": "a373feb2-89fb-46a1-bdb2-e87f21690b29",
+    "name": "NOTIFICATION_BY_PROFESSIONAL_CATEGORY_VIEW",
+    "description": "Permission to NOTIFICATION_BY_PROFESSIONAL_CATEGORY_VIEW",
+    "active": true
+  },
+  {
+    "id": "71ce818d-eb5c-41a2-a75d-1380108c672c",
+    "name": "NOTIFICATION_BY_PROFESSIONAL_CATEGORY_CREATE",
+    "description": "Permission to NOTIFICATION_BY_PROFESSIONAL_CATEGORY_CREATE",
+    "active": true
+  },
+  {
+    "id": "cfc146db-f1e1-4b13-85cc-e7c0fbb3eb91",
+    "name": "NOTIFICATION_BY_PROFESSIONAL_CATEGORY_UPDATE",
+    "description": "Permission to NOTIFICATION_BY_PROFESSIONAL_CATEGORY_UPDATE",
+    "active": true
+  },
+  {
+    "id": "7bd11d19-fb90-492d-9e4c-992fdbefac48",
+    "name": "NOTIFICATION_BY_PROFESSIONAL_CATEGORY_DELETE",
+    "description": "Permission to NOTIFICATION_BY_PROFESSIONAL_CATEGORY_DELETE",
+    "active": true
+  },
+  {
+    "id": "5fc9d4b1-2003-43f6-af62-e5eef4db9ab4",
+    "name": "NOTIFICATION_TOTAL_VIEW",
+    "description": "Permission to NOTIFICATION_TOTAL_VIEW",
+    "active": true
+  },
+  {
+    "id": "770d3962-f8a1-4307-bdad-40113790b96f",
+    "name": "NOTIFICATION_TOTAL_CREATE",
+    "description": "Permission to NOTIFICATION_TOTAL_CREATE",
+    "active": true
+  },
+  {
+    "id": "cfc55f0f-fae1-451d-83f3-31cfb0722c42",
+    "name": "NOTIFICATION_TOTAL_UPDATE",
+    "description": "Permission to NOTIFICATION_TOTAL_UPDATE",
+    "active": true
+  },
+  {
+    "id": "a83b9001-0492-4d71-aec2-b9d6a8834653",
+    "name": "CLASSIFICATION_VIEW",
+    "description": "Permission to CLASSIFICATION_VIEW",
+    "active": true
+  },
+  {
+    "id": "82f83e46-4943-4e8f-94b0-545637ca5b16",
+    "name": "CLASSIFICATION_CREATE",
+    "description": "Permission to CLASSIFICATION_CREATE",
+    "active": true
+  },
+  {
+    "id": "80bd21bc-8827-418b-a60f-f2e88e171be6",
+    "name": "CLASSIFICATION_UPDATE",
+    "description": "Permission to CLASSIFICATION_UPDATE",
+    "active": true
+  },
+  {
+    "id": "48f86bae-6608-4067-b87f-cdb103c6cf19",
+    "name": "CLASSIFICATION_DELETE",
+    "description": "Permission to CLASSIFICATION_DELETE",
+    "active": true
+  },
+  {
+    "id": "3046d2e2-89ed-44fa-8311-0dfa4d3833fe",
+    "name": "FILE_VIEW",
+    "description": "Permission to FILE_VIEW",
+    "active": true
+  },
+  {
+    "id": "5ac3db8c-8d1b-4cf1-b003-c3b4845c5cb2",
+    "name": "NOTIFICATION_GROWTH_RATE_VIEW",
+    "description": "Permission to NOTIFICATION_GROWTH_RATE_VIEW",
+    "active": true
+  },
+  {
+    "id": "9f3d22f3-56d5-43a0-8f2a-bd6fcaba1f60",
+    "name": "NOTIFICATION_GROWTH_RATE_CREATE",
+    "description": "Permission to NOTIFICATION_GROWTH_RATE_CREATE",
+    "active": true
+  },
+  {
+    "id": "1b09669c-e986-470f-91de-bee04d991157",
+    "name": "NOTIFICATION_GROWTH_RATE_UPDATE",
+    "description": "Permission to NOTIFICATION_GROWTH_RATE_UPDATE",
+    "active": true
+  }
+]

@@ -9,10 +9,10 @@ object NotificationRecords {
         restore(kind, UUID.randomUUID(), periodId, sectorId, year, values, author, now, now)
     fun overwrite(kind: NotificationKind, old: NotificationRecord, values: Map<String, Any>, now: Instant) =
         restore(kind, old.id, old.periodId, old.sectorId, old.year, old.values() + values, old.createdBy, old.createdAt, now)
-    fun restore(kind: NotificationKind, id: UUID, periodId: UUID?, sectorId: UUID, year: Int?, values: Map<String, Any>, author: UUID?, created: Instant, updated: Instant): NotificationRecord {
+    fun restore(kind: NotificationKind, id: UUID, periodId: UUID?, sectorId: UUID, year: Int?, values: Map<String, Any>, author: UUID?, created: Instant?, updated: Instant?): NotificationRecord {
         NotificationValues.validateLaunch(kind, values)
-        val c = created.truncatedTo(ChronoUnit.MICROS)
-        val u = updated.truncatedTo(ChronoUnit.MICROS)
+        val c = created?.truncatedTo(ChronoUnit.MICROS)
+        val u = updated?.truncatedTo(ChronoUnit.MICROS)
         return when (kind) {
             NotificationKind.TOTAL -> NotificationTotal(id, periodId!!, sectorId, values["totalQuantity"] as Int, author, c, u)
             NotificationKind.CLASSIFICATION -> NotificationByClassification(id, periodId!!, sectorId, values["classificationId"] as UUID, values["quantity"] as Int, author, c, u)

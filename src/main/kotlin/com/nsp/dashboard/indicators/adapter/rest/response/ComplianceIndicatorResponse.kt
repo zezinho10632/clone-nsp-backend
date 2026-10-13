@@ -18,6 +18,6 @@ data class ComplianceIndicatorResponse(
     val fallRiskAssessmentAdmission: Double? = null,
     val pressureInjuryRiskAssessmentAdmission: Double? = null,
     val createdBy: UUID?,
-    val createdAt: Instant,
-    val updatedAt: Instant,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
 )

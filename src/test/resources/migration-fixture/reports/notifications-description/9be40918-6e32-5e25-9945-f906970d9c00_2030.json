@@ -1,0 +1,65 @@
+{
+  "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+  "sectorName": "Unidade Fictícia 2",
+  "year": 2030,
+  "data": {
+    "1": {
+      "month": 1,
+      "notifications": [
+        {
+          "periodId": "7f325302-912b-598b-82b4-37e7f0890581",
+          "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+          "createdBy": "770d2ccf-4c40-52f9-8806-77c0f593892f",
+          "createdAt": null,
+          "updatedAt": null,
+          "description": "Ocorrência fictícia",
+          "descriptionQuantity": 2
+        }
+      ]
+    },
+    "2": {
+      "month": 2,
+      "notifications": []
+    },
+    "3": {
+      "month": 3,
+      "notifications": []
+    },
+    "4": {
+      "month": 4,
+      "notifications": []
+    },
+    "5": {
+      "month": 5,
+      "notifications": []
+    },
+    "6": {
+      "month": 6,
+      "notifications": []
+    },
+    "7": {
+      "month": 7,
+      "notifications": []
+    },
+    "8": {
+      "month": 8,
+      "notifications": []
+    },
+    "9": {
+      "month": 9,
+      "notifications": []
+    },
+    "10": {
+      "month": 10,
+      "notifications": []
+    },
+    "11": {
+      "month": 11,
+      "notifications": []
+    },
+    "12": {
+      "month": 12,
+      "notifications": []
+    }
+  }
+}

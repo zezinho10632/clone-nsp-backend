@@ -1,0 +1,5 @@
+# O carregador usa os beans da aplicação e encerra após o ApplicationRunner.
+# Porta efêmera local evita conflito com a API já em execução.
+server:
+  address: 127.0.0.1
+  port: 0

@@ -10,8 +10,8 @@ data class AdverseEvent(
     val quantityCases: Int,
     val quantityNotifications: Int,
     override val createdBy: UUID?,
-    override val createdAt: Instant,
-    override val updatedAt: Instant,
+    override val createdAt: Instant?,
+    override val updatedAt: Instant?,
 ) : NotificationRecord {
     override val year: Int? get() = null
     init { NotificationValues.validate(values()) }

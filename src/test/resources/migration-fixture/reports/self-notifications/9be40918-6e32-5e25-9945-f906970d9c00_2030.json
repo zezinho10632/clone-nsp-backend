@@ -1,0 +1,64 @@
+{
+  "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+  "sectorName": "Unidade Fictícia 2",
+  "year": 2030,
+  "data": {
+    "1": {
+      "month": 1,
+      "selfNotification": {
+        "id": "d92bffee-4b8d-556f-b34a-8f253dc3ff6d",
+        "periodId": "7f325302-912b-598b-82b4-37e7f0890581",
+        "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+        "createdBy": "770d2ccf-4c40-52f9-8806-77c0f593892f",
+        "createdAt": "2030-01-01T12:00:00.123456Z",
+        "updatedAt": "2030-01-01T12:00:00.123456Z",
+        "notificationQuantity": 0,
+        "notificationPercentage": 0
+      }
+    },
+    "2": {
+      "month": 2,
+      "selfNotification": null
+    },
+    "3": {
+      "month": 3,
+      "selfNotification": null
+    },
+    "4": {
+      "month": 4,
+      "selfNotification": null
+    },
+    "5": {
+      "month": 5,
+      "selfNotification": null
+    },
+    "6": {
+      "month": 6,
+      "selfNotification": null
+    },
+    "7": {
+      "month": 7,
+      "selfNotification": null
+    },
+    "8": {
+      "month": 8,
+      "selfNotification": null
+    },
+    "9": {
+      "month": 9,
+      "selfNotification": null
+    },
+    "10": {
+      "month": 10,
+      "selfNotification": null
+    },
+    "11": {
+      "month": 11,
+      "selfNotification": null
+    },
+    "12": {
+      "month": 12,
+      "selfNotification": null
+    }
+  }
+}

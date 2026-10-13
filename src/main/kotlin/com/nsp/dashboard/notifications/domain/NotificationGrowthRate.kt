@@ -9,8 +9,8 @@ data class NotificationGrowthRate(
     override val year: Int,
     val growthPercentage: Double,
     override val createdBy: UUID?,
-    override val createdAt: Instant,
-    override val updatedAt: Instant,
+    override val createdAt: Instant?,
+    override val updatedAt: Instant?,
 ) : NotificationRecord {
     override val periodId: UUID? get() = null
     init { NotificationValues.validate(values()); NotificationValues.validateYear(year) }

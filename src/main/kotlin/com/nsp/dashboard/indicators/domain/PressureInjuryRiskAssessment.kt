@@ -16,8 +16,8 @@ data class PressureInjuryRiskAssessment(
     val moderateRisk: Double?,
     val notAssessed: Double?,
     override val createdBy: UUID?,
-    override val createdAt: Instant,
-    override val updatedAt: Instant,
+    override val createdAt: Instant?,
+    override val updatedAt: Instant?,
 ) : IndicatorRecord {
     init { IndicatorPercentages.validate(values()) }
     override fun values(): Map<String, Double?> = linkedMapOf("assessedOnAdmission" to assessedOnAdmission, "veryHigh" to veryHigh, "highRisk" to highRisk, "mediumRisk" to mediumRisk, "lowRisk" to lowRisk, "moderateRisk" to moderateRisk, "notAssessed" to notAssessed)

@@ -14,6 +14,6 @@ data class FallRiskAssessmentResponse(
     val mediumRisk: Double?,
     val lowRisk: Double?,
     val createdBy: UUID?,
-    val createdAt: Instant,
-    val updatedAt: Instant,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
 )

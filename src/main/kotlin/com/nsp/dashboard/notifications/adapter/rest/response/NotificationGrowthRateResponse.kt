@@ -11,6 +11,6 @@ data class NotificationGrowthRateResponse(
     val year: Int,
     val growthPercentage: Double,
     val createdBy: UUID?,
-    val createdAt: Instant,
-    val updatedAt: Instant,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
 )

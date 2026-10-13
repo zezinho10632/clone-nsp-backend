@@ -9,8 +9,8 @@ interface IndicatorRecord {
     val periodId: UUID
     val sectorId: UUID
     val createdBy: UUID?
-    val createdAt: Instant
-    val updatedAt: Instant
+    val createdAt: Instant?
+    val updatedAt: Instant?
     fun values(): Map<String, Double?>
     fun overwrite(values: Map<String, Double?>, now: Instant): IndicatorRecord
 }

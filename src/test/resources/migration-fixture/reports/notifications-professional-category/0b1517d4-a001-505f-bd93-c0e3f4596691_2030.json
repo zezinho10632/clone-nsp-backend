@@ -1,0 +1,67 @@
+{
+  "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+  "sectorName": "Unidade Fictícia 1",
+  "year": 2030,
+  "data": {
+    "1": {
+      "month": 1,
+      "notifications": [
+        {
+          "id": "187d4786-03c9-5f99-83d2-43d17dbb96c5",
+          "periodId": "6553d801-bcef-5a24-ab5d-f09f07d0698f",
+          "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+          "createdBy": "770d2ccf-4c40-52f9-8806-77c0f593892f",
+          "createdAt": null,
+          "updatedAt": null,
+          "professionalCategoryId": "b6c887c7-bb5b-5587-ad5e-35e61198e2bc",
+          "professionalCategory": "Profissão Fictícia",
+          "professionalQuantity": 2
+        }
+      ]
+    },
+    "2": {
+      "month": 2,
+      "notifications": []
+    },
+    "3": {
+      "month": 3,
+      "notifications": []
+    },
+    "4": {
+      "month": 4,
+      "notifications": []
+    },
+    "5": {
+      "month": 5,
+      "notifications": []
+    },
+    "6": {
+      "month": 6,
+      "notifications": []
+    },
+    "7": {
+      "month": 7,
+      "notifications": []
+    },
+    "8": {
+      "month": 8,
+      "notifications": []
+    },
+    "9": {
+      "month": 9,
+      "notifications": []
+    },
+    "10": {
+      "month": 10,
+      "notifications": []
+    },
+    "11": {
+      "month": 11,
+      "notifications": []
+    },
+    "12": {
+      "month": 12,
+      "notifications": []
+    }
+  }
+}

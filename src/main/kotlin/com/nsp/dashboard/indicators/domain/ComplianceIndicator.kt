@@ -17,8 +17,8 @@ data class ComplianceIndicator(
     val fallRiskAssessmentAdmission: Double? = null,
     val pressureInjuryRiskAssessmentAdmission: Double? = null,
     override val createdBy: UUID?,
-    override val createdAt: Instant,
-    override val updatedAt: Instant,
+    override val createdAt: Instant?,
+    override val updatedAt: Instant?,
 ) : IndicatorRecord {
     init { IndicatorPercentages.validate(values()) }
     override fun values(): Map<String, Double?> = linkedMapOf("completeWristband" to completeWristband, "patientCommunication" to patientCommunication, "medicationIdentified" to medicationIdentified, "handHygieneAdherence" to handHygieneAdherence, "fallRiskAssessment" to fallRiskAssessment, "pressureInjuryRiskAssessment" to pressureInjuryRiskAssessment, "fallRiskAssessmentAdmission" to fallRiskAssessmentAdmission, "pressureInjuryRiskAssessmentAdmission" to pressureInjuryRiskAssessmentAdmission)

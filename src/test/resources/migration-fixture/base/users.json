@@ -1,0 +1,13 @@
+[
+  {
+    "id": "770d2ccf-4c40-52f9-8806-77c0f593892f",
+    "name": "Pessoa Fictícia",
+    "email": "pessoa@example.invalid",
+    "role": "ADMIN",
+    "active": true,
+    "createdAt": "2030-01-01T12:00:00.123456Z",
+    "updatedAt": "2030-01-01T12:00:00.123456Z",
+    "createdBy": null,
+    "profileImageUrl": "https://original.example.invalid/image.png"
+  }
+]

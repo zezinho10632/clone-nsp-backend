@@ -94,3 +94,40 @@ Arquivo ilegível/campos obrigatórios ausentes retornam `BAD_REQUEST` 400,
 `details.fields`. Validação de arquivo e campos precede autorização; autorização
 precede consultas aos cadastros. O PDF do dashboard e da série histórica continua
 no frontend: não há contrato/layout de servidor observado.
+
+## Migração dos dados reais
+
+Carregar em produção é uma operação do dono do sistema. Requer Java 21, PostgreSQL 17
+acessível, banco de destino separado do banco de desenvolvimento e backup antes da carga.
+As migrations Flyway criam o esquema e o catálogo de permissões. Não ative `dev` ou `test`
+junto com `migration`. O acervo deve ficar fora do repositório do backend e conter
+`base/`, `reports/<tipo>/` e `audit-logs/todos.json`, incluindo
+`base/periods-por-setor.json` (lista completa), `base/periods.json` (conferência),
+`base/growth-rates.json` e os catálogos de permissões por papel.
+
+Primeiro execute com `--nsp.migration.dry-run=true` (também é o padrão).
+O dry-run faz as mesmas validações e inserções dentro de uma transação e reverte tudo.
+As migrations Flyway de esquema e catálogo executadas na subida não são revertidas pelo dry-run.
+Configure o banco por `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e
+`SPRING_DATASOURCE_PASSWORD`. Para efetivar:
+
+```bash
+./gradlew bootRun --args='--spring.profiles.active=migration --nsp.migration.source-dir=/caminho/externo/analise/dados --nsp.migration.dry-run=false'
+```
+
+O processo executa uma vez e encerra com código 0 quando a conciliação passa;
+qualquer divergência aborta a transação e encerra com falha. Use
+`--nsp.migration.report-file=/caminho/externo/conciliacao.txt` para salvar o relatório
+além do log. IDs e datas conhecidos são preservados; datas desconhecidas ficam nulas.
+IDs ausentes recebem UUID v5 DNS sobre tabela e chave natural. Registro detalhado com
+ID comprova lançamento, mesmo zerado; `null`/lista vazia é ausência e zero agregado sem
+ID é ignorado por não ser distinguível. Os dois campos de admissão de conformidade
+ficam nulos. URLs de imagens do original são descartadas.
+
+As senhas não estão no acervo: os usuários importados recebem um hash inutilizável.
+Após a carga, configure um **ADMIN novo**, com e-mail diferente dos importados, em
+`nsp.security.bootstrap-users` e suba a API sem o perfil `migration`. Esse ADMIN deve
+redefinir as senhas pela API. O bootstrap só cria contas ausentes; não redefine contas
+existentes. O carregador não cria bootstrap durante a migração. A auditoria preserva
+os snapshots originais e acrescenta uma entrada `LOG/Migration` com executor técnico
+(UUID zero); reexecução idêntica não acrescenta outra entrada.

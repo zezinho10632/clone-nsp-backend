@@ -16,8 +16,8 @@ class Period(
     @Column(nullable = false) val year: Int,
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 10) var status: PeriodStatus = PeriodStatus.OPEN,
     @Column(nullable = false) val active: Boolean = true,
-    @Column(name = "created_at", nullable = false) val createdAt: Instant,
-    @Column(name = "updated_at", nullable = false) var updatedAt: Instant,
+    @Column(name = "created_at") val createdAt: Instant?,
+    @Column(name = "updated_at") var updatedAt: Instant?,
 ) {
     init { require(month in 1..12); require(year in 2000..2100) }
     fun changeStatus(value: PeriodStatus, now: Instant) { status = value; updatedAt = now.truncatedTo(ChronoUnit.MICROS) }

@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.boot.ApplicationArguments
 import org.springframework.boot.ApplicationRunner
 import org.springframework.stereotype.Component
+import org.springframework.context.annotation.Profile
 import java.time.Clock
 
 /**
@@ -19,6 +20,7 @@ import java.time.Clock
  * usuário exige estar autenticado com `USER_CREATE`.
  */
 @Component
+@Profile("!migration")
 class BootstrapUsersRunner(
     private val properties: IdentitySecurityProperties,
     private val users: UserRepositoryPort,

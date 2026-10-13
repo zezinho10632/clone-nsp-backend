@@ -1,0 +1,15 @@
+[
+  {
+    "id": "0a34c296-fc22-523e-a7b5-7c3c310876ee",
+    "userId": "770d2ccf-4c40-52f9-8806-77c0f593892f",
+    "userEmail": "pessoa@example.invalid",
+    "userName": "Pessoa Fictícia",
+    "periodMonth": 1,
+    "periodYear": 2030,
+    "sectorName": "Unidade Fictícia 1",
+    "action": "INSERT",
+    "resource": "NotificationTotal",
+    "details": "Lançamento fictício para teste",
+    "createdAt": "2030-01-01T12:00:00.123456Z"
+  }
+]

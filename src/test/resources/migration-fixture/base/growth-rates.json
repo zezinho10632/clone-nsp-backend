@@ -1,0 +1,15 @@
+{
+  "coletado": 1,
+  "ausentes": 1,
+  "registros": [
+    {
+      "id": "7ccc4b69-9727-5ce0-81d1-79e4d80eb835",
+      "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+      "sectorName": "Unidade Fictícia 1",
+      "year": 2030,
+      "growthPercentage": -5,
+      "createdAt": "2030-01-01T12:00:00.123456Z",
+      "updatedAt": "2030-01-01T12:00:00.123456Z"
+    }
+  ]
+}

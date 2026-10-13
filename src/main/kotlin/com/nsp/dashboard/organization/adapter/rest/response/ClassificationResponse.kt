@@ -10,6 +10,6 @@ data class ClassificationResponse(
     val id: UUID,
     val name: String,
     val active: Boolean,
-    val createdAt: Instant,
-    val updatedAt: Instant,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
 )

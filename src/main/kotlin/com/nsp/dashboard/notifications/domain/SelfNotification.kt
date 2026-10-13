@@ -10,8 +10,8 @@ data class SelfNotification(
     val notificationQuantity: Int,
     val notificationPercentage: Double,
     override val createdBy: UUID?,
-    override val createdAt: Instant,
-    override val updatedAt: Instant,
+    override val createdAt: Instant?,
+    override val updatedAt: Instant?,
 ) : NotificationRecord {
     override val year: Int? get() = null
     init { NotificationValues.validate(values()) }

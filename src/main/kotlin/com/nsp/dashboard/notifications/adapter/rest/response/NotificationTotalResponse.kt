@@ -11,6 +11,6 @@ data class NotificationTotalResponse(
     val sectorId: UUID,
     val totalQuantity: Int,
     val createdBy: UUID?,
-    val createdAt: Instant,
-    val updatedAt: Instant,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
 )

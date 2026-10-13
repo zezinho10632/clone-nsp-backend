@@ -1,0 +1,56 @@
+[
+  {
+    "year": 2030,
+    "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+    "periods": [
+      {
+        "month": 1,
+        "status": "OPEN"
+      },
+      {
+        "month": 2,
+        "status": "OPEN"
+      },
+      {
+        "month": 3,
+        "status": "OPEN"
+      },
+      {
+        "month": 4,
+        "status": "OPEN"
+      },
+      {
+        "month": 5,
+        "status": "OPEN"
+      },
+      {
+        "month": 6,
+        "status": "OPEN"
+      },
+      {
+        "month": 7,
+        "status": "OPEN"
+      },
+      {
+        "month": 8,
+        "status": "OPEN"
+      },
+      {
+        "month": 9,
+        "status": "OPEN"
+      },
+      {
+        "month": 10,
+        "status": "OPEN"
+      },
+      {
+        "month": 11,
+        "status": "OPEN"
+      },
+      {
+        "month": 12,
+        "status": "OPEN"
+      }
+    ]
+  }
+]

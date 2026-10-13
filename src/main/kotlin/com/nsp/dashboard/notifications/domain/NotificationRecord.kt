@@ -13,8 +13,8 @@ interface NotificationRecord {
     val sectorId: UUID
     val year: Int?
     val createdBy: UUID?
-    val createdAt: Instant
-    val updatedAt: Instant
+    val createdAt: Instant?
+    val updatedAt: Instant?
     fun values(): Map<String, Any>
 }
 class NotificationValidationException(field: String, message: String) : DomainException(

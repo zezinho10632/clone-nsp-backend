@@ -12,6 +12,6 @@ data class SelfNotificationResponse(
     val notificationQuantity: Int,
     val notificationPercentage: Double,
     val createdBy: UUID?,
-    val createdAt: Instant,
-    val updatedAt: Instant,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
 )

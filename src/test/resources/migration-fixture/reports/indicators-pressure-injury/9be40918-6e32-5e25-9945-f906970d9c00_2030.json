@@ -1,0 +1,69 @@
+{
+  "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+  "sectorName": "Unidade Fictícia 2",
+  "year": 2030,
+  "data": {
+    "1": {
+      "month": 1,
+      "pressureInjuryRisk": {
+        "id": "4b678be8-05e6-531d-8cb2-4a51954d647f",
+        "periodId": "7f325302-912b-598b-82b4-37e7f0890581",
+        "sectorId": "9be40918-6e32-5e25-9945-f906970d9c00",
+        "createdBy": "770d2ccf-4c40-52f9-8806-77c0f593892f",
+        "createdAt": "2030-01-01T12:00:00.123456Z",
+        "updatedAt": "2030-01-01T12:00:00.123456Z",
+        "assessedOnAdmission": 100,
+        "veryHigh": 0,
+        "highRisk": 0,
+        "mediumRisk": 20,
+        "lowRisk": 80,
+        "moderateRisk": 0,
+        "notAssessed": 0
+      }
+    },
+    "2": {
+      "month": 2,
+      "pressureInjuryRisk": null
+    },
+    "3": {
+      "month": 3,
+      "pressureInjuryRisk": null
+    },
+    "4": {
+      "month": 4,
+      "pressureInjuryRisk": null
+    },
+    "5": {
+      "month": 5,
+      "pressureInjuryRisk": null
+    },
+    "6": {
+      "month": 6,
+      "pressureInjuryRisk": null
+    },
+    "7": {
+      "month": 7,
+      "pressureInjuryRisk": null
+    },
+    "8": {
+      "month": 8,
+      "pressureInjuryRisk": null
+    },
+    "9": {
+      "month": 9,
+      "pressureInjuryRisk": null
+    },
+    "10": {
+      "month": 10,
+      "pressureInjuryRisk": null
+    },
+    "11": {
+      "month": 11,
+      "pressureInjuryRisk": null
+    },
+    "12": {
+      "month": 12,
+      "pressureInjuryRisk": null
+    }
+  }
+}

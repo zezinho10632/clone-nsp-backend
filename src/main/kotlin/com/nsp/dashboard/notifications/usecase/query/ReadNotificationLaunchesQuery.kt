@@ -11,7 +11,7 @@ import java.util.UUID
 
 /** Snapshots públicos para reporting, sem expor repositórios ou entidades internas. */
 data class NotificationLaunchReference(val id: UUID, val periodId: UUID?, val sectorId: UUID, val month: Int?, val year: Int,
-    val values: Map<String, Any>, val createdBy: UUID?, val createdAt: Instant, val updatedAt: Instant)
+    val values: Map<String, Any>, val createdBy: UUID?, val createdAt: Instant?, val updatedAt: Instant?)
 @Component
 @Transactional(readOnly = true)
 class ReadNotificationLaunchesQuery(private val records: NotificationRepositoryPort, private val organization: OrganizationLookupPort) {

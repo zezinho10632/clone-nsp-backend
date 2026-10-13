@@ -1,0 +1,66 @@
+{
+  "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+  "sectorName": "Unidade Fictícia 1",
+  "year": 2030,
+  "data": {
+    "1": {
+      "month": 1,
+      "fallRisk": {
+        "id": "d60c5e4c-8ed6-580a-b8be-7a6aacee1e7d",
+        "periodId": "6553d801-bcef-5a24-ab5d-f09f07d0698f",
+        "sectorId": "0b1517d4-a001-505f-bd93-c0e3f4596691",
+        "createdBy": "770d2ccf-4c40-52f9-8806-77c0f593892f",
+        "createdAt": "2030-01-01T12:00:00.123456Z",
+        "updatedAt": "2030-01-01T12:00:00.123456Z",
+        "assessedOnAdmission": 80,
+        "highRisk": null,
+        "mediumRisk": 20,
+        "lowRisk": 80
+      }
+    },
+    "2": {
+      "month": 2,
+      "fallRisk": null
+    },
+    "3": {
+      "month": 3,
+      "fallRisk": null
+    },
+    "4": {
+      "month": 4,
+      "fallRisk": null
+    },
+    "5": {
+      "month": 5,
+      "fallRisk": null
+    },
+    "6": {
+      "month": 6,
+      "fallRisk": null
+    },
+    "7": {
+      "month": 7,
+      "fallRisk": null
+    },
+    "8": {
+      "month": 8,
+      "fallRisk": null
+    },
+    "9": {
+      "month": 9,
+      "fallRisk": null
+    },
+    "10": {
+      "month": 10,
+      "fallRisk": null
+    },
+    "11": {
+      "month": 11,
+      "fallRisk": null
+    },
+    "12": {
+      "month": 12,
+      "fallRisk": null
+    }
+  }
+}

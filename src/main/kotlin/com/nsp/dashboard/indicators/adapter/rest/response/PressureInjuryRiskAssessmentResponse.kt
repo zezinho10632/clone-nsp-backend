@@ -17,6 +17,6 @@ data class PressureInjuryRiskAssessmentResponse(
     val moderateRisk: Double?,
     val notAssessed: Double?,
     val createdBy: UUID?,
-    val createdAt: Instant,
-    val updatedAt: Instant,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
 )

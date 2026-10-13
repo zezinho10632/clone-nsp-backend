@@ -11,6 +11,6 @@ data class AdverseEventResponse(
     val sectorId: UUID,
     val quantityCases: Int,
     val quantityNotifications: Int,
-    val createdAt: Instant,
-    val updatedAt: Instant,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
 )

@@ -11,7 +11,7 @@ import java.util.UUID
 /** Snapshot público para reporting/files, sem expor entidades ou repositórios. */
 data class IndicatorLaunchReference(
     val id: UUID, val periodId: UUID, val sectorId: UUID, val month: Int, val year: Int,
-    val values: Map<String, Double?>, val createdBy: UUID?, val createdAt: Instant, val updatedAt: Instant,
+    val values: Map<String, Double?>, val createdBy: UUID?, val createdAt: Instant?, val updatedAt: Instant?,
 )
 
 @Component
