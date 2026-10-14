@@ -73,10 +73,30 @@ class FilesRestContractTest {
         }
         verify { reader wasNot Called; preview wasNot Called; importer wasNot Called }
     }
+    @Test fun `preview expoe contagem existente por bloco e total sem remover campos`() {
+        val sector = java.util.UUID.randomUUID()
+        val period = java.util.UUID.randomUUID()
+        val counts = SpreadsheetBlock.entries.associateWith { if (it == SpreadsheetBlock.NOTIFICATIONS) 5 else 1 }
+        every { reader.read(any()) } returns SpreadsheetCells(cells())
+        every { preview.execute(any()) } returns SpreadsheetPreview(1, 2030,
+            listOf(ImportSector(sector, "Ala Fictícia", listOf("Ala Fictícia"), period, 0, emptyMap(), emptyMap(), counts)),
+            emptyList(), emptyList(), ImportSummary(1, 1, 1, 1, 5, 12, emptyMap(), null, 9), emptyMap(), emptyMap())
+        val result = mvc.perform(upload()).andReturn()
+        assertEquals(200, result.response.status, result.response.contentAsString)
+        val data = mapper.readTree(result.response.contentAsString)["data"]
+        assertEquals(9, data["summary"]["existingRecords"].asInt())
+        val unit = data["sectors"][0]
+        assertEquals(sector.toString(), unit["sectorId"].asString())
+        assertEquals(period.toString(), unit["periodId"].asString())
+        assertEquals(5, unit["existing"]["NOTIFICATIONS"].asInt())
+        assertEquals(9, unit["existing"].properties().sumOf { it.value.asInt() })
+        assertNotNull(unit["blocks"]); assertNotNull(unit["missing"])
+        verify { importer wasNot Called }
+    }
     @Test fun `preview traduz resultado em schemas proprios com ordem e mensagem pronta`() {
         every { reader.read(any()) } returns SpreadsheetCells(cells())
         every { preview.execute(any()) } returns SpreadsheetPreview(1,2030,emptyList(),emptyList(),emptyList(),
-            ImportSummary(0,0,1,1,5,12,mapOf("completeWristband" to 90.0),90.0),emptyMap(),emptyMap())
+            ImportSummary(0,0,1,1,5,12,mapOf("completeWristband" to 90.0),90.0,0),emptyMap(),emptyMap())
         val result=mvc.perform(upload()).andReturn(); assertEquals(200,result.response.status,result.response.contentAsString)
         val root=mapper.readTree(result.response.contentAsString)
         assertEquals(listOf("data","message","success"),root.properties().map { it.key })

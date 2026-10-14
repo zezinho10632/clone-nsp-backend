@@ -2,6 +2,7 @@ package com.nsp.dashboard.files.usecase.query
 
 import com.nsp.dashboard.files.domain.*
 import com.nsp.dashboard.files.usecase.port.SectorAliasesPort
+import com.nsp.dashboard.files.usecase.port.ExistingSpreadsheetRecordsPort
 import com.nsp.dashboard.indicators.domain.IndicatorKind
 import com.nsp.dashboard.indicators.usecase.command.IndicatorInput
 import com.nsp.dashboard.notifications.domain.NotificationKind
@@ -15,15 +16,17 @@ import java.util.UUID
 data class SpreadsheetImportInput(val month: Int, val year: Int, val spreadsheet: ParsedSpreadsheet)
 data class ImportPending(val block: SpreadsheetBlock, val sector: String, val field: String, val message: String)
 data class ImportSector(val sectorId: UUID?, val sectorName: String, val spellings: List<String>, val periodId: UUID?,
-    val density: Int, val blocks: Map<SpreadsheetBlock, Map<String, Double?>>, val missing: Map<SpreadsheetBlock, List<String>>)
+    val density: Int, val blocks: Map<SpreadsheetBlock, Map<String, Double?>>, val missing: Map<SpreadsheetBlock, List<String>>,
+    val existing: Map<SpreadsheetBlock, Int>)
 data class ImportSummary(val units: Int, val resolvedUnits: Int, val notificationRows: Int, val notificationTotal: Int,
-    val adverseCases: Int, val adverseNotifications: Int, val goalAverages: Map<String, Double?>, val goalAverage: Double?)
+    val adverseCases: Int, val adverseNotifications: Int, val goalAverages: Map<String, Double?>, val goalAverage: Double?, val existingRecords: Int)
 data class SpreadsheetPreview(val month: Int, val year: Int, val sectors: List<ImportSector>, val unrecognized: List<String>,
     val pending: List<ImportPending>, val summary: ImportSummary,
     val indicators: Map<IndicatorKind, List<IndicatorInput>>, val notifications: Map<NotificationKind, List<NotificationInput>>)
 
 @Component
-class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookupPort, private val aliases: SectorAliasesPort) {
+class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookupPort, private val aliases: SectorAliasesPort,
+    private val existingRecords: ExistingSpreadsheetRecordsPort) {
     @Transactional(readOnly = true)
     fun execute(input: SpreadsheetImportInput): SpreadsheetPreview {
         if (input.month !in 1..12) throw SpreadsheetValidationException("month", "deve estar entre 1 e 12")
@@ -104,7 +107,9 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
                 }
             }
             sectors.add(ImportSector(sector?.id, sector?.name ?: names.first(), names, period?.id,
-                blocks.values.sumOf { values -> values.values.count { it != null } }, blocks, missing))
+                blocks.values.sumOf { values -> values.values.count { it != null } }, blocks, missing,
+                if (sector != null && period != null) existingRecords.count(sector.id, period.id)
+                else SpreadsheetBlock.entries.associateWith { 0 }))
         }
         // Notificadores desconhecidos também aparecem explicitamente, mesmo quando o setor notificado resolve.
         unknown.forEach { name -> if (pending.none { it.field == "sector" && it.message.endsWith(name) })
@@ -118,6 +123,9 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
         return SpreadsheetPreview(input.month, input.year, sectors.sortedWith(compareByDescending<ImportSector> { it.density }.thenBy { it.sectorName }),
             unknown.toList(), pending.distinct(), ImportSummary(sectors.size, sectors.count { it.sectorId != null },
                 input.spreadsheet.rows.count { it.block == SpreadsheetBlock.NOTIFICATIONS }, sum(SpreadsheetBlock.NOTIFICATIONS, "totalQuantity"),
-                sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityCases"), sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityNotifications"), averages, average), indicatorInputs, notificationInputs)
+                sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityCases"), sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityNotifications"), averages, average, sectors.sumOf { sector -> OVERWRITE_COUNTED_BLOCKS.sumOf { sector.existing[it] ?: 0 } }), indicatorInputs, notificationInputs)
     }
 }
+
+/** O original conta como "já existem" só conformidade, risco de queda e risco de LP (main.dart.js.recuperado:303147-303187). */
+val OVERWRITE_COUNTED_BLOCKS = listOf(SpreadsheetBlock.COMPLIANCE, SpreadsheetBlock.FALL_RISK, SpreadsheetBlock.PRESSURE_INJURY)

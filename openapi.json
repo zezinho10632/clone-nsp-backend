@@ -4368,6 +4368,13 @@
                 "type" : "string"
               }
             }
+          },
+          "existing" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
           }
         }
       },
@@ -4408,6 +4415,10 @@
           "goalAverage" : {
             "type" : [ "number", "null" ],
             "format" : "double"
+          },
+          "existingRecords" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

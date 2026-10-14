@@ -60,6 +60,12 @@ class SpreadsheetPolicyTest {
         val events=SpreadsheetPolicy.parse(SpreadsheetCells(data)).rows.filter { it.block==SpreadsheetBlock.ADVERSE_EVENTS }
         assertEquals(1,events.size); assertEquals(5.0,events.single().values["quantityCases"])
     }
+    @Test fun `titulo com mes e ano na aba de eventos adversos nao vira setor`() {
+        val data=cells()
+        data["EVENTOS ADVERSOS"] = listOf(listOf("NOVEMBRO (2026)"), listOf("UNIDADE", "CASOS", "NOTIFICAÇÃO", "TOTAL"), listOf("Ala Fictícia", "5", "12", "17"))
+        val events=SpreadsheetPolicy.parse(SpreadsheetCells(data)).rows.filter { it.block==SpreadsheetBlock.ADVERSE_EVENTS }
+        assertEquals(listOf("Ala Fictícia"), events.map { it.sector })
+    }
     @Test fun `aliases normalizam acento e pontuacao e fallback preserva acento`() {
         assertEquals("ENFERMARIA 2 A", SectorNames.aliasKey(" Enfermária 2-a "))
         assertEquals("2bcardio", SectorNames.catalogKey("2 B - CARDIO"))

@@ -140,6 +140,21 @@ class FilesAcceptanceTest {
             assertEquals(auditBefore,count("audit_logs"))
         } finally { jdbc.execute("DROP TRIGGER fail_fictitious_adverse ON adverse_events"); jdbc.execute("DROP FUNCTION fail_fictitious_adverse()") }
     }
+    @Test fun `preview conta os tres indicadores gravados gravados no setor e periodo selecionados`() {
+        val bytes = spreadsheet()
+        assertEquals(0, data(upload(bytes, preview = true))["summary"]["existingRecords"].asInt())
+        data(upload(bytes))
+        val before = count("audit_logs")
+        val plan = data(upload(bytes, preview = true))
+        // Como no original, o total conta só conformidade, risco de queda e risco de LP.
+        assertEquals(3, plan["summary"]["existingRecords"].asInt())
+        val existing = plan["sectors"][0]["existing"]
+        assertEquals(5, existing["NOTIFICATIONS"].asInt())
+        for (block in listOf("COMPLIANCE", "FALL_RISK", "PRESSURE_INJURY", "ADVERSE_EVENTS"))
+            assertEquals(1, existing[block].asInt())
+        assertEquals(before, count("audit_logs"))
+        assertEquals(0, data(upload(bytes, preview = true, month = "2"))["summary"]["existingRecords"].asInt())
+    }
     @Test fun `preview mostra totais medias ordenacao e nao escreve`() {
         val before=count("audit_logs"); val bytes=spreadsheet()
         val result = upload(bytes,preview=true); val plan=data(result)

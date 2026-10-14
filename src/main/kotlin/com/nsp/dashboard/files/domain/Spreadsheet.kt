@@ -74,10 +74,12 @@ object SpreadsheetPolicy {
             indicator("RISCO LP", SpreadsheetBlock.PRESSURE_INJURY, pressureFields, 7, 8)
         if (indicators.none { it.values.values.any { v -> v != null } }) fail(SpreadsheetMessages.EMPTY_INDICATORS)
         val adverseSheet = sheets["EVENTOS ADVERSOS"] ?: fail(SpreadsheetMessages.NO_ADVERSE_EVENTS)
-        // não observado: aceita um ou vários cabeçalhos; o modelo fictício tem apenas um, o app pulava dois.
+        // O app original pula as duas primeiras linhas (título "MÊS (ANO)" e cabeçalho). O modelo fictício
+        // tem só o cabeçalho, então aqui a linha de título é reconhecida pelo conteúdo: só a primeira célula preenchida.
         val adverse = adverseSheet.mapIndexedNotNull { index, row ->
             val sector = row.firstOrNull()?.trim().orEmpty()
-            if (skip(sector) || SectorNames.aliasKey(sector) in setOf("SETOR", "SETORES", "EVENTOS ADVERSOS")) null
+            val titleRow = index < 2 && row.drop(1).all { it.isBlank() }
+            if (titleRow || skip(sector) || SectorNames.aliasKey(sector) in setOf("SETOR", "SETORES", "EVENTOS ADVERSOS")) null
             else SpreadsheetRow(SpreadsheetBlock.ADVERSE_EVENTS, sector, mapOf(
                 "quantityCases" to count(row.getOrNull(1).orEmpty(), "EVENTOS ADVERSOS[${index + 1}].quantityCases"),
                 "quantityNotifications" to count(row.getOrNull(2).orEmpty(), "EVENTOS ADVERSOS[${index + 1}].quantityNotifications")))

@@ -22,6 +22,7 @@ import kotlin.test.*
 class SpreadsheetUseCaseTest {
     private val organization = mockk<OrganizationLookupPort>()
     private val aliases = mockk<SectorAliasesPort> { every { aliases() } returns emptyMap() }
+    private val existing = mockk<ExistingSpreadsheetRecordsPort> { every { count(any(), any()) } returns SpreadsheetBlock.entries.associateWith { 0 } }
     private val sector = SectorReference(UUID.randomUUID(), "Ala Fictícia", true)
     private val period = PeriodReference(UUID.randomUUID(), sector, 1, 2030, PeriodStatus.OPEN, true)
     private fun query(): PreviewSpreadsheetImportQuery {
@@ -29,7 +30,26 @@ class SpreadsheetUseCaseTest {
         every { organization.listPeriods(listOf(2030)) } returns listOf(period)
         every { organization.listClassifications() } returns emptyList()
         every { organization.listProfessionalCategories() } returns emptyList()
-        return PreviewSpreadsheetImportQuery(organization, aliases)
+        return PreviewSpreadsheetImportQuery(organization, aliases, existing)
+    }
+    @Test fun `previa soma os tres indicadores uma vez por setor resolvido com periodo`() {
+        val query = query()
+        val counts = mapOf(SpreadsheetBlock.COMPLIANCE to 1, SpreadsheetBlock.FALL_RISK to 1,
+            SpreadsheetBlock.PRESSURE_INJURY to 1, SpreadsheetBlock.NOTIFICATIONS to 8, SpreadsheetBlock.ADVERSE_EVENTS to 1)
+        every { existing.count(sector.id, period.id) } returns counts
+        val plan = query.execute(SpreadsheetImportInput(1, 2030, ParsedSpreadsheet(listOf(
+            SpreadsheetRow(SpreadsheetBlock.COMPLIANCE, sector.name, emptyMap()),
+            SpreadsheetRow(SpreadsheetBlock.FALL_RISK, sector.name.uppercase(), emptyMap()),
+            SpreadsheetRow(SpreadsheetBlock.COMPLIANCE, "Ala Desconhecida", emptyMap())))))
+        assertEquals(3, plan.summary.existingRecords)
+        assertEquals(counts, plan.sectors.single { it.sectorId == sector.id }.existing)
+        assertTrue(plan.sectors.single { it.sectorId == null }.existing.values.all { it == 0 })
+        verify(exactly = 1) { existing.count(sector.id, period.id) }
+        every { organization.listPeriods(listOf(2030)) } returns emptyList()
+        clearMocks(existing, answers = false)
+        assertEquals(0, query.execute(SpreadsheetImportInput(1, 2030,
+            ParsedSpreadsheet(listOf(SpreadsheetRow(SpreadsheetBlock.COMPLIANCE, sector.name, emptyMap()))))).summary.existingRecords)
+        verify { existing wasNot Called }
     }
     @Test fun `preview sinaliza grafias desconhecidas campos e periodo ausente sem inventar valores`() {
         val query = query()
@@ -88,7 +108,7 @@ class SpreadsheetUseCaseTest {
         every { organization.listPeriods(listOf(2030)) } returns known.map { PeriodReference(UUID.randomUUID(),it,1,2030,PeriodStatus.OPEN,true) }
         every { organization.listClassifications() } returns emptyList()
         every { organization.listProfessionalCategories() } returns emptyList()
-        val plan=PreviewSpreadsheetImportQuery(organization,aliases).execute(SpreadsheetImportInput(1,2030,
+        val plan=PreviewSpreadsheetImportQuery(organization,aliases,existing).execute(SpreadsheetImportInput(1,2030,
             ParsedSpreadsheet(mapping.keys.map { SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS,it,emptyMap(),it) })))
         assertTrue(plan.unrecognized.isEmpty()); assertTrue(plan.sectors.all { it.sectorId!=null })
         assertEquals(53,plan.sectors.sumOf { it.spellings.size }); assertEquals(53,plan.summary.notificationRows)
