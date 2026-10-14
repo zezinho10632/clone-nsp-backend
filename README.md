@@ -95,6 +95,19 @@ Arquivo ilegível/campos obrigatórios ausentes retornam `BAD_REQUEST` 400,
 precede consultas aos cadastros. O PDF do dashboard e da série histórica continua
 no frontend: não há contrato/layout de servidor observado.
 
+## Rodar localmente com os dados reais
+
+Depois de carregar o acervo num banco local (seção abaixo, com `--nsp.migration.dry-run=false`),
+suba a API com o perfil `real`, que não aplica o seed fictício do `dev`:
+
+```bash
+./gradlew bootRun --args='--spring.profiles.active=real'
+```
+
+Os usuários migrados vêm sem senha utilizável. Para entrar, o perfil cria só o ADMIN técnico
+`admin@nsp.local` / `nsp-dev-admin`, com e-mail diferente dos importados. Não ative `dev` e `real`
+juntos: o `dev` grava os setores fictícios por cima.
+
 ## Migração dos dados reais
 
 Carregar em produção é uma operação do dono do sistema. Requer Java 21, PostgreSQL 17

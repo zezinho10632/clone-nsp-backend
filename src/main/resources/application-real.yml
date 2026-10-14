@@ -1,0 +1,11 @@
+# Perfil local com os dados reais carregados pelo perfil `migration` (sem o seed fictício do `dev`).
+# Os usuários migrados vêm com senha inutilizável: este ADMIN técnico existe só para entrar e
+# redefinir as senhas pela API. E-mail diferente dos importados. Nunca use esta senha em produção.
+nsp:
+  security:
+    allowed-origins: http://localhost:5173
+    bootstrap-users:
+      - name: Admin Local
+        email: admin@nsp.local
+        password: nsp-dev-admin
+        role: ADMIN
