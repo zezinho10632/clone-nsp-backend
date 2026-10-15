@@ -20,13 +20,14 @@ class IndicatorValidationException(field: String, message: String) : DomainExcep
 )
 
 object IndicatorPercentages {
-    fun validateLaunch(kind: IndicatorKind, values: Map<String, Double?>) {
+    /** `requireAll = false`: lançamento individual de conformidade, em que o app original envia vazio o que não foi preenchido. */
+    fun validateLaunch(kind: IndicatorKind, values: Map<String, Double?>, requireAll: Boolean = true) {
         val required = when (kind) {
             IndicatorKind.COMPLIANCE -> listOf("completeWristband", "patientCommunication", "medicationIdentified", "handHygieneAdherence", "fallRiskAssessment", "pressureInjuryRiskAssessment")
             IndicatorKind.FALL_RISK -> listOf("assessedOnAdmission", "highRisk", "mediumRisk", "lowRisk")
             IndicatorKind.PRESSURE_INJURY -> listOf("assessedOnAdmission", "veryHigh", "highRisk", "mediumRisk", "lowRisk", "moderateRisk", "notAssessed")
         }
-        required.forEach { if (values[it] == null) throw IndicatorValidationException(it, "não deve ser nulo") }
+        if (requireAll) required.forEach { if (values[it] == null) throw IndicatorValidationException(it, "não deve ser nulo") }
         validate(values)
     }
     fun validate(values: Map<String, Double?>) {

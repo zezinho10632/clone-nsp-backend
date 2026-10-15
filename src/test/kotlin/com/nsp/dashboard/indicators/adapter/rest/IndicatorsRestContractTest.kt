@@ -43,7 +43,8 @@ class IndicatorsRestContractTest {
     }
     @Test fun `cada campo obrigatorio ausente ou null falha na desserializacao`() {
         for (i in requestTypes.indices) {
-            val required = listOf("periodId", "sectorId") + fields[i].filterNot { i == 0 && it.endsWith("Admission") }
+            // Conformidade: o app original envia vazio o percentual não preenchido; só período e setor são obrigatórios.
+            val required = listOf("periodId", "sectorId") + fields[i].filterNot { i == 0 }
             for (field in required) for (body in listOf(input(i).filterKeys { it != field }, input(i) + (field to null))) {
                 assertFailsWith<tools.jackson.core.JacksonException>("campo $field do tipo ${requestTypes[i].simpleName}") { mapper.readValue(mapper.writeValueAsString(body), requestTypes[i]) }
             }

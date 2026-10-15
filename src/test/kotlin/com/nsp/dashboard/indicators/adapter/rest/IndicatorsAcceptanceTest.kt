@@ -253,11 +253,20 @@ class IndicatorsAcceptanceTest {
         for (type in fieldNames.keys) {
             failure(call("GET", "/indicators/$type"), 405, "METHOD_NOT_ALLOWED")
             failure(call("POST", "/indicators/$type"), 400, "BAD_REQUEST")
-            for (field in input(type, p).keys) {
+            val required = if (type == "compliance") setOf("periodId", "sectorId") else input(type, p).keys
+            for (field in required) {
                 val result = post(type, input(type, p).filterKeys { it != field }); failure(result, 400, "BAD_REQUEST"); assertNull(error(result)["details"])
             }
             failure(indicatorBatch(type, emptyList()), 400, "VALIDATION_ERROR")
         }
+    }
+    @Test fun `compliance novo mes aceita percentuais vazios como o app original`() {
+        val p = periods().single()
+        val partial = input("compliance", p).filterKeys { it in setOf("periodId", "sectorId", "completeWristband") } + ("handHygieneAdherence" to null)
+        val created = post("compliance", partial); assertStatus(created, 201)
+        val body = data(created)
+        assertEquals(partial["completeWristband"], body["completeWristband"])
+        for (field in fieldNames.getValue("compliance") - "completeWristband") assertNull(body[field], field)
     }
     @Test fun `permissoes validacao antes de 403 e 403 antes de busca`() {
         val p = periods().single()

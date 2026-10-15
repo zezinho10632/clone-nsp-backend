@@ -21,12 +21,13 @@ class CreateIndicatorUseCase(
 ) {
     @Transactional
     fun execute(kind: IndicatorKind, input: IndicatorInput): IndicatorRecord {
-        IndicatorPercentages.validateLaunch(kind, input.values)
+        val requireAll = kind != IndicatorKind.COMPLIANCE
+        IndicatorPercentages.validateLaunch(kind, input.values, requireAll)
         val period = organization.resolvePeriodForLaunch(input.periodId)
         if (period.sector.id != input.sectorId) throw IndicatorValidationException("sectorId", "Setor deve ser o setor do período") // não observado
         PeriodLaunchPolicy.requireOpen(period.status)
         records.findByPeriod(kind, period.id)?.let { throw DuplicateIndicatorException(it) }
-        val record = IndicatorRecords.create(kind, period.id, period.sector.id, input.values, currentUser.require().id, clock.instant())
+        val record = IndicatorRecords.create(kind, period.id, period.sector.id, input.values, currentUser.require().id, clock.instant(), requireAll)
         if (!records.insert(kind, record)) throw DuplicateIndicatorException(records.findByPeriod(kind, period.id)!!)
         // não observado: textos individuais de queda/lesão seguem o registro observado de compliance.
         val text = if (kind == IndicatorKind.COMPLIANCE) "Registrou indicador de compliance" else "Registrou indicador de ${kind.auditLabel}"

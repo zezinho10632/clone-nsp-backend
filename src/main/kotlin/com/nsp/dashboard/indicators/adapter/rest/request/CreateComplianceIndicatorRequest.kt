@@ -9,22 +9,22 @@ data class CreateComplianceIndicatorRequest(
     val sectorId: UUID,
     @field:DecimalMin("0", message = "deve ser maior ou igual a 0")
     @field:DecimalMax("100", message = "deve ser menor ou igual a 100")
-    val completeWristband: Double,
+    val completeWristband: Double? = null,
     @field:DecimalMin("0", message = "deve ser maior ou igual a 0")
     @field:DecimalMax("100", message = "deve ser menor ou igual a 100")
-    val patientCommunication: Double,
+    val patientCommunication: Double? = null,
     @field:DecimalMin("0", message = "deve ser maior ou igual a 0")
     @field:DecimalMax("100", message = "deve ser menor ou igual a 100")
-    val medicationIdentified: Double,
+    val medicationIdentified: Double? = null,
     @field:DecimalMin("0", message = "deve ser maior ou igual a 0")
     @field:DecimalMax("100", message = "deve ser menor ou igual a 100")
-    val handHygieneAdherence: Double,
+    val handHygieneAdherence: Double? = null,
     @field:DecimalMin("0", message = "deve ser maior ou igual a 0")
     @field:DecimalMax("100", message = "deve ser menor ou igual a 100")
-    val fallRiskAssessment: Double,
+    val fallRiskAssessment: Double? = null,
     @field:DecimalMin("0", message = "deve ser maior ou igual a 0")
     @field:DecimalMax("100", message = "deve ser menor ou igual a 100")
-    val pressureInjuryRiskAssessment: Double,
+    val pressureInjuryRiskAssessment: Double? = null,
     @field:DecimalMin("0", message = "deve ser maior ou igual a 0")
     @field:DecimalMax("100", message = "deve ser menor ou igual a 100")
     val fallRiskAssessmentAdmission: Double? = null,

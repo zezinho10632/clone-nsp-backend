@@ -5,8 +5,8 @@ import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 object IndicatorRecords {
-    fun create(kind: IndicatorKind, periodId: UUID, sectorId: UUID, values: Map<String, Double?>, author: UUID?, now: Instant): IndicatorRecord {
-        IndicatorPercentages.validateLaunch(kind, values)
+    fun create(kind: IndicatorKind, periodId: UUID, sectorId: UUID, values: Map<String, Double?>, author: UUID?, now: Instant, requireAll: Boolean = true): IndicatorRecord {
+        IndicatorPercentages.validateLaunch(kind, values, requireAll)
         return restore(kind, UUID.randomUUID(), periodId, sectorId, values, author, now.truncatedTo(ChronoUnit.MICROS), now.truncatedTo(ChronoUnit.MICROS))
     }
 

@@ -4000,37 +4000,37 @@
             "format" : "uuid"
           },
           "completeWristband" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "format" : "double",
             "maximum" : 100,
             "minimum" : 0
           },
           "patientCommunication" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "format" : "double",
             "maximum" : 100,
             "minimum" : 0
           },
           "medicationIdentified" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "format" : "double",
             "maximum" : 100,
             "minimum" : 0
           },
           "handHygieneAdherence" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "format" : "double",
             "maximum" : 100,
             "minimum" : 0
           },
           "fallRiskAssessment" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "format" : "double",
             "maximum" : 100,
             "minimum" : 0
           },
           "pressureInjuryRiskAssessment" : {
-            "type" : "number",
+            "type" : [ "number", "null" ],
             "format" : "double",
             "maximum" : 100,
             "minimum" : 0
