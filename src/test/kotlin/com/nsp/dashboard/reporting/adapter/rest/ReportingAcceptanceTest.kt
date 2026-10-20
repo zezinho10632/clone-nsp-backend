@@ -22,7 +22,7 @@ import java.time.Instant
 import java.util.UUID
 import kotlin.test.*
 
-@SpringBootTest
+@SpringBootTest(properties = ["nsp.ai.provider=none"])
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration::class)
 class ReportingAcceptanceTest {
@@ -81,6 +81,33 @@ class ReportingAcceptanceTest {
     private fun dashboard(token: String = admin) = data(call("/reports/dashboard?years=2030&sectorId=$sector",token))[0]["periods"]
     private fun monthly(route: String, token: String = admin) = data(call("/reports/$route?sectorId=$sector&year=2030", token))
 
+    @Test fun `analise desabilitada retorna envelope e validacao de fatos`() {
+        val valid = mapOf("sectorName" to "UTI", "periodLabel" to "janeiro", "comparisonYear" to 2025, "facts" to mapOf("value" to 68.5))
+        val result = call("/reports/analysis", manager, method = "POST", body = valid)
+        status(result, 200)
+        val response = data(result)
+        assertEquals("UNAVAILABLE", response["status"].asString())
+        assertEquals("DISABLED", response["reason"].asString())
+        assertTrue(response["summary"].isNull); assertTrue(response["model"].isNull)
+        assertEquals(0, response["recommendations"].size())
+        val tooDeep = (1..8).fold<Int, Any>(mapOf("value" to 1)) { nested, _ -> mapOf("child" to nested) }
+        for (invalid in listOf(valid + ("facts" to emptyList<Any>()), valid + ("facts" to null),
+            valid + ("facts" to mapOf("text" to "á".repeat(25000))), valid + ("facts" to tooDeep),
+            valid + ("sectorName" to ""), valid + ("periodLabel" to "a".repeat(81)), valid + ("comparisonYear" to 1999))) {
+            val rejected = call("/reports/analysis", manager, method = "POST", body = invalid)
+            status(rejected, 400)
+            assertEquals("VALIDATION_ERROR", json(rejected)["error"]["code"].asString())
+            assertTrue(json(rejected)["error"]["details"]["fields"].isArray)
+        }
+    }
+    @Test fun `analise exige autenticacao e permissao report view`() {
+        val body = mapOf("sectorName" to "UTI", "periodLabel" to "janeiro", "comparisonYear" to 2025, "facts" to emptyMap<String, Any>())
+        status(call("/reports/analysis", token = null, method = "POST", body = body), 401)
+        val permission = permissions.findByRole(Role.MANAGER).single { it.name == "REPORT_VIEW" }
+        permissions.revoke(Role.MANAGER, permission.id)
+        try { status(call("/reports/analysis", manager, method = "POST", body = body), 403) }
+        finally { permissions.grant(Role.MANAGER, permission.id) }
+    }
     @Test fun `criterio 1 years ausente informa List`() {
         val r = call("/reports/dashboard"); status(r,400)
         val actual = json(r)["error"]

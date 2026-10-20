@@ -416,6 +416,34 @@
         }
       }
     },
+    "/reports/analysis" : {
+      "post" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingAnalysis",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReportAnalysisRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseReportAnalysisResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/professional-categories" : {
       "get" : {
         "tags" : [ "professional-category-controller" ],
@@ -3627,6 +3655,94 @@
           "createdBy" : {
             "type" : [ "string", "null" ],
             "format" : "uuid"
+          }
+        }
+      },
+      "ReportAnalysisRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sectorName" : {
+            "type" : "string",
+            "maxLength" : 120,
+            "minLength" : 1
+          },
+          "periodLabel" : {
+            "type" : "string",
+            "maxLength" : 80,
+            "minLength" : 1
+          },
+          "comparisonYear" : {
+            "type" : "integer",
+            "format" : "int32",
+            "maximum" : 2100,
+            "minimum" : 2000
+          },
+          "facts" : {
+            "type" : [ "object", "null" ],
+            "additionalProperties" : true,
+            "description" : "Objeto livre; até 48 KiB serializados em UTF-8; profundidade máxima 8 (raiz = 1)."
+          }
+        },
+        "required" : [ "comparisonYear", "facts", "periodLabel", "sectorName" ]
+      },
+      "ApiResponseReportAnalysisResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ReportAnalysisResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ReportAnalysisResponse" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "WRITTEN", "UNAVAILABLE" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "DISABLED", "RATE_LIMITED", "USER_LIMIT", "FAILED", "REJECTED" ]
+          },
+          "provider" : {
+            "type" : [ "string", "null" ]
+          },
+          "model" : {
+            "type" : [ "string", "null" ]
+          },
+          "cached" : {
+            "type" : "boolean"
+          },
+          "summary" : {
+            "type" : [ "string", "null" ]
+          },
+          "attention" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "highlights" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "recommendations" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },

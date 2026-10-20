@@ -22,6 +22,7 @@ import kotlin.test.*
 @ActiveProfiles("openapi-contract")
 @AutoConfigureMockMvc(addFilters = false)
 @MockitoBean(types = [
+    com.nsp.dashboard.reporting.usecase.command.WriteReportAnalysisUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringEntryUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.DeleteMonitoringEntryUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.SendMonitoringUnitUseCase::class,
@@ -109,6 +110,14 @@ class OpenApiSnapshotTest {
             assertEquals("#/components/schemas/$schema",document["paths"][path]["post"]["responses"]["200"]["content"]["application/json"]["schema"]["\$ref"].asString())
         assertEquals("monitoringEntrySave", document["paths"]["/monitoring/entries/{id}"]["put"]["operationId"].asString())
         assertNotNull(document["components"]["schemas"]["MonitoringPanelResponse"])
+        val analysis = document["paths"]["/reports/analysis"]["post"]
+        assertEquals("reportingAnalysis", analysis["operationId"].asString())
+        assertEquals("#/components/schemas/ApiResponseReportAnalysisResponse",
+            analysis["responses"]["200"]["content"]["application/json"]["schema"]["\$ref"].asString())
+        val facts = document["components"]["schemas"]["ReportAnalysisRequest"]["properties"]["facts"]
+        val factsType = facts["type"]
+        assertTrue(if (factsType.isArray) factsType.any { it.asString() == "object" } else factsType.asString() == "object")
+        assertTrue(facts["additionalProperties"].asBoolean())
         val request=document["components"]["schemas"]["SpreadsheetUploadRequest"]
         assertEquals("binary",request["properties"]["file"]["format"].asString())
         val artifact=mapper.writerWithDefaultPrettyPrinter().writeValueAsString(document)+"\n"

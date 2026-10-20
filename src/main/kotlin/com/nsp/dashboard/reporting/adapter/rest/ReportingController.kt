@@ -1,6 +1,9 @@
 package com.nsp.dashboard.reporting.adapter.rest
 
 import com.nsp.dashboard.reporting.usecase.query.*
+import com.nsp.dashboard.reporting.usecase.command.WriteReportAnalysisUseCase
+import com.nsp.dashboard.reporting.adapter.rest.request.ReportAnalysisRequest
+import jakarta.validation.Valid
 import com.nsp.dashboard.shared.security.RequiresPermission
 import com.nsp.dashboard.shared.web.ApiResponse
 import org.springframework.web.bind.annotation.*
@@ -9,7 +12,14 @@ import java.util.UUID
 @RestController
 @RequestMapping("/reports")
 class ReportingController(private val dashboard: GetDashboardReportQuery, private val monthly: GetMonthlyReportQuery,
-    private val audit: GetNotificationConsistencyAuditQuery) {
+    private val audit: GetNotificationConsistencyAuditQuery,
+    private val analysis: WriteReportAnalysisUseCase) {
+    @PostMapping("/analysis", consumes = ["application/json"], produces = ["application/json"])
+    @RequiresPermission("REPORT_VIEW")
+    @io.swagger.v3.oas.annotations.Operation(operationId = "reportingAnalysis")
+    fun analysis(@Valid @RequestBody request: ReportAnalysisRequest) =
+        ApiResponse.ok(ReportingMapper.toResponse(analysis.execute(ReportingMapper.toInput(request))))
+
     @GetMapping("/dashboard")
     @RequiresPermission("REPORT_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "reportingDashboard")

@@ -55,6 +55,17 @@ springdoc:
     path: /swagger-ui.html
 
 nsp:
+  ai:
+    provider: ${NSP_AI_PROVIDER:gemini}
+    timeout: ${NSP_AI_TIMEOUT:45s}
+    max-requests-per-user-per-hour: ${NSP_AI_MAX_PER_HOUR:12}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      models: ${NSP_AI_GEMINI_MODELS:gemini-flash-latest,gemini-flash-lite-latest}
+    openai:
+      base-url: ${NSP_AI_OPENAI_BASE_URL:https://api.openai.com/v1}
+      api-key: ${NSP_AI_OPENAI_API_KEY:}
+      models: ${NSP_AI_OPENAI_MODELS:gpt-4o-mini}
   security:
     # Somente para desenvolvimento local. Em produção, defina NSP_JWT_SECRET.
     jwt-secret: ${NSP_JWT_SECRET:dev-only-secret-nao-use-em-producao-comprido-o-suficiente-para-hs512}

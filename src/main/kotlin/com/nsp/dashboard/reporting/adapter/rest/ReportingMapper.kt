@@ -2,8 +2,18 @@ package com.nsp.dashboard.reporting.adapter.rest
 
 import com.nsp.dashboard.reporting.adapter.rest.response.*
 import com.nsp.dashboard.reporting.usecase.query.*
+import com.nsp.dashboard.reporting.usecase.command.ReportAnalysisResult
+import com.nsp.dashboard.reporting.usecase.command.WriteReportAnalysisInput
+import com.nsp.dashboard.reporting.adapter.rest.request.ReportAnalysisRequest
 
 object ReportingMapper {
+    fun toInput(request: ReportAnalysisRequest) =
+        WriteReportAnalysisInput(request.sectorName, request.periodLabel,
+            request.comparisonYear, requireNotNull(request.facts))
+    fun toResponse(result: ReportAnalysisResult) =
+        ReportAnalysisResponse(result.status, result.reason, result.provider, result.model, result.cached,
+            result.narrative?.summary, result.narrative?.attention.orEmpty(), result.narrative?.highlights.orEmpty(), result.narrative?.recommendations.orEmpty())
+
     fun toResponse(r: DashboardReport) = DashboardReportResponse(r.year, r.sectorId, r.periods)
     fun toResponse(r: MonthlyReport) = MonthlyReportResponse(r.sectorId, r.sectorName, r.year, r.data)
     fun toResponse(r: ConsistencyAudit) = ConsistencyAuditResponse(r.year,

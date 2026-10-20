@@ -33,6 +33,12 @@ dependencies {
 	// Leitura OOXML no servidor para importação mensal transacional.
 	implementation("org.apache.poi:poi-ooxml:5.5.1")
 
+	// Análise escrita do Relatório IA: LangChain4j isola o provedor (Gemini por padrão; OpenAI-compatível como alternativa).
+	implementation(platform("dev.langchain4j:langchain4j-bom:1.21.0"))
+	implementation("dev.langchain4j:langchain4j")
+	implementation("dev.langchain4j:langchain4j-google-ai-gemini")
+	implementation("dev.langchain4j:langchain4j-open-ai")
+
 	// JWT (HS512, mesmo algoritmo observado no site original)
 	implementation("io.jsonwebtoken:jjwt-api:0.13.0")
 	runtimeOnly("io.jsonwebtoken:jjwt-impl:0.13.0")
