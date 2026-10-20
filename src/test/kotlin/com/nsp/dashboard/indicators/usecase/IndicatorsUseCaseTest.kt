@@ -32,6 +32,7 @@ class IndicatorsUseCaseTest {
     private val kind = IndicatorKind.COMPLIANCE
     private fun record() = IndicatorRecords.create(kind, period.id, sector.id, values, author.id, now.minusSeconds(10))
     private fun setup() {
+        every { records.isMonitoringOwned(any()) } returns false
         every { organization.resolvePeriodForLaunch(period.id) } returns period
         every { current.require() } returns author
         every { records.findByPeriod(kind, period.id) } returns null
@@ -81,6 +82,14 @@ class IndicatorsUseCaseTest {
         assertEquals(3, result.total); assertEquals(1, result.created); assertEquals(1, result.updated); assertEquals(1, result.duplicates)
         assertEquals(listOf(IndicatorItemStatus.UPDATED, IndicatorItemStatus.CREATED, IndicatorItemStatus.DUPLICATE), result.items.map { it.status })
         verify { records.update(kind, match { it.id == old.id && it.createdAt == old.createdAt }); audit.execute(RegisterAuditEntryInput(AuditAction.UPSERT_BATCH, "ComplianceIndicator", "Processou 1 criações e 1 sobrescritas de compliance em lote", null, 2030, sector.name)) }
+    }
+    @Test fun `R15 importacao preserva unidade enviada sem sobrescrever nem criar registros`() {
+        setup()
+        every { records.isMonitoringOwned(period.id) } returns true
+        val result = batch().execute(kind, listOf(input))
+        assertEquals(0, result.created); assertEquals(0, result.updated)
+        assertEquals(IndicatorItemStatus.MONITORING_PRESERVED, result.items.single().status)
+        verify(exactly = 0) { records.insert(any(), any()); records.update(any(), any()) }
     }
     @Test fun `lote inteiro validado antes de primeira escrita`() {
         setup(); val missing = UUID.randomUUID()

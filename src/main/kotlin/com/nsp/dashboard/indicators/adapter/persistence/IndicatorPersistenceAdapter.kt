@@ -10,6 +10,10 @@ import java.util.UUID
 
 @Component
 class IndicatorPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate) : IndicatorRepositoryPort {
+    override fun isMonitoringOwned(periodId: UUID) = jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM indicator_monitoring_sources WHERE period_id = :id)", mapOf("id" to periodId), Boolean::class.java) == true
+    override fun markMonitoringOwned(periodId: UUID, author: UUID, at: java.time.Instant) {
+        jdbc.update("INSERT INTO indicator_monitoring_sources(period_id, updated_by, updated_at) VALUES (:id, :author, :at) ON CONFLICT (period_id) DO UPDATE SET updated_by = EXCLUDED.updated_by, updated_at = EXCLUDED.updated_at", mapOf("id" to periodId, "author" to author, "at" to Timestamp.from(at)))
+    }
     private fun table(kind: IndicatorKind) = when (kind) {
         IndicatorKind.COMPLIANCE -> "compliance_indicators"
         IndicatorKind.FALL_RISK -> "fall_risk_assessments"

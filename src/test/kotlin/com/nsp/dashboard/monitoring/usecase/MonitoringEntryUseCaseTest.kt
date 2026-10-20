@@ -1,0 +1,113 @@
+package com.nsp.dashboard.monitoring.usecase
+
+import com.nsp.dashboard.monitoring.MonitoringFixtures as F
+import com.nsp.dashboard.monitoring.domain.*
+import com.nsp.dashboard.monitoring.usecase.command.*
+import com.nsp.dashboard.monitoring.usecase.authorization.MonitoringAccessPolicy
+import com.nsp.dashboard.monitoring.usecase.port.MonitoringRepositoryPort
+import com.nsp.dashboard.identity.domain.Role
+import com.nsp.dashboard.identity.usecase.authorization.*
+import com.nsp.dashboard.organization.domain.PeriodStatus
+import com.nsp.dashboard.organization.usecase.port.*
+import com.nsp.dashboard.audit.usecase.command.RegisterAuditEntryUseCase
+import com.nsp.dashboard.shared.domain.*
+import io.mockk.*
+import org.junit.jupiter.api.Test
+import java.time.Clock
+import java.time.ZoneOffset
+import java.util.UUID
+import kotlin.test.*
+
+class MonitoringEntryUseCaseTest {
+    private val repository = mockk<MonitoringRepositoryPort>()
+    private val current = mockk<CurrentUserProvider>()
+    private val organization = mockk<OrganizationLookupPort>()
+    private val publish = mockk<PublishMonitoringIndicatorsUseCase>(relaxed = true)
+    private val audit = mockk<RegisterAuditEntryUseCase>(relaxed = true)
+    private val fields = F.fields()
+    private val clock = Clock.fixed(F.at, ZoneOffset.UTC)
+    private val period = PeriodReference(UUID.randomUUID(), SectorReference(F.sectorId, "Unidade Fictícia", true), 10, 2026, PeriodStatus.OPEN, true)
+    private var unit = MonitoringDistribution(period.id, "2026-10", F.sectorId, F.user)
+    private val entries = mutableMapOf<UUID, MonitoringEntry>()
+    private val fixes = mutableListOf<MonitoringFix>()
+    private var actor = AuthenticatedUser(F.user.id, F.user.email, F.user.name, Role.COLLABORATOR, setOf("MONITORING_ENTRY_CREATE", "MONITORING_ENTRY_UPDATE", "MONITORING_ENTRY_DELETE", "MONITORING_SEND"))
+    private val access = MonitoringAccessPolicy(current, repository, organization)
+    private val save = SaveMonitoringEntryUseCase(repository, access, publish, audit, clock)
+    private val delete = DeleteMonitoringEntryUseCase(repository, access, publish, audit, clock)
+    init {
+        every { current.require() } answers { actor }
+        every { organization.listPeriods(F.sectorId, 2026) } returns listOf(period)
+        every { organization.resolvePeriodForLaunch(period.id) } returns period
+        every { repository.distributions("2026-10") } answers { listOf(unit) }
+        every { repository.distribution(period.id) } answers { unit }
+        every { repository.fields(any()) } returns fields
+        every { repository.entry(any()) } answers { entries[firstArg()] }
+        every { repository.lockEntry(any()) } just Runs
+        every { repository.saveEntry(any()) } answers { val e = firstArg<MonitoringEntry>(); entries[e.id] = e }
+        every { repository.appendFix(any(), any()) } answers { fixes.add(firstArg()); Unit }
+        every { repository.entries(any()) } answers { entries.values.filterNot { it.deleted } }
+        every { repository.saveDistribution(any()) } answers { unit = firstArg() }
+    }
+    private fun manager() { actor = actor.copy(id = UUID.randomUUID(), name = "Gestor Fictício", role = Role.MANAGER) }
+    private fun sent() { unit = unit.copy(sent = MonitoringSent(F.at, F.user.id, F.user.name, 0, 95)) }
+    private fun save(id: UUID = UUID.randomUUID(), data: MonitoringEntryData = F.patient(), reason: String? = null) = save.execute(SaveMonitoringEntryInput(id, data, reason))
+    @Test fun `CA6 mesmo PUT nao duplica nao audita nem altera horario`() {
+        val first = save(); val second = save(first.id)
+        assertEquals(first, second); assertEquals(1, entries.size); assertTrue(fixes.isEmpty())
+        verify(exactly = 1) { repository.saveEntry(any()); audit.execute(any()) }
+    }
+    @Test fun `gestor cria e edita proprio antes do envio e nao envia`() {
+        manager(); val first = save(); assertEquals(actor.id, first.createdBy.id)
+        save(first.id, first.data.copy(bed = "FIC-A")); assertEquals(1, fixes.size); assertFalse(fixes.single().afterSend)
+        assertFailsWith<AccessDeniedException> { SendMonitoringUnitUseCase(repository, access, publish, clock).execute("2026-10", F.sectorId) }
+    }
+    @Test fun `gestor exige justificativa para corrigir e excluir outro autor`() {
+        val first = save(); manager()
+        assertFailsWith<MonitoringReasonException> { save(first.id, first.data.copy(bed = "FIC-A")) }
+        assertFailsWith<MonitoringReasonException> { delete.execute(first.id, null) }
+        save(first.id, first.data.copy(bed = "FIC-A"), "Conferido na ficha fictícia")
+        assertEquals(actor.id, fixes.single().userId); assertEquals(F.user, entries.getValue(first.id).createdBy)
+    }
+    @Test fun `correcao enviada exige motivo por campo e recalcula`() {
+        val first = save(); sent()
+        val changed = first.data.copy(bed = "FIC-A", monitoringDate = java.time.LocalDate.of(2026, 10, 17))
+        assertFailsWith<MonitoringReasonException> { save(first.id, changed) }
+        save(first.id, changed, "Conferido na ficha fictícia")
+        assertEquals(2, fixes.size); assertTrue(fixes.all { it.afterSend && it.reason != null && it.userEmail == F.user.email })
+        verify(exactly = 1) { publish.execute(unit) }
+    }
+    @Test fun `nova entrada depois do envio tambem recalcula sem justificativa`() {
+        sent(); save(); verify(exactly = 1) { publish.execute(unit) }
+    }
+    @Test fun `fechado impede salvar excluir enviar mas administrador corrige`() {
+        val first = save()
+        every { organization.resolvePeriodForLaunch(period.id) } returns period.copy(status = PeriodStatus.CLOSED)
+        assertFailsWith<MonitoringClosedException> { save() }
+        assertFailsWith<MonitoringClosedException> { delete.execute(first.id, null) }
+        assertFailsWith<MonitoringClosedException> { SendMonitoringUnitUseCase(repository, access, publish, clock).execute("2026-10", F.sectorId) }
+        actor = actor.copy(role = Role.ADMIN)
+        save(first.id, first.data.copy(bed = "FIC-B"))
+    }
+    @Test fun `excluir enviado gera linha especifica preserva dados e recalcula idempotente`() {
+        val first = save(); sent()
+        val removed = delete.execute(first.id, "Conferido na ficha fictícia")
+        assertTrue(removed.deleted); assertEquals(first.data, removed.data)
+        assertEquals("Lançamento excluído", fixes.single().question); assertEquals("existia", fixes.single().before); assertEquals("excluído", fixes.single().after)
+        delete.execute(first.id, null)
+        assertEquals(1, fixes.size); verify(exactly = 1) { publish.execute(unit) }
+        assertFailsWith<ConflictException> { save(first.id) }
+    }
+    @Test fun `fora do escopo retorna proibido e colaborador nao edita autor alheio`() {
+        val first = save()
+        actor = actor.copy(id = UUID.randomUUID())
+        assertFailsWith<AccessDeniedException> { save() }
+        unit = unit.copy(extra = setOf(actor.id))
+        assertFailsWith<AccessDeniedException> { save(first.id, first.data.copy(bed = "FIC-A"), "Conferido na ficha fictícia") }
+        save()
+    }
+    @Test fun `id de outra unidade gera conflito sem gravar`() {
+        val first = save(); entries[first.id] = first.copy(periodId = UUID.randomUUID())
+        assertFailsWith<ConflictException> { save(first.id) }
+        verify(exactly = 1) { repository.saveEntry(any()) }
+    }
+}

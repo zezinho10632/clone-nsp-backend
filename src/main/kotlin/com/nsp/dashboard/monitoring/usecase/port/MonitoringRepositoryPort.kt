@@ -1,0 +1,20 @@
+package com.nsp.dashboard.monitoring.usecase.port
+
+import com.nsp.dashboard.monitoring.domain.*
+import java.util.UUID
+
+interface MonitoringRepositoryPort {
+    fun distribution(periodId: UUID): MonitoringDistribution?
+    fun distributions(competence: String): List<MonitoringDistribution>
+    fun saveDistribution(distribution: MonitoringDistribution)
+    fun deleteDistribution(periodId: UUID)
+    /** Trava global do id do aparelho, inclusive antes do primeiro INSERT. */
+    fun lockEntry(id: UUID)
+    fun entry(id: UUID): MonitoringEntry?
+    fun entries(periodIds: List<UUID>): List<MonitoringEntry>
+    fun saveEntry(entry: MonitoringEntry)
+    fun fixes(periodIds: List<UUID>): List<MonitoringFix>
+    fun appendFix(fix: MonitoringFix, periodId: UUID)
+    fun fields(lock: Boolean = false): MonitoringFields
+    fun saveFields(fields: MonitoringFields)
+}

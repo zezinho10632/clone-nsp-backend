@@ -41,6 +41,10 @@ class UpsertIndicatorBatchUseCase(
             if (!seen.add(input.periodId)) {
                 duplicates++
                 IndicatorBatchItem(index, IndicatorItemStatus.DUPLICATE)
+            } else if (records.isMonitoringOwned(input.periodId)) {
+                // R15: a unidade/competência enviada pertence ao monitoramento, inclusive campos sem dado.
+                duplicates++
+                IndicatorBatchItem(index, IndicatorItemStatus.MONITORING_PRESERVED)
             } else {
                 val old = records.findByPeriod(kind, input.periodId)
                 val status = if (old == null) {

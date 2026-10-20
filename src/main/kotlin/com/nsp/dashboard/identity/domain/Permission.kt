@@ -6,7 +6,7 @@ import jakarta.persistence.Id
 import jakarta.persistence.Table
 import java.util.UUID
 
-/** Item do catálogo de permissões, no padrão `RECURSO_ACAO` (60 no total). */
+/** Item do catálogo de permissões, no padrão `RECURSO_ACAO`. */
 @Entity
 @Table(name = "permissions")
 class Permission(

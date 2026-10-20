@@ -53,7 +53,7 @@
           "required" : true,
           "schema" : {
             "type" : "string",
-            "enum" : [ "ADMIN", "MANAGER" ]
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
           }
         }, {
           "name" : "permissionId",
@@ -79,7 +79,7 @@
           "required" : true,
           "schema" : {
             "type" : "string",
-            "enum" : [ "ADMIN", "MANAGER" ]
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
           }
         }, {
           "name" : "permissionId",
@@ -93,6 +93,203 @@
         "responses" : {
           "204" : {
             "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/monitoring/fields" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringFields",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringFieldsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringFieldsSave",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveMonitoringFieldsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringFieldsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/entries/{id}" : {
+      "put" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringEntrySave",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveMonitoringEntryRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringEntryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringEntryDelete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "reason",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringEntryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/distribution" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringDistribution",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMonitoringDistributionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringDistributionSave",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveMonitoringDistributionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringDistributionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringDistributionDelete",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBoolean"
+                }
+              }
+            }
           }
         }
       }
@@ -819,6 +1016,62 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseNotificationBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/send" : {
+      "post" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringSend",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMonitoringUnitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringSendResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/distribution/copy" : {
+      "post" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringDistributionCopy",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CopyMonitoringDistributionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMonitoringDistributionResponse"
                 }
               }
             }
@@ -2199,7 +2452,7 @@
           "required" : true,
           "schema" : {
             "type" : "string",
-            "enum" : [ "ADMIN", "MANAGER" ]
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
           }
         } ],
         "responses" : {
@@ -2596,6 +2849,100 @@
         }
       }
     },
+    "/monitoring/panel" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringPanel",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringPanelResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/me" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringMe",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMonitoringUnitResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/entries" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringEntries",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringEntriesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/audit-logs" : {
       "get" : {
         "tags" : [ "audit-log-controller" ],
@@ -2688,6 +3035,463 @@
           }
         }
       },
+      "MonitoringQuestionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "percentage" : {
+            "type" : "boolean"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "optional" : {
+            "type" : "boolean"
+          },
+          "group" : {
+            "type" : [ "string", "null" ]
+          },
+          "when" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "locked" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SaveMonitoringFieldsRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "metas" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/components/schemas/MonitoringQuestionRequest"
+              }
+            }
+          }
+        }
+      },
+      "ApiResponseMonitoringFieldsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringFieldsResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringFieldsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "metas" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/components/schemas/MonitoringQuestionResponse"
+              }
+            }
+          },
+          "updatedBy" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringUserResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "changes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "MonitoringQuestionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "percentage" : {
+            "type" : "boolean"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "optional" : {
+            "type" : "boolean"
+          },
+          "group" : {
+            "type" : [ "string", "null" ]
+          },
+          "when" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "locked" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SaveMonitoringEntryRequest" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string"
+          },
+          "competence" : {
+            "type" : "string"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "record" : {
+            "type" : [ "string", "null" ]
+          },
+          "bed" : {
+            "type" : [ "string", "null" ]
+          },
+          "admissionDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "monitoringDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "answers" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            }
+          },
+          "notApplicable" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "boolean"
+            }
+          },
+          "professional" : {
+            "type" : [ "string", "null" ]
+          },
+          "shift" : {
+            "type" : [ "string", "null" ]
+          },
+          "adornment" : {
+            "type" : [ "string", "null" ]
+          },
+          "moments" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "technique" : {
+            "type" : [ "string", "null" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "ApiResponseMonitoringEntryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringEntryResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringEntryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "competence" : {
+            "type" : "string"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "record" : {
+            "type" : [ "string", "null" ]
+          },
+          "bed" : {
+            "type" : [ "string", "null" ]
+          },
+          "admissionDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "monitoringDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "answers" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            }
+          },
+          "notApplicable" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "boolean"
+            }
+          },
+          "professional" : {
+            "type" : [ "string", "null" ]
+          },
+          "shift" : {
+            "type" : [ "string", "null" ]
+          },
+          "adornment" : {
+            "type" : [ "string", "null" ]
+          },
+          "moments" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "technique" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdBy" : {
+            "$ref" : "#/components/schemas/MonitoringUserResponse"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedBy" : {
+            "$ref" : "#/components/schemas/MonitoringUserResponse"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "deleted" : {
+            "type" : "boolean"
+          },
+          "fieldsVersion" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "SaveMonitoringDistributionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "collaboratorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "quotas" : {
+            "type" : [ "object", "null" ],
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "extra" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "uniqueItems" : true
+          },
+          "replaceExisting" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMonitoringDistributionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringDistributionResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringDistributionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "responsible" : {
+            "$ref" : "#/components/schemas/MonitoringUserResponse"
+          },
+          "quotas" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "extra" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "format" : "uuid"
+            },
+            "uniqueItems" : true
+          },
+          "sent" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringSentResponse"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
+      "MonitoringSentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "by" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "byName" : {
+            "type" : "string"
+          },
+          "done" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quota" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "CreateUserRequest" : {
         "type" : "object",
         "properties" : {
@@ -2711,7 +3515,7 @@
           },
           "role" : {
             "type" : "string",
-            "enum" : [ "ADMIN", "MANAGER" ]
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
           }
         }
       },
@@ -2748,7 +3552,7 @@
           },
           "role" : {
             "type" : "string",
-            "enum" : [ "ADMIN", "MANAGER" ]
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
           },
           "active" : {
             "type" : "boolean"
@@ -3668,6 +4472,212 @@
         },
         "required" : [ "items" ]
       },
+      "SendMonitoringUnitRequest" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }
+      },
+      "ApiResponseMonitoringSendResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringSendResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringComplianceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "completeWristband" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "patientCommunication" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "medicationIdentified" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "handHygieneAdherence" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "fallRiskAssessmentAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "fallRiskAssessment" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "pressureInjuryRiskAssessmentAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "pressureInjuryRiskAssessment" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "MonitoringFallRiskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "assessedOnAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "highRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "mediumRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "lowRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "MonitoringMetaProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "done" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quota" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "MonitoringPressureInjuryRiskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "assessedOnAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "veryHigh" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "highRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "moderateRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "lowRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "notAssessed" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "mediumRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "MonitoringProgressResponse" : {
+        "type" : "object",
+        "properties" : {
+          "metas" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/MonitoringMetaProgressResponse"
+            }
+          },
+          "done" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "quota" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "MonitoringResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "complianceIndicator" : {
+            "$ref" : "#/components/schemas/MonitoringComplianceResponse"
+          },
+          "fallRisk" : {
+            "$ref" : "#/components/schemas/MonitoringFallRiskResponse"
+          },
+          "pressureInjuryRisk" : {
+            "$ref" : "#/components/schemas/MonitoringPressureInjuryRiskResponse"
+          }
+        }
+      },
+      "MonitoringSendResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sent" : {
+            "$ref" : "#/components/schemas/MonitoringSentResponse"
+          },
+          "progress" : {
+            "$ref" : "#/components/schemas/MonitoringProgressResponse"
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/MonitoringResultResponse"
+          }
+        }
+      },
+      "CopyMonitoringDistributionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseListMonitoringDistributionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringDistributionResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "CreatePressureInjuryRiskAssessmentRequest" : {
         "type" : "object",
         "properties" : {
@@ -3838,7 +4848,7 @@
           },
           "status" : {
             "type" : "string",
-            "enum" : [ "CREATED", "UPDATED", "DUPLICATE" ]
+            "enum" : [ "CREATED", "UPDATED", "DUPLICATE", "MONITORING_PRESERVED" ]
           },
           "data" : {
             "type" : "null"
@@ -4567,7 +5577,7 @@
           },
           "role" : {
             "type" : "string",
-            "enum" : [ "ADMIN", "MANAGER" ]
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
           },
           "profileImageUrl" : {
             "type" : [ "string", "null" ]
@@ -4585,7 +5595,7 @@
           },
           "role" : {
             "type" : [ "string", "null" ],
-            "enum" : [ "ADMIN", "MANAGER" ]
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
           },
           "active" : {
             "type" : [ "boolean", "null" ]
@@ -5048,7 +6058,7 @@
             "type" : "array",
             "items" : {
               "type" : "string",
-              "enum" : [ "ADMIN", "MANAGER" ]
+              "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
             }
           },
           "page" : {
@@ -5479,6 +6489,459 @@
           }
         }
       },
+      "ApiResponseMonitoringPanelResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringPanelResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringFixResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "entryId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "competence" : {
+            "type" : "string"
+          },
+          "patient" : {
+            "type" : "string"
+          },
+          "field" : {
+            "type" : "string"
+          },
+          "question" : {
+            "type" : "string"
+          },
+          "before" : {
+            "type" : [ "string", "null" ]
+          },
+          "after" : {
+            "type" : [ "string", "null" ]
+          },
+          "reason" : {
+            "type" : [ "string", "null" ]
+          },
+          "afterSend" : {
+            "type" : "boolean"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "userName" : {
+            "type" : "string"
+          },
+          "userEmail" : {
+            "type" : "string"
+          },
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "MonitoringHygieneResponse" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "$ref" : "#/components/schemas/MonitoringOpportunityResponse"
+          },
+          "byProfessional" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/MonitoringOpportunityResponse"
+            }
+          },
+          "byMoment" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/MonitoringOpportunityResponse"
+            }
+          },
+          "correctTechnique" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "adornmentCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "adornmentPercent" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "MonitoringMetaResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "percent" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringQuestionResultResponse"
+            }
+          }
+        }
+      },
+      "MonitoringOpportunityResponse" : {
+        "type" : "object",
+        "properties" : {
+          "observed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cleaned" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "percent" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "MonitoringPanelResponse" : {
+        "type" : "object",
+        "properties" : {
+          "metas" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/MonitoringMetaResultResponse"
+            }
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/MonitoringResultResponse"
+          },
+          "hygiene" : {
+            "$ref" : "#/components/schemas/MonitoringHygieneResponse"
+          },
+          "fallRisk" : {
+            "$ref" : "#/components/schemas/MonitoringRiskResponse"
+          },
+          "pressureInjuryRisk" : {
+            "$ref" : "#/components/schemas/MonitoringRiskResponse"
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringUnitResponse"
+            }
+          },
+          "records" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringRecordResponse"
+            }
+          },
+          "fixes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringFixResponse"
+            }
+          }
+        }
+      },
+      "MonitoringQuestionResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "percentage" : {
+            "type" : "boolean"
+          },
+          "group" : {
+            "type" : [ "string", "null" ]
+          },
+          "yes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "no" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notApplicable" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "valid" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "percent" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "MonitoringRecordResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "$ref" : "#/components/schemas/MonitoringSectorResponse"
+          },
+          "responsible" : {
+            "$ref" : "#/components/schemas/MonitoringUserResponse"
+          },
+          "name" : {
+            "type" : [ "string", "null" ]
+          },
+          "record" : {
+            "type" : [ "string", "null" ]
+          },
+          "bed" : {
+            "type" : [ "string", "null" ]
+          },
+          "admissionDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "monitoringDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "professional" : {
+            "type" : [ "string", "null" ]
+          },
+          "shift" : {
+            "type" : [ "string", "null" ]
+          },
+          "metas" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "done" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "author" : {
+            "$ref" : "#/components/schemas/MonitoringUserResponse"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedBy" : {
+            "$ref" : "#/components/schemas/MonitoringUserResponse"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "changed" : {
+            "type" : "boolean"
+          },
+          "fixes" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "MonitoringRiskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "responses" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "assessed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "assessedOnAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "levels" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          }
+        }
+      },
+      "MonitoringSectorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MonitoringUnitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sector" : {
+            "$ref" : "#/components/schemas/MonitoringSectorResponse"
+          },
+          "competence" : {
+            "type" : "string"
+          },
+          "quotas" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "responsible" : {
+            "$ref" : "#/components/schemas/MonitoringUserResponse"
+          },
+          "sent" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringSentResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "closed" : {
+            "type" : "boolean"
+          },
+          "progress" : {
+            "$ref" : "#/components/schemas/MonitoringProgressResponse"
+          },
+          "changes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/MonitoringResultResponse"
+          }
+        }
+      },
+      "ApiResponseListMonitoringUnitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringUnitResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMonitoringEntriesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringEntriesResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringEntriesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sector" : {
+            "$ref" : "#/components/schemas/MonitoringSectorResponse"
+          },
+          "quotas" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "sent" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringSentResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "closed" : {
+            "type" : "boolean"
+          },
+          "responsible" : {
+            "$ref" : "#/components/schemas/MonitoringUserResponse"
+          },
+          "users" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "entries" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringEntryResponse"
+            }
+          },
+          "fixes" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringFixResponse"
+            }
+          },
+          "progress" : {
+            "$ref" : "#/components/schemas/MonitoringProgressResponse"
+          }
+        }
+      },
       "ApiResponsePageResponseClassificationResponse" : {
         "type" : "object",
         "properties" : {
@@ -5620,6 +7083,20 @@
             "type" : "boolean"
           },
           "last" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseBoolean" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
             "type" : "boolean"
           }
         }

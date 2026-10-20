@@ -1,0 +1,50 @@
+package com.nsp.dashboard.monitoring.usecase.command
+
+import com.nsp.dashboard.monitoring.domain.*
+import com.nsp.dashboard.monitoring.usecase.authorization.MonitoringAccessPolicy
+import com.nsp.dashboard.monitoring.usecase.port.MonitoringRepositoryPort
+import com.nsp.dashboard.shared.domain.ConflictException
+import com.nsp.dashboard.audit.domain.AuditAction
+import com.nsp.dashboard.audit.usecase.command.*
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+import java.time.Clock
+import java.time.temporal.ChronoUnit
+import java.util.UUID
+
+data class SaveMonitoringEntryInput(val id: UUID, val entry: MonitoringEntryData, val reason: String?)
+
+@Component
+class SaveMonitoringEntryUseCase(
+    private val repository: MonitoringRepositoryPort, private val access: MonitoringAccessPolicy,
+    private val publish: PublishMonitoringIndicatorsUseCase, private val audit: RegisterAuditEntryUseCase, private val clock: Clock,
+) {
+    @Transactional
+    fun execute(input: SaveMonitoringEntryInput): MonitoringEntry {
+        access.requireRead()
+        val unit = access.unit(input.entry.competence, input.entry.sectorId, lock = true)
+        repository.lockEntry(input.id)
+        val old = repository.entry(input.id)
+        access.require(if (old == null) "ENTRY_CREATE" else "ENTRY_UPDATE")
+        if (old != null && (old.periodId != unit.periodId || old.data.kind != input.entry.kind)) throw ConflictException("Lançamento pertence a outra unidade, competência ou tipo")
+        old?.let(access::requireAuthor)
+        val fields = repository.fields()
+        input.entry.validate(fields, old?.data)
+        if (old?.deleted == true) throw ConflictException("Lançamento excluído não pode ser recriado")
+        // Repetição de PUT já aplicado é um no-op: conserva autoria, horários e histórico.
+        if (old != null && old.data == input.entry) return old
+        val author = access.user(); val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
+        MonitoringCorrections.requireReason(MonitoringCorrections.needsReason(author.id, unit.sent != null, old), input.reason)
+        val saved = MonitoringEntry(input.id, unit.periodId, input.entry, old?.createdBy ?: author, old?.createdAt ?: now, author, now, fieldsVersion = fields.version)
+        repository.saveEntry(saved)
+        if (old != null) MonitoringCorrections.diff(old.data, saved.data).forEach { change ->
+            repository.appendFix(MonitoringFix(UUID.randomUUID(), saved.id, unit.sectorId, access.period(unit.competence, unit.sectorId).sector.name,
+                unit.competence, saved.data.label(), change.field, fields.questionLabel(change.field), change.before, change.after,
+                input.reason, unit.sent != null, author.id, author.name, author.email, now), unit.periodId)
+        }
+        val month = MonitoringCompetence.parse(unit.competence)
+        audit.execute(RegisterAuditEntryInput(if (old == null) AuditAction.CREATE else AuditAction.UPDATE, "MonitoringEntry", "${if (old == null) "Criou" else "Alterou"} lançamento de monitoramento ${saved.id}", month.monthValue, month.year, access.period(unit.competence, unit.sectorId).sector.name))
+        if (unit.sent != null) publish.execute(unit)
+        return saved
+    }
+}

@@ -79,6 +79,22 @@ class FilesAcceptanceTest {
     private fun data(result: MvcResult): JsonNode { status(result,200); return json(result)["data"] }
     private fun status(result: MvcResult, expected: Int) = assertEquals(expected,result.response.status,result.response.contentAsString)
     private fun count(table: String) = jdbc.queryForObject("SELECT count(*) FROM $table",Long::class.java)!!
+    @Test fun `R15 importar METAS e riscos preserva mes enviado pelo monitoramento e informa origem`() {
+        val collaborator = users.save(User.create("Colaborador Fictício", "${UUID.randomUUID()}@exemplo.test", passwords.hash("senha-ficticia-123"), Role.COLLABORATOR, null, Instant.now()))
+        fun monitoring(method: String, route: String, body: Any): MvcResult = mvc.perform(
+            request(org.springframework.http.HttpMethod.valueOf(method), "/api/v1/monitoring$route").contextPath("/api/v1")
+                .header("Authorization", "Bearer $token").contentType("application/json").content(mapper.writeValueAsString(body))
+        ).andReturn()
+        status(monitoring("PUT", "/distribution", mapOf("competence" to "2030-01", "sectorId" to sector, "collaboratorId" to collaborator.id)), 200)
+        status(monitoring("PUT", "/entries/${UUID.randomUUID()}", mapOf("kind" to "patient", "competence" to "2030-01", "sectorId" to sector, "name" to "Paciente Fictício Alfa", "record" to "FIC-203001", "answers" to mapOf("01" to mapOf("pulseira" to "SIM")))), 200)
+        status(monitoring("POST", "/send", mapOf("competence" to "2030-01", "sectorId" to sector)), 200)
+        val before = jdbc.queryForMap("SELECT * FROM compliance_indicators WHERE period_id=?", period)
+        val result = data(upload(spreadsheet()))
+        assertEquals(before, jdbc.queryForMap("SELECT * FROM compliance_indicators WHERE period_id=?", period))
+        assertEquals(0, result["blocks"].filter { it["block"].asString() in setOf("COMPLIANCE", "FALL_RISK", "PRESSURE_INJURY") }.sumOf { it["updated"].asInt() })
+        assertEquals(3, result["pending"].count { it["field"].asString() == "source" })
+        assertNull(jdbc.queryForObject("SELECT hand_hygiene_adherence FROM compliance_indicators WHERE period_id=?", Double::class.java, period))
+    }
     @Test fun `criterio 1 sem coluna chave informa mensagem exata`() {
         val result = upload(spreadsheet { it.getSheet("NOTIFICACOES").getRow(0).getCell(0).setCellValue("OUTRA COLUNA") })
         status(result,400)

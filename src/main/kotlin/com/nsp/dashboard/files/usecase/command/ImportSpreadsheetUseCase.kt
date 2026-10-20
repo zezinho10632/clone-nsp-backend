@@ -46,12 +46,17 @@ class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuer
         val plan = preview.execute(input)
         val periodIds = plan.indicators.values.flatten().map { it.periodId } + plan.notifications.values.flatten().mapNotNull { it.periodId }
         periodIds.distinct().sorted().forEach(organization::resolvePeriodForLaunch)
+        val pending = plan.pending.toMutableList()
         val counts = SpreadsheetBlock.entries.associateWith { intArrayOf(0, 0) }
         // Locks em todos os lotes na mesma ordem dos contextos donos; falha em qualquer um reverte tudo.
         plan.indicators.forEach { (kind, items) ->
             val result = indicators.execute(kind, items)
             val block = when (kind) { IndicatorKind.COMPLIANCE -> SpreadsheetBlock.COMPLIANCE; IndicatorKind.FALL_RISK -> SpreadsheetBlock.FALL_RISK; else -> SpreadsheetBlock.PRESSURE_INJURY }
             counts.getValue(block)[0] += result.created; counts.getValue(block)[1] += result.updated
+            result.items.filter { it.status == com.nsp.dashboard.indicators.usecase.command.IndicatorItemStatus.MONITORING_PRESERVED }.forEach { item ->
+                val period = organization.resolvePeriod(items[item.index].periodId)
+                pending.add(ImportPending(block, period.sector.name, "source", "Dados preservados: a competência usa os lançamentos do monitoramento enviado"))
+            }
         }
         plan.notifications.forEach { (kind, items) ->
             val result = notifications.execute(kind, items)
@@ -59,9 +64,9 @@ class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuer
             counts.getValue(block)[0] += result.created; counts.getValue(block)[1] += result.updated
         }
         audit.execute(RegisterAuditEntryInput(AuditAction.UPSERT_BATCH, "SpreadsheetImport",
-            "Importou planilha: ${counts.values.sumOf { it[0] }} criações, ${counts.values.sumOf { it[1] }} sobrescritas e ${plan.pending.size} pendências",
+            "Importou planilha: ${counts.values.sumOf { it[0] }} criações, ${counts.values.sumOf { it[1] }} sobrescritas e ${pending.size} pendências",
             input.month, input.year))
         return SpreadsheetImportResult(input.month, input.year, SpreadsheetBlock.entries.map { block ->
-            ImportBlockResult(block, counts.getValue(block)[0], counts.getValue(block)[1], plan.pending.count { it.block == block }) }, plan.pending)
+            ImportBlockResult(block, counts.getValue(block)[0], counts.getValue(block)[1], pending.count { it.block == block }) }, pending)
     }
 }

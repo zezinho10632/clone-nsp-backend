@@ -1,0 +1,26 @@
+package com.nsp.dashboard.monitoring.usecase.query
+
+import com.nsp.dashboard.monitoring.domain.*
+import com.nsp.dashboard.monitoring.usecase.authorization.MonitoringAccessPolicy
+import com.nsp.dashboard.monitoring.usecase.port.MonitoringRepositoryPort
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.annotation.Isolation
+import java.util.UUID
+
+@Component
+class ReadMonitoringSnapshotQuery(private val repository: MonitoringRepositoryPort, private val access: MonitoringAccessPolicy) {
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun execute(competence: String, sectorId: UUID? = null): MonitoringSnapshot {
+        access.requireRead(); MonitoringCompetence.parse(competence)
+        sectorId?.let { access.unit(competence, it) }
+        val distributions = repository.distributions(competence).filter { access.visible(it) && (sectorId == null || it.sectorId == sectorId) }
+        val ids = distributions.map { it.periodId }
+        val entries = repository.entries(ids); val fixes = repository.fixes(ids); val fields = repository.fields()
+        val units = distributions.map { unit ->
+            val period = access.period(competence, unit.sectorId)
+            MonitoringUnitView(unit, period.sector, period.status.name == "CLOSED", MonitoringCalculations.progress(entries.filter { it.periodId == unit.periodId }.map { it.data }, fields, unit.quotas), fixes.count { it.sectorId == unit.sectorId }, MonitoringCalculations.calculate(entries.filter { it.periodId == unit.periodId }.map { it.data }, fields))
+        }
+        return MonitoringSnapshot(units, entries, fixes, fields)
+    }
+}

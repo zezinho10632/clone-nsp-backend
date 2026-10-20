@@ -1,0 +1,33 @@
+package com.nsp.dashboard.monitoring.adapter.persistence
+
+import com.nsp.dashboard.monitoring.domain.*
+import com.nsp.dashboard.monitoring.usecase.port.MonitoringRepositoryPort
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
+import tools.jackson.databind.ObjectMapper
+import java.util.UUID
+
+/** JSONB conserva o formulário versionado sem acoplar domínio a serialização. Chaves e vínculos são relacionais. */
+class MonitoringPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate, private val mapper: ObjectMapper) : MonitoringRepositoryPort {
+    override fun distribution(periodId: UUID) = jdbc.query("SELECT payload FROM monitoring_distributions WHERE period_id = :id", mapOf("id" to periodId)) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringDistribution::class.java) }.singleOrNull()
+    override fun distributions(competence: String) = jdbc.query("SELECT payload FROM monitoring_distributions WHERE payload->>'competence' = :competence ORDER BY period_id", mapOf("competence" to competence)) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringDistribution::class.java) }
+    override fun saveDistribution(distribution: MonitoringDistribution) {
+        jdbc.update("INSERT INTO monitoring_distributions(period_id, responsible_id, payload) VALUES (:id, :responsible, CAST(:payload AS jsonb)) ON CONFLICT (period_id) DO UPDATE SET responsible_id = EXCLUDED.responsible_id, payload = EXCLUDED.payload", mapOf("id" to distribution.periodId, "responsible" to distribution.responsible.id, "payload" to mapper.writeValueAsString(distribution)))
+    }
+    override fun deleteDistribution(periodId: UUID) { jdbc.update("DELETE FROM monitoring_distributions WHERE period_id = :id", mapOf("id" to periodId)) }
+    override fun lockEntry(id: UUID) { jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(:id, 0))", mapOf("id" to id.toString())) { _, _ -> Unit } }
+    override fun entry(id: UUID) = jdbc.query("SELECT payload FROM monitoring_entries WHERE id = :id", mapOf("id" to id)) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringEntry::class.java) }.singleOrNull()
+    override fun entries(periodIds: List<UUID>): List<MonitoringEntry> = if (periodIds.isEmpty()) emptyList() else jdbc.query("SELECT payload FROM monitoring_entries WHERE period_id IN (:ids) ORDER BY id", mapOf("ids" to periodIds)) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringEntry::class.java) }.filterNot { it.deleted }
+    override fun saveEntry(entry: MonitoringEntry) {
+        jdbc.update("INSERT INTO monitoring_entries(id, period_id, payload) VALUES (:id, :period, CAST(:payload AS jsonb)) ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload", mapOf("id" to entry.id, "period" to entry.periodId, "payload" to mapper.writeValueAsString(entry)))
+    }
+    override fun fixes(periodIds: List<UUID>): List<MonitoringFix> = if (periodIds.isEmpty()) emptyList() else jdbc.query("SELECT payload FROM monitoring_fixes WHERE period_id IN (:ids) ORDER BY payload->>'at' DESC, id", mapOf("ids" to periodIds)) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringFix::class.java) }
+    override fun appendFix(fix: MonitoringFix, periodId: UUID) {
+        jdbc.update("INSERT INTO monitoring_fixes VALUES (:id, :entry, :period, CAST(:payload AS jsonb))", mapOf("id" to fix.id, "entry" to fix.entryId, "period" to periodId, "payload" to mapper.writeValueAsString(fix)))
+    }
+    override fun fields(lock: Boolean): MonitoringFields {
+        // O lock não depende da versão corrente: dois tablets não podem criar a mesma próxima versão.
+        if (lock) jdbc.query("SELECT pg_advisory_xact_lock(736264981)", emptyMap<String, Any>()) { _, _ -> Unit }
+        return jdbc.query("SELECT payload FROM monitoring_field_versions ORDER BY version DESC LIMIT 1", emptyMap<String, Any>()) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringFields::class.java) }.single()
+    }
+    override fun saveFields(fields: MonitoringFields) { jdbc.update("INSERT INTO monitoring_field_versions VALUES (:version, CAST(:payload AS jsonb))", mapOf("version" to fields.version, "payload" to mapper.writeValueAsString(fields))) }
+}

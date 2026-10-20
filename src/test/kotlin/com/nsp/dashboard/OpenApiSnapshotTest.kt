@@ -22,6 +22,19 @@ import kotlin.test.*
 @ActiveProfiles("openapi-contract")
 @AutoConfigureMockMvc(addFilters = false)
 @MockitoBean(types = [
+    com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringEntryUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.command.DeleteMonitoringEntryUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.command.SendMonitoringUnitUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringFieldsUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringDistributionUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.command.DeleteMonitoringDistributionUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.command.CopyMonitoringDistributionUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.query.GetMyMonitoringQuery::class,
+    com.nsp.dashboard.monitoring.usecase.query.GetMonitoringEntriesQuery::class,
+    com.nsp.dashboard.monitoring.usecase.query.GetMonitoringPanelQuery::class,
+    com.nsp.dashboard.monitoring.usecase.query.GetMonitoringFieldsQuery::class,
+    com.nsp.dashboard.monitoring.usecase.query.GetMonitoringDistributionQuery::class,
+
     com.nsp.dashboard.audit.usecase.query.ListAuditLogsQuery::class,
     com.nsp.dashboard.files.usecase.command.ImportSpreadsheetUseCase::class,
     com.nsp.dashboard.files.usecase.port.SpreadsheetReaderPort::class,
@@ -94,6 +107,8 @@ class OpenApiSnapshotTest {
         assertEquals("previewSpreadsheetImport",document["paths"]["/files/spreadsheet-import/preview"]["post"]["operationId"].asString())
         for ((path,schema) in listOf("/files/spreadsheet-import" to "ApiResponseSpreadsheetImportResponse", "/files/spreadsheet-import/preview" to "ApiResponseSpreadsheetPreviewResponse"))
             assertEquals("#/components/schemas/$schema",document["paths"][path]["post"]["responses"]["200"]["content"]["application/json"]["schema"]["\$ref"].asString())
+        assertEquals("monitoringEntrySave", document["paths"]["/monitoring/entries/{id}"]["put"]["operationId"].asString())
+        assertNotNull(document["components"]["schemas"]["MonitoringPanelResponse"])
         val request=document["components"]["schemas"]["SpreadsheetUploadRequest"]
         assertEquals("binary",request["properties"]["file"]["format"].asString())
         val artifact=mapper.writerWithDefaultPrettyPrinter().writeValueAsString(document)+"\n"
@@ -110,6 +125,8 @@ class OpenApiSnapshotTest {
     "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration"
 ])
 @Import(
+    com.nsp.dashboard.monitoring.adapter.rest.MonitoringController::class,
+    com.nsp.dashboard.monitoring.adapter.rest.MonitoringExceptionHandler::class,
     com.nsp.dashboard.config.OpenApiConfig::class,
     com.nsp.dashboard.shared.web.GlobalExceptionHandler::class,
     com.nsp.dashboard.indicators.adapter.rest.IndicatorExceptionHandler::class,

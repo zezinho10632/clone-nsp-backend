@@ -1,0 +1,49 @@
+package com.nsp.dashboard.monitoring.adapter.rest
+
+import com.nsp.dashboard.monitoring.domain.*
+import com.nsp.dashboard.monitoring.usecase.command.*
+import com.nsp.dashboard.monitoring.usecase.query.*
+import com.nsp.dashboard.monitoring.adapter.rest.request.*
+import com.nsp.dashboard.monitoring.adapter.rest.response.*
+import java.util.UUID
+
+object MonitoringMapper {
+    fun input(id: UUID, r: SaveMonitoringEntryRequest) = SaveMonitoringEntryInput(id, MonitoringEntryData(r.kind, r.competence, r.sectorId, r.name, r.record, r.bed, r.admissionDate, r.monitoringDate, r.answers, r.notApplicable, r.professional, r.shift, r.adornment, r.moments, r.technique), r.reason)
+    fun input(r: SaveMonitoringDistributionRequest) = SaveMonitoringDistributionInput(r.competence, r.sectorId, r.collaboratorId, r.quotas ?: MonitoringMetas.defaultQuotas, r.extra, r.replaceExisting)
+    fun question(r: MonitoringQuestionRequest) = MonitoringQuestion(r.key, r.text, r.type, r.percentage, r.options, r.active, r.optional, r.group, r.`when`, r.locked)
+    fun user(u: MonitoringUser) = MonitoringUserResponse(u.id, u.name, u.email)
+    fun sent(s: MonitoringSent) = MonitoringSentResponse(s.at, s.by, s.byName, s.done, s.quota)
+    fun progress(p: MonitoringProgress) = MonitoringProgressResponse(p.metas.mapValues { MonitoringMetaProgressResponse(it.value.done, it.value.quota) }, p.done, p.quota)
+    fun distribution(d: MonitoringDistribution) = MonitoringDistributionResponse(d.competence, d.sectorId, user(d.responsible), d.quotas, d.extra, d.sent?.let(::sent))
+    fun unit(u: MonitoringUnitView) = MonitoringUnitResponse(MonitoringSectorResponse(u.sector.id, u.sector.name), u.distribution.competence, u.distribution.quotas, user(u.distribution.responsible), u.distribution.sent?.let(::sent), u.closed, progress(u.progress), u.changes, result(u.calculation.result))
+    fun entry(e: MonitoringEntry): MonitoringEntryResponse {
+        val d = e.data
+        return MonitoringEntryResponse(e.id, d.kind, d.competence, d.sectorId, d.name, d.record, d.bed, d.admissionDate, d.monitoringDate, d.answers, d.notApplicable, d.professional, d.shift, d.adornment, d.moments, d.technique, user(e.createdBy), e.createdAt, user(e.updatedBy), e.updatedAt, e.deleted, e.fieldsVersion)
+    }
+    fun fix(f: MonitoringFix) = MonitoringFixResponse(f.id, f.entryId, f.sectorId, f.sector, f.competence, f.patient, f.field, f.question, f.before, f.after, f.reason, f.afterSend, f.userId, f.userName, f.userEmail, f.at)
+    fun entries(e: MonitoringUnitEntries): MonitoringEntriesResponse {
+        val u = unit(e.unit)
+        return MonitoringEntriesResponse(u.sector, u.quotas, u.sent, u.closed, u.responsible, e.users, e.entries.map(::entry), e.fixes.map(::fix), u.progress)
+    }
+    fun fields(f: MonitoringFields, changes: List<String> = emptyList()) = MonitoringFieldsResponse(f.version, f.metas.mapValues { (_, questions) -> questions.map { MonitoringQuestionResponse(it.key, it.text, it.type, it.percentage, it.options, it.active, it.optional, it.group, it.`when`, it.locked) } }, f.updatedBy?.let(::user), f.updatedAt, changes)
+    fun result(r: MonitoringIndicatorResult): MonitoringResultResponse {
+        val c = r.complianceIndicator; val f = r.fallRisk; val p = r.pressureInjuryRisk
+        return MonitoringResultResponse(
+            MonitoringComplianceResponse(c["completeWristband"], c["patientCommunication"], c["medicationIdentified"], c["handHygieneAdherence"], c["fallRiskAssessmentAdmission"], c["fallRiskAssessment"], c["pressureInjuryRiskAssessmentAdmission"], c["pressureInjuryRiskAssessment"]),
+            MonitoringFallRiskResponse(f["assessedOnAdmission"], f["highRisk"], f["mediumRisk"], f["lowRisk"]),
+            MonitoringPressureInjuryRiskResponse(p["assessedOnAdmission"], p["veryHigh"], p["highRisk"], p["moderateRisk"], p["lowRisk"], p["notAssessed"], p["mediumRisk"]),
+        )
+    }
+    fun opportunity(r: MonitoringOpportunityResult) = MonitoringOpportunityResponse(r.observed, r.cleaned, r.percent)
+    fun risk(r: MonitoringRiskResult) = MonitoringRiskResponse(r.responses, r.assessed, r.assessedOnAdmission, r.levels)
+    fun record(r: MonitoringRecordView): MonitoringRecordResponse {
+        val e = r.entry; val d = e.data
+        return MonitoringRecordResponse(e.id, d.kind, MonitoringSectorResponse(r.unit.sector.id, r.unit.sector.name), user(r.unit.distribution.responsible), d.name, d.record, d.bed, d.admissionDate, d.monitoringDate, d.professional, d.shift, r.metas, r.done, user(e.createdBy), e.createdAt, user(e.updatedBy), e.updatedAt, r.fixes > 0, r.fixes)
+    }
+    fun panel(p: MonitoringPanel): MonitoringPanelResponse {
+        val c = p.calculation; val h = c.hygiene
+        val metas = c.metas.mapValues { (_, meta) -> MonitoringMetaResultResponse(meta.percent, meta.questions.map { MonitoringQuestionResultResponse(it.key, it.text, it.type, it.percentage, it.group, it.yes, it.no, it.notApplicable, it.valid, it.percent) }) }
+        return MonitoringPanelResponse(metas, result(c.result), MonitoringHygieneResponse(opportunity(h.total), h.byProfessional.mapValues { opportunity(it.value) }, h.byMoment.mapValues { opportunity(it.value) }, h.correctTechnique, h.adornmentCount, h.adornmentPercent), risk(c.fallRisk), risk(c.pressureInjuryRisk), p.snapshot.units.map(::unit), p.records.map(::record), p.snapshot.fixes.map(::fix))
+    }
+    fun send(r: SendMonitoringUnitResult) = MonitoringSendResponse(sent(r.sent), progress(r.progress), result(r.result))
+}

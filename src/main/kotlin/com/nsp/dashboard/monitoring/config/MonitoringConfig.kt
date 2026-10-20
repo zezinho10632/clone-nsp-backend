@@ -1,0 +1,14 @@
+package com.nsp.dashboard.monitoring.config
+
+import com.nsp.dashboard.monitoring.adapter.persistence.MonitoringPersistenceAdapter
+import com.nsp.dashboard.monitoring.usecase.port.MonitoringRepositoryPort
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
+import tools.jackson.databind.ObjectMapper
+
+@Configuration(proxyBeanMethods = false)
+class MonitoringConfig {
+    @Bean
+    fun monitoringRepository(jdbc: NamedParameterJdbcTemplate, mapper: ObjectMapper): MonitoringRepositoryPort = MonitoringPersistenceAdapter(jdbc, mapper)
+}

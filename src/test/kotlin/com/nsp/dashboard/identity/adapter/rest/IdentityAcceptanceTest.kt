@@ -42,7 +42,11 @@ class IdentityAcceptanceTest {
     private val permissionFields = listOf("id", "name", "description", "active")
     private val adminOnly = setOf("USER_CREATE", "USER_DELETE", "SECTOR_DELETE", "AUDIT_LOG_VIEW", "PERMISSION_VIEW", "ROLE_VIEW", "ROLE_PERMISSION_VIEW", "ROLE_PERMISSION_UPDATE", "ROLE_PERMISSION_DELETE")
 
+    @Autowired lateinit var jdbc: org.springframework.jdbc.core.JdbcTemplate
+
     @BeforeEach fun cleanUsers() {
+        // O contexto Spring é compartilhado; remove também referências de monitoramento de outros testes.
+        jdbc.update("DELETE FROM periods")
         refreshRepository.deleteAllInBatch()
         userRepository.deleteAllInBatch()
     }
@@ -176,23 +180,23 @@ class IdentityAcceptanceTest {
         assertFalse(output.all.contains(account.passwordHash))
     }
 
-    @Test fun `criterio nove permissoes ADMIN catalogo tem 60 ADMIN 60 MANAGER 51 diferenca exata`() {
+    @Test fun `criterio nove permissoes ADMIN catalogo tem 67 ADMIN 67 MANAGER 56 COLLABORATOR 4 diferenca exata`() {
         val admin = token(user())
         val result = call("GET", "/permissions?size=200", admin)
         status(result, 200)
-        assertEquals(60, (data(result)["content"] as List<*>).size)
-        assertEquals(60, (data(result)["totalElements"] as Number).toInt())
+        assertEquals(67, (data(result)["content"] as List<*>).size)
+        assertEquals(67, (data(result)["totalElements"] as Number).toInt())
         val a = permissions.findNamesByRole(Role.ADMIN)
         val m = permissions.findNamesByRole(Role.MANAGER)
-        assertEquals(60, a.size)
-        assertEquals(51, m.size)
-        assertEquals(adminOnly, a - m)
+        assertEquals(67, a.size)
+        assertEquals(56, m.size)
+        assertEquals(adminOnly + setOf("MONITORING_DISTRIBUTION_MANAGE", "MONITORING_SEND"), a - m)
         assertTrue(a.containsAll(m))
         for (role in Role.entries) {
             val rolePermissions = call("GET", "/roles/$role/permissions", admin)
             status(rolePermissions, 200)
             assertTrue(json(rolePermissions)["data"] is List<*>)
-            assertEquals(if (role == Role.ADMIN) 60 else 51, (json(rolePermissions)["data"] as List<*>).size)
+            assertEquals(when (role) { Role.ADMIN -> 67; Role.MANAGER -> 56; Role.COLLABORATOR -> 4 }, (json(rolePermissions)["data"] as List<*>).size)
         }
     }
 
@@ -412,7 +416,7 @@ class IdentityAcceptanceTest {
             assertEquals(true, page["first"])
             assertEquals(true, page["last"])
         }
-        assertEquals(listOf("ADMIN", "MANAGER"), data(call("GET", "/roles", access))["content"])
+        assertEquals(listOf("ADMIN", "MANAGER", "COLLABORATOR"), data(call("GET", "/roles", access))["content"])
         val catalog = (data(call("GET", "/permissions?size=200", access))["content"] as List<*>).map { it as Map<*, *> }
         assertEquals(permissionFields, catalog.first().keys.toList())
         assertEquals(permissions.findByRole(Role.ADMIN).map { it.id.toString() }, catalog.map { it["id"] })

@@ -1,0 +1,52 @@
+package com.nsp.dashboard.monitoring.usecase.authorization
+
+import com.nsp.dashboard.identity.domain.Role
+import com.nsp.dashboard.identity.usecase.authorization.CurrentUserProvider
+import com.nsp.dashboard.monitoring.domain.*
+import com.nsp.dashboard.monitoring.usecase.port.MonitoringRepositoryPort
+import com.nsp.dashboard.organization.usecase.port.OrganizationLookupPort
+import com.nsp.dashboard.shared.domain.AccessDeniedException
+import com.nsp.dashboard.shared.domain.NotFoundException
+import org.springframework.stereotype.Component
+import java.util.UUID
+
+@Component
+class MonitoringAccessPolicy(
+    private val current: CurrentUserProvider,
+    private val repository: MonitoringRepositoryPort,
+    private val organization: OrganizationLookupPort,
+) {
+    fun user() = current.require().let { MonitoringUser(it.id, it.name, it.email) }
+    fun require(permission: String) {
+        val user = current.require()
+        if (!user.has("MONITORING_$permission")) throw AccessDeniedException()
+        if (permission == "SEND" && user.role == Role.MANAGER) throw AccessDeniedException()
+        if (permission in setOf("DISTRIBUTION_MANAGE", "PANEL_VIEW", "FIELDS_MANAGE") && user.role == Role.COLLABORATOR) throw AccessDeniedException()
+        if (permission == "DISTRIBUTION_MANAGE" && user.role != Role.ADMIN) throw AccessDeniedException()
+    }
+    fun requireRead() {
+        if (current.require().permissions.none { it.startsWith("MONITORING_") }) throw AccessDeniedException()
+    }
+    fun visible(distribution: MonitoringDistribution): Boolean {
+        val user = current.require()
+        return user.role != Role.COLLABORATOR || distribution.responsible.id == user.id || user.id in distribution.extra
+    }
+    fun period(competence: String, sectorId: UUID, lock: Boolean = false): com.nsp.dashboard.organization.usecase.port.PeriodReference {
+        val month = MonitoringCompetence.parse(competence)
+        val period = organization.listPeriods(sectorId, month.year).find { it.month == month.monthValue } ?: throw NotFoundException("Period", competence)
+        return if (lock) organization.resolvePeriodForLaunch(period.id) else period
+    }
+    fun unit(competence: String, sectorId: UUID, lock: Boolean = false): MonitoringDistribution {
+        requireRead()
+        // Fora do escopo sempre resulta em 403, inclusive quando a distribuição não existe.
+        if (current.require().role == Role.COLLABORATOR && repository.distributions(competence).none { it.sectorId == sectorId && visible(it) }) throw AccessDeniedException()
+        val period = period(competence, sectorId, lock)
+        val distribution = repository.distribution(period.id) ?: throw NotFoundException("MonitoringDistribution", sectorId)
+        if (!visible(distribution)) throw AccessDeniedException()
+        if (lock && period.status.name == "CLOSED" && current.require().role != Role.ADMIN) throw MonitoringClosedException()
+        return distribution
+    }
+    fun requireAuthor(entry: MonitoringEntry) {
+        if (current.require().role == Role.COLLABORATOR && entry.createdBy.id != current.require().id) throw AccessDeniedException()
+    }
+}

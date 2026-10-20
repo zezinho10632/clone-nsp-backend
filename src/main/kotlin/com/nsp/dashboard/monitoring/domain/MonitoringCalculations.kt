@@ -1,0 +1,74 @@
+package com.nsp.dashboard.monitoring.domain
+
+import kotlin.math.floor
+
+object MonitoringCalculations {
+    const val qualityTarget = 80.0
+    const val admissionTarget = 95.0
+    fun qualityStatus(percent: Double?, target: Double = qualityTarget): String? = when {
+        percent == null -> null
+        percent >= target -> "ok"
+        percent >= target - 10 -> "perto"
+        else -> "longe"
+    }
+    fun rounded(value: Double) = floor(value * 10 + 0.5) / 10
+    fun percentage(numerator: Int, denominator: Int): Double? = if (denominator == 0) null else rounded(numerator * 100.0 / denominator)
+
+    fun calculate(entries: List<MonitoringEntryData>, fields: MonitoringFields): MonitoringCalculation {
+        val patients = entries.filter { it.kind == "patient" }
+        val metas = MonitoringMetas.patient.associateWith { meta ->
+            val questions = fields.metas.getValue(meta).filter { it.active }.map { q ->
+                val responses = patients.filter { it.notApplicable[meta] != true && q.visible(it.answers[meta].orEmpty(), fields.metas.getValue(meta)) }
+                    .mapNotNull { it.answers[meta]?.get(q.key)?.takeIf(String::isNotBlank) }
+                MonitoringQuestionResult(q.key, q.text, q.type, q.percentage, q.group, responses.count { it == "SIM" }, responses.count { it == "NÃO" }, responses.count { it == "NÃO SE APLICA" })
+            }
+            val percentages = questions.filter { it.percentage && it.valid > 0 }.map { it.yes * 100.0 / it.valid }
+            MonitoringMetaResult(if (percentages.isEmpty()) null else rounded(percentages.average()), questions)
+        }
+        val hygiene = entries.filter { it.kind == "hygiene" }
+        fun opportunities(values: List<String>) = MonitoringOpportunityResult(values.size, values.count { it != "NÃO HIGIENIZOU" })
+        val hygieneResult = MonitoringHygieneResult(
+            opportunities(hygiene.flatMap { it.moments.values }),
+            MonitoringMetas.professionals.associateWith { category -> opportunities(hygiene.filter { it.professional == category }.flatMap { it.moments.values }) },
+            MonitoringMetas.moments.associateWith { moment -> opportunities(hygiene.mapNotNull { it.moments[moment] }) },
+            percentage(hygiene.count { it.technique == "TÉCNICA CORRETA" }, hygiene.count { it.technique in MonitoringMetas.techniques.take(2) }),
+            hygiene.count { it.adornment == "SIM" },
+            percentage(hygiene.count { it.adornment == "SIM" }, hygiene.count { it.adornment != null }),
+        )
+        fun risk(meta: String, key: String, levels: List<String>): MonitoringRiskResult {
+            val responses = patients.filter { it.notApplicable[meta] != true }.mapNotNull { it.answers[meta]?.get(key)?.takeIf(String::isNotBlank) }
+            val assessed = responses.count { it != "NÃO AVALIADO" }
+            return MonitoringRiskResult(responses.size, assessed, percentage(assessed, responses.size), levels.associateWith { percentage(responses.count { r -> r == it }, assessed) })
+        }
+        val fall = risk("06", "escala_adm", listOf("BAIXO", "MÉDIO", "ALTO"))
+        val pressure = risk("07", "risco_adm", listOf("SEM RISCO", "BAIXO", "MODERADO", "ALTO", "MUITO ALTO"))
+        fun question(meta: String, key: String) = metas.getValue(meta).questions.find { it.key == key }?.percent
+        val result = MonitoringIndicatorResult(
+            linkedMapOf("completeWristband" to metas.getValue("01").percent, "patientCommunication" to metas.getValue("02").percent,
+                "medicationIdentified" to metas.getValue("03").percent, "handHygieneAdherence" to hygieneResult.total.percent,
+                "fallRiskAssessmentAdmission" to fall.assessedOnAdmission, "fallRiskAssessment" to question("06", "diaria"),
+                "pressureInjuryRiskAssessmentAdmission" to pressure.assessedOnAdmission, "pressureInjuryRiskAssessment" to question("07", "diaria")),
+            mapOf("assessedOnAdmission" to fall.assessedOnAdmission, "highRisk" to fall.levels["ALTO"], "mediumRisk" to fall.levels["MÉDIO"], "lowRisk" to fall.levels["BAIXO"]),
+            mapOf("assessedOnAdmission" to pressure.assessedOnAdmission, "veryHigh" to pressure.levels["MUITO ALTO"], "highRisk" to pressure.levels["ALTO"], "moderateRisk" to pressure.levels["MODERADO"], "lowRisk" to pressure.levels["BAIXO"], "notAssessed" to pressure.levels["SEM RISCO"], "mediumRisk" to null),
+        )
+        return MonitoringCalculation(MonitoringMetas.all.associateWith { if (it == "05") MonitoringMetaResult(hygieneResult.total.percent, emptyList()) else metas.getValue(it) }, hygieneResult, fall, pressure, result)
+    }
+    fun progress(entries: List<MonitoringEntryData>, fields: MonitoringFields, quotas: Map<String, Int>): MonitoringProgress {
+        val metas = MonitoringMetas.all.associateWith { meta ->
+            MonitoringMetaProgress(entries.count { if (meta == "05") it.hygieneDone() else it.metaDone(meta, fields) }, quotas.getValue(meta))
+        }
+        return MonitoringProgress(metas, metas.values.sumOf { minOf(it.done, it.quota) }, metas.values.sumOf { it.quota })
+    }
+}
+data class MonitoringQuestionResult(val key: String, val text: String, val type: String, val percentage: Boolean, val group: String?, val yes: Int, val no: Int, val notApplicable: Int) {
+    val valid get() = yes + no
+    val percent get() = MonitoringCalculations.percentage(yes, valid)
+}
+data class MonitoringMetaResult(val percent: Double?, val questions: List<MonitoringQuestionResult>)
+data class MonitoringOpportunityResult(val observed: Int, val cleaned: Int) { val percent get() = MonitoringCalculations.percentage(cleaned, observed) }
+data class MonitoringHygieneResult(val total: MonitoringOpportunityResult, val byProfessional: Map<String, MonitoringOpportunityResult>, val byMoment: Map<String, MonitoringOpportunityResult>, val correctTechnique: Double?, val adornmentCount: Int, val adornmentPercent: Double?)
+data class MonitoringRiskResult(val responses: Int, val assessed: Int, val assessedOnAdmission: Double?, val levels: Map<String, Double?>)
+data class MonitoringIndicatorResult(val complianceIndicator: Map<String, Double?>, val fallRisk: Map<String, Double?>, val pressureInjuryRisk: Map<String, Double?>)
+data class MonitoringCalculation(val metas: Map<String, MonitoringMetaResult>, val hygiene: MonitoringHygieneResult, val fallRisk: MonitoringRiskResult, val pressureInjuryRisk: MonitoringRiskResult, val result: MonitoringIndicatorResult)
+data class MonitoringMetaProgress(val done: Int, val quota: Int)
+data class MonitoringProgress(val metas: Map<String, MonitoringMetaProgress>, val done: Int, val quota: Int)

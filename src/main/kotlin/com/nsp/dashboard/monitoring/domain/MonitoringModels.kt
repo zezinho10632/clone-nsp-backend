@@ -1,0 +1,107 @@
+package com.nsp.dashboard.monitoring.domain
+
+import com.nsp.dashboard.shared.domain.ValidationException
+import com.nsp.dashboard.shared.domain.DomainException
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.UUID
+
+class MonitoringClosedException : DomainException("MONITORING_PERIOD_CLOSED", "Competência fechada")
+class MonitoringReasonException : DomainException("MONITORING_REASON_REQUIRED", "Informe uma justificativa com pelo menos 5 letras e no máximo 300 caracteres")
+
+object MonitoringCompetence {
+    fun parse(value: String): YearMonth {
+        if (!Regex("\\d{4}-(0[1-9]|1[0-2])").matches(value)) throw ValidationException("competence", "Use AAAA-MM")
+        val month = YearMonth.parse(value)
+        if (month.year !in 2000..2100) throw ValidationException("competence", "Ano deve estar entre 2000 e 2100")
+        return month
+    }
+}
+
+data class MonitoringUser(val id: UUID, val name: String, val email: String)
+data class MonitoringSent(val at: Instant, val by: UUID, val byName: String, val done: Int, val quota: Int)
+data class MonitoringDistribution(
+    val periodId: UUID, val competence: String, val sectorId: UUID, val responsible: MonitoringUser,
+    val quotas: Map<String, Int> = MonitoringMetas.defaultQuotas,
+    val extra: Set<UUID> = emptySet(), val sent: MonitoringSent? = null,
+) {
+    fun validate() {
+        MonitoringCompetence.parse(competence)
+        if (quotas.keys != MonitoringMetas.all.toSet() || (quotas as Map<*, *>).values.any { it !is Int || it !in 0..200 })
+            throw ValidationException("quotas", "Informe as seis metas com quantidades de 0 a 200")
+    }
+}
+
+/** Conteúdo recebido do aparelho; autoria e horários nunca vêm do cliente. */
+data class MonitoringEntryData(
+    val kind: String, val competence: String, val sectorId: UUID,
+    val name: String? = null, val record: String? = null, val bed: String? = null,
+    val admissionDate: LocalDate? = null, val monitoringDate: LocalDate? = null,
+    val answers: Map<String, Map<String, String>> = emptyMap(),
+    val notApplicable: Map<String, Boolean> = emptyMap(),
+    val professional: String? = null, val shift: String? = null, val adornment: String? = null,
+    val moments: Map<String, String> = emptyMap(), val technique: String? = null,
+) {
+    fun validate(config: MonitoringFields, previous: MonitoringEntryData? = null) {
+        MonitoringCompetence.parse(competence)
+        fun invalid(field: String): Nothing = throw ValidationException(field, "Valor inválido")
+        if (kind !in setOf("patient", "hygiene")) invalid("kind")
+        // Mapas vindos de formulários também precisam rejeitar valores nulos em seus elementos.
+        if ((answers as Map<*, *>).any { (key, values) -> key !is String || values !is Map<*, *> || values.any { it.key !is String || it.value !is String } }) invalid("answers")
+        if ((moments as Map<*, *>).any { it.key !is String || it.value !is String }) invalid("moments")
+        if ((notApplicable as Map<*, *>).any { it.key !is String || it.value !is Boolean }) invalid("notApplicable")
+        if (kind == "patient") {
+            if (name.isNullOrBlank() || name.length > 160) invalid("name")
+            if (record.isNullOrBlank() || record.length > 120) invalid("record")
+            if ((bed?.length ?: 0) > 120) invalid("bed")
+            if (answers.keys.any { it !in MonitoringMetas.patient } || notApplicable.keys.any { it !in MonitoringMetas.patient }) invalid("answers")
+            answers.forEach { (meta, values) -> values.forEach { (key, value) ->
+                val question = config.metas.getValue(meta).find { it.key == key } ?: invalid("answers.$meta.$key")
+                if (value.isNotEmpty() && previous?.answers?.get(meta)?.get(key) != value && !question.accepts(value)) invalid("answers.$meta.$key")
+            } }
+            if (professional != null || shift != null || adornment != null || technique != null || moments.isNotEmpty()) invalid("kind")
+        } else {
+            if (professional != null && professional !in MonitoringMetas.professionals) invalid("professional")
+            if (shift != null && shift !in MonitoringMetas.shifts) invalid("shift")
+            if (adornment != null && adornment !in setOf("SIM", "NÃO")) invalid("adornment")
+            if (technique != null && technique !in MonitoringMetas.techniques) invalid("technique")
+            if (moments.any { (key, value) -> key !in MonitoringMetas.moments || value !in MonitoringMetas.actions }) invalid("moments")
+            if (name != null || record != null || bed != null || admissionDate != null || answers.isNotEmpty() || notApplicable.isNotEmpty()) invalid("kind")
+        }
+    }
+    fun metaDone(meta: String, config: MonitoringFields): Boolean = kind == "patient" && notApplicable[meta] != true &&
+        config.metas.getValue(meta).filter { it.active && !it.optional && it.visible(answers[meta].orEmpty(), config.metas.getValue(meta)) }
+            .all { !answers[meta]?.get(it.key).isNullOrEmpty() }
+    fun hygieneDone() = kind == "hygiene" && professional != null && shift != null && adornment != null && technique != null && moments.isNotEmpty()
+    fun label() = if (kind == "patient") name.orEmpty() else "Observação · $professional"
+    fun flattened(): Map<String, String?> = linkedMapOf(
+        "name" to name, "record" to record, "bed" to bed, "admissionDate" to admissionDate?.toString(), "monitoringDate" to monitoringDate?.toString(),
+        "professional" to professional, "shift" to shift, "adornment" to adornment, "technique" to technique,
+    ) + answers.flatMap { (meta, values) -> values.map { (key, value) -> "answers.$meta.$key" to value.takeIf { it.isNotEmpty() } } }.toMap() +
+        MonitoringMetas.patient.associate { "notApplicable.$it" to (notApplicable[it] == true).toString() } +
+        moments.mapKeys { "moments.${it.key}" }
+}
+
+data class MonitoringEntry(
+    val id: UUID, val periodId: UUID, val data: MonitoringEntryData,
+    val createdBy: MonitoringUser, val createdAt: Instant, val updatedBy: MonitoringUser, val updatedAt: Instant,
+    val deleted: Boolean = false, val fieldsVersion: Long,
+)
+data class MonitoringFix(
+    val id: UUID, val entryId: UUID, val sectorId: UUID, val sector: String, val competence: String,
+    val patient: String, val field: String, val question: String, val before: String?, val after: String?,
+    val reason: String?, val afterSend: Boolean, val userId: UUID, val userName: String, val userEmail: String, val at: Instant,
+)
+object MonitoringCorrections {
+    fun needsReason(user: UUID, sent: Boolean, entry: MonitoringEntry?) = entry != null && (sent || entry.createdBy.id != user)
+    fun requireReason(required: Boolean, reason: String?) {
+        if (!required && reason.isNullOrBlank()) return
+        if ((required || reason != null) && (reason == null || reason.count(Char::isLetter) < 5 || reason.length > 300)) throw MonitoringReasonException()
+    }
+    fun diff(before: MonitoringEntryData, after: MonitoringEntryData): List<MonitoringChange> {
+        val old = before.flattened(); val new = after.flattened()
+        return (old.keys + new.keys).distinct().filter { old[it] != new[it] }.map { MonitoringChange(it, old[it], new[it]) }
+    }
+}
+data class MonitoringChange(val field: String, val before: String?, val after: String?)
