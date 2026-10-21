@@ -22,13 +22,13 @@ class ComplianceIndicatorController(
 ) {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission("COMPLIANCE_INDICATOR_CREATE")
+    @RequiresPermission("COMPLIANCE_INDICATOR_CREATE", screenPermission = "COMPLIANCE_INDICATOR_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "complianceIndicatorCreate")
     fun create(@Valid @RequestBody request: CreateComplianceIndicatorRequest) =
         ApiResponse.ok(IndicatorMapper.toComplianceIndicatorResponse(create.execute(IndicatorKind.COMPLIANCE, IndicatorMapper.toInput(request))), "Indicador de conformidade salvo com sucesso")
 
     @PostMapping("/batch")
-    @RequiresPermission("COMPLIANCE_INDICATOR_CREATE")
+    @RequiresPermission("COMPLIANCE_INDICATOR_CREATE", screenPermission = "COMPLIANCE_INDICATOR_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "complianceIndicatorBatch")
     fun batch(@Valid @RequestBody request: ComplianceIndicatorBatchRequest) =
         ApiResponse.ok(IndicatorMapper.toResponse(batch.execute(IndicatorKind.COMPLIANCE, request.items.map(IndicatorMapper::toInput))), "Lote de compliance processado")

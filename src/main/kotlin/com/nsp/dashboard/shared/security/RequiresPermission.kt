@@ -12,5 +12,6 @@ import org.springframework.security.access.prepost.PreAuthorize
  */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.RUNTIME)
-@PreAuthorize("hasAuthority('{value}')")
-annotation class RequiresPermission(val value: String)
+@PreAuthorize("hasAuthority('{value}') and ('{screenPermission}' == '' or hasAuthority('{screenPermission}'))")
+/** Optional second authority separates an exclusive HTTP action from an operation shared by imports. */
+annotation class RequiresPermission(val value: String, val screenPermission: String = "")

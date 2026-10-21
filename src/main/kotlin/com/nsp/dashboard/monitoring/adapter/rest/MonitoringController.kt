@@ -15,6 +15,7 @@ import java.util.UUID
 @RestController
 @RequestMapping("/monitoring")
 class MonitoringController(
+    private val central: GetMonitoringCentralQuery,
     private val me: GetMyMonitoringQuery, private val entries: GetMonitoringEntriesQuery,
     private val panel: GetMonitoringPanelQuery, private val fields: GetMonitoringFieldsQuery,
     private val distribution: GetMonitoringDistributionQuery, private val saveEntry: SaveMonitoringEntryUseCase,
@@ -36,6 +37,10 @@ class MonitoringController(
 
     @PostMapping("/send") @RequiresPermission("MONITORING_SEND") @Operation(operationId = "monitoringSend")
     fun send(@RequestBody request: SendMonitoringUnitRequest): ApiResponse<MonitoringSendResponse> = ApiResponse.ok(MonitoringMapper.send(send.execute(request.competence, request.sectorId)), "Monitoramento enviado")
+
+    @GetMapping("/central") @RequiresPermission("MONITORING_CENTRAL_VIEW") @Operation(operationId = "monitoringCentral")
+    fun central(@RequestParam competence: String, @RequestParam(required = false) sectorId: UUID?): ApiResponse<MonitoringPanelResponse> =
+        ApiResponse.ok(MonitoringMapper.panel(central.execute(competence, sectorId)))
 
     @GetMapping("/panel") @RequiresPermission("MONITORING_PANEL_VIEW") @Operation(operationId = "monitoringPanel")
     fun panel(@RequestParam competence: String, @RequestParam(required = false) sectorId: UUID?): ApiResponse<MonitoringPanelResponse> = ApiResponse.ok(MonitoringMapper.panel(panel.execute(competence, sectorId)))

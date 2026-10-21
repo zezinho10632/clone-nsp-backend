@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.*
 class SpreadsheetImportController(private val preview: PreviewSpreadsheetImportQuery, private val importer: ImportSpreadsheetUseCase) {
     // não observado: ambas as rotas multipart são novas; contrato documentado no README e OpenAPI.
     @PostMapping("/preview", consumes = ["multipart/form-data"])
-    @RequiresPermission("FILE_VIEW")
+    @RequiresPermission("FILE_VIEW", screenPermission = "SPREADSHEET_IMPORT")
     @OpenApiResponse(responseCode = "200", description = "Revisão e conferência da planilha")
     @Operation(operationId = "previewSpreadsheetImport", summary = "Revisar importação mensal sem gravar",
         requestBody = RequestBody(required = true, content = [Content(mediaType = "multipart/form-data", schema = Schema(implementation = SpreadsheetUploadRequest::class))]))
@@ -45,6 +45,7 @@ class SpreadsheetImportController(private val preview: PreviewSpreadsheetImportQ
     @Operation(operationId = "importSpreadsheet", summary = "Importar todos os blocos resolvidos em uma transação",
         description = "Exige as permissões CREATE dos recursos presentes no arquivo. Pendências são devolvidas; qualquer falha de persistência reverte todos os blocos e a auditoria.",
         requestBody = RequestBody(required = true, content = [Content(mediaType = "multipart/form-data", schema = Schema(implementation = SpreadsheetUploadRequest::class))]))
+    @RequiresPermission("SPREADSHEET_IMPORT")
     fun importSpreadsheet(@SpreadsheetUpload @Parameter(hidden = true) request: SpreadsheetImportRequest) =
         ApiResponse.ok(SpreadsheetMapper.toResponse(importer.execute(SpreadsheetMapper.toInput(request))), "Importação concluída")
 }

@@ -20,12 +20,15 @@ class MonitoringAccessPolicy(
     fun require(permission: String) {
         val user = current.require()
         if (!user.has("MONITORING_$permission")) throw AccessDeniedException()
-        if (permission == "SEND" && user.role == Role.MANAGER) throw AccessDeniedException()
-        if (permission in setOf("DISTRIBUTION_MANAGE", "PANEL_VIEW", "FIELDS_MANAGE") && user.role == Role.COLLABORATOR) throw AccessDeniedException()
-        if (permission == "DISTRIBUTION_MANAGE" && user.role != Role.ADMIN) throw AccessDeniedException()
     }
     fun requireRead() {
         if (current.require().permissions.none { it.startsWith("MONITORING_") }) throw AccessDeniedException()
+    }
+    /** Field configuration is shared; it does not grant access to patient records. */
+    fun requireEntryRead() {
+        val readable = setOf("MONITORING_ENTRY_CREATE", "MONITORING_ENTRY_UPDATE", "MONITORING_ENTRY_DELETE",
+            "MONITORING_SEND", "MONITORING_PANEL_VIEW", "MONITORING_CENTRAL_VIEW")
+        if (current.require().permissions.none { it in readable }) throw AccessDeniedException()
     }
     fun visible(distribution: MonitoringDistribution): Boolean {
         val user = current.require()

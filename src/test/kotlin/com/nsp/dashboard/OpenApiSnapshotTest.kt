@@ -22,6 +22,13 @@ import kotlin.test.*
 @ActiveProfiles("openapi-contract")
 @AutoConfigureMockMvc(addFilters = false)
 @MockitoBean(types = [
+    com.nsp.dashboard.identity.usecase.query.ListAccessScreensQuery::class,
+    com.nsp.dashboard.identity.usecase.query.GetRoleScreenAccessQuery::class,
+    com.nsp.dashboard.identity.usecase.query.GetUserScreenAccessQuery::class,
+    com.nsp.dashboard.identity.usecase.query.GetMyScreenAccessQuery::class,
+    com.nsp.dashboard.identity.usecase.command.SetRoleScreenAccessUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.SetUserScreenAccessUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.query.GetMonitoringCentralQuery::class,
     com.nsp.dashboard.xray.usecase.command.CreateXrayRunUseCase::class,
     com.nsp.dashboard.xray.usecase.command.WriteXrayReadingUseCase::class,
     com.nsp.dashboard.xray.usecase.command.TreatXrayFindingUseCase::class,
@@ -147,6 +154,7 @@ class OpenApiSnapshotTest {
     "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration"
 ])
 @Import(
+    com.nsp.dashboard.identity.adapter.rest.ScreenAccessController::class,
     com.nsp.dashboard.xray.adapter.rest.XrayController::class,
     com.nsp.dashboard.xray.adapter.rest.XrayExceptionHandler::class,
     com.nsp.dashboard.monitoring.adapter.rest.MonitoringController::class,

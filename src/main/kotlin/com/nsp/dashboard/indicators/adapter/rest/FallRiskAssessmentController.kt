@@ -20,13 +20,13 @@ class FallRiskAssessmentController(
 ) {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission("FALL_RISK_INDICATOR_CREATE")
+    @RequiresPermission("FALL_RISK_INDICATOR_CREATE", screenPermission = "FALL_RISK_INDICATOR_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "fallRiskAssessmentCreate")
     fun create(@Valid @RequestBody request: CreateFallRiskAssessmentRequest) =
         ApiResponse.ok(IndicatorMapper.toFallRiskAssessmentResponse(create.execute(IndicatorKind.FALL_RISK, IndicatorMapper.toInput(request))), "Indicador de risco de queda salvo com sucesso")
 
     @PostMapping("/batch")
-    @RequiresPermission("FALL_RISK_INDICATOR_CREATE")
+    @RequiresPermission("FALL_RISK_INDICATOR_CREATE", screenPermission = "FALL_RISK_INDICATOR_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "fallRiskAssessmentBatch")
     fun batch(@Valid @RequestBody request: FallRiskAssessmentBatchRequest) =
         ApiResponse.ok(IndicatorMapper.toResponse(batch.execute(IndicatorKind.FALL_RISK, request.items.map(IndicatorMapper::toInput))), "Lote de risco de queda processado")

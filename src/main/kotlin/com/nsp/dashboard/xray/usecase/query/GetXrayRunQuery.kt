@@ -11,7 +11,7 @@ import java.util.UUID
 class GetXrayRunQuery(private val repository: XrayRepositoryPort, private val access: XrayAccessPolicy) {
     @Transactional(readOnly = true)
     fun execute(id: UUID): XrayFullRun {
-        access.requireAdmin()
+        access.requireAccess()
         val run = repository.run(id) ?: throw XrayMissing("Execução não encontrada")
         val fs = repository.findings(id); val tracks = repository.tracks(fs.map { it.finding.fp })
         val prev = repository.previous(run); val prevFs = prev?.let { repository.findings(it.id) }.orEmpty()

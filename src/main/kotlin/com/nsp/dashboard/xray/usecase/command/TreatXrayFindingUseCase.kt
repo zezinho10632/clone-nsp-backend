@@ -17,7 +17,7 @@ class TreatXrayFindingUseCase(private val repository: XrayRepositoryPort, privat
     private val audit: RegisterAuditEntryUseCase, private val clock: Clock) {
     @Transactional
     fun execute(id: UUID, input: TreatXrayFindingInput): XrayTrack {
-        val user = access.requireAdmin(); repository.lockWrites()
+        val user = access.requireAccess(); repository.lockWrites()
         val occurrence = repository.finding(id) ?: throw XrayMissing("Achado não encontrado")
         val f = occurrence.finding
         val status = input.status?.takeIf { it in XrayNumbers.statuses } ?: throw XrayBadRequest("Situação inválida")

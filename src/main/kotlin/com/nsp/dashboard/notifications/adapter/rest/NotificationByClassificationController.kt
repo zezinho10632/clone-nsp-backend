@@ -20,13 +20,13 @@ class NotificationByClassificationController(private val create: CreateNotificat
     // não observado: mensagem individual segue padrão dos demais recursos.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission("NOTIFICATION_BY_CLASSIFICATION_CREATE")
+    @RequiresPermission("NOTIFICATION_BY_CLASSIFICATION_CREATE", screenPermission = "NOTIFICATION_BY_CLASSIFICATION_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationByClassificationCreate")
     fun create(@Valid @RequestBody request: CreateNotificationByClassificationRequest) = ApiResponse.ok(mapper.toNotificationByClassificationResponse(create.execute(NotificationKind.CLASSIFICATION, mapper.toInput(request))), "Notificação por classificação criada com sucesso")
 
     // não observado: mensagens sem captura seguem o padrão por recurso do acervo.
     @PostMapping("/batch")
-    @RequiresPermission("NOTIFICATION_BY_CLASSIFICATION_CREATE")
+    @RequiresPermission("NOTIFICATION_BY_CLASSIFICATION_CREATE", screenPermission = "NOTIFICATION_BY_CLASSIFICATION_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationByClassificationBatch")
     fun batch(@Valid @RequestBody request: NotificationByClassificationBatchRequest) = ApiResponse.ok(mapper.toResponse(batch.execute(NotificationKind.CLASSIFICATION, request.items.map(mapper::toInput))), "Lote de notificações por classificação processado")
 

@@ -294,6 +294,94 @@
         }
       }
     },
+    "/access/users/{userId}/screens/{screen}" : {
+      "put" : {
+        "tags" : [ "screen-access-controller" ],
+        "operationId" : "accessSetUser",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "screen",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetUserScreenAccessRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/access/roles/{role}/screens/{screen}" : {
+      "put" : {
+        "tags" : [ "screen-access-controller" ],
+        "operationId" : "accessSetRole",
+        "parameters" : [ {
+          "name" : "role",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
+          }
+        }, {
+          "name" : "screen",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetRoleScreenAccessRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseUnit"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/xray/runs" : {
       "get" : {
         "tags" : [ "xray-controller" ],
@@ -2662,7 +2750,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseUserResponse"
+                  "$ref" : "#/components/schemas/ApiResponseCurrentUserResponse"
                 }
               }
             }
@@ -3039,6 +3127,44 @@
         }
       }
     },
+    "/reports/historical-series" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingHistoricalSeries",
+        "parameters" : [ {
+          "name" : "years",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          }
+        }, {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDashboardReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/reports/dashboard" : {
       "get" : {
         "tags" : [ "reporting-controller" ],
@@ -3206,6 +3332,40 @@
         }
       }
     },
+    "/monitoring/central" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringCentral",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringPanelResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/audit-logs" : {
       "get" : {
         "tags" : [ "audit-log-controller" ],
@@ -3278,6 +3438,87 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponsePageResponseAuditLogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/access/users/{userId}" : {
+      "get" : {
+        "tags" : [ "screen-access-controller" ],
+        "operationId" : "accessUser",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListUserScreenAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/access/screens" : {
+      "get" : {
+        "tags" : [ "screen-access-controller" ],
+        "operationId" : "accessScreens",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListScreenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/access/roles" : {
+      "get" : {
+        "tags" : [ "screen-access-controller" ],
+        "operationId" : "accessRoles",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRoleScreenAccessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/access/me" : {
+      "get" : {
+        "tags" : [ "screen-access-controller" ],
+        "operationId" : "accessMe",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMyScreenAccessResponse"
                 }
               }
             }
@@ -3754,6 +3995,35 @@
             "format" : "int32"
           }
         }
+      },
+      "SetUserScreenAccessRequest" : {
+        "type" : "object",
+        "properties" : {
+          "allowed" : {
+            "type" : [ "boolean", "null" ]
+          }
+        },
+        "required" : [ "allowed" ]
+      },
+      "ApiResponseUnit" : {
+        "type" : "object",
+        "properties" : {
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SetRoleScreenAccessRequest" : {
+        "type" : "object",
+        "properties" : {
+          "allowed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "allowed" ]
       },
       "CreateXrayRunRequest" : {
         "type" : "object",
@@ -7219,6 +7489,68 @@
           }
         }
       },
+      "ApiResponseCurrentUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CurrentUserResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "CurrentUserResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
+          },
+          "active" : {
+            "type" : "boolean"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "createdBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "profileImageUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "screens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
+          }
+        }
+      },
       "ApiResponsePageResponseSectorResponse" : {
         "type" : "object",
         "properties" : {
@@ -8321,6 +8653,136 @@
           },
           "last" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListUserScreenAccessResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/UserScreenAccessResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "UserScreenAccessResponse" : {
+        "type" : "object",
+        "properties" : {
+          "screen" : {
+            "type" : "string"
+          },
+          "inherited" : {
+            "type" : "boolean"
+          },
+          "override" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "effective" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListScreenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/ScreenResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ScreenResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "system" : {
+            "type" : "string"
+          },
+          "adminOnly" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseListRoleScreenAccessResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/RoleScreenAccessResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "RoleScreenAccessResponse" : {
+        "type" : "object",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
+          },
+          "screens" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "boolean"
+            }
+          }
+        }
+      },
+      "ApiResponseMyScreenAccessResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MyScreenAccessResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MyScreenAccessResponse" : {
+        "type" : "object",
+        "properties" : {
+          "screens" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "uniqueItems" : true
           }
         }
       },

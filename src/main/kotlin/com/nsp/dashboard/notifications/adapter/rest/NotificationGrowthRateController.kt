@@ -19,13 +19,13 @@ class NotificationGrowthRateController(private val create: CreateNotificationUse
     private val mapper: NotificationMapper, private val report: ReadAdverseEventReportQuery) {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission("NOTIFICATION_GROWTH_RATE_CREATE")
+    @RequiresPermission("NOTIFICATION_GROWTH_RATE_CREATE", screenPermission = "NOTIFICATION_GROWTH_RATE_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationGrowthRateCreate")
     fun create(@Valid @RequestBody request: CreateNotificationGrowthRateRequest) = ApiResponse.ok(mapper.toNotificationGrowthRateResponse(create.execute(NotificationKind.GROWTH, mapper.toInput(request))), "Taxa de crescimento criada com sucesso")
 
     // não observado: mensagens sem captura seguem o padrão por recurso do acervo.
     @PostMapping("/batch")
-    @RequiresPermission("NOTIFICATION_GROWTH_RATE_CREATE")
+    @RequiresPermission("NOTIFICATION_GROWTH_RATE_CREATE", screenPermission = "NOTIFICATION_GROWTH_RATE_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationGrowthRateBatch")
     fun batch(@Valid @RequestBody request: NotificationGrowthRateBatchRequest) = ApiResponse.ok(mapper.toResponse(batch.execute(NotificationKind.GROWTH, request.items.map(mapper::toInput))), "Lote de taxas de crescimento processado")
 

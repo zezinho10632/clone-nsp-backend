@@ -72,6 +72,11 @@ object IdentityRestMapper {
         profileImageUrl = user.profileImageUrl,
     )
 
+    fun toCurrentResponse(user: User, screens: Set<String>) = com.nsp.dashboard.identity.adapter.rest.response.CurrentUserResponse(
+        user.id, user.name, user.email, user.role, user.active, user.createdAt, user.updatedAt,
+        user.createdBy, user.profileImageUrl, screens,
+    )
+
     fun toResponse(permission: Permission) = PermissionResponse(
         id = permission.id,
         name = permission.name,

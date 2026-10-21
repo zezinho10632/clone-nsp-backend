@@ -8,6 +8,7 @@ import com.nsp.dashboard.identity.usecase.command.ChangePasswordUseCase
 import com.nsp.dashboard.identity.usecase.command.CreateUserUseCase
 import com.nsp.dashboard.identity.usecase.command.DeactivateUserUseCase
 import com.nsp.dashboard.identity.usecase.command.UpdateUserUseCase
+import com.nsp.dashboard.identity.usecase.query.GetMyScreenAccessQuery
 import com.nsp.dashboard.identity.usecase.query.GetCurrentUserQuery
 import com.nsp.dashboard.identity.usecase.query.GetUserQuery
 import com.nsp.dashboard.identity.usecase.query.ListUsersQuery
@@ -43,11 +44,13 @@ class UserController(
     private val updateUser: UpdateUserUseCase,
     private val deactivateUser: DeactivateUserUseCase,
     private val changePassword: ChangePasswordUseCase,
+    private val myScreens: GetMyScreenAccessQuery,
 ) {
     /** Qualquer autenticado. */
     @GetMapping("/me")
     @io.swagger.v3.oas.annotations.Operation(operationId = "userMe")
-    fun me(): ApiResponse<UserResponse> = ApiResponse.ok(IdentityRestMapper.toResponse(getCurrentUser.execute()))
+    fun me(): ApiResponse<com.nsp.dashboard.identity.adapter.rest.response.CurrentUserResponse> =
+        ApiResponse.ok(IdentityRestMapper.toCurrentResponse(getCurrentUser.execute(), myScreens.execute()))
 
     @GetMapping
     @RequiresPermission("USER_VIEW")

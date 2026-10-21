@@ -20,7 +20,7 @@ class CreateXrayRunUseCase(private val repository: XrayRepositoryPort, private v
     private val access: XrayAccessPolicy, private val audit: RegisterAuditEntryUseCase, private val full: GetXrayRunQuery, private val clock: Clock) {
     @Transactional
     fun execute(input: CreateXrayRunInput): XrayFullRun {
-        val user = access.requireAdmin()
+        val user = access.requireAccess()
         val scope = XrayScope(input.year ?: throw XrayBadRequest("Ano inválido"), input.from?.takeUnless { it == 0 } ?: 1, input.to?.takeUnless { it == 0 } ?: 12, input.sectorId?.toString()).also { it.validate() }
         val start = System.nanoTime()
         repository.lockWrites()

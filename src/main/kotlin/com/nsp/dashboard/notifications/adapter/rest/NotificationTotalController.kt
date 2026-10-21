@@ -19,13 +19,13 @@ class NotificationTotalController(private val create: CreateNotificationUseCase,
     private val mapper: NotificationMapper, private val report: ReadAdverseEventReportQuery) {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission("NOTIFICATION_TOTAL_CREATE")
+    @RequiresPermission("NOTIFICATION_TOTAL_CREATE", screenPermission = "NOTIFICATION_TOTAL_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationTotalCreate")
     fun create(@Valid @RequestBody request: CreateNotificationTotalRequest) = ApiResponse.ok(mapper.toNotificationTotalResponse(create.execute(NotificationKind.TOTAL, mapper.toInput(request))), "Notificação total criada com sucesso")
 
     // não observado: mensagens sem captura seguem o padrão por recurso do acervo.
     @PostMapping("/batch")
-    @RequiresPermission("NOTIFICATION_TOTAL_CREATE")
+    @RequiresPermission("NOTIFICATION_TOTAL_CREATE", screenPermission = "NOTIFICATION_TOTAL_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationTotalBatch")
     fun batch(@Valid @RequestBody request: NotificationTotalBatchRequest) = ApiResponse.ok(mapper.toResponse(batch.execute(NotificationKind.TOTAL, request.items.map(mapper::toInput))), "Lote de notificações totais processado")
 

@@ -12,7 +12,7 @@ import java.util.UUID
 class ReadMonitoringSnapshotQuery(private val repository: MonitoringRepositoryPort, private val access: MonitoringAccessPolicy) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun execute(competence: String, sectorId: UUID? = null): MonitoringSnapshot {
-        access.requireRead(); MonitoringCompetence.parse(competence)
+        access.requireEntryRead(); MonitoringCompetence.parse(competence)
         sectorId?.let { access.unit(competence, it) }
         val distributions = repository.distributions(competence).filter { access.visible(it) && (sectorId == null || it.sectorId == sectorId) }
         val ids = distributions.map { it.periodId }

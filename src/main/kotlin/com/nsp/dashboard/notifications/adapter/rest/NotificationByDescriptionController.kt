@@ -20,13 +20,13 @@ class NotificationByDescriptionController(private val create: CreateNotification
     // não observado: mensagem individual segue padrão dos demais recursos.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission("NOTIFICATION_BY_DESCRIPTION_CREATE")
+    @RequiresPermission("NOTIFICATION_BY_DESCRIPTION_CREATE", screenPermission = "NOTIFICATION_BY_DESCRIPTION_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationByDescriptionCreate")
     fun create(@Valid @RequestBody request: CreateNotificationByDescriptionRequest) = ApiResponse.ok(mapper.toNotificationByDescriptionResponse(create.execute(NotificationKind.DESCRIPTION, mapper.toInput(request))), "Notificação por descrição criada com sucesso")
 
     // não observado: mensagens sem captura seguem o padrão por recurso do acervo.
     @PostMapping("/batch")
-    @RequiresPermission("NOTIFICATION_BY_DESCRIPTION_CREATE")
+    @RequiresPermission("NOTIFICATION_BY_DESCRIPTION_CREATE", screenPermission = "NOTIFICATION_BY_DESCRIPTION_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationByDescriptionBatch")
     fun batch(@Valid @RequestBody request: NotificationByDescriptionBatchRequest) = ApiResponse.ok(mapper.toResponse(batch.execute(NotificationKind.DESCRIPTION, request.items.map(mapper::toInput))), "Lote de notificações por descrição processado")
 

@@ -19,13 +19,13 @@ class SelfNotificationController(private val create: CreateNotificationUseCase, 
     private val mapper: NotificationMapper, private val report: ReadAdverseEventReportQuery) {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission("SELF_NOTIFICATION_CREATE")
+    @RequiresPermission("SELF_NOTIFICATION_CREATE", screenPermission = "SELF_NOTIFICATION_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "selfNotificationCreate")
     fun create(@Valid @RequestBody request: CreateSelfNotificationRequest) = ApiResponse.ok(mapper.toSelfNotificationResponse(create.execute(NotificationKind.SELF, mapper.toInput(request))), "Auto-Notificação criada com sucesso")
 
     // não observado: mensagens sem captura seguem o padrão por recurso do acervo.
     @PostMapping("/batch")
-    @RequiresPermission("SELF_NOTIFICATION_CREATE")
+    @RequiresPermission("SELF_NOTIFICATION_CREATE", screenPermission = "SELF_NOTIFICATION_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "selfNotificationBatch")
     fun batch(@Valid @RequestBody request: SelfNotificationBatchRequest) = ApiResponse.ok(mapper.toResponse(batch.execute(NotificationKind.SELF, request.items.map(mapper::toInput))), "Lote de auto-notificações processado")
 

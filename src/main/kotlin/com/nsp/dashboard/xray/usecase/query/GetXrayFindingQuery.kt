@@ -11,7 +11,7 @@ import java.util.UUID
 class GetXrayFindingQuery(private val repository: XrayRepositoryPort, private val access: XrayAccessPolicy) {
     @Transactional(readOnly = true)
     fun execute(id: UUID): XrayFindingHistory {
-        access.requireAdmin()
+        access.requireAccess()
         val f = repository.finding(id) ?: throw XrayMissing("Achado não encontrado")
         return XrayFindingHistory(f, repository.tracks(listOf(f.finding.fp))[f.finding.fp], repository.occurrences(f.finding.fp).map { it to repository.run(it.runId)!!.createdAt }, repository.events(fp = f.finding.fp))
     }

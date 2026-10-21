@@ -123,7 +123,7 @@ class XrayUseCaseTest {
         assertFailsWith<XrayMissing> { get.execute(UUID.randomUUID()) }
         assertFailsWith<XrayMissing> { GetXrayFindingQuery(repo,access).execute(UUID.randomUUID()) }
         for(role in listOf(Role.MANAGER,Role.COLLABORATOR)) {
-            user=user.copy(role=role)
+            user=user.copy(role=role, permissions=emptySet())
             assertFailsWith<AccessDeniedException> { get.execute(UUID.randomUUID()) }
             assertFailsWith<AccessDeniedException> { run() }
         }

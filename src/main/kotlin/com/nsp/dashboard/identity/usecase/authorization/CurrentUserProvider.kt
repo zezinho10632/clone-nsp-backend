@@ -10,6 +10,7 @@ data class AuthenticatedUser(
     val name: String,
     val role: Role,
     val permissions: Set<String>,
+    val screens: Set<String> = emptySet(),
 ) {
     fun has(permission: String): Boolean = permission in permissions
 }

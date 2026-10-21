@@ -3,9 +3,6 @@ package com.nsp.dashboard.identity.config
 import com.nsp.dashboard.identity.adapter.security.JwtAuthenticationFilter
 import com.nsp.dashboard.identity.adapter.security.JwtTokenProvider
 import com.nsp.dashboard.identity.adapter.security.RestSecurityErrorHandlers
-import com.nsp.dashboard.identity.domain.Role
-import com.nsp.dashboard.identity.usecase.authorization.AuthenticatedUser
-import com.nsp.dashboard.identity.usecase.port.PermissionRepositoryPort
 import com.nsp.dashboard.identity.usecase.port.TokenProviderPort
 import com.nsp.dashboard.identity.usecase.port.UserRepositoryPort
 import org.springframework.boot.context.properties.EnableConfigurationProperties
@@ -14,6 +11,9 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.security.authorization.AuthorizationDecision
+import com.nsp.dashboard.identity.domain.Role
+import com.nsp.dashboard.identity.domain.ScreenCatalog
+import com.nsp.dashboard.identity.usecase.authorization.AuthenticatedUser
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
@@ -36,7 +36,7 @@ class IdentitySecurityConfig {
         http: HttpSecurity,
         tokenProvider: TokenProviderPort,
         users: UserRepositoryPort,
-        permissions: PermissionRepositoryPort,
+        access: com.nsp.dashboard.identity.usecase.query.ResolveScreenAccessQuery,
         errorHandlers: RestSecurityErrorHandlers,
     ): SecurityFilterChain {
         http
@@ -48,12 +48,14 @@ class IdentitySecurityConfig {
             .logout { it.disable() }
             .authorizeHttpRequests {
                 it.requestMatchers(*PUBLIC_PATHS).permitAll()
-                // O colaborador de monitoramento só alcança a própria sessão e o monitoramento.
+                // O colaborador só alcança a própria sessão e o monitoramento, a não ser que o administrador
+                // tenha liberado para ele uma tela de outro sistema (aí valem as permissões de cada endpoint).
                 it.requestMatchers("/auth/**", "/monitoring/**").authenticated()
-                it.requestMatchers(HttpMethod.GET, "/users/me").authenticated()
+                it.requestMatchers(HttpMethod.GET, "/users/me", "/access/me").authenticated()
                 it.anyRequest().access { authentication, _ ->
                     val user = authentication.get().principal as? AuthenticatedUser
-                    AuthorizationDecision(user != null && user.role != Role.COLLABORATOR)
+                    AuthorizationDecision(user != null && (user.role != Role.COLLABORATOR ||
+                        user.screens.any { ScreenCatalog.require(it).system != "Monitoramento" }))
                 }
             }
             .exceptionHandling {
@@ -61,7 +63,7 @@ class IdentitySecurityConfig {
                 it.accessDeniedHandler(errorHandlers)
             }
             .addFilterBefore(
-                JwtAuthenticationFilter(tokenProvider, users, permissions),
+                JwtAuthenticationFilter(tokenProvider, users, access),
                 UsernamePasswordAuthenticationFilter::class.java,
             )
         return http.build()

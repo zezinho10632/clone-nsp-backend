@@ -48,7 +48,7 @@ class MonitoringEntryUseCaseTest {
         every { repository.entries(any()) } answers { entries.values.filterNot { it.deleted } }
         every { repository.saveDistribution(any()) } answers { unit = firstArg() }
     }
-    private fun manager() { actor = actor.copy(id = UUID.randomUUID(), name = "Gestor Fictício", role = Role.MANAGER) }
+    private fun manager() { actor = actor.copy(id = UUID.randomUUID(), name = "Gestor Fictício", role = Role.MANAGER, permissions = actor.permissions - "MONITORING_SEND") }
     private fun sent() { unit = unit.copy(sent = MonitoringSent(F.at, F.user.id, F.user.name, 0, 95)) }
     private fun save(id: UUID = UUID.randomUUID(), data: MonitoringEntryData = F.patient(), reason: String? = null) = save.execute(SaveMonitoringEntryInput(id, data, reason))
     @Test fun `CA6 mesmo PUT nao duplica nao audita nem altera horario`() {

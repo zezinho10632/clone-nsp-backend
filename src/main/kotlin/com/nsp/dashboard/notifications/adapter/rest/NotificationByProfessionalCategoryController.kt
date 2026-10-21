@@ -20,13 +20,13 @@ class NotificationByProfessionalCategoryController(private val create: CreateNot
     // não observado: mensagem individual segue padrão dos demais recursos.
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission("NOTIFICATION_BY_PROFESSIONAL_CATEGORY_CREATE")
+    @RequiresPermission("NOTIFICATION_BY_PROFESSIONAL_CATEGORY_CREATE", screenPermission = "NOTIFICATION_BY_PROFESSIONAL_CATEGORY_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationByProfessionalCategoryCreate")
     fun create(@Valid @RequestBody request: CreateNotificationByProfessionalCategoryRequest) = ApiResponse.ok(mapper.toNotificationByProfessionalCategoryResponse(create.execute(NotificationKind.PROFESSIONAL_CATEGORY, mapper.toInput(request))), "Notificação por categoria profissional criada com sucesso")
 
     // não observado: mensagens sem captura seguem o padrão por recurso do acervo.
     @PostMapping("/batch")
-    @RequiresPermission("NOTIFICATION_BY_PROFESSIONAL_CATEGORY_CREATE")
+    @RequiresPermission("NOTIFICATION_BY_PROFESSIONAL_CATEGORY_CREATE", screenPermission = "NOTIFICATION_BY_PROFESSIONAL_CATEGORY_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationByProfessionalCategoryBatch")
     fun batch(@Valid @RequestBody request: NotificationByProfessionalCategoryBatchRequest) = ApiResponse.ok(mapper.toResponse(batch.execute(NotificationKind.PROFESSIONAL_CATEGORY, request.items.map(mapper::toInput))), "Lote de notificações por categoria profissional processado")
 

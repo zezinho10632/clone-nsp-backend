@@ -50,7 +50,7 @@ class XrayRestContractTest {
                 }
                 verify(exactly=1) { list.execute() }; verify(exactly=1) { get.execute(any()) }
                 for(method in XrayController::class.java.declaredMethods.filter { it.getAnnotation(RequiresPermission::class.java)!=null })
-                    assertEquals("AUDIT_LOG_VIEW",method.getAnnotation(RequiresPermission::class.java).value)
+                    assertEquals("XRAY_MANAGE",method.getAnnotation(RequiresPermission::class.java).value)
             } finally { SecurityContextHolder.clearContext() }
         }
     }

@@ -20,13 +20,13 @@ class PressureInjuryRiskAssessmentController(
 ) {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission("PRESSURE_INJURY_INDICATOR_CREATE")
+    @RequiresPermission("PRESSURE_INJURY_INDICATOR_CREATE", screenPermission = "PRESSURE_INJURY_INDICATOR_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "pressureInjuryRiskAssessmentCreate")
     fun create(@Valid @RequestBody request: CreatePressureInjuryRiskAssessmentRequest) =
         ApiResponse.ok(IndicatorMapper.toPressureInjuryRiskAssessmentResponse(create.execute(IndicatorKind.PRESSURE_INJURY, IndicatorMapper.toInput(request))), "Indicador de risco de LPP salvo com sucesso")
 
     @PostMapping("/batch")
-    @RequiresPermission("PRESSURE_INJURY_INDICATOR_CREATE")
+    @RequiresPermission("PRESSURE_INJURY_INDICATOR_CREATE", screenPermission = "PRESSURE_INJURY_INDICATOR_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "pressureInjuryRiskAssessmentBatch")
     fun batch(@Valid @RequestBody request: PressureInjuryRiskAssessmentBatchRequest) =
         ApiResponse.ok(IndicatorMapper.toResponse(batch.execute(IndicatorKind.PRESSURE_INJURY, request.items.map(IndicatorMapper::toInput))), "Lote de risco de lesão por pressão processado")

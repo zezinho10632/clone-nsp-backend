@@ -19,13 +19,13 @@ class AdverseEventController(private val create: CreateNotificationUseCase, priv
     private val mapper: NotificationMapper, private val report: ReadAdverseEventReportQuery) {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @RequiresPermission("ADVERSE_EVENT_CREATE")
+    @RequiresPermission("ADVERSE_EVENT_CREATE", screenPermission = "ADVERSE_EVENT_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "adverseEventCreate")
     fun create(@Valid @RequestBody request: CreateAdverseEventRequest) = ApiResponse.ok(mapper.toAdverseEventResponse(create.execute(NotificationKind.ADVERSE, mapper.toInput(request))), "Evento adverso registrado com sucesso")
 
     // não observado: mensagens sem captura seguem o padrão por recurso do acervo.
     @PostMapping("/batch")
-    @RequiresPermission("ADVERSE_EVENT_CREATE")
+    @RequiresPermission("ADVERSE_EVENT_CREATE", screenPermission = "ADVERSE_EVENT_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "adverseEventBatch")
     fun batch(@Valid @RequestBody request: AdverseEventBatchRequest) = ApiResponse.ok(mapper.toResponse(batch.execute(NotificationKind.ADVERSE, request.items.map(mapper::toInput))), "Lote de eventos adversos processado")
 

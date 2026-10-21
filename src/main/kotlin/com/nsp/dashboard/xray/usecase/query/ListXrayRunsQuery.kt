@@ -8,5 +8,5 @@ import org.springframework.transaction.annotation.Transactional
 @Component
 class ListXrayRunsQuery(private val repository: XrayRepositoryPort, private val access: XrayAccessPolicy) {
     @Transactional(readOnly = true)
-    fun execute() = access.requireAdmin().let { repository.listRuns() }
+    fun execute() = access.requireAccess().let { repository.listRuns() }
 }

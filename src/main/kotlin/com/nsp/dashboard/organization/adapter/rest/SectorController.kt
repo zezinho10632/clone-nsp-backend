@@ -48,7 +48,7 @@ class SectorController(
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @RequiresPermission("SECTOR_DELETE")
+    @RequiresPermission("SECTOR_DELETE", screenPermission = "SECTOR_CREATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "sectorDelete")
     fun delete(@PathVariable id: UUID) = delete.execute(id)
 }

@@ -180,23 +180,23 @@ class IdentityAcceptanceTest {
         assertFalse(output.all.contains(account.passwordHash))
     }
 
-    @Test fun `criterio nove permissoes ADMIN catalogo tem 68 ADMIN 68 MANAGER 56 COLLABORATOR 4 diferenca exata`() {
+    @Test fun `criterio nove permissoes ADMIN catalogo tem 73 ADMIN 73 MANAGER 60 COLLABORATOR 4 diferenca exata`() {
         val admin = token(user())
         val result = call("GET", "/permissions?size=200", admin)
         status(result, 200)
-        assertEquals(68, (data(result)["content"] as List<*>).size)
-        assertEquals(68, (data(result)["totalElements"] as Number).toInt())
+        assertEquals(73, (data(result)["content"] as List<*>).size)
+        assertEquals(73, (data(result)["totalElements"] as Number).toInt())
         val a = permissions.findNamesByRole(Role.ADMIN)
         val m = permissions.findNamesByRole(Role.MANAGER)
-        assertEquals(68, a.size)
-        assertEquals(56, m.size)
-        assertEquals(adminOnly + setOf("MONITORING_DISTRIBUTION_MANAGE", "MONITORING_SEND", "XRAY_MANAGE"), a - m)
+        assertEquals(73, a.size)
+        assertEquals(60, m.size)
+        assertEquals(adminOnly + setOf("MONITORING_DISTRIBUTION_MANAGE", "MONITORING_SEND", "XRAY_MANAGE", "ACCESS_MANAGE"), a - m)
         assertTrue(a.containsAll(m))
         for (role in Role.entries) {
             val rolePermissions = call("GET", "/roles/$role/permissions", admin)
             status(rolePermissions, 200)
             assertTrue(json(rolePermissions)["data"] is List<*>)
-            assertEquals(when (role) { Role.ADMIN -> 68; Role.MANAGER -> 56; Role.COLLABORATOR -> 4 }, (json(rolePermissions)["data"] as List<*>).size)
+            assertEquals(when (role) { Role.ADMIN -> 73; Role.MANAGER -> 60; Role.COLLABORATOR -> 4 }, (json(rolePermissions)["data"] as List<*>).size)
         }
     }
 
@@ -399,7 +399,7 @@ class IdentityAcceptanceTest {
         assertEquals("Usuário atualizado com sucesso", json(updated)["message"])
         assertEquals("Nome Atualizado", data(updated)["name"])
         assertEquals(userFields, data(call("GET", "/users/$id", access)).keys.toList())
-        assertEquals(userFields, data(call("GET", "/users/me", access)).keys.toList())
+        assertEquals(userFields + "screens", data(call("GET", "/users/me", access)).keys.toList())
     }
 
     @Test fun `criterio paginas sete campos roles strings permissoes na ordem sortOrder usuarios createdAt id`() {

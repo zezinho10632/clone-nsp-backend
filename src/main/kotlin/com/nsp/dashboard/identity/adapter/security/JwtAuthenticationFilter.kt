@@ -1,7 +1,6 @@
 package com.nsp.dashboard.identity.adapter.security
 
 import com.nsp.dashboard.identity.usecase.authorization.AuthenticatedUser
-import com.nsp.dashboard.identity.usecase.port.PermissionRepositoryPort
 import com.nsp.dashboard.identity.usecase.port.TokenProviderPort
 import com.nsp.dashboard.identity.usecase.port.TokenType
 import com.nsp.dashboard.identity.usecase.port.UserRepositoryPort
@@ -17,7 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter
 /**
  * Autentica a requisição pelo `Authorization: Bearer <access token>`.
  *
- * O usuário e as permissões do papel são lidos do banco a cada requisição: uma
+ * O usuário, as telas e as permissões efetivas são lidos do banco a cada requisição: uma
  * conta desativada, ou uma permissão revogada, deixa de valer na hora — não só
  * quando o token expira.
  *
@@ -27,7 +26,7 @@ import org.springframework.web.filter.OncePerRequestFilter
 class JwtAuthenticationFilter(
     private val tokenProvider: TokenProviderPort,
     private val users: UserRepositoryPort,
-    private val permissions: PermissionRepositoryPort,
+    private val access: com.nsp.dashboard.identity.usecase.query.ResolveScreenAccessQuery,
 ) : OncePerRequestFilter() {
 
     override fun doFilterInternal(
@@ -49,12 +48,14 @@ class JwtAuthenticationFilter(
 
         val claims = tokenProvider.parse(header.substring(BEARER_PREFIX.length).trim(), TokenType.ACCESS) ?: return null
         val user = users.findByEmail(claims.subject)?.takeIf { it.active } ?: return null
+        val resolved = access.execute(user.id, user.role)
         return AuthenticatedUser(
             id = user.id,
             email = user.email,
             name = user.name,
             role = user.role,
-            permissions = permissions.findNamesByRole(user.role),
+            permissions = resolved.permissions,
+            screens = resolved.screens,
         )
     }
 

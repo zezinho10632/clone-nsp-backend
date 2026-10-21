@@ -18,7 +18,7 @@ class ReadSentMonitoringComplianceQuery(private val repository: MonitoringReposi
     private val organization: OrganizationLookupPort, private val current: CurrentUserProvider) {
     @Transactional(readOnly = true)
     fun execute(year: Int): List<SentMonitoringCompliance> {
-        if (current.require().role != Role.ADMIN) throw AccessDeniedException()
+        if (!current.require().has("XRAY_MANAGE") && !current.require().has("AUDIT_LOG_VIEW")) throw AccessDeniedException()
         val periods = organization.listPeriods(listOf(year)).filter { it.active && it.sector.active }.map { it.id }.toSet()
         val sent = (1..12).flatMap { repository.distributions("$year-${it.toString().padStart(2, '0')}") }.filter { it.sent != null && it.periodId in periods }
         if (sent.isEmpty()) return emptyList()

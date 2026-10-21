@@ -19,7 +19,7 @@ open class WriteXrayReadingUseCase(private val repository: XrayRepositoryPort, p
     private val requests = mutableMapOf<UUID, ArrayDeque<Instant>>()
     @Transactional
     open fun execute(id: UUID, source: String?): XrayFullRun {
-        val user = access.requireAdmin(); val current = full.execute(id)
+        val user = access.requireAccess(); val current = full.execute(id)
         if (source !in setOf("ia", "regras")) throw XrayBadRequest("Fonte da leitura inválida")
         var model: String? = null
         val reading = if (source == "regras") XrayRuleReading.read(current.run.analysis, current.run.scopeLabel) else {

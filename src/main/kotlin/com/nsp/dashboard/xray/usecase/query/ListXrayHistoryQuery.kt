@@ -8,5 +8,5 @@ import org.springframework.transaction.annotation.Transactional
 @Component
 class ListXrayHistoryQuery(private val repository: XrayRepositoryPort, private val access: XrayAccessPolicy) {
     @Transactional(readOnly = true)
-    fun execute(kind: String?) = access.requireAdmin().let { repository.events(kind = kind?.takeIf { it.isNotEmpty() && it != "all" }, limit = 300) }
+    fun execute(kind: String?) = access.requireAccess().let { repository.events(kind = kind?.takeIf { it.isNotEmpty() && it != "all" }, limit = 300) }
 }
