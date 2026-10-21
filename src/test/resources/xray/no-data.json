@@ -1,0 +1,91 @@
+{
+  "data": {
+    "sectors": [
+      {
+        "id": "1",
+        "name": "UNIDADE TESTE A"
+      },
+      {
+        "id": "2",
+        "name": "UNIDADE TESTE B"
+      },
+      {
+        "id": "3",
+        "name": "UNIDADE TESTE C"
+      }
+    ],
+    "compliance": [],
+    "fallRisk": [],
+    "lpRisk": [],
+    "notifTotal": [],
+    "notifAuto": [],
+    "adverseEvents": [],
+    "notifItems": [],
+    "names": {},
+    "monitorSent": []
+  },
+  "scope": {
+    "year": 2030,
+    "from": 1,
+    "to": 6,
+    "sector": null
+  },
+  "expected": {
+    "scope": {
+      "year": 2030,
+      "from": 1,
+      "to": 6,
+      "sector": null
+    },
+    "months": [],
+    "notLoaded": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "units": {
+      "active": 0,
+      "silent": 0,
+      "unmonitored": 3,
+      "names": []
+    },
+    "metrics": {
+      "completude": null,
+      "conciliacao": null,
+      "naMeta": null,
+      "cells": 0,
+      "inTarget": 0,
+      "criticos": 0,
+      "hospMean": {},
+      "byDim": {
+        "consistencia": {
+          "total": 0,
+          "positivo": 0
+        },
+        "desempenho": {
+          "total": 0,
+          "positivo": 0
+        },
+        "problemas": {
+          "total": 0,
+          "positivo": 0
+        }
+      }
+    },
+    "panorama": [],
+    "priorities": [],
+    "findings": [],
+    "scopeLabel": "Todas as unidades · janeiro a junho de 2030",
+    "reading": {
+      "resumo": "O Raio-X de Todas as unidades · janeiro a junho de 2030 encontrou 0 pontos para conferência: 0 de consistência, 0 de desempenho e 0 problemas que cruzam informações. Os dados estão completos e coerentes, então os resultados podem ser discutidos com segurança.",
+      "leituras": [],
+      "prioridades": [
+        "Manter o acompanhamento mensal; nenhum ponto crítico no período."
+      ]
+    },
+    "prompt": "Você é analista do Núcleo de Segurança do Paciente (NSP) do Hospital Geral Roberto Santos.\nO sistema rodou um Raio-X dos indicadores e encontrou os achados abaixo. Escreva em português do Brasil, para a gestão, uma leitura que explique o que os dados demonstram.\nRegras:\n- Use SOMENTE os números e fatos dos dados abaixo. Não invente números, nomes, causas confirmadas nem eventos.\n- Separe o que os dados MOSTRAM do que são HIPÓTESES a investigar (escreva hipóteses como possibilidades, nunca como certeza).\n- Diga quais INFORMAÇÕES AINDA FALTAM para concluir cada análise.\n- Metas: 80% na maioria dos indicadores e 95% na avaliação de risco na admissão. \"pts\" = pontos percentuais.\n- Se houver inconsistências de dados, diga que elas precisam ser corrigidas antes de concluir sobre o desempenho.\nResponda APENAS com um JSON válido, sem texto antes ou depois, no formato:\n{\"resumo\": \"um parágrafo de 4 a 6 frases\", \"leituras\": [{\"tema\": \"título curto\", \"mostra\": \"o que os dados demonstram, 1 a 3 frases\", \"hipoteses\": [\"2 a 4 hipóteses\"], \"faltam\": [\"1 a 3 informações que faltam\"]}], \"prioridades\": [\"3 a 6 ações priorizadas\"]}\nDe 3 a 6 leituras.\n\nDADOS DO RAIO-X:\n{\"escopo\":\"Todas as unidades · janeiro a junho de 2030\",\"mesesAnalisados\":[],\"mesesAindaSemCarga\":[\"Jan\",\"Fev\",\"Mar\",\"Abr\",\"Mai\",\"Jun\"],\"metricas\":{\"completudeDosCampos\":null,\"notificacoesConciliadas\":null,\"indicadoresNaMeta\":null,\"achadosPorAnalise\":{\"consistencia\":{\"total\":0,\"positivo\":0},\"desempenho\":{\"total\":0,\"positivo\":0},\"problemas\":{\"total\":0,\"positivo\":0}}},\"prioridades\":[],\"achados\":[]}"
+  }
+}

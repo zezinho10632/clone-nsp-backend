@@ -294,6 +294,161 @@
         }
       }
     },
+    "/xray/runs" : {
+      "get" : {
+        "tags" : [ "xray-controller" ],
+        "operationId" : "xrayListRuns",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListXrayRunSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "xray-controller" ],
+        "operationId" : "xrayCreateRun",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateXrayRunRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseXrayRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/xray/runs/{id}/reports" : {
+      "post" : {
+        "tags" : [ "xray-controller" ],
+        "operationId" : "xrayRegisterReport",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterXrayReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseXrayReportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/xray/runs/{id}/reading" : {
+      "post" : {
+        "tags" : [ "xray-controller" ],
+        "operationId" : "xrayWriteReading",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/WriteXrayReadingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseXrayRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/xray/findings/{id}/action" : {
+      "post" : {
+        "tags" : [ "xray-controller" ],
+        "operationId" : "xrayTreatFinding",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/TreatXrayFindingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseXrayActionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users" : {
       "get" : {
         "tags" : [ "users" ],
@@ -2417,6 +2572,86 @@
         }
       }
     },
+    "/xray/runs/{id}" : {
+      "get" : {
+        "tags" : [ "xray-controller" ],
+        "operationId" : "xrayGetRun",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseXrayRunResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/xray/history" : {
+      "get" : {
+        "tags" : [ "xray-controller" ],
+        "operationId" : "xrayHistory",
+        "parameters" : [ {
+          "name" : "kind",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListXrayEventResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/xray/findings/{id}" : {
+      "get" : {
+        "tags" : [ "xray-controller" ],
+        "operationId" : "xrayGetFinding",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseXrayFindingHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/me" : {
       "get" : {
         "tags" : [ "users" ],
@@ -3517,6 +3752,672 @@
           "quota" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "CreateXrayRunRequest" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "from" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "to" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "sectorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }
+      },
+      "ApiResponseXrayRunResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/XrayRunResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "XrayCellResponse" : {
+        "type" : "object",
+        "properties" : {
+          "v" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "m" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "avg" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "delta" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "XrayEventResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "ts" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "runId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "findingId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "fp" : {
+            "type" : [ "string", "null" ]
+          },
+          "userEmail" : {
+            "type" : "string"
+          },
+          "userName" : {
+            "type" : "string"
+          },
+          "statusFrom" : {
+            "type" : [ "string", "null" ]
+          },
+          "statusTo" : {
+            "type" : [ "string", "null" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "detail" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "XrayEvidenceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "cols" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "rows" : {
+            "type" : "array",
+            "items" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "mark" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "boolean"
+            }
+          }
+        }
+      },
+      "XrayFindingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "runId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fp" : {
+            "type" : "string"
+          },
+          "dimension" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "sectorId" : {
+            "type" : [ "string", "null" ]
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "indicator" : {
+            "type" : [ "string", "null" ]
+          },
+          "period" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "evidence" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/XrayEvidenceResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "reopened" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "updatedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "firstSeen" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "seen" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "recurrent" : {
+            "type" : "boolean"
+          },
+          "isNew" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "XrayGoneResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fp" : {
+            "type" : "string"
+          },
+          "dimension" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "indicator" : {
+            "type" : [ "string", "null" ]
+          },
+          "period" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          }
+        }
+      },
+      "XrayMetricsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "completude" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "conciliacao" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "naMeta" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "cells" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inTarget" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "criticos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hospMean" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          },
+          "byDim" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "integer",
+                "format" : "int32"
+              }
+            }
+          }
+        }
+      },
+      "XrayPanoramaResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sectorId" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "cells" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/XrayCellResponse"
+            }
+          },
+          "below" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "known" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lastM" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        }
+      },
+      "XrayPreviousResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "XrayPriorityResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sectorId" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "indicator" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "target" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "score" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reasons" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "XrayReadingResponse" : {
+        "type" : "object",
+        "properties" : {
+          "resumo" : {
+            "type" : "string"
+          },
+          "leituras" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/XrayReadingSectionResponse"
+            }
+          },
+          "prioridades" : {
+            "type" : "array",
+            "items" : { }
+          }
+        }
+      },
+      "XrayReadingSectionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "tema" : {
+            "type" : "string"
+          },
+          "mostra" : {
+            "type" : "string"
+          },
+          "hipoteses" : {
+            "type" : "array",
+            "items" : { }
+          },
+          "faltam" : {
+            "type" : "array",
+            "items" : { }
+          }
+        }
+      },
+      "XrayRunResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "userEmail" : {
+            "type" : "string"
+          },
+          "userName" : {
+            "type" : "string"
+          },
+          "scope" : {
+            "$ref" : "#/components/schemas/XrayScopeResponse"
+          },
+          "scopeKey" : {
+            "type" : "string"
+          },
+          "scopeLabel" : {
+            "type" : "string"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "notLoaded" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "units" : {
+            "$ref" : "#/components/schemas/XrayUnitsResponse"
+          },
+          "metrics" : {
+            "$ref" : "#/components/schemas/XrayMetricsResponse"
+          },
+          "panorama" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/XrayPanoramaResponse"
+            }
+          },
+          "priorities" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/XrayPriorityResponse"
+            }
+          },
+          "findings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/XrayFindingResponse"
+            }
+          },
+          "gone" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/XrayGoneResponse"
+            }
+          },
+          "previous" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/XrayPreviousResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "reports" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/XrayEventResponse"
+            }
+          },
+          "events" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/XrayEventResponse"
+            }
+          },
+          "narrative" : {
+            "$ref" : "#/components/schemas/XrayReadingResponse"
+          },
+          "narrativeSource" : {
+            "type" : "string"
+          },
+          "narrativeModel" : {
+            "type" : [ "string", "null" ]
+          },
+          "narrativeAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "narrativeBy" : {
+            "type" : "string"
+          },
+          "durationMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "XrayScopeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "from" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "to" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "XrayUnitsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "active" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "silent" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unmonitored" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "names" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "RegisterXrayReportRequest" : {
+        "type" : "object",
+        "properties" : {
+          "filename" : {
+            "type" : [ "string", "null" ]
+          },
+          "pages" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        }
+      },
+      "ApiResponseXrayReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/XrayReportResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "XrayReportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "ok" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "WriteXrayReadingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "TreatXrayFindingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : [ "string", "null" ]
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "ApiResponseXrayActionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/XrayActionResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "XrayActionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "ok" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "updatedBy" : {
+            "type" : [ "string", "null" ]
           }
         }
       },
@@ -6044,6 +6945,226 @@
           },
           "active" : {
             "type" : [ "boolean", "null" ]
+          }
+        }
+      },
+      "ApiResponseListXrayRunSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/XrayRunSummaryResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "XrayRunSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "userName" : {
+            "type" : "string"
+          },
+          "scope" : {
+            "$ref" : "#/components/schemas/XrayScopeResponse"
+          },
+          "scopeLabel" : {
+            "type" : "string"
+          },
+          "metrics" : {
+            "$ref" : "#/components/schemas/XraySummaryMetricsResponse"
+          },
+          "durationMs" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "narrativeSource" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        }
+      },
+      "XraySummaryMetricsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "byDim" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "integer",
+                "format" : "int32"
+              }
+            }
+          },
+          "criticos" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completude" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "naMeta" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "conciliacao" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "ApiResponseListXrayEventResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/XrayEventResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseXrayFindingHistoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/XrayFindingHistoryResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "XrayFindingHistoryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "runId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fp" : {
+            "type" : "string"
+          },
+          "dimension" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "string"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "sectorId" : {
+            "type" : [ "string", "null" ]
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "indicator" : {
+            "type" : [ "string", "null" ]
+          },
+          "period" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "evidence" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/XrayEvidenceResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "reopened" : {
+            "type" : "boolean"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "note" : {
+            "type" : [ "string", "null" ]
+          },
+          "updatedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "firstSeen" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "occurrences" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/XrayOccurrenceResponse"
+            }
+          },
+          "events" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/XrayEventResponse"
+            }
+          }
+        }
+      },
+      "XrayOccurrenceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "runId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "severity" : {
+            "type" : "string"
           }
         }
       },

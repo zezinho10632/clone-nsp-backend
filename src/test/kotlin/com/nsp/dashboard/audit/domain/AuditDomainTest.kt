@@ -22,7 +22,7 @@ class AuditDomainTest {
         assertEquals(details, AuditLog.redactUserDetails("Sector", details))
         assertEquals("Removeu usuário: Fictício ([email])", AuditLog.redactUserDetails("User", "Removeu usuário: Fictício ([email])"))
     }
-    @Test fun `aceita exatamente a uniao das dezesseis acoes`() {
-        assertEquals(setOf("CREATE", "INSERT", "UPDATE", "MODIFY", "DELETE", "REMOVE", "ADD_PERMISSION", "REMOVE_PERMISSION", "CLOSE", "REOPEN", "BATCH_CREATE", "INSERT_BATCH", "UPSERT_BATCH", "PASSWORD_CHANGE", "PROFILE_IMAGE_UPDATE", "LOG"), AuditAction.entries.map { it.name }.toSet())
+    @Test fun `aceita acoes historicas e quatro acoes do raio x`() {
+        assertEquals(setOf("CREATE", "INSERT", "UPDATE", "MODIFY", "DELETE", "REMOVE", "ADD_PERMISSION", "REMOVE_PERMISSION", "CLOSE", "REOPEN", "BATCH_CREATE", "INSERT_BATCH", "UPSERT_BATCH", "PASSWORD_CHANGE", "PROFILE_IMAGE_UPDATE", "LOG", "XRAY_RUN", "XRAY_READING", "XRAY_FINDING", "XRAY_REPORT"), AuditAction.entries.map { it.name }.toSet())
     }
 }

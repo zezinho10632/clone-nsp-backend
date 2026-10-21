@@ -22,6 +22,14 @@ import kotlin.test.*
 @ActiveProfiles("openapi-contract")
 @AutoConfigureMockMvc(addFilters = false)
 @MockitoBean(types = [
+    com.nsp.dashboard.xray.usecase.command.CreateXrayRunUseCase::class,
+    com.nsp.dashboard.xray.usecase.command.WriteXrayReadingUseCase::class,
+    com.nsp.dashboard.xray.usecase.command.TreatXrayFindingUseCase::class,
+    com.nsp.dashboard.xray.usecase.command.RegisterXrayReportUseCase::class,
+    com.nsp.dashboard.xray.usecase.query.GetXrayRunQuery::class,
+    com.nsp.dashboard.xray.usecase.query.ListXrayRunsQuery::class,
+    com.nsp.dashboard.xray.usecase.query.GetXrayFindingQuery::class,
+    com.nsp.dashboard.xray.usecase.query.ListXrayHistoryQuery::class,
     com.nsp.dashboard.reporting.usecase.command.WriteReportAnalysisUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringEntryUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.DeleteMonitoringEntryUseCase::class,
@@ -120,6 +128,11 @@ class OpenApiSnapshotTest {
         assertTrue(facts["additionalProperties"].asBoolean())
         val request=document["components"]["schemas"]["SpreadsheetUploadRequest"]
         assertEquals("binary",request["properties"]["file"]["format"].asString())
+        assertEquals("xrayCreateRun",document["paths"]["/xray/runs"]["post"]["operationId"].asString())
+        assertEquals("xrayWriteReading",document["paths"]["/xray/runs/{id}/reading"]["post"]["operationId"].asString())
+        assertNotNull(document["components"]["schemas"]["XrayRunResponse"])
+        assertNotNull(document["components"]["schemas"]["XrayFindingResponse"]["properties"]["isNew"])
+        assertNull(document["components"]["schemas"]["XrayFindingResponse"]["properties"]["new"])
         val artifact=mapper.writerWithDefaultPrettyPrinter().writeValueAsString(document)+"\n"
         Files.writeString(Path.of("openapi.json"),artifact)
     }
@@ -134,6 +147,8 @@ class OpenApiSnapshotTest {
     "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration"
 ])
 @Import(
+    com.nsp.dashboard.xray.adapter.rest.XrayController::class,
+    com.nsp.dashboard.xray.adapter.rest.XrayExceptionHandler::class,
     com.nsp.dashboard.monitoring.adapter.rest.MonitoringController::class,
     com.nsp.dashboard.monitoring.adapter.rest.MonitoringExceptionHandler::class,
     com.nsp.dashboard.config.OpenApiConfig::class,

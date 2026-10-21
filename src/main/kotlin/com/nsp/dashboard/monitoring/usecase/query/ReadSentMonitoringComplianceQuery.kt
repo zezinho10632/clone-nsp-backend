@@ -1,0 +1,28 @@
+package com.nsp.dashboard.monitoring.usecase.query
+
+import com.nsp.dashboard.identity.domain.Role
+import com.nsp.dashboard.identity.usecase.authorization.CurrentUserProvider
+import com.nsp.dashboard.monitoring.domain.MonitoringCalculations
+import com.nsp.dashboard.monitoring.usecase.port.MonitoringRepositoryPort
+import com.nsp.dashboard.organization.usecase.port.OrganizationLookupPort
+import com.nsp.dashboard.shared.domain.AccessDeniedException
+import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
+import java.util.UUID
+
+data class SentMonitoringCompliance(val competence: String, val sectorId: UUID, val compliance: Map<String, Double?>)
+
+/** Superfície pública mínima: calcula exatamente como PublishMonitoringIndicatorsUseCase; nunca expõe fichas. */
+@Component
+class ReadSentMonitoringComplianceQuery(private val repository: MonitoringRepositoryPort,
+    private val organization: OrganizationLookupPort, private val current: CurrentUserProvider) {
+    @Transactional(readOnly = true)
+    fun execute(year: Int): List<SentMonitoringCompliance> {
+        if (current.require().role != Role.ADMIN) throw AccessDeniedException()
+        val periods = organization.listPeriods(listOf(year)).filter { it.active && it.sector.active }.map { it.id }.toSet()
+        val sent = (1..12).flatMap { repository.distributions("$year-${it.toString().padStart(2, '0')}") }.filter { it.sent != null && it.periodId in periods }
+        if (sent.isEmpty()) return emptyList()
+        val entries = repository.entries(sent.map { it.periodId }).groupBy { it.periodId }; val fields = repository.fields()
+        return sent.map { u -> SentMonitoringCompliance(u.competence, u.sectorId, MonitoringCalculations.calculate(entries[u.periodId].orEmpty().map { it.data }, fields).result.complianceIndicator) }
+    }
+}

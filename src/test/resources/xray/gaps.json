@@ -1,0 +1,3342 @@
+{
+  "data": {
+    "sectors": [
+      {
+        "id": "1",
+        "name": "UNIDADE TESTE A"
+      },
+      {
+        "id": "2",
+        "name": "UNIDADE TESTE B"
+      },
+      {
+        "id": "3",
+        "name": "UNIDADE TESTE C"
+      }
+    ],
+    "compliance": [
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 1,
+        "values": {
+          "pulseira": 90,
+          "comunicacao": 40,
+          "medicacao": null,
+          "higiene": 80,
+          "queda_adm": 101,
+          "queda_dia": 30,
+          "lp_adm": 50,
+          "lp_dia": 50
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2029,
+        "month": 1,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 10,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 1,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 99,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 2,
+        "values": {
+          "pulseira": 9,
+          "comunicacao": 40,
+          "medicacao": null,
+          "higiene": null,
+          "queda_adm": 90,
+          "queda_dia": 30,
+          "lp_adm": 50,
+          "lp_dia": 50
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2029,
+        "month": 2,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 10,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 2,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 99,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 3,
+        "values": {
+          "pulseira": 88,
+          "comunicacao": 40,
+          "medicacao": null,
+          "higiene": 70,
+          "queda_adm": 80,
+          "queda_dia": 30,
+          "lp_adm": 50,
+          "lp_dia": 50
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2029,
+        "month": 3,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 10,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 3,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 99,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 4,
+        "values": {
+          "pulseira": 76,
+          "comunicacao": 40,
+          "medicacao": null,
+          "higiene": 60,
+          "queda_adm": 70,
+          "queda_dia": 30,
+          "lp_adm": 50,
+          "lp_dia": 50
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2029,
+        "month": 4,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 10,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 4,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 99,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2029,
+        "month": 5,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 10,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 5,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 99,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2029,
+        "month": 6,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 10,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 6,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 99,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      },
+      {
+        "sectorId": "2",
+        "year": 2029,
+        "month": 1,
+        "values": {
+          "pulseira": 99,
+          "comunicacao": 99,
+          "medicacao": 99,
+          "higiene": 99,
+          "queda_adm": 99,
+          "queda_dia": 99,
+          "lp_adm": 99,
+          "lp_dia": 99
+        }
+      }
+    ],
+    "fallRisk": [
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 1,
+        "values": {
+          "avaliado_adm": 100,
+          "alto": 20,
+          "medio": 30,
+          "baixo": 50
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 2,
+        "values": {
+          "avaliado_adm": 100,
+          "alto": 20,
+          "medio": 30,
+          "baixo": 50
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 3,
+        "values": {
+          "avaliado_adm": 100,
+          "alto": 20,
+          "medio": 30,
+          "baixo": 50
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 4,
+        "values": {
+          "avaliado_adm": 100,
+          "alto": 20,
+          "medio": 30,
+          "baixo": 50
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 5,
+        "values": {
+          "avaliado_adm": 100,
+          "alto": 20,
+          "medio": 30,
+          "baixo": 50
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 6,
+        "values": {
+          "avaliado_adm": 100,
+          "alto": 20,
+          "medio": 30,
+          "baixo": 50
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 1,
+        "values": {
+          "avaliado_adm": null,
+          "alto": 50,
+          "medio": 50,
+          "baixo": 12.25
+        }
+      }
+    ],
+    "lpRisk": [
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 1,
+        "values": {
+          "avaliado_adm": 100,
+          "muito_alto": 10,
+          "alto": 10,
+          "moderado": 20,
+          "medio": 20,
+          "baixo": 20,
+          "sem_risco": 20
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 2,
+        "values": {
+          "avaliado_adm": 100,
+          "muito_alto": 10,
+          "alto": 10,
+          "moderado": 20,
+          "medio": 20,
+          "baixo": 20,
+          "sem_risco": 20
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 3,
+        "values": {
+          "avaliado_adm": 100,
+          "muito_alto": 10,
+          "alto": 10,
+          "moderado": 20,
+          "medio": 20,
+          "baixo": 20,
+          "sem_risco": 20
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 4,
+        "values": {
+          "avaliado_adm": 100,
+          "muito_alto": 10,
+          "alto": 10,
+          "moderado": 20,
+          "medio": 20,
+          "baixo": 20,
+          "sem_risco": 20
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 5,
+        "values": {
+          "avaliado_adm": 100,
+          "muito_alto": 10,
+          "alto": 10,
+          "moderado": 20,
+          "medio": 20,
+          "baixo": 20,
+          "sem_risco": 20
+        }
+      }
+    ],
+    "notifTotal": [
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 1,
+        "values": {
+          "qty": 0
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 2,
+        "values": {
+          "qty": 0
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 3,
+        "values": {
+          "qty": 0
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 4,
+        "values": {
+          "qty": 0
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 5,
+        "values": {
+          "qty": 0
+        }
+      },
+      {
+        "sectorId": "3",
+        "year": 2030,
+        "month": 6,
+        "values": {
+          "qty": 0
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 2,
+        "values": {
+          "qty": 0
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 3,
+        "values": {
+          "qty": 10
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 4,
+        "values": {
+          "qty": 10
+        }
+      }
+    ],
+    "notifAuto": [
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 2,
+        "values": {
+          "qty": 3,
+          "pct": 30
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 3,
+        "values": {
+          "qty": 11,
+          "pct": 90
+        }
+      },
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 4,
+        "values": {
+          "qty": 3,
+          "pct": 80.05
+        }
+      }
+    ],
+    "adverseEvents": [
+      {
+        "sectorId": "1",
+        "year": 2030,
+        "month": 4,
+        "values": {
+          "cases": 1234,
+          "notifications": 11
+        }
+      }
+    ],
+    "notifItems": [
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 1,
+        "kind": "classification",
+        "qty": 7
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 1,
+        "kind": "description",
+        "qty": 7
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 1,
+        "kind": "category",
+        "qty": 7
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 2,
+        "kind": "classification",
+        "qty": 3
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 2,
+        "kind": "description",
+        "qty": 3
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 2,
+        "kind": "category",
+        "qty": 3
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 3,
+        "kind": "classification",
+        "qty": 9
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 3,
+        "kind": "description",
+        "qty": 9
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 3,
+        "kind": "category",
+        "qty": 9
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 4,
+        "kind": "classification",
+        "qty": 10
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 4,
+        "kind": "description",
+        "qty": 10
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 4,
+        "kind": "category",
+        "qty": 10
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 5,
+        "kind": "classification",
+        "qty": 7
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 5,
+        "kind": "description",
+        "qty": 7
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 5,
+        "kind": "category",
+        "qty": 7
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 6,
+        "kind": "classification",
+        "qty": 7
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 6,
+        "kind": "description",
+        "qty": 7
+      },
+      {
+        "sectorId": "1",
+        "refId": "1",
+        "year": 2030,
+        "month": 6,
+        "kind": "category",
+        "qty": 7
+      }
+    ],
+    "names": {
+      "classification": [
+        {
+          "id": "1",
+          "name": "Teste ação"
+        },
+        {
+          "id": "2",
+          "name": "TESTE ACAO"
+        }
+      ],
+      "description": [
+        {
+          "id": "1",
+          "name": "Teste ação"
+        },
+        {
+          "id": "2",
+          "name": "TESTE ACAO"
+        }
+      ],
+      "category": [
+        {
+          "id": "1",
+          "name": "Teste ação"
+        },
+        {
+          "id": "2",
+          "name": "TESTE ACAO"
+        }
+      ]
+    },
+    "monitorSent": [
+      {
+        "comp": "2030-06",
+        "sectorId": "1",
+        "compliance": {
+          "pulseira": 99,
+          "higiene": 99
+        }
+      }
+    ]
+  },
+  "scope": {
+    "year": 2030,
+    "from": 1,
+    "to": 6,
+    "sector": null
+  },
+  "expected": {
+    "scope": {
+      "year": 2030,
+      "from": 1,
+      "to": 6,
+      "sector": null
+    },
+    "months": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "notLoaded": [],
+    "units": {
+      "active": 2,
+      "silent": 1,
+      "unmonitored": 0,
+      "names": [
+        "UNIDADE TESTE A",
+        "UNIDADE TESTE C"
+      ]
+    },
+    "metrics": {
+      "completude": 73,
+      "conciliacao": 58.3,
+      "naMeta": 53.3,
+      "cells": 15,
+      "inTarget": 8,
+      "byDim": {
+        "consistencia": {
+          "total": 29,
+          "positivo": 0,
+          "critica": 4,
+          "alta": 9,
+          "media": 15,
+          "baixa": 1
+        },
+        "desempenho": {
+          "total": 16,
+          "positivo": 1,
+          "critica": 0,
+          "alta": 2,
+          "media": 14,
+          "baixa": 0
+        },
+        "problemas": {
+          "total": 3,
+          "positivo": 0,
+          "critica": 1,
+          "alta": 2,
+          "media": 0,
+          "baixa": 0
+        }
+      },
+      "criticos": 5,
+      "hospMean": {
+        "pulseira": 85.7,
+        "comunicacao": 75.4,
+        "medicacao": 99,
+        "higiene": 89.3,
+        "queda_adm": 93.5,
+        "queda_dia": 71.4,
+        "lp_adm": 79.4,
+        "lp_dia": 79.4
+      }
+    },
+    "panorama": [
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "cells": {
+          "pulseira": {
+            "v": 76,
+            "m": 4,
+            "avg": 65.8,
+            "status": "perto",
+            "delta": -12
+          },
+          "comunicacao": {
+            "v": 40,
+            "m": 4,
+            "avg": 40,
+            "status": "longe",
+            "delta": 0
+          },
+          "higiene": {
+            "v": 60,
+            "m": 4,
+            "avg": 70,
+            "status": "longe",
+            "delta": -10
+          },
+          "queda_adm": {
+            "v": 70,
+            "m": 4,
+            "avg": 85.3,
+            "status": "longe",
+            "delta": -10
+          },
+          "queda_dia": {
+            "v": 30,
+            "m": 4,
+            "avg": 30,
+            "status": "longe",
+            "delta": 0
+          },
+          "lp_adm": {
+            "v": 50,
+            "m": 4,
+            "avg": 50,
+            "status": "longe",
+            "delta": 0
+          },
+          "lp_dia": {
+            "v": 50,
+            "m": 4,
+            "avg": 50,
+            "status": "longe",
+            "delta": 0
+          }
+        },
+        "below": 7,
+        "known": 7,
+        "lastM": 4
+      },
+      {
+        "sectorId": "3",
+        "sector": "UNIDADE TESTE C",
+        "cells": {
+          "pulseira": {
+            "v": 99,
+            "m": 6,
+            "avg": 99,
+            "status": "ok",
+            "delta": 0
+          },
+          "comunicacao": {
+            "v": 99,
+            "m": 6,
+            "avg": 99,
+            "status": "ok",
+            "delta": 0
+          },
+          "medicacao": {
+            "v": 99,
+            "m": 6,
+            "avg": 99,
+            "status": "ok",
+            "delta": 0
+          },
+          "higiene": {
+            "v": 99,
+            "m": 6,
+            "avg": 99,
+            "status": "ok",
+            "delta": 0
+          },
+          "queda_adm": {
+            "v": 99,
+            "m": 6,
+            "avg": 99,
+            "status": "ok",
+            "delta": 0
+          },
+          "queda_dia": {
+            "v": 99,
+            "m": 6,
+            "avg": 99,
+            "status": "ok",
+            "delta": 0
+          },
+          "lp_adm": {
+            "v": 99,
+            "m": 6,
+            "avg": 99,
+            "status": "ok",
+            "delta": 0
+          },
+          "lp_dia": {
+            "v": 99,
+            "m": 6,
+            "avg": 99,
+            "status": "ok",
+            "delta": 0
+          }
+        },
+        "below": 0,
+        "known": 8,
+        "lastM": 6
+      }
+    ],
+    "priorities": [
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "key": "queda_adm",
+        "indicator": "Risco de queda na admissão",
+        "value": 70,
+        "month": 4,
+        "target": 95,
+        "score": 75,
+        "reasons": [
+          "70% em Abr/2030 (meta 95%)",
+          "caiu 10 pts no último mês",
+          "13,7 pts abaixo de 2029",
+          "fora da meta em 3 de 4 meses",
+          "piora há 3 meses seguidos"
+        ]
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "key": "queda_dia",
+        "indicator": "Risco de queda diária",
+        "value": 30,
+        "month": 4,
+        "target": 80,
+        "score": 64,
+        "reasons": [
+          "30% em Abr/2030 (meta 80%)",
+          "69 pts abaixo de 2029",
+          "41,4 pts abaixo das unidades",
+          "fora da meta em 4 de 4 meses"
+        ]
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "key": "lp_adm",
+        "indicator": "Risco de LP na admissão",
+        "value": 50,
+        "month": 4,
+        "target": 95,
+        "score": 64,
+        "reasons": [
+          "50% em Abr/2030 (meta 95%)",
+          "49 pts abaixo de 2029",
+          "29,4 pts abaixo das unidades",
+          "fora da meta em 4 de 4 meses"
+        ]
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "key": "lp_dia",
+        "indicator": "Risco de LP diária",
+        "value": 50,
+        "month": 4,
+        "target": 80,
+        "score": 64,
+        "reasons": [
+          "50% em Abr/2030 (meta 80%)",
+          "49 pts abaixo de 2029",
+          "29,4 pts abaixo das unidades",
+          "fora da meta em 4 de 4 meses"
+        ]
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "key": "comunicacao",
+        "indicator": "Comunicação com o paciente",
+        "value": 40,
+        "month": 4,
+        "target": 80,
+        "score": 56,
+        "reasons": [
+          "40% em Abr/2030 (meta 80%)",
+          "35,4 pts abaixo das unidades",
+          "fora da meta em 4 de 4 meses"
+        ]
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "key": "higiene",
+        "indicator": "Adesão à higiene das mãos",
+        "value": 60,
+        "month": 4,
+        "target": 80,
+        "score": 49,
+        "reasons": [
+          "60% em Abr/2030 (meta 80%)",
+          "caiu 10 pts no último mês",
+          "29 pts abaixo de 2029",
+          "19,3 pts abaixo das unidades"
+        ]
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "key": "pulseira",
+        "indicator": "Pulseira completa",
+        "value": 76,
+        "month": 4,
+        "target": 80,
+        "score": 33,
+        "reasons": [
+          "76% em Abr/2030 (meta 80%)",
+          "caiu 12 pts no último mês",
+          "33,2 pts abaixo de 2029",
+          "20 pts abaixo das unidades"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "5 indicadores",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Indicador",
+            "Meses abaixo",
+            "Média",
+            "Último mês",
+            "Meta"
+          ],
+          "rows": [
+            [
+              "Comunicação com o paciente",
+              "4 de 4",
+              "40%",
+              "40%",
+              "80%"
+            ],
+            [
+              "Risco de queda na admissão",
+              "3 de 4",
+              "85,3%",
+              "70%",
+              "95%"
+            ],
+            [
+              "Risco de queda diária",
+              "4 de 4",
+              "30%",
+              "30%",
+              "80%"
+            ],
+            [
+              "Risco de LP na admissão",
+              "4 de 4",
+              "50%",
+              "50%",
+              "95%"
+            ],
+            [
+              "Risco de LP diária",
+              "4 de 4",
+              "50%",
+              "50%",
+              "80%"
+            ]
+          ],
+          "mark": [
+            true,
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "dimension": "problemas",
+        "code": "REINCIDENCIA",
+        "severity": "critica",
+        "fp": "REINCIDENCIA|1|2030",
+        "title": "5 indicadores fora da meta de forma repetida",
+        "detail": "Os indicadores ficaram abaixo da meta em pelo menos 3 dos últimos 4 meses; 4 deles nunca atingiu a meta no período. O resultado insatisfatório é persistente, não pontual: comunicação com o paciente (média 40%, meta 80%); risco de queda na admissão (média 85,3%, meta 95%); risco de queda diária (média 30%, meta 80%); risco de LP na admissão (média 50%, meta 95%); risco de LP diária (média 50%, meta 80%)."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Auto-notificação",
+        "period": "Fev/2030",
+        "evidence": {
+          "cols": [
+            "Campo",
+            "Valor"
+          ],
+          "rows": [
+            [
+              "Total do mês",
+              "0"
+            ],
+            [
+              "Auto-notificações",
+              "3"
+            ],
+            [
+              "Percentual informado",
+              "30%"
+            ]
+          ],
+          "mark": [
+            true,
+            false,
+            false
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "DENOMINADOR_ZERO",
+        "severity": "critica",
+        "fp": "AUTO_ZERO|1|2030-02",
+        "title": "Auto-notificação com total zero",
+        "detail": "Foram lançadas 3 auto-notificações (30%) em Fev/2030, mas o total do mês é zero: o percentual não tem denominador."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Auto-notificação",
+        "period": "Mar/2030",
+        "evidence": {
+          "cols": [
+            "Campo",
+            "Valor"
+          ],
+          "rows": [
+            [
+              "Total do mês",
+              "10"
+            ],
+            [
+              "Auto-notificações",
+              "11"
+            ]
+          ],
+          "mark": [
+            false,
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "AUTO_MAIOR_QUE_TOTAL",
+        "severity": "critica",
+        "fp": "AUTO_MAIOR|1|2030-03",
+        "title": "Auto-notificações (11) maiores que o total (10)",
+        "detail": "Em Mar/2030 as auto-notificações passam do total de notificações do mês, o que é impossível."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Conformidade · Risco de queda na admissão",
+        "period": "Jan/2030",
+        "evidence": {
+          "cols": [
+            "Campo",
+            "Mês",
+            "Valor lançado",
+            "Faixa válida"
+          ],
+          "rows": [
+            [
+              "Risco de queda na admissão",
+              "Jan/2030",
+              "101%",
+              "0% a 100%"
+            ]
+          ],
+          "mark": [
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "FORA_DA_FAIXA",
+        "severity": "critica",
+        "fp": "FORA_DA_FAIXA|1|compliance.queda_adm|2030-01",
+        "title": "Percentual impossível: 101%",
+        "detail": "Risco de queda na admissão (conformidade) foi lançado com 101% em Jan/2030. Um percentual precisa estar entre 0% e 100%."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Notificações",
+        "period": "Fev/2030",
+        "evidence": {
+          "cols": [
+            "Base",
+            "Soma lançada",
+            "Total do mês",
+            "Diferença"
+          ],
+          "rows": [
+            [
+              "Classificação",
+              "3",
+              "0",
+              "+3"
+            ],
+            [
+              "Descrição",
+              "3",
+              "0",
+              "+3"
+            ],
+            [
+              "Categoria profissional",
+              "3",
+              "0",
+              "+3"
+            ]
+          ],
+          "mark": [
+            true,
+            true,
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "DENOMINADOR_ZERO",
+        "severity": "critica",
+        "fp": "NOTIFICACOES|1|2030-02",
+        "title": "Total do mês é zero, mas há 3 notificações detalhadas",
+        "detail": "O total de Fev/2030 foi lançado como zero, mas as bases detalhadas têm notificações. O total é o denominador dos percentuais de notificação."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Qualidade dos dados",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Inconsistência",
+            "Período"
+          ],
+          "rows": [
+            [
+              "2 meses sem nenhum lançamento",
+              "Mai, Jun"
+            ],
+            [
+              "Percentual impossível: 101%",
+              "Jan/2030"
+            ],
+            [
+              "Medicação identificada corretamente nunca preenchido",
+              "Jan, Fev, Mar, Abr"
+            ],
+            [
+              "Adesão à higiene das mãos vazio em 1 mês",
+              "Fev"
+            ],
+            [
+              "Risco de queda sem dados em 3 meses",
+              "Fev, Mar, Abr"
+            ],
+            [
+              "Níveis de risco somam 112,3%",
+              "Jan/2030"
+            ],
+            [
+              "Avaliado na admissão vazio em 1 mês",
+              "Jan"
+            ],
+            [
+              "Risco de LP: nenhum lançamento no período",
+              "Jan, Fev, Mar, Abr"
+            ],
+            [
+              "Notificações sem dados em 1 mês",
+              "Jan"
+            ],
+            [
+              "Notificações detalhadas sem o total do mês",
+              "Jan/2030"
+            ],
+            [
+              "Total do mês é zero, mas há 3 notificações detalhadas",
+              "Fev/2030"
+            ],
+            [
+              "Auto-notificação com total zero",
+              "Fev/2030"
+            ],
+            [
+              "Notificações não batem: total 10, detalhado 9",
+              "Mar/2030"
+            ],
+            [
+              "Auto-notificações (11) maiores que o total (10)",
+              "Mar/2030"
+            ],
+            [
+              "Percentual informado 80,1%, calculado 30%",
+              "Abr/2030"
+            ],
+            [
+              "Notificações de evento adverso (11) acima do total (10)",
+              "Abr/2030"
+            ],
+            [
+              "Notificações detalhadas sem o total do mês",
+              "Mai/2030"
+            ],
+            [
+              "Notificações detalhadas sem o total do mês",
+              "Jun/2030"
+            ],
+            [
+              "Valor fora do padrão: 9% entre 90% e 88%",
+              "Fev/2030"
+            ]
+          ]
+        },
+        "dimension": "problemas",
+        "code": "INCONSISTENCIAS_CONCENTRADAS",
+        "severity": "alta",
+        "fp": "CONCENTRADAS|1|2030",
+        "title": "19 inconsistências na mesma unidade",
+        "detail": "A unidade tem 19 das 26 inconsistências do período (73%), bem acima da média de 8,7 por unidade. Vale rever com quem lança os dados."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Todos os indicadores",
+        "period": "Mai, Jun",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Conformidade",
+            "Risco de queda",
+            "Risco de LP",
+            "Notificações"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "lançado",
+              "lançado",
+              "—",
+              "—"
+            ],
+            [
+              "Fev/2030",
+              "lançado",
+              "—",
+              "—",
+              "lançado"
+            ],
+            [
+              "Mar/2030",
+              "lançado",
+              "—",
+              "—",
+              "lançado"
+            ],
+            [
+              "Abr/2030",
+              "lançado",
+              "—",
+              "—",
+              "lançado"
+            ],
+            [
+              "Mai/2030",
+              "—",
+              "—",
+              "—",
+              "—"
+            ],
+            [
+              "Jun/2030",
+              "—",
+              "—",
+              "—",
+              "—"
+            ]
+          ],
+          "mark": [
+            false,
+            false,
+            false,
+            false,
+            true,
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "MES_SEM_LANCAMENTO",
+        "severity": "alta",
+        "fp": "MES_SEM_LANCAMENTO|1|2030",
+        "title": "2 meses sem nenhum lançamento",
+        "detail": "Nenhum indicador da unidade foi lançado em Mai/2030, Jun/2030, enquanto o hospital já tem dados desses meses."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Adesão à higiene das mãos",
+        "period": "Abr/2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Valor",
+            "Meta",
+            "Situação"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "80%",
+              "80%",
+              "na meta"
+            ],
+            [
+              "Mar/2030",
+              "70%",
+              "80%",
+              "abaixo"
+            ],
+            [
+              "Abr/2030",
+              "60%",
+              "80%",
+              "abaixo"
+            ]
+          ],
+          "mark": [
+            false,
+            true,
+            true
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "QUEDA",
+        "severity": "alta",
+        "fp": "QUEDA|1|higiene|2030-04",
+        "title": "Adesão à higiene das mãos caiu de 70% para 60%",
+        "detail": "Queda de 10 pts de Mar/2030 para Abr/2030, ficando abaixo da meta de 80%. Indicador destacado para investigação."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de queda",
+        "period": "Jan/2030",
+        "evidence": {
+          "cols": [
+            "Nível",
+            "Percentual"
+          ],
+          "rows": [
+            [
+              "Alto",
+              "50%"
+            ],
+            [
+              "Médio",
+              "50%"
+            ],
+            [
+              "Baixo",
+              "12,3%"
+            ],
+            [
+              "Soma",
+              "112,3%"
+            ]
+          ],
+          "mark": [
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "SOMA_DIFERENTE",
+        "severity": "alta",
+        "fp": "SOMA_DIFERENTE|1|fall_risk|2030-01",
+        "title": "Níveis de risco somam 112,3%",
+        "detail": "Os níveis de risco de queda de Jan/2030 somam 112,3%; a distribuição precisa fechar em 100%. Diferença de 12,3 pts."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Notificações",
+        "period": "Jan/2030",
+        "evidence": {
+          "cols": [
+            "Base",
+            "Soma lançada"
+          ],
+          "rows": [
+            [
+              "Classificação",
+              "7"
+            ],
+            [
+              "Descrição",
+              "7"
+            ],
+            [
+              "Categoria profissional",
+              "7"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "SEM_TOTAL",
+        "severity": "alta",
+        "fp": "SEM_TOTAL|1|2030-01",
+        "title": "Notificações detalhadas sem o total do mês",
+        "detail": "Há notificações por classificação, descrição e categoria em Jan/2030, mas o total do mês não foi lançado."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Notificações",
+        "period": "Mai/2030",
+        "evidence": {
+          "cols": [
+            "Base",
+            "Soma lançada"
+          ],
+          "rows": [
+            [
+              "Classificação",
+              "7"
+            ],
+            [
+              "Descrição",
+              "7"
+            ],
+            [
+              "Categoria profissional",
+              "7"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "SEM_TOTAL",
+        "severity": "alta",
+        "fp": "SEM_TOTAL|1|2030-05",
+        "title": "Notificações detalhadas sem o total do mês",
+        "detail": "Há notificações por classificação, descrição e categoria em Mai/2030, mas o total do mês não foi lançado."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Notificações",
+        "period": "Jun/2030",
+        "evidence": {
+          "cols": [
+            "Base",
+            "Soma lançada"
+          ],
+          "rows": [
+            [
+              "Classificação",
+              "7"
+            ],
+            [
+              "Descrição",
+              "7"
+            ],
+            [
+              "Categoria profissional",
+              "7"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "SEM_TOTAL",
+        "severity": "alta",
+        "fp": "SEM_TOTAL|1|2030-06",
+        "title": "Notificações detalhadas sem o total do mês",
+        "detail": "Há notificações por classificação, descrição e categoria em Jun/2030, mas o total do mês não foi lançado."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Auto-notificação",
+        "period": "Abr/2030",
+        "evidence": {
+          "cols": [
+            "Campo",
+            "Valor"
+          ],
+          "rows": [
+            [
+              "Total do mês",
+              "10"
+            ],
+            [
+              "Auto-notificações",
+              "3"
+            ],
+            [
+              "Percentual calculado",
+              "30%"
+            ],
+            [
+              "Percentual informado",
+              "80,1%"
+            ]
+          ],
+          "mark": [
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "PERCENTUAL_DIVERGENTE",
+        "severity": "alta",
+        "fp": "AUTO_PCT|1|2030-04",
+        "title": "Percentual informado 80,1%, calculado 30%",
+        "detail": "O percentual de auto-notificação de Abr/2030 não corresponde aos valores: 3 de 10 notificações dão 30%, mas foi lançado 80,1% (diferença de 50,1 pts)."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de LP",
+        "period": "Jan, Fev, Mar, Abr",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Situação"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "sem lançamento"
+            ],
+            [
+              "Fev/2030",
+              "sem lançamento"
+            ],
+            [
+              "Mar/2030",
+              "sem lançamento"
+            ],
+            [
+              "Abr/2030",
+              "sem lançamento"
+            ]
+          ],
+          "mark": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "SEM_DADOS",
+        "severity": "alta",
+        "fp": "SEM_DADOS|1|lp_risk|2030",
+        "title": "Risco de LP: nenhum lançamento no período",
+        "detail": "A unidade tem outros lançamentos no período, mas nenhum de risco de lp."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de queda na admissão",
+        "period": "Abr/2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Valor",
+            "Meta",
+            "Situação"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "101%",
+              "95%",
+              "na meta"
+            ],
+            [
+              "Fev/2030",
+              "90%",
+              "95%",
+              "abaixo"
+            ],
+            [
+              "Mar/2030",
+              "80%",
+              "95%",
+              "abaixo"
+            ],
+            [
+              "Abr/2030",
+              "70%",
+              "95%",
+              "abaixo"
+            ]
+          ],
+          "mark": [
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "QUEDA",
+        "severity": "alta",
+        "fp": "QUEDA|1|queda_adm|2030-04",
+        "title": "Risco de queda na admissão caiu de 80% para 70%",
+        "detail": "Queda de 10 pts de Mar/2030 para Abr/2030, ficando abaixo da meta de 95%. Indicador destacado para investigação."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de queda na admissão",
+        "period": "Jan/2030 a Abr/2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Valor",
+            "Variação"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "101%",
+              "—"
+            ],
+            [
+              "Fev/2030",
+              "90%",
+              "−11 pts"
+            ],
+            [
+              "Mar/2030",
+              "80%",
+              "−10 pts"
+            ],
+            [
+              "Abr/2030",
+              "70%",
+              "−10 pts"
+            ]
+          ],
+          "mark": [
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "dimension": "problemas",
+        "code": "PIORA_RECORRENTE",
+        "severity": "alta",
+        "fp": "PIORA|1|queda_adm|2030-04",
+        "title": "Risco de queda na admissão piora há 3 meses seguidos",
+        "detail": "Caiu de 101% para 70% (31 pts) em três quedas consecutivas."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de queda",
+        "period": "Fev, Mar, Abr",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Situação"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "lançado"
+            ],
+            [
+              "Fev/2030",
+              "sem lançamento"
+            ],
+            [
+              "Mar/2030",
+              "sem lançamento"
+            ],
+            [
+              "Abr/2030",
+              "sem lançamento"
+            ]
+          ],
+          "mark": [
+            false,
+            true,
+            true,
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "SEM_DADOS",
+        "severity": "alta",
+        "fp": "SEM_DADOS|1|fall_risk|2030",
+        "title": "Risco de queda sem dados em 3 meses",
+        "detail": "Faltam os meses Fev/2030, Mar/2030, Abr/2030, enquanto os outros meses do período têm lançamento."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Pulseira completa",
+        "period": "Fev/2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Pulseira completa"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "90%"
+            ],
+            [
+              "Fev/2030",
+              "9%"
+            ],
+            [
+              "Mar/2030",
+              "88%"
+            ]
+          ],
+          "mark": [
+            false,
+            true,
+            false
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "POSSIVEL_ERRO_DIGITACAO",
+        "severity": "alta",
+        "fp": "PICO|1|pulseira|2030-02",
+        "title": "Valor fora do padrão: 9% entre 90% e 88%",
+        "detail": "Pulseira completa em Fev/2030 destoa dos meses vizinhos em mais de 35 pontos e volta ao padrão no mês seguinte. Confira se não houve erro de digitação."
+      },
+      {
+        "sectorId": null,
+        "sector": null,
+        "indicator": "Categoria profissional",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Cadastro",
+            "Notificações no período"
+          ],
+          "rows": [
+            [
+              "\"Teste ação\"",
+              "43"
+            ],
+            [
+              "\"TESTE ACAO\"",
+              "0"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "CADASTRO_DUPLICADO",
+        "severity": "media",
+        "fp": "CADASTRO_DUPLICADO|category|TESTEACAO",
+        "title": "Categoria profissional duplicada: \"Teste ação\"",
+        "detail": "2 cadastros de categoria profissional têm o mesmo nome escrito de formas diferentes. As notificações ficam divididas e os rankings perdem precisão. Unifique em Cadastros Gerais."
+      },
+      {
+        "sectorId": null,
+        "sector": null,
+        "indicator": "Classificação",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Cadastro",
+            "Notificações no período"
+          ],
+          "rows": [
+            [
+              "\"Teste ação\"",
+              "43"
+            ],
+            [
+              "\"TESTE ACAO\"",
+              "0"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "CADASTRO_DUPLICADO",
+        "severity": "media",
+        "fp": "CADASTRO_DUPLICADO|classification|TESTEACAO",
+        "title": "Classificação duplicada: \"Teste ação\"",
+        "detail": "2 cadastros de classificação têm o mesmo nome escrito de formas diferentes. As notificações ficam divididas e os rankings perdem precisão. Unifique em Cadastros Gerais."
+      },
+      {
+        "sectorId": null,
+        "sector": null,
+        "indicator": "Descrição",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Cadastro",
+            "Notificações no período"
+          ],
+          "rows": [
+            [
+              "\"Teste ação\"",
+              "43"
+            ],
+            [
+              "\"TESTE ACAO\"",
+              "0"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "CADASTRO_DUPLICADO",
+        "severity": "media",
+        "fp": "CADASTRO_DUPLICADO|description|TESTEACAO",
+        "title": "Descrição duplicada: \"Teste ação\"",
+        "detail": "2 cadastros de descrição têm o mesmo nome escrito de formas diferentes. As notificações ficam divididas e os rankings perdem precisão. Unifique em Cadastros Gerais."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Adesão à higiene das mãos",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "",
+            "Média no período"
+          ],
+          "rows": [
+            [
+              "UNIDADE TESTE A",
+              "70%"
+            ],
+            [
+              "Média das unidades",
+              "89,3%"
+            ],
+            [
+              "Meta",
+              "80%"
+            ]
+          ],
+          "mark": [
+            true,
+            false,
+            false
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "ABAIXO_DAS_UNIDADES",
+        "severity": "media",
+        "fp": "UNIDADES|1|higiene|2030",
+        "title": "Adesão à higiene das mãos 19,3 pts abaixo da média das unidades",
+        "detail": "Média de 70% na unidade, contra 89,3% na média das unidades do hospital no mesmo período."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Adesão à higiene das mãos",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "2029",
+            "2030"
+          ],
+          "rows": [
+            [
+              "Jan",
+              "99%",
+              "80%"
+            ],
+            [
+              "Fev",
+              "99%",
+              "—"
+            ],
+            [
+              "Mar",
+              "99%",
+              "70%"
+            ],
+            [
+              "Abr",
+              "99%",
+              "60%"
+            ],
+            [
+              "Mai",
+              "99%",
+              "—"
+            ],
+            [
+              "Jun",
+              "99%",
+              "—"
+            ]
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "PIOR_QUE_ANO_ANTERIOR",
+        "severity": "media",
+        "fp": "ANO|1|higiene|2030",
+        "title": "Adesão à higiene das mãos 29 pts abaixo de 2029",
+        "detail": "Média de 70% no período, contra 99% nos mesmos meses de 2029."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Adesão à higiene das mãos",
+        "period": "Abr/2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Valor",
+            "Meta",
+            "Situação"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "80%",
+              "80%",
+              "na meta"
+            ],
+            [
+              "Mar/2030",
+              "70%",
+              "80%",
+              "abaixo"
+            ],
+            [
+              "Abr/2030",
+              "60%",
+              "80%",
+              "abaixo"
+            ]
+          ],
+          "mark": [
+            false,
+            true,
+            true
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "FORA_DA_META",
+        "severity": "media",
+        "fp": "FORA|1|higiene|2030-04",
+        "title": "Adesão à higiene das mãos em 60%, meta 80%",
+        "detail": "No último mês com dado (Abr/2030) ficou 20 pts abaixo da meta."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Conformidade · Adesão à higiene das mãos",
+        "period": "Fev",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Adesão à higiene das mãos"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "preenchido"
+            ],
+            [
+              "Fev/2030",
+              "vazio"
+            ],
+            [
+              "Mar/2030",
+              "preenchido"
+            ],
+            [
+              "Abr/2030",
+              "preenchido"
+            ]
+          ],
+          "mark": [
+            false,
+            true,
+            false,
+            false
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "CAMPO_VAZIO",
+        "severity": "media",
+        "fp": "CAMPO_VAZIO|1|compliance.higiene|2030",
+        "title": "Adesão à higiene das mãos vazio em 1 mês",
+        "detail": "O mês foi lançado, mas o campo \"Adesão à higiene das mãos\" (conformidade) ficou vazio em Fev/2030."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de queda · Avaliado na admissão",
+        "period": "Jan",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Avaliado na admissão"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "vazio"
+            ]
+          ],
+          "mark": [
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "CAMPO_VAZIO",
+        "severity": "media",
+        "fp": "CAMPO_VAZIO|1|fall_risk.avaliado_adm|2030",
+        "title": "Avaliado na admissão vazio em 1 mês",
+        "detail": "O mês foi lançado, mas o campo \"Avaliado na admissão\" (risco de queda) ficou vazio em Jan/2030."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Comunicação com o paciente",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "",
+            "Média no período"
+          ],
+          "rows": [
+            [
+              "UNIDADE TESTE A",
+              "40%"
+            ],
+            [
+              "Média das unidades",
+              "75,4%"
+            ],
+            [
+              "Meta",
+              "80%"
+            ]
+          ],
+          "mark": [
+            true,
+            false,
+            false
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "ABAIXO_DAS_UNIDADES",
+        "severity": "media",
+        "fp": "UNIDADES|1|comunicacao|2030",
+        "title": "Comunicação com o paciente 35,4 pts abaixo da média das unidades",
+        "detail": "Média de 40% na unidade, contra 75,4% na média das unidades do hospital no mesmo período."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Eventos adversos",
+        "period": "Abr/2030",
+        "evidence": {
+          "cols": [
+            "Campo",
+            "Valor"
+          ],
+          "rows": [
+            [
+              "Total de notificações do mês",
+              "10"
+            ],
+            [
+              "Notificações de evento adverso",
+              "11"
+            ],
+            [
+              "Casos de evento adverso",
+              "1.234"
+            ]
+          ],
+          "mark": [
+            false,
+            true,
+            false
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "EVENTO_MAIOR_QUE_TOTAL",
+        "severity": "media",
+        "fp": "EVENTO_MAIOR|1|2030-04",
+        "title": "Notificações de evento adverso (11) acima do total (10)",
+        "detail": "As notificações de evento adverso de Abr/2030 são parte do total do mês e não podem passar dele."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Notificações",
+        "period": "Mar/2030",
+        "evidence": {
+          "cols": [
+            "Base",
+            "Soma lançada",
+            "Total do mês",
+            "Diferença"
+          ],
+          "rows": [
+            [
+              "Classificação",
+              "9",
+              "10",
+              "-1"
+            ],
+            [
+              "Descrição",
+              "9",
+              "10",
+              "-1"
+            ],
+            [
+              "Categoria profissional",
+              "9",
+              "10",
+              "-1"
+            ]
+          ],
+          "mark": [
+            true,
+            true,
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "NOTIFICACOES_NAO_BATEM",
+        "severity": "media",
+        "fp": "NOTIFICACOES|1|2030-03",
+        "title": "Notificações não batem: total 10, detalhado 9",
+        "detail": "A unidade registrou 10 notificações em Mar/2030, mas os dados detalhados totalizam 9: diferença de 1 notificação para conferência (3 de 3 bases divergem)."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Notificações",
+        "period": "Jan",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Situação"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "sem lançamento"
+            ],
+            [
+              "Fev/2030",
+              "lançado"
+            ],
+            [
+              "Mar/2030",
+              "lançado"
+            ],
+            [
+              "Abr/2030",
+              "lançado"
+            ]
+          ],
+          "mark": [
+            true,
+            false,
+            false,
+            false
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "SEM_DADOS",
+        "severity": "media",
+        "fp": "SEM_DADOS|1|notif_total|2030",
+        "title": "Notificações sem dados em 1 mês",
+        "detail": "Faltam os meses Jan/2030, enquanto os outros meses do período têm lançamento."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Pulseira completa",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "",
+            "Média no período"
+          ],
+          "rows": [
+            [
+              "UNIDADE TESTE A",
+              "65,8%"
+            ],
+            [
+              "Média das unidades",
+              "85,7%"
+            ],
+            [
+              "Meta",
+              "80%"
+            ]
+          ],
+          "mark": [
+            true,
+            false,
+            false
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "ABAIXO_DAS_UNIDADES",
+        "severity": "media",
+        "fp": "UNIDADES|1|pulseira|2030",
+        "title": "Pulseira completa 20 pts abaixo da média das unidades",
+        "detail": "Média de 65,8% na unidade, contra 85,7% na média das unidades do hospital no mesmo período."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Pulseira completa",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "2029",
+            "2030"
+          ],
+          "rows": [
+            [
+              "Jan",
+              "99%",
+              "90%"
+            ],
+            [
+              "Fev",
+              "99%",
+              "9%"
+            ],
+            [
+              "Mar",
+              "99%",
+              "88%"
+            ],
+            [
+              "Abr",
+              "99%",
+              "76%"
+            ],
+            [
+              "Mai",
+              "99%",
+              "—"
+            ],
+            [
+              "Jun",
+              "99%",
+              "—"
+            ]
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "PIOR_QUE_ANO_ANTERIOR",
+        "severity": "media",
+        "fp": "ANO|1|pulseira|2030",
+        "title": "Pulseira completa 33,2 pts abaixo de 2029",
+        "detail": "Média de 65,8% no período, contra 99% nos mesmos meses de 2029."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Pulseira completa",
+        "period": "Abr/2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Valor",
+            "Meta",
+            "Situação"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "90%",
+              "80%",
+              "na meta"
+            ],
+            [
+              "Fev/2030",
+              "9%",
+              "80%",
+              "abaixo"
+            ],
+            [
+              "Mar/2030",
+              "88%",
+              "80%",
+              "na meta"
+            ],
+            [
+              "Abr/2030",
+              "76%",
+              "80%",
+              "abaixo"
+            ]
+          ],
+          "mark": [
+            false,
+            true,
+            false,
+            true
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "QUEDA",
+        "severity": "media",
+        "fp": "QUEDA|1|pulseira|2030-04",
+        "title": "Pulseira completa caiu de 88% para 76%",
+        "detail": "Queda de 12 pts de Mar/2030 para Abr/2030, ficando abaixo da meta de 80%. Indicador destacado para investigação."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de LP diária",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "",
+            "Média no período"
+          ],
+          "rows": [
+            [
+              "UNIDADE TESTE A",
+              "50%"
+            ],
+            [
+              "Média das unidades",
+              "79,4%"
+            ],
+            [
+              "Meta",
+              "80%"
+            ]
+          ],
+          "mark": [
+            true,
+            false,
+            false
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "ABAIXO_DAS_UNIDADES",
+        "severity": "media",
+        "fp": "UNIDADES|1|lp_dia|2030",
+        "title": "Risco de LP diária 29,4 pts abaixo da média das unidades",
+        "detail": "Média de 50% na unidade, contra 79,4% na média das unidades do hospital no mesmo período."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de LP diária",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "2029",
+            "2030"
+          ],
+          "rows": [
+            [
+              "Jan",
+              "99%",
+              "50%"
+            ],
+            [
+              "Fev",
+              "99%",
+              "50%"
+            ],
+            [
+              "Mar",
+              "99%",
+              "50%"
+            ],
+            [
+              "Abr",
+              "99%",
+              "50%"
+            ],
+            [
+              "Mai",
+              "99%",
+              "—"
+            ],
+            [
+              "Jun",
+              "99%",
+              "—"
+            ]
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "PIOR_QUE_ANO_ANTERIOR",
+        "severity": "media",
+        "fp": "ANO|1|lp_dia|2030",
+        "title": "Risco de LP diária 49 pts abaixo de 2029",
+        "detail": "Média de 50% no período, contra 99% nos mesmos meses de 2029."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de LP na admissão",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "",
+            "Média no período"
+          ],
+          "rows": [
+            [
+              "UNIDADE TESTE A",
+              "50%"
+            ],
+            [
+              "Média das unidades",
+              "79,4%"
+            ],
+            [
+              "Meta",
+              "95%"
+            ]
+          ],
+          "mark": [
+            true,
+            false,
+            false
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "ABAIXO_DAS_UNIDADES",
+        "severity": "media",
+        "fp": "UNIDADES|1|lp_adm|2030",
+        "title": "Risco de LP na admissão 29,4 pts abaixo da média das unidades",
+        "detail": "Média de 50% na unidade, contra 79,4% na média das unidades do hospital no mesmo período."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de LP na admissão",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "2029",
+            "2030"
+          ],
+          "rows": [
+            [
+              "Jan",
+              "99%",
+              "50%"
+            ],
+            [
+              "Fev",
+              "99%",
+              "50%"
+            ],
+            [
+              "Mar",
+              "99%",
+              "50%"
+            ],
+            [
+              "Abr",
+              "99%",
+              "50%"
+            ],
+            [
+              "Mai",
+              "99%",
+              "—"
+            ],
+            [
+              "Jun",
+              "99%",
+              "—"
+            ]
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "PIOR_QUE_ANO_ANTERIOR",
+        "severity": "media",
+        "fp": "ANO|1|lp_adm|2030",
+        "title": "Risco de LP na admissão 49 pts abaixo de 2029",
+        "detail": "Média de 50% no período, contra 99% nos mesmos meses de 2029."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de queda diária",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "",
+            "Média no período"
+          ],
+          "rows": [
+            [
+              "UNIDADE TESTE A",
+              "30%"
+            ],
+            [
+              "Média das unidades",
+              "71,4%"
+            ],
+            [
+              "Meta",
+              "80%"
+            ]
+          ],
+          "mark": [
+            true,
+            false,
+            false
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "ABAIXO_DAS_UNIDADES",
+        "severity": "media",
+        "fp": "UNIDADES|1|queda_dia|2030",
+        "title": "Risco de queda diária 41,4 pts abaixo da média das unidades",
+        "detail": "Média de 30% na unidade, contra 71,4% na média das unidades do hospital no mesmo período."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de queda diária",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "2029",
+            "2030"
+          ],
+          "rows": [
+            [
+              "Jan",
+              "99%",
+              "30%"
+            ],
+            [
+              "Fev",
+              "99%",
+              "30%"
+            ],
+            [
+              "Mar",
+              "99%",
+              "30%"
+            ],
+            [
+              "Abr",
+              "99%",
+              "30%"
+            ],
+            [
+              "Mai",
+              "99%",
+              "—"
+            ],
+            [
+              "Jun",
+              "99%",
+              "—"
+            ]
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "PIOR_QUE_ANO_ANTERIOR",
+        "severity": "media",
+        "fp": "ANO|1|queda_dia|2030",
+        "title": "Risco de queda diária 69 pts abaixo de 2029",
+        "detail": "Média de 30% no período, contra 99% nos mesmos meses de 2029."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Risco de queda na admissão",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "2029",
+            "2030"
+          ],
+          "rows": [
+            [
+              "Jan",
+              "99%",
+              "101%"
+            ],
+            [
+              "Fev",
+              "99%",
+              "90%"
+            ],
+            [
+              "Mar",
+              "99%",
+              "80%"
+            ],
+            [
+              "Abr",
+              "99%",
+              "70%"
+            ],
+            [
+              "Mai",
+              "99%",
+              "—"
+            ],
+            [
+              "Jun",
+              "99%",
+              "—"
+            ]
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "PIOR_QUE_ANO_ANTERIOR",
+        "severity": "media",
+        "fp": "ANO|1|queda_adm|2030",
+        "title": "Risco de queda na admissão 13,7 pts abaixo de 2029",
+        "detail": "Média de 85,3% no período, contra 99% nos mesmos meses de 2029."
+      },
+      {
+        "sectorId": "2",
+        "sector": "UNIDADE TESTE B",
+        "indicator": null,
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Ano",
+            "Meses com lançamento"
+          ],
+          "rows": [
+            [
+              "2029",
+              "Jan"
+            ],
+            [
+              "2030",
+              "nenhum"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "UNIDADE_SEM_DADOS",
+        "severity": "media",
+        "fp": "UNIDADE_SEM_DADOS|2|2030",
+        "title": "Unidade sem nenhum lançamento no período",
+        "detail": "A unidade tinha dados no mesmo período de 2029, mas nada foi lançado em 2030. Confirme se a unidade ainda funciona ou se a planilha não foi carregada."
+      },
+      {
+        "sectorId": "3",
+        "sector": "UNIDADE TESTE C",
+        "indicator": "Conformidade",
+        "period": "Abr/2030",
+        "evidence": {
+          "cols": [
+            "Indicador",
+            "Mar/2030",
+            "Abr/2030"
+          ],
+          "rows": [
+            [
+              "Pulseira completa",
+              "99%",
+              "99%"
+            ],
+            [
+              "Comunicação com o paciente",
+              "99%",
+              "99%"
+            ],
+            [
+              "Medicação identificada corretamente",
+              "99%",
+              "99%"
+            ],
+            [
+              "Adesão à higiene das mãos",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de queda na admissão",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de queda diária",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de LP na admissão",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de LP diária",
+              "99%",
+              "99%"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "MES_REPETIDO",
+        "severity": "media",
+        "fp": "MES_REPETIDO|3|2030-04",
+        "title": "Abr/2030 igual a Mar/2030",
+        "detail": "Os 8 indicadores de conformidade de Abr/2030 são idênticos aos do mês anterior. Pode ser o mesmo mês lançado duas vezes."
+      },
+      {
+        "sectorId": "3",
+        "sector": "UNIDADE TESTE C",
+        "indicator": "Conformidade",
+        "period": "Fev/2030",
+        "evidence": {
+          "cols": [
+            "Indicador",
+            "Jan/2030",
+            "Fev/2030"
+          ],
+          "rows": [
+            [
+              "Pulseira completa",
+              "99%",
+              "99%"
+            ],
+            [
+              "Comunicação com o paciente",
+              "99%",
+              "99%"
+            ],
+            [
+              "Medicação identificada corretamente",
+              "99%",
+              "99%"
+            ],
+            [
+              "Adesão à higiene das mãos",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de queda na admissão",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de queda diária",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de LP na admissão",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de LP diária",
+              "99%",
+              "99%"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "MES_REPETIDO",
+        "severity": "media",
+        "fp": "MES_REPETIDO|3|2030-02",
+        "title": "Fev/2030 igual a Jan/2030",
+        "detail": "Os 8 indicadores de conformidade de Fev/2030 são idênticos aos do mês anterior. Pode ser o mesmo mês lançado duas vezes."
+      },
+      {
+        "sectorId": "3",
+        "sector": "UNIDADE TESTE C",
+        "indicator": "Conformidade",
+        "period": "Jun/2030",
+        "evidence": {
+          "cols": [
+            "Indicador",
+            "Mai/2030",
+            "Jun/2030"
+          ],
+          "rows": [
+            [
+              "Pulseira completa",
+              "99%",
+              "99%"
+            ],
+            [
+              "Comunicação com o paciente",
+              "99%",
+              "99%"
+            ],
+            [
+              "Medicação identificada corretamente",
+              "99%",
+              "99%"
+            ],
+            [
+              "Adesão à higiene das mãos",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de queda na admissão",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de queda diária",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de LP na admissão",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de LP diária",
+              "99%",
+              "99%"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "MES_REPETIDO",
+        "severity": "media",
+        "fp": "MES_REPETIDO|3|2030-06",
+        "title": "Jun/2030 igual a Mai/2030",
+        "detail": "Os 8 indicadores de conformidade de Jun/2030 são idênticos aos do mês anterior. Pode ser o mesmo mês lançado duas vezes."
+      },
+      {
+        "sectorId": "3",
+        "sector": "UNIDADE TESTE C",
+        "indicator": "Conformidade",
+        "period": "Mai/2030",
+        "evidence": {
+          "cols": [
+            "Indicador",
+            "Abr/2030",
+            "Mai/2030"
+          ],
+          "rows": [
+            [
+              "Pulseira completa",
+              "99%",
+              "99%"
+            ],
+            [
+              "Comunicação com o paciente",
+              "99%",
+              "99%"
+            ],
+            [
+              "Medicação identificada corretamente",
+              "99%",
+              "99%"
+            ],
+            [
+              "Adesão à higiene das mãos",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de queda na admissão",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de queda diária",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de LP na admissão",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de LP diária",
+              "99%",
+              "99%"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "MES_REPETIDO",
+        "severity": "media",
+        "fp": "MES_REPETIDO|3|2030-05",
+        "title": "Mai/2030 igual a Abr/2030",
+        "detail": "Os 8 indicadores de conformidade de Mai/2030 são idênticos aos do mês anterior. Pode ser o mesmo mês lançado duas vezes."
+      },
+      {
+        "sectorId": "3",
+        "sector": "UNIDADE TESTE C",
+        "indicator": "Conformidade",
+        "period": "Mar/2030",
+        "evidence": {
+          "cols": [
+            "Indicador",
+            "Fev/2030",
+            "Mar/2030"
+          ],
+          "rows": [
+            [
+              "Pulseira completa",
+              "99%",
+              "99%"
+            ],
+            [
+              "Comunicação com o paciente",
+              "99%",
+              "99%"
+            ],
+            [
+              "Medicação identificada corretamente",
+              "99%",
+              "99%"
+            ],
+            [
+              "Adesão à higiene das mãos",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de queda na admissão",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de queda diária",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de LP na admissão",
+              "99%",
+              "99%"
+            ],
+            [
+              "Risco de LP diária",
+              "99%",
+              "99%"
+            ]
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "MES_REPETIDO",
+        "severity": "media",
+        "fp": "MES_REPETIDO|3|2030-03",
+        "title": "Mar/2030 igual a Fev/2030",
+        "detail": "Os 8 indicadores de conformidade de Mar/2030 são idênticos aos do mês anterior. Pode ser o mesmo mês lançado duas vezes."
+      },
+      {
+        "sectorId": "3",
+        "sector": "UNIDADE TESTE C",
+        "indicator": "Risco de LP",
+        "period": "Jun",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Situação"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "lançado"
+            ],
+            [
+              "Fev/2030",
+              "lançado"
+            ],
+            [
+              "Mar/2030",
+              "lançado"
+            ],
+            [
+              "Abr/2030",
+              "lançado"
+            ],
+            [
+              "Mai/2030",
+              "lançado"
+            ],
+            [
+              "Jun/2030",
+              "sem lançamento"
+            ]
+          ],
+          "mark": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "SEM_DADOS",
+        "severity": "media",
+        "fp": "SEM_DADOS|3|lp_risk|2030",
+        "title": "Risco de LP sem dados em 1 mês",
+        "detail": "Faltam os meses Jun/2030, enquanto os outros meses do período têm lançamento."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Conformidade · Medicação identificada corretamente",
+        "period": "Jan, Fev, Mar, Abr",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "Medicação identificada corretamente"
+          ],
+          "rows": [
+            [
+              "Jan/2030",
+              "vazio"
+            ],
+            [
+              "Fev/2030",
+              "vazio"
+            ],
+            [
+              "Mar/2030",
+              "vazio"
+            ],
+            [
+              "Abr/2030",
+              "vazio"
+            ]
+          ],
+          "mark": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        "dimension": "consistencia",
+        "code": "CAMPO_NUNCA_PREENCHIDO",
+        "severity": "baixa",
+        "fp": "CAMPO_NUNCA_PREENCHIDO|1|compliance.medicacao|2030",
+        "title": "Medicação identificada corretamente nunca preenchido",
+        "detail": "O campo \"Medicação identificada corretamente\" (conformidade) ficou vazio em todos os meses. Confirme se o indicador não se aplica à unidade."
+      },
+      {
+        "sectorId": "1",
+        "sector": "UNIDADE TESTE A",
+        "indicator": "Comunicação com o paciente",
+        "period": "2030",
+        "evidence": {
+          "cols": [
+            "Mês",
+            "2029",
+            "2030"
+          ],
+          "rows": [
+            [
+              "Jan",
+              "10%",
+              "40%"
+            ],
+            [
+              "Fev",
+              "10%",
+              "40%"
+            ],
+            [
+              "Mar",
+              "10%",
+              "40%"
+            ],
+            [
+              "Abr",
+              "10%",
+              "40%"
+            ],
+            [
+              "Mai",
+              "10%",
+              "—"
+            ],
+            [
+              "Jun",
+              "10%",
+              "—"
+            ]
+          ]
+        },
+        "dimension": "desempenho",
+        "code": "MELHOR_QUE_ANO_ANTERIOR",
+        "severity": "positivo",
+        "fp": "ANO_MELHOR|1|comunicacao|2030",
+        "title": "Comunicação com o paciente 30 pts acima de 2029",
+        "detail": "Média de 40% no período, contra 10% nos mesmos meses de 2029."
+      }
+    ],
+    "scopeLabel": "Todas as unidades · janeiro a junho de 2030",
+    "reading": {
+      "resumo": "O Raio-X de Todas as unidades · janeiro a junho de 2030 encontrou 48 pontos para conferência: 29 de consistência, 16 de desempenho e 3 problemas que cruzam informações, sendo 5 críticos. No último mês com dado, 53,3% dos indicadores de conformidade das unidades estão na meta. A prioridade é risco de queda na admissão na UNIDADE TESTE A: 70% em Abr/2030 (meta 95%), caiu 10 pts no último mês, 13,7 pts abaixo de 2029, fora da meta em 3 de 4 meses, piora há 3 meses seguidos. Antes de discutir resultado, vale corrigir as inconsistências apontadas: elas mudam os números que a gestão vê. Há 1 destaque positivo para reconhecer com as equipes.",
+      "leituras": [
+        {
+          "tema": "Qualidade dos dados",
+          "mostra": "29 inconsistências foram encontradas; 73% dos campos esperados estão preenchidos e 58,3% dos meses com notificações batem entre o total e as bases detalhadas. 9 envolvem notificações e 7 são falta de lançamento.",
+          "hipoteses": [
+            "planilha de notificações lançada antes do fechamento do mês, com notificações chegando depois",
+            "notificação classificada em uma base e não nas outras",
+            "planilha do mês não carregada ou carregada só em parte",
+            "lançamento manual sem conferência por uma segunda pessoa"
+          ],
+          "faltam": [
+            "a planilha de origem de cada mês apontado",
+            "quem lançou cada mês (está na Auditoria)"
+          ]
+        },
+        {
+          "tema": "Risco de queda na admissão",
+          "mostra": "Na UNIDADE TESTE A, risco de queda na admissão: 70% em Abr/2030 (meta 95%); caiu 10 pts no último mês; 13,7 pts abaixo de 2029; fora da meta em 3 de 4 meses; piora há 3 meses seguidos. Meta de 95%.",
+          "hipoteses": [
+            "escala de Morse não aplicada nas primeiras 24 horas",
+            "admissões em horário de maior movimento",
+            "impresso ou campo do prontuário pouco visível"
+          ],
+          "faltam": [
+            "horário das admissões não avaliadas",
+            "quantas admissões houve no mês"
+          ]
+        },
+        {
+          "tema": "Risco de queda diária",
+          "mostra": "Na UNIDADE TESTE A, risco de queda diária: 30% em Abr/2030 (meta 80%); 69 pts abaixo de 2029; 41,4 pts abaixo das unidades; fora da meta em 4 de 4 meses. Meta de 80%.",
+          "hipoteses": [
+            "reavaliação diária esquecida após a admissão",
+            "escala não registrada em finais de semana",
+            "falta de lembrete no prontuário"
+          ],
+          "faltam": [
+            "em quais dias da semana a avaliação falha",
+            "tempo médio de internação"
+          ]
+        },
+        {
+          "tema": "Risco de LP na admissão",
+          "mostra": "Na UNIDADE TESTE A, risco de LP na admissão: 50% em Abr/2030 (meta 95%); 49 pts abaixo de 2029; 29,4 pts abaixo das unidades; fora da meta em 4 de 4 meses. Meta de 95%.",
+          "hipoteses": [
+            "escala de Braden não aplicada na admissão",
+            "admissões em horário de maior movimento",
+            "dúvida sobre quem aplica a escala"
+          ],
+          "faltam": [
+            "horário das admissões não avaliadas",
+            "quantas admissões houve no mês"
+          ]
+        },
+        {
+          "tema": "Risco de LP diária",
+          "mostra": "Na UNIDADE TESTE A, risco de LP diária: 50% em Abr/2030 (meta 80%); 49 pts abaixo de 2029; 29,4 pts abaixo das unidades; fora da meta em 4 de 4 meses. Meta de 80%.",
+          "hipoteses": [
+            "reavaliação diária não registrada",
+            "falta de colchão ou coxins limita o plano de cuidado e desestimula o registro",
+            "rodízio da equipe"
+          ],
+          "faltam": [
+            "em quais turnos a avaliação falha",
+            "quantos pacientes de alto risco estavam internados"
+          ]
+        },
+        {
+          "tema": "Unidades com resultados insatisfatórios repetidos",
+          "mostra": "1 unidade tem dois ou mais indicadores abaixo da meta em pelo menos 3 dos últimos 4 meses: UNIDADE TESTE A (5 indicadores).",
+          "hipoteses": [
+            "problema de processo da unidade, não de um indicador isolado (equipe, liderança, carga de trabalho)",
+            "unidade que passou por mudança recente (reforma, troca de equipe, perfil de pacientes)"
+          ],
+          "faltam": [
+            "ocupação e quadro de pessoal da unidade no período",
+            "mudanças ocorridas na unidade nos últimos meses"
+          ]
+        }
+      ],
+      "prioridades": [
+        "UNIDADE TESTE A: 5 indicadores fora da meta de forma repetida.",
+        "UNIDADE TESTE A: Auto-notificação com total zero.",
+        "UNIDADE TESTE A: Auto-notificações (11) maiores que o total (10).",
+        "UNIDADE TESTE A: risco de queda na admissão em 70% (meta 95%).",
+        "UNIDADE TESTE A: risco de queda diária em 30% (meta 80%).",
+        "UNIDADE TESTE A: risco de LP na admissão em 50% (meta 95%)."
+      ]
+    },
+    "prompt": "Você é analista do Núcleo de Segurança do Paciente (NSP) do Hospital Geral Roberto Santos.\nO sistema rodou um Raio-X dos indicadores e encontrou os achados abaixo. Escreva em português do Brasil, para a gestão, uma leitura que explique o que os dados demonstram.\nRegras:\n- Use SOMENTE os números e fatos dos dados abaixo. Não invente números, nomes, causas confirmadas nem eventos.\n- Separe o que os dados MOSTRAM do que são HIPÓTESES a investigar (escreva hipóteses como possibilidades, nunca como certeza).\n- Diga quais INFORMAÇÕES AINDA FALTAM para concluir cada análise.\n- Metas: 80% na maioria dos indicadores e 95% na avaliação de risco na admissão. \"pts\" = pontos percentuais.\n- Se houver inconsistências de dados, diga que elas precisam ser corrigidas antes de concluir sobre o desempenho.\nResponda APENAS com um JSON válido, sem texto antes ou depois, no formato:\n{\"resumo\": \"um parágrafo de 4 a 6 frases\", \"leituras\": [{\"tema\": \"título curto\", \"mostra\": \"o que os dados demonstram, 1 a 3 frases\", \"hipoteses\": [\"2 a 4 hipóteses\"], \"faltam\": [\"1 a 3 informações que faltam\"]}], \"prioridades\": [\"3 a 6 ações priorizadas\"]}\nDe 3 a 6 leituras.\n\nDADOS DO RAIO-X:\n{\"escopo\":\"Todas as unidades · janeiro a junho de 2030\",\"mesesAnalisados\":[\"Jan\",\"Fev\",\"Mar\",\"Abr\",\"Mai\",\"Jun\"],\"mesesAindaSemCarga\":[],\"metricas\":{\"completudeDosCampos\":73,\"notificacoesConciliadas\":58.3,\"indicadoresNaMeta\":53.3,\"achadosPorAnalise\":{\"consistencia\":{\"total\":29,\"positivo\":0,\"critica\":4,\"alta\":9,\"media\":15,\"baixa\":1},\"desempenho\":{\"total\":16,\"positivo\":1,\"critica\":0,\"alta\":2,\"media\":14,\"baixa\":0},\"problemas\":{\"total\":3,\"positivo\":0,\"critica\":1,\"alta\":2,\"media\":0,\"baixa\":0}}},\"prioridades\":[{\"sector_id\":1,\"sector\":\"UNIDADE TESTE A\",\"key\":\"queda_adm\",\"indicator\":\"Risco de queda na admissão\",\"value\":70,\"month\":4,\"target\":95,\"score\":75,\"reasons\":[\"70% em Abr/2030 (meta 95%)\",\"caiu 10 pts no último mês\",\"13,7 pts abaixo de 2029\",\"fora da meta em 3 de 4 meses\",\"piora há 3 meses seguidos\"]},{\"sector_id\":1,\"sector\":\"UNIDADE TESTE A\",\"key\":\"queda_dia\",\"indicator\":\"Risco de queda diária\",\"value\":30,\"month\":4,\"target\":80,\"score\":64,\"reasons\":[\"30% em Abr/2030 (meta 80%)\",\"69 pts abaixo de 2029\",\"41,4 pts abaixo das unidades\",\"fora da meta em 4 de 4 meses\"]},{\"sector_id\":1,\"sector\":\"UNIDADE TESTE A\",\"key\":\"lp_adm\",\"indicator\":\"Risco de LP na admissão\",\"value\":50,\"month\":4,\"target\":95,\"score\":64,\"reasons\":[\"50% em Abr/2030 (meta 95%)\",\"49 pts abaixo de 2029\",\"29,4 pts abaixo das unidades\",\"fora da meta em 4 de 4 meses\"]},{\"sector_id\":1,\"sector\":\"UNIDADE TESTE A\",\"key\":\"lp_dia\",\"indicator\":\"Risco de LP diária\",\"value\":50,\"month\":4,\"target\":80,\"score\":64,\"reasons\":[\"50% em Abr/2030 (meta 80%)\",\"49 pts abaixo de 2029\",\"29,4 pts abaixo das unidades\",\"fora da meta em 4 de 4 meses\"]},{\"sector_id\":1,\"sector\":\"UNIDADE TESTE A\",\"key\":\"comunicacao\",\"indicator\":\"Comunicação com o paciente\",\"value\":40,\"month\":4,\"target\":80,\"score\":56,\"reasons\":[\"40% em Abr/2030 (meta 80%)\",\"35,4 pts abaixo das unidades\",\"fora da meta em 4 de 4 meses\"]},{\"sector_id\":1,\"sector\":\"UNIDADE TESTE A\",\"key\":\"higiene\",\"indicator\":\"Adesão à higiene das mãos\",\"value\":60,\"month\":4,\"target\":80,\"score\":49,\"reasons\":[\"60% em Abr/2030 (meta 80%)\",\"caiu 10 pts no último mês\",\"29 pts abaixo de 2029\",\"19,3 pts abaixo das unidades\"]},{\"sector_id\":1,\"sector\":\"UNIDADE TESTE A\",\"key\":\"pulseira\",\"indicator\":\"Pulseira completa\",\"value\":76,\"month\":4,\"target\":80,\"score\":33,\"reasons\":[\"76% em Abr/2030 (meta 80%)\",\"caiu 12 pts no último mês\",\"33,2 pts abaixo de 2029\",\"20 pts abaixo das unidades\"]}],\"achados\":[{\"analise\":\"Problemas\",\"gravidade\":\"Crítico\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"5 indicadores\",\"periodo\":\"2030\",\"titulo\":\"5 indicadores fora da meta de forma repetida\",\"detalhe\":\"Os indicadores ficaram abaixo da meta em pelo menos 3 dos últimos 4 meses; 4 deles nunca atingiu a meta no período. O resultado insatisfatório é persistente, não pontual: comunicação com o paciente (média 40%, meta 80%); risco de queda na admissão (média 85,3%, meta 95%); risco de queda diária (média 30%, meta 80%); risco de LP na admissão (média 50%, meta 95%); risco de LP diária (média 50%, meta 80%).\"},{\"analise\":\"Consistência\",\"gravidade\":\"Crítico\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Auto-notificação\",\"periodo\":\"Fev/2030\",\"titulo\":\"Auto-notificação com total zero\",\"detalhe\":\"Foram lançadas 3 auto-notificações (30%) em Fev/2030, mas o total do mês é zero: o percentual não tem denominador.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Crítico\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Auto-notificação\",\"periodo\":\"Mar/2030\",\"titulo\":\"Auto-notificações (11) maiores que o total (10)\",\"detalhe\":\"Em Mar/2030 as auto-notificações passam do total de notificações do mês, o que é impossível.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Crítico\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Conformidade · Risco de queda na admissão\",\"periodo\":\"Jan/2030\",\"titulo\":\"Percentual impossível: 101%\",\"detalhe\":\"Risco de queda na admissão (conformidade) foi lançado com 101% em Jan/2030. Um percentual precisa estar entre 0% e 100%.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Crítico\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Notificações\",\"periodo\":\"Fev/2030\",\"titulo\":\"Total do mês é zero, mas há 3 notificações detalhadas\",\"detalhe\":\"O total de Fev/2030 foi lançado como zero, mas as bases detalhadas têm notificações. O total é o denominador dos percentuais de notificação.\"},{\"analise\":\"Problemas\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Qualidade dos dados\",\"periodo\":\"2030\",\"titulo\":\"19 inconsistências na mesma unidade\",\"detalhe\":\"A unidade tem 19 das 26 inconsistências do período (73%), bem acima da média de 8,7 por unidade. Vale rever com quem lança os dados.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Todos os indicadores\",\"periodo\":\"Mai, Jun\",\"titulo\":\"2 meses sem nenhum lançamento\",\"detalhe\":\"Nenhum indicador da unidade foi lançado em Mai/2030, Jun/2030, enquanto o hospital já tem dados desses meses.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Adesão à higiene das mãos\",\"periodo\":\"Abr/2030\",\"titulo\":\"Adesão à higiene das mãos caiu de 70% para 60%\",\"detalhe\":\"Queda de 10 pts de Mar/2030 para Abr/2030, ficando abaixo da meta de 80%. Indicador destacado para investigação.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de queda\",\"periodo\":\"Jan/2030\",\"titulo\":\"Níveis de risco somam 112,3%\",\"detalhe\":\"Os níveis de risco de queda de Jan/2030 somam 112,3%; a distribuição precisa fechar em 100%. Diferença de 12,3 pts.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Notificações\",\"periodo\":\"Jan/2030\",\"titulo\":\"Notificações detalhadas sem o total do mês\",\"detalhe\":\"Há notificações por classificação, descrição e categoria em Jan/2030, mas o total do mês não foi lançado.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Notificações\",\"periodo\":\"Mai/2030\",\"titulo\":\"Notificações detalhadas sem o total do mês\",\"detalhe\":\"Há notificações por classificação, descrição e categoria em Mai/2030, mas o total do mês não foi lançado.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Notificações\",\"periodo\":\"Jun/2030\",\"titulo\":\"Notificações detalhadas sem o total do mês\",\"detalhe\":\"Há notificações por classificação, descrição e categoria em Jun/2030, mas o total do mês não foi lançado.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Auto-notificação\",\"periodo\":\"Abr/2030\",\"titulo\":\"Percentual informado 80,1%, calculado 30%\",\"detalhe\":\"O percentual de auto-notificação de Abr/2030 não corresponde aos valores: 3 de 10 notificações dão 30%, mas foi lançado 80,1% (diferença de 50,1 pts).\"},{\"analise\":\"Consistência\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de LP\",\"periodo\":\"Jan, Fev, Mar, Abr\",\"titulo\":\"Risco de LP: nenhum lançamento no período\",\"detalhe\":\"A unidade tem outros lançamentos no período, mas nenhum de risco de lp.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de queda na admissão\",\"periodo\":\"Abr/2030\",\"titulo\":\"Risco de queda na admissão caiu de 80% para 70%\",\"detalhe\":\"Queda de 10 pts de Mar/2030 para Abr/2030, ficando abaixo da meta de 95%. Indicador destacado para investigação.\"},{\"analise\":\"Problemas\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de queda na admissão\",\"periodo\":\"Jan/2030 a Abr/2030\",\"titulo\":\"Risco de queda na admissão piora há 3 meses seguidos\",\"detalhe\":\"Caiu de 101% para 70% (31 pts) em três quedas consecutivas.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de queda\",\"periodo\":\"Fev, Mar, Abr\",\"titulo\":\"Risco de queda sem dados em 3 meses\",\"detalhe\":\"Faltam os meses Fev/2030, Mar/2030, Abr/2030, enquanto os outros meses do período têm lançamento.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Alto\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Pulseira completa\",\"periodo\":\"Fev/2030\",\"titulo\":\"Valor fora do padrão: 9% entre 90% e 88%\",\"detalhe\":\"Pulseira completa em Fev/2030 destoa dos meses vizinhos em mais de 35 pontos e volta ao padrão no mês seguinte. Confira se não houve erro de digitação.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":null,\"indicador\":\"Categoria profissional\",\"periodo\":\"2030\",\"titulo\":\"Categoria profissional duplicada: \\\"Teste ação\\\"\",\"detalhe\":\"2 cadastros de categoria profissional têm o mesmo nome escrito de formas diferentes. As notificações ficam divididas e os rankings perdem precisão. Unifique em Cadastros Gerais.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":null,\"indicador\":\"Classificação\",\"periodo\":\"2030\",\"titulo\":\"Classificação duplicada: \\\"Teste ação\\\"\",\"detalhe\":\"2 cadastros de classificação têm o mesmo nome escrito de formas diferentes. As notificações ficam divididas e os rankings perdem precisão. Unifique em Cadastros Gerais.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":null,\"indicador\":\"Descrição\",\"periodo\":\"2030\",\"titulo\":\"Descrição duplicada: \\\"Teste ação\\\"\",\"detalhe\":\"2 cadastros de descrição têm o mesmo nome escrito de formas diferentes. As notificações ficam divididas e os rankings perdem precisão. Unifique em Cadastros Gerais.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Adesão à higiene das mãos\",\"periodo\":\"2030\",\"titulo\":\"Adesão à higiene das mãos 19,3 pts abaixo da média das unidades\",\"detalhe\":\"Média de 70% na unidade, contra 89,3% na média das unidades do hospital no mesmo período.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Adesão à higiene das mãos\",\"periodo\":\"2030\",\"titulo\":\"Adesão à higiene das mãos 29 pts abaixo de 2029\",\"detalhe\":\"Média de 70% no período, contra 99% nos mesmos meses de 2029.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Adesão à higiene das mãos\",\"periodo\":\"Abr/2030\",\"titulo\":\"Adesão à higiene das mãos em 60%, meta 80%\",\"detalhe\":\"No último mês com dado (Abr/2030) ficou 20 pts abaixo da meta.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Conformidade · Adesão à higiene das mãos\",\"periodo\":\"Fev\",\"titulo\":\"Adesão à higiene das mãos vazio em 1 mês\",\"detalhe\":\"O mês foi lançado, mas o campo \\\"Adesão à higiene das mãos\\\" (conformidade) ficou vazio em Fev/2030.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de queda · Avaliado na admissão\",\"periodo\":\"Jan\",\"titulo\":\"Avaliado na admissão vazio em 1 mês\",\"detalhe\":\"O mês foi lançado, mas o campo \\\"Avaliado na admissão\\\" (risco de queda) ficou vazio em Jan/2030.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Comunicação com o paciente\",\"periodo\":\"2030\",\"titulo\":\"Comunicação com o paciente 35,4 pts abaixo da média das unidades\",\"detalhe\":\"Média de 40% na unidade, contra 75,4% na média das unidades do hospital no mesmo período.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Eventos adversos\",\"periodo\":\"Abr/2030\",\"titulo\":\"Notificações de evento adverso (11) acima do total (10)\",\"detalhe\":\"As notificações de evento adverso de Abr/2030 são parte do total do mês e não podem passar dele.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Notificações\",\"periodo\":\"Mar/2030\",\"titulo\":\"Notificações não batem: total 10, detalhado 9\",\"detalhe\":\"A unidade registrou 10 notificações em Mar/2030, mas os dados detalhados totalizam 9: diferença de 1 notificação para conferência (3 de 3 bases divergem).\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Notificações\",\"periodo\":\"Jan\",\"titulo\":\"Notificações sem dados em 1 mês\",\"detalhe\":\"Faltam os meses Jan/2030, enquanto os outros meses do período têm lançamento.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Pulseira completa\",\"periodo\":\"2030\",\"titulo\":\"Pulseira completa 20 pts abaixo da média das unidades\",\"detalhe\":\"Média de 65,8% na unidade, contra 85,7% na média das unidades do hospital no mesmo período.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Pulseira completa\",\"periodo\":\"2030\",\"titulo\":\"Pulseira completa 33,2 pts abaixo de 2029\",\"detalhe\":\"Média de 65,8% no período, contra 99% nos mesmos meses de 2029.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Pulseira completa\",\"periodo\":\"Abr/2030\",\"titulo\":\"Pulseira completa caiu de 88% para 76%\",\"detalhe\":\"Queda de 12 pts de Mar/2030 para Abr/2030, ficando abaixo da meta de 80%. Indicador destacado para investigação.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de LP diária\",\"periodo\":\"2030\",\"titulo\":\"Risco de LP diária 29,4 pts abaixo da média das unidades\",\"detalhe\":\"Média de 50% na unidade, contra 79,4% na média das unidades do hospital no mesmo período.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de LP diária\",\"periodo\":\"2030\",\"titulo\":\"Risco de LP diária 49 pts abaixo de 2029\",\"detalhe\":\"Média de 50% no período, contra 99% nos mesmos meses de 2029.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de LP na admissão\",\"periodo\":\"2030\",\"titulo\":\"Risco de LP na admissão 29,4 pts abaixo da média das unidades\",\"detalhe\":\"Média de 50% na unidade, contra 79,4% na média das unidades do hospital no mesmo período.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de LP na admissão\",\"periodo\":\"2030\",\"titulo\":\"Risco de LP na admissão 49 pts abaixo de 2029\",\"detalhe\":\"Média de 50% no período, contra 99% nos mesmos meses de 2029.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de queda diária\",\"periodo\":\"2030\",\"titulo\":\"Risco de queda diária 41,4 pts abaixo da média das unidades\",\"detalhe\":\"Média de 30% na unidade, contra 71,4% na média das unidades do hospital no mesmo período.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de queda diária\",\"periodo\":\"2030\",\"titulo\":\"Risco de queda diária 69 pts abaixo de 2029\",\"detalhe\":\"Média de 30% no período, contra 99% nos mesmos meses de 2029.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Risco de queda na admissão\",\"periodo\":\"2030\",\"titulo\":\"Risco de queda na admissão 13,7 pts abaixo de 2029\",\"detalhe\":\"Média de 85,3% no período, contra 99% nos mesmos meses de 2029.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE B\",\"indicador\":null,\"periodo\":\"2030\",\"titulo\":\"Unidade sem nenhum lançamento no período\",\"detalhe\":\"A unidade tinha dados no mesmo período de 2029, mas nada foi lançado em 2030. Confirme se a unidade ainda funciona ou se a planilha não foi carregada.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE C\",\"indicador\":\"Conformidade\",\"periodo\":\"Abr/2030\",\"titulo\":\"Abr/2030 igual a Mar/2030\",\"detalhe\":\"Os 8 indicadores de conformidade de Abr/2030 são idênticos aos do mês anterior. Pode ser o mesmo mês lançado duas vezes.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE C\",\"indicador\":\"Conformidade\",\"periodo\":\"Fev/2030\",\"titulo\":\"Fev/2030 igual a Jan/2030\",\"detalhe\":\"Os 8 indicadores de conformidade de Fev/2030 são idênticos aos do mês anterior. Pode ser o mesmo mês lançado duas vezes.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE C\",\"indicador\":\"Conformidade\",\"periodo\":\"Jun/2030\",\"titulo\":\"Jun/2030 igual a Mai/2030\",\"detalhe\":\"Os 8 indicadores de conformidade de Jun/2030 são idênticos aos do mês anterior. Pode ser o mesmo mês lançado duas vezes.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE C\",\"indicador\":\"Conformidade\",\"periodo\":\"Mai/2030\",\"titulo\":\"Mai/2030 igual a Abr/2030\",\"detalhe\":\"Os 8 indicadores de conformidade de Mai/2030 são idênticos aos do mês anterior. Pode ser o mesmo mês lançado duas vezes.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE C\",\"indicador\":\"Conformidade\",\"periodo\":\"Mar/2030\",\"titulo\":\"Mar/2030 igual a Fev/2030\",\"detalhe\":\"Os 8 indicadores de conformidade de Mar/2030 são idênticos aos do mês anterior. Pode ser o mesmo mês lançado duas vezes.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Médio\",\"unidade\":\"UNIDADE TESTE C\",\"indicador\":\"Risco de LP\",\"periodo\":\"Jun\",\"titulo\":\"Risco de LP sem dados em 1 mês\",\"detalhe\":\"Faltam os meses Jun/2030, enquanto os outros meses do período têm lançamento.\"},{\"analise\":\"Consistência\",\"gravidade\":\"Baixo\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Conformidade · Medicação identificada corretamente\",\"periodo\":\"Jan, Fev, Mar, Abr\",\"titulo\":\"Medicação identificada corretamente nunca preenchido\",\"detalhe\":\"O campo \\\"Medicação identificada corretamente\\\" (conformidade) ficou vazio em todos os meses. Confirme se o indicador não se aplica à unidade.\"},{\"analise\":\"Desempenho\",\"gravidade\":\"Destaque\",\"unidade\":\"UNIDADE TESTE A\",\"indicador\":\"Comunicação com o paciente\",\"periodo\":\"2030\",\"titulo\":\"Comunicação com o paciente 30 pts acima de 2029\",\"detalhe\":\"Média de 40% no período, contra 10% nos mesmos meses de 2029.\"}]}"
+  }
+}

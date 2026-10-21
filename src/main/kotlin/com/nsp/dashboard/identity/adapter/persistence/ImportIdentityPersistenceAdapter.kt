@@ -14,14 +14,14 @@ class ImportIdentityPersistenceAdapter(private val jdbc: NamedParameterJdbcTempl
         "users" to "id name email password_hash role active profile_image_url created_by created_at updated_at".split(" ").toSet()
     )
     override fun verifyPermissions(permissions: List<Map<String, Any?>>, roles: Map<String, List<Map<String, Any?>>>) {
-        // O acervo histórico valida o catálogo V2; as permissões novas de V8 são preservadas.
-        val catalog = jdbc.queryForList("SELECT id, name, description, active FROM permissions WHERE name NOT LIKE 'MONITORING_%'", emptyMap<String, Any>())
+        // O acervo histórico valida o catálogo V2; as permissões novas de V8 (monitoramento) e V9 (Raio-X) são preservadas.
+        val catalog = jdbc.queryForList("SELECT id, name, description, active FROM permissions WHERE name NOT LIKE 'MONITORING_%' AND name <> 'XRAY_MANAGE'", emptyMap<String, Any>())
         require(permissions.size == permissions.map { it["id"] }.distinct().size) { "Permissão duplicada no acervo" }
         check(catalog.toSet() == permissions.toSet()) { "Catálogo de permissões diverge de V2" }
         require(roles.keys == setOf("ADMIN", "MANAGER")) { "Papéis divergentes" }
         roles.forEach { (role, entries) ->
             require(entries.size == entries.map { it["id"] }.distinct().size) { "Permissão de papel duplicada" }
-            val actual = jdbc.queryForList("SELECT p.id, p.name, p.description, p.active FROM permissions p JOIN role_permissions r ON r.permission_id=p.id WHERE r.role=:role AND p.name NOT LIKE 'MONITORING_%'", mapOf("role" to role))
+            val actual = jdbc.queryForList("SELECT p.id, p.name, p.description, p.active FROM permissions p JOIN role_permissions r ON r.permission_id=p.id WHERE r.role=:role AND p.name NOT LIKE 'MONITORING_%' AND p.name <> 'XRAY_MANAGE'", mapOf("role" to role))
             check(actual.toSet() == entries.toSet()) { "Permissões do papel $role divergem de V2" }
         }
     }
