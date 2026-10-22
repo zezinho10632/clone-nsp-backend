@@ -144,6 +144,7 @@ class JsonMigrationSource(private val mapper: ObjectMapper, private val aliases:
             } }
             base("growth-rates")["registros"].forEach { node -> add("notification_growth_rates", node, listOf("sectorId", "year", "growthPercentage", "createdBy") + dates, "base/growth-rates", natural = "${sector(node)}:${node["year"].asInt()}") }
             readFile(directory.resolve("audit-logs/todos.json")).forEach { node -> add("audit_logs", node, listOf("userId", "userEmail", "userName", "periodMonth", "periodYear", "sectorName", "action", "resource", "details", "createdAt"), "audit-logs/todos", natural = node.toString()) }
+            rows.addAll(com.nsp.dashboard.surgery.adapter.source.SurgeryMigrationJson.rows(directory, mapper))
             fun permissions(node: JsonNode) = node.toList().map { p -> listOf("id", "name", "description", "active").associateWith { value(p, it) } }
             return MigrationArchive(rows, permissions(base("permissions")), listOf("ADMIN", "MANAGER").associateWith { permissions(base("role-$it-permissions")["data"]) }, ignored, notes)
         }

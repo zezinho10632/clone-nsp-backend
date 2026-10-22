@@ -95,9 +95,9 @@ class ScreenAccessAcceptanceTest {
         call("/access/users/${UUID.randomUUID()}", expected = 404)
     }
     @Test fun `V10 reproduz telas do menu atual e colaborador tem quatro autoridades`() {
-        val expectedManager = setOf("dashboard", "serie-historica", "cadastros", "indicadores", "notificacoes", "changelog", "carregar-planilha", "monitoramento-painel", "central", "campos-metas")
+        val expectedManager = setOf("dashboard", "serie-historica", "cadastros", "indicadores", "notificacoes", "changelog", "carregar-planilha", "monitoramento-painel", "central", "campos-metas", "cirurgia-central", "cirurgia-lancamentos")
         assertEquals(expectedManager, call("/access/me", token = manager)["data"]["screens"].toList().map { it.asString() }.toSet())
-        assertEquals(setOf("meu-monitoramento"), call("/access/me", token = collaborator)["data"]["screens"].toList().map { it.asString() }.toSet())
+        assertEquals(setOf("meu-monitoramento", "cirurgia-lancamentos"), call("/access/me", token = collaborator)["data"]["screens"].toList().map { it.asString() }.toSet())
         assertEquals(ScreenCatalog.screens.map { it.key }.toSet(), call("/access/me")["data"]["screens"].toList().map { it.asString() }.toSet())
         call("/reports/dashboard?years=2030", token = manager)
         call("/monitoring/central?competence=2030-01", token = manager)
@@ -105,6 +105,9 @@ class ScreenAccessAcceptanceTest {
         call("/xray/runs", token = manager, expected = 403)
         call("/monitoring/distribution?competence=2030-01", token = manager, expected = 403)
         call("/reports/dashboard?years=2030", token = collaborator, expected = 403)
+        // A tela da Cirurgia Segura abre só /surgery/** para o colaborador.
+        call("/surgery/checklists", token = collaborator)
+        call("/reports/dashboard", token = collaborator, expected = 403)
     }
     @Test fun `ajuste falso e nulo persistem corretamente e excluir usuario cascateia`() {
         call("/access/users/$managerId/screens/raio-x", "PUT", mapOf("allowed" to false))

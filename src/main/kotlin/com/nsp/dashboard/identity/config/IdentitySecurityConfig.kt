@@ -52,10 +52,16 @@ class IdentitySecurityConfig {
                 // tenha liberado para ele uma tela de outro sistema (aí valem as permissões de cada endpoint).
                 it.requestMatchers("/auth/**", "/monitoring/**").authenticated()
                 it.requestMatchers(HttpMethod.GET, "/users/me", "/access/me").authenticated()
+                // A Cirurgia Segura libera para o colaborador só as rotas dela; as demais seguem exigindo tela do Dashboard.
+                it.requestMatchers("/surgery/**").access { authentication, _ ->
+                    val user = authentication.get().principal as? AuthenticatedUser
+                    AuthorizationDecision(user != null && (user.role != Role.COLLABORATOR ||
+                        user.screens.any { ScreenCatalog.require(it).system == "Cirurgia Segura" }))
+                }
                 it.anyRequest().access { authentication, _ ->
                     val user = authentication.get().principal as? AuthenticatedUser
                     AuthorizationDecision(user != null && (user.role != Role.COLLABORATOR ||
-                        user.screens.any { ScreenCatalog.require(it).system != "Monitoramento" }))
+                        user.screens.any { ScreenCatalog.require(it).system !in OWN_GATE_SYSTEMS }))
                 }
             }
             .exceptionHandling {
@@ -90,6 +96,8 @@ class IdentitySecurityConfig {
     }
 
     companion object {
+        /** Sistemas cujas telas não abrem o restante da API para o colaborador: cada um tem a sua própria regra acima. */
+        private val OWN_GATE_SYSTEMS = setOf("Monitoramento", "Cirurgia Segura")
         private val PUBLIC_PATHS = arrayOf(
             "/auth/login",
             "/auth/refresh",

@@ -21,7 +21,8 @@ import java.util.UUID
 class LoadMigrationUseCase(private val source: MigrationSourcePort, private val organization: ImportOrganizationPort,
     private val identity: ImportIdentityPort, private val indicators: ImportIndicatorsPort,
     private val notifications: ImportNotificationsPort, private val audit: ImportAuditPort,
-    transactionManager: PlatformTransactionManager, private val clock: Clock) {
+    transactionManager: PlatformTransactionManager, private val clock: Clock,
+    private val surgery: com.nsp.dashboard.surgery.usecase.port.ImportSurgeryPort? = null) {
     private val transaction = TransactionTemplate(transactionManager)
     fun execute(directory: Path, dryRun: Boolean = true): MigrationReport {
         val report = MigrationReport(dryRun)
@@ -36,7 +37,7 @@ class LoadMigrationUseCase(private val source: MigrationSourcePort, private val 
                     identity.verifyPermissions(archive.permissions, archive.roles)
                     report.tables["permissions"] = Reconciliation(archive.permissions.size, existing = archive.permissions.size)
                     report.tables["role_permissions"] = Reconciliation(archive.roles.values.sumOf { it.size }, existing = archive.roles.values.sumOf { it.size })
-                    val order = listOf("sectors", "periods", "classifications", "professional_categories", "users", "compliance_indicators", "fall_risk_assessments", "pressure_injury_risk_assessments", "notification_totals", "self_notifications", "notifications_by_classification", "notifications_by_description", "notifications_by_professional_category", "adverse_events", "notification_growth_rates", "audit_logs")
+                    val order = listOf("sectors", "periods", "classifications", "professional_categories", "users", "compliance_indicators", "fall_risk_assessments", "pressure_injury_risk_assessments", "notification_totals", "self_notifications", "notifications_by_classification", "notifications_by_description", "notifications_by_professional_category", "adverse_events", "notification_growth_rates", "audit_logs", "surgery_checklists")
                     require(archive.rows.all { it.table in order }) { "Tabela de importação desconhecida" }
                     order.forEach { table ->
                         val count = report.tables.getOrPut(table) { Reconciliation() }
@@ -46,6 +47,7 @@ class LoadMigrationUseCase(private val source: MigrationSourcePort, private val 
                                 "users" -> identity.importRecord(table, row.values)
                                 "compliance_indicators", "fall_risk_assessments", "pressure_injury_risk_assessments" -> indicators.importRecord(table, row.values)
                                 "audit_logs" -> audit.importRecord(table, row.values)
+                                "surgery_checklists" -> requireNotNull(surgery) { "Importador de cirurgia ausente" }.importRecord(row.values)
                                 else -> notifications.importRecord(table, row.values)
                             }
                             if (inserted) count.inserted++ else count.existing++
