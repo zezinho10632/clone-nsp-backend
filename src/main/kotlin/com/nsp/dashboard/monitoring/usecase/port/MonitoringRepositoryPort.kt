@@ -16,5 +16,6 @@ interface MonitoringRepositoryPort {
     fun fixes(periodIds: List<UUID>): List<MonitoringFix>
     fun appendFix(fix: MonitoringFix, periodId: UUID)
     fun fields(lock: Boolean = false): MonitoringFields
+    fun fieldVersions(versions: Set<Long>): Map<Long, MonitoringFields>
     fun saveFields(fields: MonitoringFields)
 }

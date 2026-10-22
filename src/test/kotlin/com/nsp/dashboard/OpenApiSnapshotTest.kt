@@ -41,6 +41,7 @@ import kotlin.test.*
     com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringEntryUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.DeleteMonitoringEntryUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.SendMonitoringUnitUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.command.GenerateMonitoringExportUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringFieldsUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringDistributionUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.DeleteMonitoringDistributionUseCase::class,

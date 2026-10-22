@@ -9,12 +9,16 @@ import com.nsp.dashboard.shared.security.RequiresPermission
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.tags.Tag
 import org.springframework.web.bind.annotation.*
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import java.util.UUID
 
 @Tag(name = "monitoring")
 @RestController
 @RequestMapping("/monitoring")
 class MonitoringController(
+    private val export: GenerateMonitoringExportUseCase,
     private val central: GetMonitoringCentralQuery,
     private val me: GetMyMonitoringQuery, private val entries: GetMonitoringEntriesQuery,
     private val panel: GetMonitoringPanelQuery, private val fields: GetMonitoringFieldsQuery,
@@ -23,6 +27,15 @@ class MonitoringController(
     private val saveFields: SaveMonitoringFieldsUseCase, private val saveDistribution: SaveMonitoringDistributionUseCase,
     private val deleteDistribution: DeleteMonitoringDistributionUseCase, private val copyDistribution: CopyMonitoringDistributionUseCase,
 ) {
+    @GetMapping("/export") @RequiresPermission("MONITORING_PANEL_VIEW") @Operation(operationId = "monitoringExport")
+    fun export(@RequestParam competence: String): ResponseEntity<ByteArray> {
+        val bytes = export.execute(competence)
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+            .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"monitoramento-$competence.xlsx\"")
+            .body(bytes)
+    }
+
     @GetMapping("/me") @Operation(operationId = "monitoringMe")
     fun me(@RequestParam competence: String): ApiResponse<List<MonitoringUnitResponse>> = ApiResponse.ok(me.execute(competence).map(MonitoringMapper::unit))
 

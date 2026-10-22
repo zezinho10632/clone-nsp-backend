@@ -3298,6 +3298,33 @@
         }
       }
     },
+    "/monitoring/export" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringExport",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/monitoring/entries" : {
       "get" : {
         "tags" : [ "monitoring" ],

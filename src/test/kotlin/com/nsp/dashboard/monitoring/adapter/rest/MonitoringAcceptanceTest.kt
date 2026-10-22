@@ -7,6 +7,9 @@ import com.nsp.dashboard.monitoring.domain.MonitoringMetas
 import com.nsp.dashboard.indicators.domain.IndicatorKind
 import com.nsp.dashboard.indicators.usecase.query.ReadIndicatorLaunchesQuery
 import com.nsp.dashboard.organization.usecase.port.OrganizationLookupPort
+import org.apache.poi.xssf.usermodel.XSSFWorkbook
+import org.apache.poi.ss.usermodel.CellType
+import java.io.ByteArrayInputStream
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -81,6 +84,59 @@ class MonitoringAcceptanceTest {
     private fun period() = organization.listPeriods(sector, 2026).single { it.month == 10 }
     private fun fixes() = data(unit())["fixes"] as List<*>
     private fun close() { status(call("PATCH", "/periods/${period().id}", admin, mapOf("status" to "CLOSED")), 200) }
+
+    @Test fun `gestor exporta xlsx completo com paciente identificado total e auditoria`() {
+        status(save(UUID.randomUUID()), 200)
+        val result = call("GET", "/monitoring/export?competence=$competence", manager)
+        assertEquals(200, result.response.status)
+        assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.response.contentType)
+        assertEquals("attachment; filename=\"monitoramento-2026-10.xlsx\"", result.response.getHeader("Content-Disposition"))
+        XSSFWorkbook(ByteArrayInputStream(result.response.contentAsByteArray)).use { workbook ->
+            assertEquals(listOf("Resumo", "Meta 01 · Identificação", "Meta 02 · Comunicação", "Meta 03 · Medicação",
+                "Meta 06 · Queda", "Meta 07 · Lesão por pressão", "Higiene das mãos", "Correções"),
+                (0 until workbook.numberOfSheets).map { workbook.getSheetName(it) })
+            val summary = workbook.getSheetAt(0)
+            assertTrue(summary.getRow(0).getCell(0).stringCellValue.contains("Monitoramento das metas"))
+            assertEquals("Total do hospital", summary.getRow(summary.lastRowNum).getCell(0).stringCellValue)
+            assertEquals(1.0, summary.getRow(summary.lastRowNum).getCell(3).numericCellValue)
+            assertEquals("Em andamento", summary.getRow(3).getCell(2).stringCellValue)
+            val patients = workbook.getSheetAt(1)
+            val header = patients.getRow(0).toList().associate { it.stringCellValue to it.columnIndex }
+            val patient = patients.getRow(1)
+            assertEquals("Paciente Fictício Alfa", patient.getCell(header.getValue("Paciente")).stringCellValue)
+            assertEquals("FIC-17017", patient.getCell(header.getValue("Registro")).stringCellValue)
+            val admission = patient.getCell(header.getValue("Data de admissão"))
+            assertEquals(CellType.NUMERIC, admission.cellType)
+            assertEquals("dd/mm/yyyy", admission.cellStyle.dataFormatString)
+            assertEquals("2026-10-01", admission.localDateTimeCellValue.toLocalDate().toString())
+            val compliance = patient.getCell(header.getValue("Conformidade"))
+            assertEquals(1.0, compliance.numericCellValue)
+            assertEquals("0.0%", compliance.cellStyle.dataFormatString)
+            assertEquals(1, patients.paneInformation.horizontalSplitPosition.toInt())
+            assertTrue(patients.ctWorksheet.isSetAutoFilter)
+        }
+        val audit = jdbc.queryForList("SELECT resource, details, user_id, period_month, period_year FROM audit_logs WHERE action = 'MONITORING_EXPORT' ORDER BY created_at DESC LIMIT 1").single()
+        assertEquals("Monitoramento", audit["resource"])
+        assertEquals("Exportou a planilha de outubro/2026 (1 unidades, 1 pacientes, 0 observações)", audit["details"])
+        assertEquals(managerId, audit["user_id"])
+        assertEquals(10, audit["period_month"]); assertEquals(2026, audit["period_year"])
+    }
+
+    @Test fun `exportacao recusa colaborador e competencia invalida sem auditar`() {
+        val before = jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'MONITORING_EXPORT'", Int::class.java)
+        status(call("GET", "/monitoring/export?competence=$competence", collaborator), 403)
+        status(call("GET", "/monitoring/export?competence=2026-13", manager), 400)
+        assertEquals(before, jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'MONITORING_EXPORT'", Int::class.java))
+    }
+
+    @Test fun `exportacao sem distribuicao abre com resumo explicativo`() {
+        val result = call("GET", "/monitoring/export?competence=2025-01", manager)
+        assertEquals(200, result.response.status)
+        XSSFWorkbook(ByteArrayInputStream(result.response.contentAsByteArray)).use { workbook ->
+            assertEquals(8, workbook.numberOfSheets)
+            assertEquals("Nenhuma unidade distribuída", workbook.getSheetAt(0).getRow(2).getCell(0).stringCellValue)
+        }
+    }
 
     @Test fun `CA6 PUT repetido e concorrente nao duplica nem cria historico e ignora autoria do aparelho`() {
         val id = UUID.randomUUID()

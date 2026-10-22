@@ -29,5 +29,10 @@ class MonitoringPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate,
         if (lock) jdbc.query("SELECT pg_advisory_xact_lock(736264981)", emptyMap<String, Any>()) { _, _ -> Unit }
         return jdbc.query("SELECT payload FROM monitoring_field_versions ORDER BY version DESC LIMIT 1", emptyMap<String, Any>()) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringFields::class.java) }.single()
     }
+    override fun fieldVersions(versions: Set<Long>): Map<Long, MonitoringFields> =
+        if (versions.isEmpty()) emptyMap() else jdbc.query(
+            "SELECT payload FROM monitoring_field_versions WHERE version IN (:versions)", mapOf("versions" to versions),
+        ) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringFields::class.java) }.associateBy { it.version }
+
     override fun saveFields(fields: MonitoringFields) { jdbc.update("INSERT INTO monitoring_field_versions VALUES (:version, CAST(:payload AS jsonb))", mapOf("version" to fields.version, "payload" to mapper.writeValueAsString(fields))) }
 }
