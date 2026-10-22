@@ -12,6 +12,15 @@ class ReportingDomainTest {
         assertEquals(mapOf("stored" to 49.5, "missing" to null), IndicatorCalculationPolicy().aggregate(listOf(values, mapOf("stored" to 0.0))))
         assertNull(IndicatorCalculationPolicy().aggregate(emptyList()))
     }
+    @Test fun `lancamento todo zerado conta como sem dado, mas um zero isolado continua zero`() {
+        val policy = IndicatorCalculationPolicy()
+        assertEquals(mapOf("assessedOnAdmission" to null, "highRisk" to null, "lowRisk" to null),
+            policy.recorded(linkedMapOf("assessedOnAdmission" to 0.0, "highRisk" to 0.0, "lowRisk" to null)))
+        assertEquals(mapOf("assessedOnAdmission" to 0.0, "highRisk" to 12.5), policy.recorded(linkedMapOf("assessedOnAdmission" to 0.0, "highRisk" to 12.5)))
+        val zeroed = policy.recorded(linkedMapOf("assessedOnAdmission" to 0.0))
+        assertEquals(mapOf("assessedOnAdmission" to 96.0), policy.aggregate(listOf(zeroed, mapOf("assessedOnAdmission" to 96.0))))
+        assertEquals(mapOf("assessedOnAdmission" to null), policy.aggregate(listOf(zeroed, zeroed)))
+    }
     @Test fun `bases ausentes nao se tornam zeros conciliados`() {
         assertEquals(ConsistencyStatus.PENDENTE, consistency.assess(false, null, emptyMap()).status)
         assertEquals(ConsistencyStatus.SEM_FONTE, consistency.assess(true, null, emptyMap()).status)
