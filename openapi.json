@@ -3359,40 +3359,6 @@
         }
       }
     },
-    "/monitoring/central" : {
-      "get" : {
-        "tags" : [ "monitoring" ],
-        "operationId" : "monitoringCentral",
-        "parameters" : [ {
-          "name" : "competence",
-          "in" : "query",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        }, {
-          "name" : "sectorId",
-          "in" : "query",
-          "required" : false,
-          "schema" : {
-            "type" : "string",
-            "format" : "uuid"
-          }
-        } ],
-        "responses" : {
-          "200" : {
-            "description" : "OK",
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ApiResponseMonitoringPanelResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/audit-logs" : {
       "get" : {
         "tags" : [ "audit-log-controller" ],

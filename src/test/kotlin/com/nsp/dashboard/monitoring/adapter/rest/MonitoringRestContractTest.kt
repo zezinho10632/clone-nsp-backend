@@ -44,7 +44,7 @@ class MonitoringRestContractTest {
     }
     @Test fun `REST traduz erros 400 403 409 422 e 423 com envelope existente`() {
         val save = mockk<SaveMonitoringEntryUseCase>()
-        val controller = MonitoringController(mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), save, mockk(), mockk(), mockk(), mockk(), mockk(), mockk())
+        val controller = MonitoringController(mockk(), mockk(), mockk(), mockk(), mockk(), mockk(), save, mockk(), mockk(), mockk(), mockk(), mockk(), mockk())
         val mvc = MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(MonitoringExceptionHandler(), GlobalExceptionHandler()).build()
         val body = mapOf("kind" to "patient", "competence" to "2026-10", "sectorId" to F.sectorId, "name" to "Paciente Fictício Alfa", "record" to "FIC-17017")
         for ((failure, status) in listOf(ValidationException("name", "Valor inválido") to 400, AccessDeniedException() to 403, ConflictException("Outra unidade") to 409, MonitoringReasonException() to 422, MonitoringClosedException() to 423)) {

@@ -28,7 +28,6 @@ import kotlin.test.*
     com.nsp.dashboard.identity.usecase.query.GetMyScreenAccessQuery::class,
     com.nsp.dashboard.identity.usecase.command.SetRoleScreenAccessUseCase::class,
     com.nsp.dashboard.identity.usecase.command.SetUserScreenAccessUseCase::class,
-    com.nsp.dashboard.monitoring.usecase.query.GetMonitoringCentralQuery::class,
     com.nsp.dashboard.xray.usecase.command.CreateXrayRunUseCase::class,
     com.nsp.dashboard.xray.usecase.command.WriteXrayReadingUseCase::class,
     com.nsp.dashboard.xray.usecase.command.TreatXrayFindingUseCase::class,

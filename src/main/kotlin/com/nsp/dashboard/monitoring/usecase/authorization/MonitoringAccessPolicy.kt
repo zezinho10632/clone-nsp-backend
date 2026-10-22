@@ -27,7 +27,7 @@ class MonitoringAccessPolicy(
     /** Field configuration is shared; it does not grant access to patient records. */
     fun requireEntryRead() {
         val readable = setOf("MONITORING_ENTRY_CREATE", "MONITORING_ENTRY_UPDATE", "MONITORING_ENTRY_DELETE",
-            "MONITORING_SEND", "MONITORING_PANEL_VIEW", "MONITORING_CENTRAL_VIEW")
+            "MONITORING_SEND", "MONITORING_PANEL_VIEW")
         if (current.require().permissions.none { it in readable }) throw AccessDeniedException()
     }
     fun visible(distribution: MonitoringDistribution): Boolean {

@@ -68,10 +68,14 @@ class ScreenAccessAcceptanceTest {
         call("/reports/dashboard?years=2030", token = manager)
         assertEquals(3, jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE resource='UserScreenAccess' AND details LIKE ?", Int::class.java, "%$managerId%"))
     }
-    @Test fun `central e painel tem bloqueios independentes e distribuicao pode ser liberada`() {
-        call("/access/users/$managerId/screens/central", "PUT", mapOf("allowed" to false))
-        call("/monitoring/central?competence=2030-01", token = manager, expected = 403)
+    @Test fun `painel tem bloqueio proprio e distribuicao pode ser liberada`() {
+        call("/access/users/$managerId/screens/monitoramento-painel", "PUT", mapOf("allowed" to false))
+        call("/monitoring/panel?competence=2030-01", token = manager, expected = 403)
+        call("/access/users/$managerId/screens/monitoramento-painel", "PUT", mapOf("allowed" to null))
         call("/monitoring/panel?competence=2030-01", token = manager)
+        // A Central do monitoramento saiu (repetia o Painel): a tela não existe mais.
+        call("/access/users/$managerId/screens/central", "PUT", mapOf("allowed" to true), expected = 400)
+        call("/monitoring/central?competence=2030-01", token = manager, expected = 404)
         call("/monitoring/distribution?competence=2030-01", token = manager, expected = 403)
         call("/access/users/$managerId/screens/distribuicao", "PUT", mapOf("allowed" to true))
         call("/monitoring/distribution?competence=2030-01", token = manager)
@@ -95,12 +99,11 @@ class ScreenAccessAcceptanceTest {
         call("/access/users/${UUID.randomUUID()}", expected = 404)
     }
     @Test fun `V10 reproduz telas do menu atual e colaborador tem quatro autoridades`() {
-        val expectedManager = setOf("dashboard", "serie-historica", "cadastros", "indicadores", "notificacoes", "changelog", "carregar-planilha", "monitoramento-painel", "central", "campos-metas", "cirurgia-central", "cirurgia-lancamentos")
+        val expectedManager = setOf("dashboard", "serie-historica", "cadastros", "indicadores", "notificacoes", "changelog", "carregar-planilha", "monitoramento-painel", "campos-metas", "cirurgia-central", "cirurgia-lancamentos")
         assertEquals(expectedManager, call("/access/me", token = manager)["data"]["screens"].toList().map { it.asString() }.toSet())
         assertEquals(setOf("meu-monitoramento", "cirurgia-lancamentos"), call("/access/me", token = collaborator)["data"]["screens"].toList().map { it.asString() }.toSet())
         assertEquals(ScreenCatalog.screens.map { it.key }.toSet(), call("/access/me")["data"]["screens"].toList().map { it.asString() }.toSet())
         call("/reports/dashboard?years=2030", token = manager)
-        call("/monitoring/central?competence=2030-01", token = manager)
         call("/monitoring/panel?competence=2030-01", token = manager)
         call("/xray/runs", token = manager, expected = 403)
         call("/monitoring/distribution?competence=2030-01", token = manager, expected = 403)
