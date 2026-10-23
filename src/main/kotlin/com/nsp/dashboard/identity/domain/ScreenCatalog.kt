@@ -7,6 +7,8 @@ data class AccessScreen(val key: String, val name: String, val system: String, v
 /** Identity owns screens because they compose its existing role permissions. */
 object ScreenCatalog {
     val screens: List<AccessScreen> = listOf(
+        AccessScreen("parto-central", "Central", "Parto Seguro", setOf("BIRTH_CENTRAL_VIEW", "BIRTH_CHECKLIST")),
+        AccessScreen("parto-lancamentos", "Checklist e lançamentos", "Parto Seguro", setOf("BIRTH_CHECKLIST")),
         AccessScreen("cirurgia-central", "Central", "Cirurgia Segura", setOf("SURGERY_CENTRAL_VIEW", "SURGERY_CHECKLIST")),
         AccessScreen("cirurgia-lancamentos", "Checklist e lançamentos", "Cirurgia Segura", setOf("SURGERY_CHECKLIST")),
         AccessScreen("dashboard", "Dashboard e Relatório IA", "Dashboard", setOf("DASHBOARD_VIEW", "NOTIFICATION_GROWTH_RATE_VIEW", "PERIOD_VIEW", "REPORT_VIEW", "SECTOR_VIEW"), false),

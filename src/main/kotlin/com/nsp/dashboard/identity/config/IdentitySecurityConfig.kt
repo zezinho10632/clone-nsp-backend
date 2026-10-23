@@ -58,6 +58,11 @@ class IdentitySecurityConfig {
                     AuthorizationDecision(user != null && (user.role != Role.COLLABORATOR ||
                         user.screens.any { ScreenCatalog.require(it).system == "Cirurgia Segura" }))
                 }
+                it.requestMatchers("/birth/**").access { authentication, _ ->
+                    val user = authentication.get().principal as? AuthenticatedUser
+                    AuthorizationDecision(user != null && (user.role != Role.COLLABORATOR ||
+                        user.screens.any { ScreenCatalog.require(it).system == "Parto Seguro" }))
+                }
                 it.anyRequest().access { authentication, _ ->
                     val user = authentication.get().principal as? AuthenticatedUser
                     AuthorizationDecision(user != null && (user.role != Role.COLLABORATOR ||
@@ -97,7 +102,7 @@ class IdentitySecurityConfig {
 
     companion object {
         /** Sistemas cujas telas não abrem o restante da API para o colaborador: cada um tem a sua própria regra acima. */
-        private val OWN_GATE_SYSTEMS = setOf("Monitoramento", "Cirurgia Segura")
+        private val OWN_GATE_SYSTEMS = setOf("Monitoramento", "Cirurgia Segura", "Parto Seguro")
         private val PUBLIC_PATHS = arrayOf(
             "/auth/login",
             "/auth/refresh",

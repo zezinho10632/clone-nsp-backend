@@ -1,0 +1,13 @@
+package com.nsp.dashboard.birth.config
+
+import com.nsp.dashboard.birth.adapter.persistence.BirthPersistenceAdapter
+import com.nsp.dashboard.birth.usecase.port.BirthRepositoryPort
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
+import tools.jackson.databind.ObjectMapper
+
+@Configuration(proxyBeanMethods = false)
+class BirthConfig {
+    @Bean fun birthRepository(jdbc: NamedParameterJdbcTemplate, mapper: ObjectMapper): BirthRepositoryPort = BirthPersistenceAdapter(jdbc,mapper)
+}

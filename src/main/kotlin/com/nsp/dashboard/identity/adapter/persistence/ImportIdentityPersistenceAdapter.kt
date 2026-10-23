@@ -15,13 +15,13 @@ class ImportIdentityPersistenceAdapter(private val jdbc: NamedParameterJdbcTempl
     )
     override fun verifyPermissions(permissions: List<Map<String, Any?>>, roles: Map<String, List<Map<String, Any?>>>) {
         // O acervo histórico valida o catálogo V2; permissões adicionadas de V8 a V11 são preservadas.
-        val catalog = jdbc.queryForList("SELECT id, name, description, active FROM permissions WHERE name NOT LIKE 'MONITORING_%' AND name NOT IN ('SURGERY_CHECKLIST','SURGERY_CENTRAL_VIEW','XRAY_MANAGE','DASHBOARD_VIEW','HISTORICAL_SERIES_VIEW','SPREADSHEET_IMPORT','ACCESS_MANAGE')", emptyMap<String, Any>())
+        val catalog = jdbc.queryForList("SELECT id, name, description, active FROM permissions WHERE name NOT LIKE 'MONITORING_%' AND name NOT IN ('SURGERY_CHECKLIST','SURGERY_CENTRAL_VIEW','BIRTH_CHECKLIST','BIRTH_CENTRAL_VIEW','XRAY_MANAGE','DASHBOARD_VIEW','HISTORICAL_SERIES_VIEW','SPREADSHEET_IMPORT','ACCESS_MANAGE')", emptyMap<String, Any>())
         require(permissions.size == permissions.map { it["id"] }.distinct().size) { "Permissão duplicada no acervo" }
         check(catalog.toSet() == permissions.toSet()) { "Catálogo de permissões diverge de V2" }
         require(roles.keys == setOf("ADMIN", "MANAGER")) { "Papéis divergentes" }
         roles.forEach { (role, entries) ->
             require(entries.size == entries.map { it["id"] }.distinct().size) { "Permissão de papel duplicada" }
-            val actual = jdbc.queryForList("SELECT p.id, p.name, p.description, p.active FROM permissions p JOIN role_permissions r ON r.permission_id=p.id WHERE r.role=:role AND p.name NOT LIKE 'MONITORING_%' AND p.name NOT IN ('SURGERY_CHECKLIST','SURGERY_CENTRAL_VIEW','XRAY_MANAGE','DASHBOARD_VIEW','HISTORICAL_SERIES_VIEW','SPREADSHEET_IMPORT','ACCESS_MANAGE')", mapOf("role" to role))
+            val actual = jdbc.queryForList("SELECT p.id, p.name, p.description, p.active FROM permissions p JOIN role_permissions r ON r.permission_id=p.id WHERE r.role=:role AND p.name NOT LIKE 'MONITORING_%' AND p.name NOT IN ('SURGERY_CHECKLIST','SURGERY_CENTRAL_VIEW','BIRTH_CHECKLIST','BIRTH_CENTRAL_VIEW','XRAY_MANAGE','DASHBOARD_VIEW','HISTORICAL_SERIES_VIEW','SPREADSHEET_IMPORT','ACCESS_MANAGE')", mapOf("role" to role))
             check(actual.toSet() == entries.toSet()) { "Permissões do papel $role divergem de V2" }
         }
     }

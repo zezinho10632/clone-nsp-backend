@@ -99,9 +99,9 @@ class ScreenAccessAcceptanceTest {
         call("/access/users/${UUID.randomUUID()}", expected = 404)
     }
     @Test fun `V10 reproduz telas do menu atual e colaborador tem quatro autoridades`() {
-        val expectedManager = setOf("dashboard", "serie-historica", "cadastros", "indicadores", "notificacoes", "changelog", "carregar-planilha", "monitoramento-painel", "campos-metas", "cirurgia-central", "cirurgia-lancamentos")
+        val expectedManager = setOf("dashboard", "serie-historica", "cadastros", "indicadores", "notificacoes", "changelog", "carregar-planilha", "monitoramento-painel", "campos-metas", "cirurgia-central", "cirurgia-lancamentos", "parto-central", "parto-lancamentos")
         assertEquals(expectedManager, call("/access/me", token = manager)["data"]["screens"].toList().map { it.asString() }.toSet())
-        assertEquals(setOf("meu-monitoramento", "cirurgia-lancamentos"), call("/access/me", token = collaborator)["data"]["screens"].toList().map { it.asString() }.toSet())
+        assertEquals(setOf("meu-monitoramento", "cirurgia-lancamentos", "parto-lancamentos"), call("/access/me", token = collaborator)["data"]["screens"].toList().map { it.asString() }.toSet())
         assertEquals(ScreenCatalog.screens.map { it.key }.toSet(), call("/access/me")["data"]["screens"].toList().map { it.asString() }.toSet())
         call("/reports/dashboard?years=2030", token = manager)
         call("/monitoring/panel?competence=2030-01", token = manager)
