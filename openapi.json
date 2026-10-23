@@ -6665,6 +6665,25 @@
               "type" : "integer",
               "format" : "int32"
             }
+          },
+          "current" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "number",
+                "format" : "double"
+              }
+            }
+          },
+          "sources" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "object",
+              "additionalProperties" : {
+                "type" : "string"
+              }
+            }
           }
         }
       },

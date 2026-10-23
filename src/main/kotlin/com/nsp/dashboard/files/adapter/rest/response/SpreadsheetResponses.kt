@@ -5,9 +5,10 @@ import java.util.UUID
 
 @JsonPropertyOrder("block", "sector", "field", "message")
 data class SpreadsheetPendingResponse(val block: String, val sector: String, val field: String, val message: String)
-@JsonPropertyOrder("sectorId", "sectorName", "spellings", "periodId", "density", "blocks", "missing", "existing")
+@JsonPropertyOrder("sectorId", "sectorName", "spellings", "periodId", "density", "blocks", "missing", "existing", "current", "sources")
 data class SpreadsheetSectorResponse(val sectorId: UUID?, val sectorName: String, val spellings: List<String>, val periodId: UUID?,
-    val density: Int, val blocks: Map<String, Map<String, Double?>>, val missing: Map<String, List<String>>, val existing: Map<String, Int>)
+    val density: Int, val blocks: Map<String, Map<String, Double?>>, val missing: Map<String, List<String>>, val existing: Map<String, Int>,
+    val current: Map<String, Map<String, Double?>> = emptyMap(), val sources: Map<String, Map<String, String>> = emptyMap())
 @JsonPropertyOrder("units", "resolvedUnits", "notificationRows", "notificationTotal", "adverseCases", "adverseNotifications", "goalAverages", "goalAverage", "existingRecords")
 data class SpreadsheetSummaryResponse(val units: Int, val resolvedUnits: Int, val notificationRows: Int, val notificationTotal: Int,
     val adverseCases: Int, val adverseNotifications: Int, val goalAverages: Map<String, Double?>, val goalAverage: Double?, val existingRecords: Int)

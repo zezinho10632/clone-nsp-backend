@@ -27,4 +27,19 @@ class ExistingSpreadsheetRecordsPersistenceAdapter(
             SpreadsheetBlock.ADVERSE_EVENTS to notification(NotificationKind.ADVERSE),
         )
     }
+
+    override fun current(sectorId: UUID, periodId: UUID): Map<SpreadsheetBlock, Map<String, Double?>> {
+        val periods = listOf(periodId)
+        fun indicator(kind: IndicatorKind) = indicators.findByPeriods(kind, periods).firstOrNull { it.sectorId == sectorId }?.values()
+        fun notification(kind: NotificationKind) = notifications.findByPeriods(kind, periods).firstOrNull { it.sectorId == sectorId }?.values()
+            ?.mapValues { (it.value as? Number)?.toDouble() }
+        val result = linkedMapOf<SpreadsheetBlock, Map<String, Double?>>()
+        indicator(IndicatorKind.COMPLIANCE)?.let { result[SpreadsheetBlock.COMPLIANCE] = it }
+        indicator(IndicatorKind.FALL_RISK)?.let { result[SpreadsheetBlock.FALL_RISK] = it }
+        indicator(IndicatorKind.PRESSURE_INJURY)?.let { result[SpreadsheetBlock.PRESSURE_INJURY] = it }
+        val total = notification(NotificationKind.TOTAL); val self = notification(NotificationKind.SELF)
+        if (total != null || self != null) result[SpreadsheetBlock.NOTIFICATIONS] = total.orEmpty() + self.orEmpty()
+        notification(NotificationKind.ADVERSE)?.let { result[SpreadsheetBlock.ADVERSE_EVENTS] = it }
+        return result
+    }
 }

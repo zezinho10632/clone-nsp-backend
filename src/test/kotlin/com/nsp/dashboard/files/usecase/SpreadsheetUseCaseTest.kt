@@ -22,7 +22,7 @@ import kotlin.test.*
 class SpreadsheetUseCaseTest {
     private val organization = mockk<OrganizationLookupPort>()
     private val aliases = mockk<SectorAliasesPort> { every { aliases() } returns emptyMap() }
-    private val existing = mockk<ExistingSpreadsheetRecordsPort> { every { count(any(), any()) } returns SpreadsheetBlock.entries.associateWith { 0 } }
+    private val existing = mockk<ExistingSpreadsheetRecordsPort> { every { count(any(), any()) } returns SpreadsheetBlock.entries.associateWith { 0 }; every { current(any(), any()) } returns emptyMap() }
     private val sector = SectorReference(UUID.randomUUID(), "Ala Fictícia", true)
     private val period = PeriodReference(UUID.randomUUID(), sector, 1, 2030, PeriodStatus.OPEN, true)
     private fun query(): PreviewSpreadsheetImportQuery {

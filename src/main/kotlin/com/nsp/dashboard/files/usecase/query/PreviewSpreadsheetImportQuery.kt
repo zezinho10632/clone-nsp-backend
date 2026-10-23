@@ -17,7 +17,9 @@ data class SpreadsheetImportInput(val month: Int, val year: Int, val spreadsheet
 data class ImportPending(val block: SpreadsheetBlock, val sector: String, val field: String, val message: String)
 data class ImportSector(val sectorId: UUID?, val sectorName: String, val spellings: List<String>, val periodId: UUID?,
     val density: Int, val blocks: Map<SpreadsheetBlock, Map<String, Double?>>, val missing: Map<SpreadsheetBlock, List<String>>,
-    val existing: Map<SpreadsheetBlock, Int>)
+    val existing: Map<SpreadsheetBlock, Int>,
+    /** Valor gravado hoje e origem na planilha de cada campo, para a revisão mostrar "da planilha → para o site". */
+    val current: Map<SpreadsheetBlock, Map<String, Double?>> = emptyMap(), val sources: Map<SpreadsheetBlock, Map<String, String>> = emptyMap())
 data class ImportSummary(val units: Int, val resolvedUnits: Int, val notificationRows: Int, val notificationTotal: Int,
     val adverseCases: Int, val adverseNotifications: Int, val goalAverages: Map<String, Double?>, val goalAverage: Double?, val existingRecords: Int)
 data class SpreadsheetPreview(val month: Int, val year: Int, val sectors: List<ImportSector>, val unrecognized: List<String>,
@@ -56,6 +58,7 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
             val sector = resolve(names.first())
             val period = sector?.let { periods[it.id] }
             val blocks = linkedMapOf<SpreadsheetBlock, Map<String, Double?>>()
+            val sources = linkedMapOf<SpreadsheetBlock, Map<String, String>>()
             val missing = linkedMapOf<SpreadsheetBlock, List<String>>()
             fun pend(block: SpreadsheetBlock, field: String, message: String) { pending.add(ImportPending(block, names.first(), field, message)) }
             rows.forEach { row ->
@@ -72,6 +75,11 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
                 val self = notificationRows.count { row -> row.notifiedSector != null && resolve(row.sector)?.id?.let { it == sector?.id } == true }
                 val percentage = SpreadsheetPolicy.round(self.toDouble() / notificationRows.size * 100)
                 blocks[SpreadsheetBlock.NOTIFICATIONS] = mapOf("totalQuantity" to notificationRows.size.toDouble(), "notificationQuantity" to self.toDouble(), "notificationPercentage" to percentage)
+                val sheet = notificationRows.first().sheet ?: "NOTIFICAÇÕES"
+                sources[SpreadsheetBlock.NOTIFICATIONS] = mapOf(
+                    "totalQuantity" to "$sheet: ${notificationRows.size} linha(s) com este setor notificado",
+                    "notificationQuantity" to "$sheet: $self linha(s) em que o próprio setor notificou",
+                    "notificationPercentage" to "$self ÷ ${notificationRows.size}")
                 notification(NotificationKind.TOTAL, mapOf("totalQuantity" to notificationRows.size))
                 notification(NotificationKind.SELF, mapOf("notificationQuantity" to self, "notificationPercentage" to percentage))
                 notificationRows.groupBy { it.classification }.forEach { (name, entries) ->
@@ -96,6 +104,7 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
                 val matching = rows.filter { it.block == block }
                 val values = matching.singleOrNull()?.values ?: SpreadsheetPolicy.fields(block).associateWith { null }
                 blocks[block] = values
+                matching.singleOrNull()?.sources?.takeIf { it.isNotEmpty() }?.let { sources[block] = it }
                 val absent = SpreadsheetPolicy.fields(block).filter { values[it] == null }
                 if (absent.isNotEmpty()) { missing[block] = absent; absent.forEach { pend(block, it, "Dado ausente na planilha") } }
                 if (matching.size > 1) { pend(block, "rows", "Mais de uma linha para o mesmo setor e bloco"); continue } // não observado
@@ -109,7 +118,8 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
             sectors.add(ImportSector(sector?.id, sector?.name ?: names.first(), names, period?.id,
                 blocks.values.sumOf { values -> values.values.count { it != null } }, blocks, missing,
                 if (sector != null && period != null) existingRecords.count(sector.id, period.id)
-                else SpreadsheetBlock.entries.associateWith { 0 }))
+                else SpreadsheetBlock.entries.associateWith { 0 },
+                if (sector != null && period != null) existingRecords.current(sector.id, period.id) else emptyMap(), sources))
         }
         // Notificadores desconhecidos também aparecem explicitamente, mesmo quando o setor notificado resolve.
         unknown.forEach { name -> if (pending.none { it.field == "sector" && it.message.endsWith(name) })

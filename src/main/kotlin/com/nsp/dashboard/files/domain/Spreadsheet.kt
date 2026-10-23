@@ -6,10 +6,13 @@ import java.math.RoundingMode
 import java.text.Normalizer
 import java.util.Locale
 
-data class SpreadsheetCells(val sheets: Map<String, List<List<String>>>)
+/** `rowNumbers`: número da linha no Excel (1 = primeira) de cada linha lida, quando o leitor conhece; serve só para a revisão. */
+data class SpreadsheetCells(val sheets: Map<String, List<List<String>>>, val rowNumbers: Map<String, List<Int>> = emptyMap())
 enum class SpreadsheetBlock { NOTIFICATIONS, COMPLIANCE, FALL_RISK, PRESSURE_INJURY, ADVERSE_EVENTS }
 data class SpreadsheetRow(val block: SpreadsheetBlock, val sector: String, val values: Map<String, Double?>,
-    val notifiedSector: String? = null, val category: String? = null, val classification: String? = null, val description: String? = null)
+    val notifiedSector: String? = null, val category: String? = null, val classification: String? = null, val description: String? = null,
+    /** De onde saiu cada valor: campo → "ABA!B12" (aba como escrita na planilha). */
+    val sources: Map<String, String> = emptyMap(), val sheet: String? = null, val line: Int? = null)
 data class ParsedSpreadsheet(val rows: List<SpreadsheetRow>)
 class SpreadsheetValidationException(field: String, message: String) : DomainException("VALIDATION_ERROR", "Erro de validação",
     mapOf("fields" to listOf(mapOf("field" to field, "message" to message))))
@@ -48,16 +51,22 @@ object SpreadsheetPolicy {
     }
     fun parse(cells: SpreadsheetCells): ParsedSpreadsheet {
         val sheets = cells.sheets.mapKeys { SectorNames.aliasKey(it.key) }
+        val sheetNames = cells.sheets.keys.associateBy { SectorNames.aliasKey(it) }
+        val rowNumbers = cells.rowNumbers.mapKeys { SectorNames.aliasKey(it.key) }
+        fun line(sheet: String, index: Int) = rowNumbers[sheet]?.getOrNull(index) ?: (index + 1)
+        fun cell(sheet: String, column: Int, index: Int) = "${sheetNames[sheet] ?: sheet}!${columnLetter(column)}${line(sheet, index)}"
         val named = sheets["NOTIFICACOES"]
         val notificationSheet = named?.takeIf { it.firstOrNull()?.any { c -> SectorNames.aliasKey(c) == "SETOR NOTIFICADOR" } == true }
             ?: sheets.values.firstOrNull { it.firstOrNull()?.any { c -> SectorNames.aliasKey(c) == "SETOR NOTIFICADOR" } == true }
             ?: fail(if (named == null) SpreadsheetMessages.NO_NOTIFICATIONS else SpreadsheetMessages.NO_SECTOR_COLUMN)
         val header = notificationSheet.first().map(SectorNames::aliasKey)
+        val notificationKey = sheets.entries.first { it.value === notificationSheet }.key
         fun text(row: List<String>, column: String) = row.getOrNull(header.indexOf(column))?.trim()?.takeIf { it.isNotEmpty() }
-        val notifications = notificationSheet.drop(1).mapNotNull { row ->
+        val notifications = notificationSheet.drop(1).mapIndexedNotNull { index, row ->
             text(row, "SETOR NOTIFICADOR")?.let { sector -> SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS, sector, emptyMap(),
                 text(row, "SETOR NOTIFICADO"), text(row, "CATEGORIA DO PROFISSIONAL NOTIFICADOR"),
-                text(row, "CLASSIFICACAO DO EVENTO"), text(row, "DESCRICAO DO EVENTO COMPLEMENTAR")) }
+                text(row, "CLASSIFICACAO DO EVENTO"), text(row, "DESCRICAO DO EVENTO COMPLEMENTAR"),
+                sheet = sheetNames[notificationKey] ?: notificationKey, line = line(notificationKey, index + 1)) }
         }
         if (notifications.isEmpty()) fail(SpreadsheetMessages.EMPTY_NOTIFICATIONS)
         fun indicator(sheet: String, block: SpreadsheetBlock, columns: List<String>, numerator: Int? = null, denominator: Int? = null): List<SpreadsheetRow> =
@@ -66,7 +75,9 @@ object SpreadsheetPolicy {
                 if (skip(sector)) null else {
                     val values = columns.mapIndexed { i, field -> field to percentage(row.getOrNull(i + 1).orEmpty(), "$sheet[${index + 1}].$field") }.toMap().toMutableMap()
                     if (numerator != null && denominator != null) values["assessedOnAdmission"] = ratio(row.getOrNull(numerator).orEmpty(), row.getOrNull(denominator).orEmpty(), "$sheet[${index + 1}].assessedOnAdmission")
-                    SpreadsheetRow(block, sector, values)
+                    val sources = columns.mapIndexed { i, field -> field to cell(sheet, i + 1, index) }.toMap().toMutableMap()
+                    if (numerator != null && denominator != null) sources["assessedOnAdmission"] = "${cell(sheet, numerator, index)} ÷ ${columnLetter(denominator)}${line(sheet, index)}"
+                    SpreadsheetRow(block, sector, values, sources = sources, sheet = sheetNames[sheet] ?: sheet, line = line(sheet, index))
                 }
             }
         val indicators = indicator("METAS", SpreadsheetBlock.COMPLIANCE, complianceFields) +
@@ -82,11 +93,15 @@ object SpreadsheetPolicy {
             if (titleRow || skip(sector) || SectorNames.aliasKey(sector) in setOf("SETOR", "SETORES", "EVENTOS ADVERSOS")) null
             else SpreadsheetRow(SpreadsheetBlock.ADVERSE_EVENTS, sector, mapOf(
                 "quantityCases" to count(row.getOrNull(1).orEmpty(), "EVENTOS ADVERSOS[${index + 1}].quantityCases"),
-                "quantityNotifications" to count(row.getOrNull(2).orEmpty(), "EVENTOS ADVERSOS[${index + 1}].quantityNotifications")))
+                "quantityNotifications" to count(row.getOrNull(2).orEmpty(), "EVENTOS ADVERSOS[${index + 1}].quantityNotifications")),
+                sources = mapOf("quantityCases" to cell("EVENTOS ADVERSOS", 1, index), "quantityNotifications" to cell("EVENTOS ADVERSOS", 2, index)),
+                sheet = sheetNames["EVENTOS ADVERSOS"], line = line("EVENTOS ADVERSOS", index))
         }
         if (adverse.none { it.values.values.any { v -> v != null } }) fail(SpreadsheetMessages.EMPTY_ADVERSE_EVENTS)
         return ParsedSpreadsheet(notifications + indicators + adverse)
     }
+    /** 0 → A, 25 → Z, 26 → AA. */
+    fun columnLetter(index: Int): String = if (index < 26) ('A' + index).toString() else columnLetter(index / 26 - 1) + ('A' + index % 26)
     private fun skip(value: String): Boolean = SectorNames.aliasKey(value).let { it.isEmpty() || it in setOf("UNIDADE", "TOTAL", "SETOR", "SETOR NOTIFICADOR") || it.contains("SETORES") }
     private fun fail(message: String): Nothing = throw SpreadsheetValidationException("file", message)
     fun number(value: String, field: String): Double? {

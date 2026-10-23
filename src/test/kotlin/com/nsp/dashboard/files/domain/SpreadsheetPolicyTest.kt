@@ -26,6 +26,16 @@ class SpreadsheetPolicyTest {
         assertEquals(5.0, lp["notAssessed"]); assertEquals(15.0, lp["moderateRisk"]); assertEquals(20.0, lp["mediumRisk"])
         assertEquals(30.0, lp["veryHigh"]); assertEquals(50.0, lp["assessedOnAdmission"])
     }
+    @Test fun `revisao sabe de que celula saiu cada valor`() {
+        // Linhas em branco no Excel: o leitor informa o número real da linha.
+        val rows = SpreadsheetPolicy.parse(SpreadsheetCells(cells(), mapOf("METAS" to listOf(1, 4), "RISCO QUEDA" to listOf(1, 2), "EVENTOS ADVERSOS" to listOf(1, 7)))).rows
+        val goals = rows.single { it.block == SpreadsheetBlock.COMPLIANCE }
+        assertEquals("METAS!B4", goals.sources["completeWristband"]); assertEquals("METAS!I4", goals.sources["pressureInjuryRiskAssessment"])
+        assertEquals("RISCO QUEDA!E2 ÷ F2", rows.single { it.block == SpreadsheetBlock.FALL_RISK }.sources["assessedOnAdmission"])
+        assertEquals("EVENTOS ADVERSOS!C7", rows.single { it.block == SpreadsheetBlock.ADVERSE_EVENTS }.sources["quantityNotifications"])
+        assertEquals("NOTIFICACOES", rows.first { it.block == SpreadsheetBlock.NOTIFICATIONS }.sheet)
+        assertEquals("AA", SpreadsheetPolicy.columnLetter(26))
+    }
     @Test fun `ausencia nao vira zero e denominador zero nao vira percentual`() {
         assertNull(SpreadsheetPolicy.percentage("-", "x")); assertNull(SpreadsheetPolicy.ratio("10", "0", "x"))
         assertNull(SpreadsheetPolicy.ratio("-", "4", "x")); assertEquals(0.0, SpreadsheetPolicy.percentage("0", "x"))

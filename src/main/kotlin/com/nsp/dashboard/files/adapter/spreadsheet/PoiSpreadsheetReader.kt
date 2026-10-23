@@ -11,6 +11,7 @@ class PoiSpreadsheetReader : SpreadsheetReaderPort {
     override fun read(bytes: ByteArray): SpreadsheetCells = try {
         XSSFWorkbook(bytes.inputStream()).use { workbook ->
             val evaluator = workbook.creationHelper.createFormulaEvaluator()
+            val rowNumbers = workbook.associate { sheet -> sheet.sheetName to sheet.map { it.rowNum + 1 } }
             SpreadsheetCells(workbook.associate { sheet -> sheet.sheetName to sheet.map { row ->
                 (0 until row.lastCellNum.coerceAtLeast(0).toInt()).map { index ->
                     val cell = row.getCell(index)
@@ -27,7 +28,7 @@ class PoiSpreadsheetReader : SpreadsheetReaderPort {
                         else -> throw SpreadsheetValidationException("file", "A planilha contém célula inválida") // não observado
                     }
                 }
-            } })
+            } }, rowNumbers)
         }
     } catch (ex: SpreadsheetValidationException) { throw ex }
       catch (ex: Exception) { throw SpreadsheetBadRequest() }
