@@ -40,7 +40,7 @@ Na tela Distribuição (menu Monitoramento → Distribuição), escolha a compet
 O botão fica desabilitado se houver alterações não salvas na tela. Depois de copiar, ajuste o que mudou no mês e salve cada linha alterada.
 
 ## Como retirar uma unidade da distribuição do mês
-Na tela Distribuição (menu Monitoramento → Distribuição), clique na lixeira **Retirar unidade do mês** da linha. A janela **Remover unidade** pergunta "Remover [unidade] desta competência? Unidades com lançamentos ou histórico são preservadas pelo sistema." Clique em **Remover**.
+Na tela Distribuição (menu Monitoramento → Distribuição), clique na lixeira **Retirar unidade do mês** da linha. A janela **Remover unidade** pergunta "Remover [unidade] desta competência? Só dá para remover unidade sem lançamentos, correções nem envio; se já tiver, troque o responsável." Clique em **Remover**.
 
 Se a unidade já tem lançamentos ou envio, o sistema não remove e responde "Unidade com lançamentos ou envio não pode ser removida; troque o responsável". Nesse caso, use a troca de responsável.
 

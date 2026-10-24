@@ -43,7 +43,7 @@ Regra usada:
 - Se houver uma **taxa de crescimento digitada** para o setor e o ano (menu Dashboard → Notificações, aba Total, botão "Definir taxa de crescimento"), o painel mostra essa taxa.
 - Se não houver, o painel calcula: soma as notificações dos meses do intervalo que têm dado nos dois anos e compara com os mesmos meses do ano anterior. Taxa = (total deste ano − total do ano anterior) ÷ total do ano anterior × 100, arredondado sem casas.
 
-No setor "Geral" não há taxa digitada, então ela é sempre calculada. Se o ano anterior não tem dados nos mesmos meses, a taxa não aparece.
+O Modo automático usa a mesma regra. No setor "Geral" não há taxa digitada, então ela é sempre calculada. Se o ano anterior não tem dados nos mesmos meses, a taxa não aparece.
 
 ## Como é calculado o percentual de auto-notificações
 Na página 1 do Dashboard, o painel "Número de auto-notificações efetuadas" mostra o total de auto-notificações do intervalo e um gráfico de rosca com Notificações e Auto-notificações. O percentual no centro da rosca é:
