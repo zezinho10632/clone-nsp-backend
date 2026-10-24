@@ -500,6 +500,43 @@
         }
       }
     },
+    "/xray/findings/{id}/unify" : {
+      "post" : {
+        "tags" : [ "xray-controller" ],
+        "operationId" : "xrayUnifyFinding",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UnifyXrayFindingRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseXrayActionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/xray/findings/{id}/action" : {
       "post" : {
         "tags" : [ "xray-controller" ],
@@ -4634,13 +4671,10 @@
           }
         }
       },
-      "TreatXrayFindingRequest" : {
+      "UnifyXrayFindingRequest" : {
         "type" : "object",
         "properties" : {
-          "status" : {
-            "type" : [ "string", "null" ]
-          },
-          "note" : {
+          "name" : {
             "type" : [ "string", "null" ]
           }
         }
@@ -4680,6 +4714,17 @@
             "format" : "date-time"
           },
           "updatedBy" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "TreatXrayFindingRequest" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : [ "string", "null" ]
+          },
+          "note" : {
             "type" : [ "string", "null" ]
           }
         }

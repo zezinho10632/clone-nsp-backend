@@ -31,6 +31,7 @@ import kotlin.test.*
     com.nsp.dashboard.xray.usecase.command.CreateXrayRunUseCase::class,
     com.nsp.dashboard.xray.usecase.command.WriteXrayReadingUseCase::class,
     com.nsp.dashboard.xray.usecase.command.TreatXrayFindingUseCase::class,
+    com.nsp.dashboard.xray.usecase.command.UnifyXrayFindingUseCase::class,
     com.nsp.dashboard.xray.usecase.command.RegisterXrayReportUseCase::class,
     com.nsp.dashboard.xray.usecase.query.GetXrayRunQuery::class,
     com.nsp.dashboard.xray.usecase.query.ListXrayRunsQuery::class,

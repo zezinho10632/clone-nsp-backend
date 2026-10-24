@@ -96,4 +96,25 @@ class NotificationsUseCaseTest {
         assertFailsWith<NotFoundException> { DeleteNotificationUseCase(repository, validate, audit, text).execute(NotificationKind.DESCRIPTION, UUID.randomUUID()) }
         verify(exactly = 0) { repository.update(any(), any()); repository.delete(any(), any()); audit.execute(any()) }
     }
+    private fun description(name: String, qty: Int, periodId: UUID = period.id) =
+        NotificationRecords.create(NotificationKind.DESCRIPTION, periodId, sector.id, null, mapOf("description" to name, "descriptionQuantity" to qty), author, now.minusSeconds(60)) as NotificationByDescription
+    @Test fun `lote substitui a descricao do mes escrita com outra grafia em vez de duplicar`() {
+        setup(); val old = description("FALHA NA ASSISTENCIA DE ENFERMAGEM", 1)
+        every { repository.findByPeriods(NotificationKind.DESCRIPTION, listOf(period.id)) } returns listOf(old)
+        val result = batch().execute(NotificationKind.DESCRIPTION, listOf(NotificationInput(sector.id, period.id, values = mapOf("description" to "FALHAS NA ASSISTÊNCIA DE ENFERMAGEM", "descriptionQuantity" to 1))))
+        assertEquals(0, result.created); assertEquals(1, result.updated)
+        verify { repository.update(NotificationKind.DESCRIPTION, match { it.id == old.id && it.values()["description"] == "FALHAS NA ASSISTÊNCIA DE ENFERMAGEM" }) }
+        verify(exactly = 0) { repository.insert(any(), any()) }
+    }
+    @Test fun `unificar renomeia e soma as grafias do mesmo mes e audita`() {
+        setup(); val other = UUID.randomUUID()
+        val a = description("FALHA NA DOCUMENTAÇÃO CLÍNICA", 41); val b = description("FALHAS NA DOCUMENTAÇÃO CLINICAS", 4); val c = description("Falha na documentacao clinica", 2, other)
+        every { repository.findAll(NotificationKind.DESCRIPTION) } returns listOf(a, b, c, description("IPCS", 3))
+        val r = UnifyDescriptionsUseCase(repository, clock, audit).execute(" FALHA NA DOCUMENTAÇÃO CLÍNICA ")
+        assertEquals(1, r.renamed); assertEquals(1, r.merged)
+        verify { repository.delete(NotificationKind.DESCRIPTION, b.id) }
+        verify { repository.update(NotificationKind.DESCRIPTION, match { it.id == a.id && it.values()["descriptionQuantity"] == 45 }) }
+        verify { repository.update(NotificationKind.DESCRIPTION, match { it.id == c.id && it.values()["description"] == "FALHA NA DOCUMENTAÇÃO CLÍNICA" && it.values()["descriptionQuantity"] == 2 }) }
+        verify { audit.execute(match { it.details.startsWith("Unificou as grafias da descrição \"FALHA NA DOCUMENTAÇÃO CLÍNICA\"") }) }
+    }
 }

@@ -52,6 +52,8 @@ class NotificationPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplat
     }
     override fun findByPeriods(kind: NotificationKind, periodIds: List<UUID>): List<NotificationRecord> =
         if(periodIds.isEmpty() || kind == NotificationKind.GROWTH) emptyList() else jdbc.query("SELECT * FROM ${table(kind)} WHERE period_id IN (:ids) ORDER BY period_id, created_at, id", mapOf("ids" to periodIds)) { rs, _ -> record(kind, rs) }
+    override fun findAll(kind: NotificationKind): List<NotificationRecord> =
+        jdbc.query("SELECT * FROM ${table(kind)} ORDER BY created_at, id", emptyMap<String, Any>()) { rs, _ -> record(kind, rs) }
     private fun parameters(r: NotificationRecord): Map<String, Any?> = r.values() + mapOf("id" to r.id, "sectorId" to r.sectorId, "periodId" to r.periodId, "year" to r.year, "createdBy" to r.createdBy, "createdAt" to r.createdAt?.let(Timestamp::from), "updatedAt" to r.updatedAt?.let(Timestamp::from))
     override fun insert(kind: NotificationKind, record: NotificationRecord): Boolean {
         val f = fields(kind)

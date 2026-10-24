@@ -1,5 +1,6 @@
 package com.nsp.dashboard.xray.domain
 
+import com.nsp.dashboard.shared.domain.SameName
 import com.nsp.dashboard.xray.domain.XrayNumbers.indicators
 import com.nsp.dashboard.xray.domain.XrayNumbers.bases
 import com.nsp.dashboard.xray.domain.XrayNumbers.months
@@ -157,11 +158,11 @@ object XrayAnalyzer {
                 }
             }
         }
-        for ((kind, label) in bases) for (g in d.names[kind].orEmpty().groupBy { norm(it.name) }.values) {
+        for ((kind, label) in bases) for (g in d.names[kind].orEmpty().groupBy { SameName.key(it.name) }.values) {
             if (g.size < 2) continue
             fun uses(id: String) = d.notifItems.filter { it.kind == kind && it.refId == id && it.year == year && it.month in from..to && (only == null || it.sectorId == only) }.sumOf { it.qty }
             add("consistencia", "CADASTRO_DUPLICADO", "media", null, label, "$year", "CADASTRO_DUPLICADO|$kind|${norm(g[0].name)}", "$label duplicada: \"${g[0].name}\"",
-                "${g.size} cadastros de ${label.lowercase()} têm o mesmo nome escrito de formas diferentes. As notificações ficam divididas e os rankings perdem precisão. Unifique em Cadastros Gerais.", ev(listOf("Cadastro", "Notificações no período"), g.map { listOf("\"${it.name}\"", number(uses(it.id))) }))
+                "${g.size} cadastros de ${label.lowercase()} têm o mesmo nome escrito de formas diferentes. As notificações ficam divididas e os rankings perdem precisão. ${if (kind == "description") "Em Tratar, escolha a grafia certa e clique em Unificar." else "Unifique em Cadastros Gerais."}", ev(listOf("Cadastro", "Notificações no período"), g.map { listOf("\"${it.name}\"", number(uses(it.id))) }))
         }
         fun value(s: String, f: String, m: Int, y: Int = year) = tables.getValue("compliance")[key(s, y, m)]?.values?.get(f)
         val hospMean = indicators.associate { (f) -> f to mean(d.sectors.flatMap { s -> ms.map { value(s.id, f, it) } }) }

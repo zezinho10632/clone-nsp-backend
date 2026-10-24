@@ -14,7 +14,7 @@ import java.util.UUID
 @RequestMapping("/xray")
 class XrayController(private val create: CreateXrayRunUseCase, private val list: ListXrayRunsQuery, private val get: GetXrayRunQuery,
     private val reading: WriteXrayReadingUseCase, private val report: RegisterXrayReportUseCase, private val finding: GetXrayFindingQuery,
-    private val action: TreatXrayFindingUseCase, private val history: ListXrayHistoryQuery) {
+    private val action: TreatXrayFindingUseCase, private val history: ListXrayHistoryQuery, private val unify: UnifyXrayFindingUseCase) {
     @PostMapping("/runs") @RequiresPermission("XRAY_MANAGE") @Operation(operationId="xrayCreateRun")
     fun create(@RequestBody request: CreateXrayRunRequest) = ApiResponse.ok(XrayMapper.full(create.execute(XrayMapper.input(request))))
     @GetMapping("/runs") @RequiresPermission("XRAY_MANAGE") @Operation(operationId="xrayListRuns")
@@ -31,6 +31,8 @@ class XrayController(private val create: CreateXrayRunUseCase, private val list:
     fun finding(@PathVariable id: UUID) = ApiResponse.ok(XrayMapper.history(finding.execute(id)))
     @PostMapping("/findings/{id}/action") @RequiresPermission("XRAY_MANAGE") @Operation(operationId="xrayTreatFinding")
     fun action(@PathVariable id: UUID, @RequestBody request: TreatXrayFindingRequest) = ApiResponse.ok(XrayMapper.action(action.execute(id,XrayMapper.input(request))))
+    @PostMapping("/findings/{id}/unify") @RequiresPermission("XRAY_MANAGE") @Operation(operationId="xrayUnifyFinding")
+    fun unify(@PathVariable id: UUID, @RequestBody request: UnifyXrayFindingRequest) = ApiResponse.ok(XrayMapper.action(unify.execute(id, request.name)))
     @GetMapping("/history") @RequiresPermission("XRAY_MANAGE") @Operation(operationId="xrayHistory")
     fun history(@RequestParam(required=false) kind: String?) = ApiResponse.ok(history.execute(kind).map(XrayMapper::event))
 }

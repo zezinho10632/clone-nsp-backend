@@ -66,7 +66,7 @@ class XrayRestContractTest {
     }
     @Test fun `mensagens do motor erros de IA e envelopes preservam status HTTP`() {
         val create=mockk<CreateXrayRunUseCase>(); val reading=mockk<WriteXrayReadingUseCase>(); val action=mockk<TreatXrayFindingUseCase>()
-        val controller=XrayController(create,mockk(),mockk(),reading,mockk(),mockk(),action,mockk())
+        val controller=XrayController(create,mockk(),mockk(),reading,mockk(),mockk(),action,mockk(),mockk())
         val mvc=MockMvcBuilders.standaloneSetup(controller).setControllerAdvice(XrayExceptionHandler(),GlobalExceptionHandler()).build()
         for((failure,status) in listOf(XrayBadRequest("Ano inválido") to 400,XrayMissing("Execução não encontrada") to 404,XrayAiUnavailable("A IA está desativada") to 503,XrayAiInvalid() to 502)) {
             every { reading.execute(any(),any()) } throws failure
@@ -93,5 +93,5 @@ class XrayRestTestConfiguration {
     @Bean fun finding()=mockk<GetXrayFindingQuery>()
     @Bean fun action()=mockk<TreatXrayFindingUseCase>()
     @Bean fun history()=mockk<ListXrayHistoryQuery>()
-    @Bean fun controller(create: CreateXrayRunUseCase,list: ListXrayRunsQuery,get: GetXrayRunQuery,reading: WriteXrayReadingUseCase,report: RegisterXrayReportUseCase,finding: GetXrayFindingQuery,action: TreatXrayFindingUseCase,history: ListXrayHistoryQuery)=XrayController(create,list,get,reading,report,finding,action,history)
+    @Bean fun controller(create: CreateXrayRunUseCase,list: ListXrayRunsQuery,get: GetXrayRunQuery,reading: WriteXrayReadingUseCase,report: RegisterXrayReportUseCase,finding: GetXrayFindingQuery,action: TreatXrayFindingUseCase,history: ListXrayHistoryQuery)=XrayController(create,list,get,reading,report,finding,action,history,mockk())
 }

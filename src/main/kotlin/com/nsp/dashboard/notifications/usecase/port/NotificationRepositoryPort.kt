@@ -8,6 +8,7 @@ interface NotificationRepositoryPort {
     fun findById(kind: NotificationKind, id: UUID): NotificationRecord?
     fun findByKey(kind: NotificationKind, input: NotificationInput): NotificationRecord?
     fun findByPeriods(kind: NotificationKind, periodIds: List<UUID>): List<NotificationRecord>
+    fun findAll(kind: NotificationKind): List<NotificationRecord>
     fun insert(kind: NotificationKind, record: NotificationRecord): Boolean
     fun update(kind: NotificationKind, record: NotificationRecord): Boolean
     fun delete(kind: NotificationKind, id: UUID)
