@@ -3621,6 +3621,42 @@
         }
       }
     },
+    "/indicators/pressure-injury/sum-check" : {
+      "get" : {
+        "tags" : [ "pressure-injury-risk-assessment-controller" ],
+        "operationId" : "pressureInjuryRiskAssessmentSumCheck",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRiskSumIssueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/indicators/fall-risk/sum-check" : {
+      "get" : {
+        "tags" : [ "fall-risk-assessment-controller" ],
+        "operationId" : "fallRiskAssessmentSumCheck",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListRiskSumIssueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/audit-logs" : {
       "get" : {
         "tags" : [ "audit-log-controller" ],
@@ -9266,6 +9302,55 @@
           },
           "progress" : {
             "$ref" : "#/components/schemas/MonitoringProgressResponse"
+          }
+        }
+      },
+      "ApiResponseListRiskSumIssueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/RiskSumIssueResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "RiskSumIssueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "periodId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorName" : {
+            "type" : "string"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sum" : {
+            "type" : "number",
+            "format" : "double"
           }
         }
       },

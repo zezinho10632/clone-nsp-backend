@@ -16,6 +16,7 @@ import java.util.UUID
 class PressureInjuryRiskAssessmentController(
     private val create: CreateIndicatorUseCase,
     private val batch: UpsertIndicatorBatchUseCase,
+    private val sumIssues: ListRiskSumIssuesQuery,
     private val update: UpdatePressureInjuryRiskAssessmentUseCase,
 ) {
     @PostMapping
@@ -38,4 +39,9 @@ class PressureInjuryRiskAssessmentController(
     fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdatePressureInjuryRiskAssessmentRequest) =
         ApiResponse.ok(IndicatorMapper.toPressureInjuryRiskAssessmentResponse(update.execute(id, IndicatorMapper.toInput(request))), "Indicador de risco de LPP atualizado com sucesso")
 
+    /** Lançamentos cujos níveis de risco não somam 100%; a tela só avisa. */
+    @GetMapping("/sum-check")
+    @RequiresPermission("PRESSURE_INJURY_INDICATOR_VIEW")
+    @io.swagger.v3.oas.annotations.Operation(operationId = "pressureInjuryRiskAssessmentSumCheck")
+    fun sumCheck() = ApiResponse.ok(sumIssues.execute(IndicatorKind.PRESSURE_INJURY).map(IndicatorMapper::toRiskSumIssueResponse))
 }

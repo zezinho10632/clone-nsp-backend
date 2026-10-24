@@ -42,3 +42,24 @@ object IndicatorPercentages {
 
 // não observado: texto do conflito segue o padrão dos cadastros; shape é observado.
 class DuplicateIndicatorException(val conflictingResource: IndicatorRecord) : RuntimeException("Recurso já existe")
+
+/**
+ * Os níveis de risco dividem os pacientes avaliados, então somam 100% (com folga de arredondamento).
+ * Pedido do cliente: só avisar. O sistema não sabe qual número está errado, então nunca corrige nem barra.
+ */
+object RiskLevels {
+    const val TOLERANCE = 1.0
+    fun fields(kind: IndicatorKind) = when (kind) {
+        IndicatorKind.COMPLIANCE -> emptyList()
+        IndicatorKind.FALL_RISK -> listOf("highRisk", "mediumRisk", "lowRisk")
+        IndicatorKind.PRESSURE_INJURY -> listOf("veryHigh", "highRisk", "moderateRisk", "mediumRisk", "lowRisk", "notAssessed")
+    }
+    fun sum(kind: IndicatorKind, values: Map<String, Double?>) = fields(kind).sumOf { values[it] ?: 0.0 }
+    /** Lançamento todo em zero (níveis e avaliados) conta como não preenchido, não como erro. */
+    fun closes(kind: IndicatorKind, values: Map<String, Double?>): Boolean {
+        if (kind == IndicatorKind.COMPLIANCE) return true
+        val total = sum(kind, values)
+        if (total == 0.0 && (values["assessedOnAdmission"] ?: 0.0) == 0.0) return true
+        return kotlin.math.abs(total - 100) <= TOLERANCE
+    }
+}

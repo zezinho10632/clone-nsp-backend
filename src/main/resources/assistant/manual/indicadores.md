@@ -44,6 +44,13 @@ Aba **LP**: Avaliado na Admissão (%), Muito Alto (%), Alto Risco (%), Médio Ri
 
 No Dashboard, o último campo da aba LP aparece com o nome **SEM RISCO** nas barras "Risco de LP no período". Os níveis de risco são mostrados no Dashboard como média dos meses com dado.
 
+## Os níveis de risco precisam somar 100%
+Sim. Os níveis de risco dividem os pacientes **avaliados**, então na aba **Queda** Alto + Médio + Baixo deve dar **100%**, e na aba **LP** Muito alto + Alto + Moderado + Médio + Baixo + Sem risco também. "Avaliados na Admissão" fica fora dessa soma. Aceita-se 1 ponto de diferença por causa do arredondamento (por exemplo 33,3 + 33,3 + 33,3).
+
+O sistema **não corrige sozinho e não impede de salvar**: ele não tem como saber qual número está errado. Quando a soma não dá 100%, a tela mostra um aviso amarelo embaixo dos campos, e quem corrige é a equipe. Lançamento com tudo zerado conta como não preenchido.
+
+No alto das abas Queda e LP aparece a faixa "lançamentos em que a soma dos riscos não dá 100% — conferir". Ao abrir, ela lista unidade, mês e a soma; clicando num item, a tela abre aquele mês para corrigir. Pelo monitoramento (planilha do tablet) a soma sempre fecha, porque o sistema conta os pacientes de cada nível. O assistente também pode listar esses lançamentos.
+
 ## Quais valores os campos de indicador aceitam
 Na tela Indicadores (menu Dashboard → Indicadores), cada campo aceita um número de **0 a 100**, com até **duas casas decimais**, usando ponto como separador (por exemplo 87.5). O campo simplesmente não aceita o que for digitado fora disso (por exemplo 101, número negativo ou vírgula).
 

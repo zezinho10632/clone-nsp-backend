@@ -16,6 +16,7 @@ import java.util.UUID
 class FallRiskAssessmentController(
     private val create: CreateIndicatorUseCase,
     private val batch: UpsertIndicatorBatchUseCase,
+    private val sumIssues: ListRiskSumIssuesQuery,
     private val update: UpdateFallRiskAssessmentUseCase,
 ) {
     @PostMapping
@@ -38,4 +39,9 @@ class FallRiskAssessmentController(
     fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateFallRiskAssessmentRequest) =
         ApiResponse.ok(IndicatorMapper.toFallRiskAssessmentResponse(update.execute(id, IndicatorMapper.toInput(request))), "Indicador de risco de queda atualizado com sucesso")
 
+    /** Lançamentos cujos níveis de risco não somam 100%; a tela só avisa. */
+    @GetMapping("/sum-check")
+    @RequiresPermission("FALL_RISK_INDICATOR_VIEW")
+    @io.swagger.v3.oas.annotations.Operation(operationId = "fallRiskAssessmentSumCheck")
+    fun sumCheck() = ApiResponse.ok(sumIssues.execute(IndicatorKind.FALL_RISK).map(IndicatorMapper::toRiskSumIssueResponse))
 }

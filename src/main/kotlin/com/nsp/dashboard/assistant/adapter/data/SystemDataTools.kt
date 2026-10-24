@@ -6,6 +6,8 @@ import com.nsp.dashboard.assistant.usecase.port.AssistantToolParam
 import com.nsp.dashboard.birth.domain.BirthFilter
 import com.nsp.dashboard.birth.usecase.query.GetBirthStatsQuery
 import com.nsp.dashboard.identity.usecase.authorization.CurrentUserProvider
+import com.nsp.dashboard.indicators.domain.IndicatorKind
+import com.nsp.dashboard.indicators.usecase.query.ListRiskSumIssuesQuery
 import com.nsp.dashboard.monitoring.usecase.query.GetMonitoringDistributionQuery
 import com.nsp.dashboard.monitoring.usecase.query.GetMonitoringPanelQuery
 import com.nsp.dashboard.monitoring.usecase.query.GetMyMonitoringQuery
@@ -30,7 +32,7 @@ class SystemDataTools(
     private val current: CurrentUserProvider, private val mapper: ObjectMapper, private val sectors: ListSectorsQuery,
     private val dashboard: GetDashboardReportQuery, private val panel: GetMonitoringPanelQuery,
     private val distribution: GetMonitoringDistributionQuery, private val mine: GetMyMonitoringQuery,
-    private val surgery: GetSurgeryStatsQuery, private val birth: GetBirthStatsQuery,
+    private val surgery: GetSurgeryStatsQuery, private val birth: GetBirthStatsQuery, private val riskSums: ListRiskSumIssuesQuery,
 ) : AssistantDataPort {
     private val log = LoggerFactory.getLogger(javaClass)
     private val unit = AssistantToolParam("unidade", "string", "nome da unidade/setor como a pessoa escreveu; omita para o hospital todo", false)
@@ -52,6 +54,9 @@ class SystemDataTools(
             listOf(AssistantToolParam("de", "string", "competência inicial AAAA-MM", false), AssistantToolParam("ate", "string", "competência final AAAA-MM", false))),
         AssistantTool("parto_seguro_resumo", "Resumo do Parto Seguro: total de checklists, preenchimento, conformidade, por mês, por momento, piores itens.",
             listOf(AssistantToolParam("de", "string", "competência inicial AAAA-MM", false), AssistantToolParam("ate", "string", "competência final AAAA-MM", false))),
+        AssistantTool("riscos_que_nao_fecham", "Lançamentos de Indicadores (Queda e LP) em que a soma dos níveis de risco não dá 100% " +
+            "(folga de 1 ponto pelo arredondamento), com unidade, mês e a soma. O sistema só avisa: não sabe qual número está errado; quem corrige é a equipe na tela Indicadores.",
+            listOf(AssistantToolParam("tipo", "string", "queda ou lp; omita para os dois", false))),
     )
 
     override fun run(name: String, argumentsJson: String): String = try {
@@ -76,6 +81,7 @@ class SystemDataTools(
                     "momentos" to it.moments.map { m -> mapOf("momento" to m.moment, "preenchimento" to m.fill, "conformidade" to m.compliance) },
                     "pioresItens" to it.worst.take(8), "responsaveis" to it.responsibles)
             }
+            "riscos_que_nao_fecham" -> riskSumIssues(args.param("tipo"))
             else -> return "Ferramenta desconhecida: $name"
         }
         mapper.writeValueAsString(result).let { if (it.length > 24_000) it.take(24_000) + "… (cortado)" else it }
@@ -124,6 +130,17 @@ class SystemDataTools(
                 "porProfissional" to calculation.hygiene.byProfessional.mapValues { it.value.percent }, "porMomento" to calculation.hygiene.byMoment.mapValues { it.value.percent }),
             "riscoQueda" to calculation.fallRisk, "riscoLesaoPressao" to calculation.pressureInjuryRisk, "indicadores" to calculation.result,
             "unidades" to result.snapshot.units.map(::unitSummary))
+    }
+
+    private fun riskSumIssues(type: String?): Any {
+        val user = current.require()
+        val kinds = listOf(Triple(IndicatorKind.FALL_RISK, "queda", "FALL_RISK_INDICATOR_VIEW"), Triple(IndicatorKind.PRESSURE_INJURY, "lp", "PRESSURE_INJURY_INDICATOR_VIEW"))
+            .filter { type == null || SameName.key(type).startsWith(it.second) }
+        if (kinds.none { user.has(it.third) }) throw AccessDeniedException()
+        return kinds.filter { user.has(it.third) }.associate { (kind, label, _) ->
+            val issues = riskSums.execute(kind)
+            label to mapOf("total" to issues.size, "lancamentos" to issues.take(60).map { mapOf("unidade" to it.sectorName, "mes" to "%04d-%02d".format(it.year, it.month), "soma" to it.sum) })
+        }
     }
 
     private fun unitSummary(view: MonitoringUnitView) = mapOf("unidade" to view.sector.name, "responsavel" to view.distribution.responsible.name,

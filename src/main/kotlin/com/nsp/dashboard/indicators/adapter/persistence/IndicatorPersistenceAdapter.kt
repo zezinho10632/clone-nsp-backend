@@ -33,6 +33,7 @@ class IndicatorPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate) 
     override fun findByPeriod(kind: IndicatorKind, periodId: UUID) = jdbc.query("SELECT * FROM ${table(kind)} WHERE period_id = :id", mapOf("id" to periodId)) { rs, _ -> record(kind, rs) }.singleOrNull()
     override fun findByPeriods(kind: IndicatorKind, periodIds: List<UUID>): List<IndicatorRecord> =
         if (periodIds.isEmpty()) emptyList() else jdbc.query("SELECT * FROM ${table(kind)} WHERE period_id IN (:ids) ORDER BY period_id", mapOf("ids" to periodIds)) { rs, _ -> record(kind, rs) }
+    override fun findAll(kind: IndicatorKind): List<IndicatorRecord> = jdbc.query("SELECT * FROM ${table(kind)}", emptyMap<String, Any>()) { rs, _ -> record(kind, rs) }
     private fun parameters(r: IndicatorRecord): Map<String, Any?> = r.values() + mapOf(
         "id" to r.id, "periodId" to r.periodId, "sectorId" to r.sectorId, "createdBy" to r.createdBy,
         "createdAt" to r.createdAt?.let(Timestamp::from), "updatedAt" to r.updatedAt?.let(Timestamp::from),

@@ -4,6 +4,7 @@ import com.nsp.dashboard.indicators.adapter.rest.request.*
 import com.nsp.dashboard.indicators.adapter.rest.response.*
 import com.nsp.dashboard.indicators.domain.*
 import com.nsp.dashboard.indicators.usecase.command.*
+import com.nsp.dashboard.indicators.usecase.query.RiskSumIssue
 
 object IndicatorMapper {
     fun toInput(r: CreateComplianceIndicatorRequest) = IndicatorInput(r.periodId, r.sectorId, linkedMapOf("completeWristband" to r.completeWristband, "patientCommunication" to r.patientCommunication, "medicationIdentified" to r.medicationIdentified, "handHygieneAdherence" to r.handHygieneAdherence, "fallRiskAssessment" to r.fallRiskAssessment, "pressureInjuryRiskAssessment" to r.pressureInjuryRiskAssessment, "fallRiskAssessmentAdmission" to r.fallRiskAssessmentAdmission, "pressureInjuryRiskAssessmentAdmission" to r.pressureInjuryRiskAssessmentAdmission))
@@ -19,6 +20,7 @@ object IndicatorMapper {
         else -> error("Tipo de indicador desconhecido")
     }
     fun toResponse(r: IndicatorBatchResult) = IndicatorBatchResponse(r.total, r.created, r.updated, r.duplicates, r.items.map { IndicatorBatchItemResponse(it.index, it.status) })
+    fun toRiskSumIssueResponse(r: RiskSumIssue) = RiskSumIssueResponse(r.recordId, r.periodId, r.sectorId, r.sectorName, r.year, r.month, r.sum)
     // Tipos explícitos preservam o JSON e permitem schemas concretos no OpenAPI.
     fun toComplianceIndicatorResponse(record: IndicatorRecord): ComplianceIndicatorResponse = toResponse(record) as ComplianceIndicatorResponse
     fun toFallRiskAssessmentResponse(record: IndicatorRecord): FallRiskAssessmentResponse = toResponse(record) as FallRiskAssessmentResponse

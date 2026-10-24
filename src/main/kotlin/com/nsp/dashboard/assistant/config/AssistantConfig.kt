@@ -8,6 +8,7 @@ import com.nsp.dashboard.assistant.usecase.port.*
 import com.nsp.dashboard.assistant.usecase.query.AskAssistantQuery
 import com.nsp.dashboard.assistant.usecase.query.SearchManualQuery
 import com.nsp.dashboard.birth.usecase.query.GetBirthStatsQuery
+import com.nsp.dashboard.indicators.usecase.query.ListRiskSumIssuesQuery
 import com.nsp.dashboard.identity.usecase.query.ListUsersQuery
 import com.nsp.dashboard.identity.usecase.authorization.CurrentUserProvider
 import com.nsp.dashboard.monitoring.usecase.query.*
@@ -61,8 +62,8 @@ class AssistantConfig {
 
     @Bean fun assistantData(current: CurrentUserProvider, mapper: ObjectMapper, sectors: ListSectorsQuery, dashboard: GetDashboardReportQuery,
         panel: GetMonitoringPanelQuery, distribution: GetMonitoringDistributionQuery, mine: GetMyMonitoringQuery,
-        surgery: GetSurgeryStatsQuery, birth: GetBirthStatsQuery): AssistantDataPort =
-        SystemDataTools(current, mapper, sectors, dashboard, panel, distribution, mine, surgery, birth)
+        surgery: GetSurgeryStatsQuery, birth: GetBirthStatsQuery, riskSums: ListRiskSumIssuesQuery): AssistantDataPort =
+        SystemDataTools(current, mapper, sectors, dashboard, panel, distribution, mine, surgery, birth, riskSums)
 
     @Bean fun importDrafts(users: ListUsersQuery, sectors: ListSectorsQuery, mapper: ObjectMapper): ImportDraftPort = MonitoringImportDrafts(
         { users.execute(PageRequest.of(0, 1000)).content.filter { it.active }.map { MonitoringImportDrafts.Person(it.id, it.name, it.role) } },

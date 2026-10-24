@@ -165,4 +165,15 @@ class IndicatorsUseCaseTest {
         }
     }
 
+    @Test fun `lista so os lancamentos de risco que nao somam cem sem gravar nada`() {
+        val fall = IndicatorKind.FALL_RISK
+        val wrong = IndicatorRecords.create(fall, period.id, sector.id, mapOf("assessedOnAdmission" to 90.0, "highRisk" to 38.0, "mediumRisk" to 41.0, "lowRisk" to 31.0), author.id, now)
+        val right = IndicatorRecords.create(fall, period.id, sector.id, mapOf("assessedOnAdmission" to 90.0, "highRisk" to 20.0, "mediumRisk" to 30.0, "lowRisk" to 50.0), author.id, now)
+        every { records.findAll(fall) } returns listOf(wrong, right)
+        every { organization.resolvePeriod(period.id) } returns period
+        val issues = ListRiskSumIssuesQuery(records, organization).execute(fall)
+        assertEquals(listOf(RiskSumIssue(wrong.id, period.id, sector.id, "Setor Fictício", 2030, 1, 110.0)), issues)
+        verify(exactly = 0) { records.update(any(), any()) }
+    }
 }
+

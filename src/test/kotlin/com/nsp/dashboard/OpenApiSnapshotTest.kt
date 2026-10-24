@@ -84,6 +84,7 @@ import kotlin.test.*
     com.nsp.dashboard.indicators.usecase.command.UpdatePressureInjuryRiskAssessmentUseCase::class,
     com.nsp.dashboard.indicators.usecase.command.UpsertIndicatorBatchUseCase::class,
     com.nsp.dashboard.indicators.usecase.query.GetIndicatorQuery::class,
+    com.nsp.dashboard.indicators.usecase.query.ListRiskSumIssuesQuery::class,
     com.nsp.dashboard.notifications.adapter.rest.NotificationMapper::class,
     com.nsp.dashboard.notifications.usecase.command.CreateNotificationUseCase::class,
     com.nsp.dashboard.notifications.usecase.command.DeleteNotificationUseCase::class,

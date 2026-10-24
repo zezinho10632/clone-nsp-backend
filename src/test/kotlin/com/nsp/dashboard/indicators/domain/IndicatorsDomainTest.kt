@@ -66,4 +66,16 @@ class IndicatorsDomainTest {
         }
     }
 
+    @Test fun `niveis de risco somam cem com folga de arredondamento e lancamento zerado nao e erro`() {
+        val fall = IndicatorKind.FALL_RISK
+        assertTrue(RiskLevels.closes(fall, mapOf("assessedOnAdmission" to 90.0, "highRisk" to 33.3, "mediumRisk" to 33.3, "lowRisk" to 33.3)))
+        assertFalse(RiskLevels.closes(fall, mapOf("highRisk" to 38.0, "mediumRisk" to 41.0, "lowRisk" to 31.0)))
+        assertEquals(110.0, RiskLevels.sum(fall, mapOf("assessedOnAdmission" to 100.0, "highRisk" to 38.0, "mediumRisk" to 41.0, "lowRisk" to 31.0)))
+        assertTrue(RiskLevels.closes(fall, mapOf("assessedOnAdmission" to 0.0, "highRisk" to 0.0, "mediumRisk" to null, "lowRisk" to 0.0)))
+        assertFalse(RiskLevels.closes(fall, mapOf("assessedOnAdmission" to 80.0, "highRisk" to 0.0, "mediumRisk" to 0.0, "lowRisk" to 0.0)))
+        val lp = IndicatorKind.PRESSURE_INJURY
+        assertTrue(RiskLevels.closes(lp, mapOf("veryHigh" to 10.0, "highRisk" to 20.0, "moderateRisk" to 30.0, "lowRisk" to 20.0, "notAssessed" to 20.0)))
+        assertFalse(RiskLevels.closes(lp, mapOf("highRisk" to 81.2)))
+        assertTrue(RiskLevels.closes(IndicatorKind.COMPLIANCE, mapOf("completeWristband" to 12.0)))
+    }
 }
