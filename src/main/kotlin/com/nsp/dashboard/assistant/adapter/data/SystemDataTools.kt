@@ -134,8 +134,10 @@ class SystemDataTools(
 
     private fun riskSumIssues(type: String?): Any {
         val user = current.require()
-        val kinds = listOf(Triple(IndicatorKind.FALL_RISK, "queda", "FALL_RISK_INDICATOR_VIEW"), Triple(IndicatorKind.PRESSURE_INJURY, "lp", "PRESSURE_INJURY_INDICATOR_VIEW"))
-            .filter { type == null || SameName.key(type).startsWith(it.second) }
+        val all = listOf(Triple(IndicatorKind.FALL_RISK, "queda", "FALL_RISK_INDICATOR_VIEW"), Triple(IndicatorKind.PRESSURE_INJURY, "lp", "PRESSURE_INJURY_INDICATOR_VIEW"))
+        // "queda", "LP", "lesão por pressão"; tipo que não reconhece traz os dois.
+        val wanted = type?.let { SameName.key(it) }
+        val kinds = all.filter { wanted == null || wanted.startsWith(it.second.uppercase()) || (it.second == "lp" && wanted.startsWith("LES")) }.ifEmpty { all }
         if (kinds.none { user.has(it.third) }) throw AccessDeniedException()
         return kinds.filter { user.has(it.third) }.associate { (kind, label, _) ->
             val issues = riskSums.execute(kind)
