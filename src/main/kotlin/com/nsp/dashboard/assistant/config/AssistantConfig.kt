@@ -1,12 +1,14 @@
 package com.nsp.dashboard.assistant.config
 
 import com.nsp.dashboard.assistant.adapter.ai.*
+import com.nsp.dashboard.assistant.adapter.data.MonitoringImportDrafts
 import com.nsp.dashboard.assistant.adapter.data.SystemDataTools
 import com.nsp.dashboard.assistant.adapter.persistence.JdbcEmbeddingCache
 import com.nsp.dashboard.assistant.usecase.port.*
 import com.nsp.dashboard.assistant.usecase.query.AskAssistantQuery
 import com.nsp.dashboard.assistant.usecase.query.SearchManualQuery
 import com.nsp.dashboard.birth.usecase.query.GetBirthStatsQuery
+import com.nsp.dashboard.identity.usecase.query.ListUsersQuery
 import com.nsp.dashboard.identity.usecase.authorization.CurrentUserProvider
 import com.nsp.dashboard.monitoring.usecase.query.*
 import com.nsp.dashboard.organization.usecase.query.ListSectorsQuery
@@ -21,6 +23,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.context.event.EventListener
+import org.springframework.data.domain.PageRequest
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import tools.jackson.databind.ObjectMapper
 import java.time.Clock
@@ -61,8 +64,13 @@ class AssistantConfig {
         surgery: GetSurgeryStatsQuery, birth: GetBirthStatsQuery): AssistantDataPort =
         SystemDataTools(current, mapper, sectors, dashboard, panel, distribution, mine, surgery, birth)
 
+    @Bean fun importDrafts(users: ListUsersQuery, sectors: ListSectorsQuery, mapper: ObjectMapper): ImportDraftPort = MonitoringImportDrafts(
+        { users.execute(PageRequest.of(0, 1000)).content.filter { it.active }.map { MonitoringImportDrafts.Person(it.id, it.name, it.role) } },
+        { sectors.execute(PageRequest.of(0, 1000)).content.filter { it.active }.map { it.id to it.name } }, mapper)
+
     @Bean fun askAssistant(manual: SearchManualQuery, data: AssistantDataPort, chat: AssistantChatPort, current: CurrentUserProvider,
-        clock: Clock, properties: AssistantProperties) = AskAssistantQuery(manual, data, chat, current, clock, properties.maxRequestsPerUserPerHour)
+        clock: Clock, properties: AssistantProperties, drafts: ImportDraftPort) =
+        AskAssistantQuery(manual, data, chat, current, clock, properties.maxRequestsPerUserPerHour, drafts)
 
     /** Prepara os vetores do manual sem atrasar a subida; se não terminar, as perguntas tentam de novo a cada 10 minutos. */
     @EventListener(ApplicationReadyEvent::class)

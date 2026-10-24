@@ -40,7 +40,7 @@ Na tela Indicadores (menu Dashboard → Indicadores):
 
 Aba **Queda**: Avaliado na Admissão (%), Alto Risco (%), Médio Risco (%) e Baixo Risco (%).
 
-Aba **LP**: Avaliado na Admissão (%), Muito Alto (%), Alto Risco (%), Médio Risco (%), Baixo Risco (%), Moderado Risco (%) e Não Avaliado (%).
+Aba **LP**: Avaliado na Admissão (%), Muito Alto (%), Alto Risco (%), Médio Risco (%), Baixo Risco (%), Moderado Risco (%) e Sem Risco (%). **Sem risco** são os pacientes avaliados que não apresentaram risco; quem não foi avaliado não entra nesse campo.
 
 No Dashboard, o último campo da aba LP aparece com o nome **SEM RISCO** nas barras "Risco de LP no período". Os níveis de risco são mostrados no Dashboard como média dos meses com dado.
 

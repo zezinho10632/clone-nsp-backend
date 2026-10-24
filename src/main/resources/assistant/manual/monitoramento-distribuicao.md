@@ -89,3 +89,11 @@ Na janela "Carregar planilha do monitoramento" (Monitoramento → Distribuição
 - "[unidade] está com [mês] fechado; nada desta unidade entrou".
 
 Se o período do mês não existir para a unidade, ele é criado. Erros que impedem a leitura: "Não foi possível abrir a planilha; envie o arquivo .xlsx original" e, quando o arquivo é de outro sistema (por exemplo, a planilha da Cirurgia Segura), "Esta planilha não é a do monitoramento das metas: ela não tem as abas META 01 a META 07". Use **Ver todos** para a lista completa e **Carregar outra** para outro arquivo.
+
+## Como carregar a planilha do tablet pelo assistente
+No assistente (botão redondo no canto da tela), clique no clipe ao lado da caixa de texto e escolha a planilha .xlsx do tablet. O sistema lê a planilha sem gravar nada e o assistente monta a **Ficha de carregamento**: mês, quem lançou e a unidade do sistema de cada unidade da planilha.
+
+Você pode corrigir conversando, por exemplo: "quem lançou foi a Ana", "ENFERMARIA GASTRO é o 2A - GASTRO", "EME. PED não carregar agora" ou "a responsável é a Bia". Quando o assistente não tem certeza de um nome, ele pergunta em vez de adivinhar.
+
+Depois clique em **Conferir e carregar**: abre a mesma janela "Carregar planilha do monitoramento", já preenchida, mostrando o que é novo, o que muda e o que já está no sistema. **Só grava quando você clica em Carregar** nessa janela. Disponível para quem pode abrir a Distribuição.
+

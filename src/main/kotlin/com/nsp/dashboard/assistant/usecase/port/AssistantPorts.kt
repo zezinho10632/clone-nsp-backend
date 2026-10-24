@@ -40,3 +40,23 @@ sealed interface AssistantChatOutcome {
 }
 
 interface AssistantChatPort { fun answer(conversation: AssistantConversation, toolbox: AssistantToolbox): AssistantChatOutcome }
+
+/** Resumo da planilha anexada na conversa (a prévia que a tela já leu); a gravação lê o arquivo de novo. */
+data class AssistantAttachmentUnit(val source: String, val sectorId: java.util.UUID?, val patients: Int, val hygiene: Int, val responsibleName: String?)
+/** Escolhas da ficha já combinadas na conversa: a próxima preparação parte delas e só muda o que a pessoa corrigir. */
+data class DraftChoices(val competence: String?, val authorId: java.util.UUID?, val units: Map<String, String>, val collaboratorId: java.util.UUID?)
+data class AssistantAttachment(
+    val fileName: String, val person: String?, val competence: String?, val patients: Int, val hygiene: Int,
+    val units: List<AssistantAttachmentUnit>, val blocking: Int, val warnings: Int, val current: DraftChoices? = null,
+)
+
+/**
+ * Ficha de carregamento preenchida pelo assistente: a pessoa confere e confirma na tela, e quem grava é o carregamento
+ * de sempre. `units` leva nome na planilha → id da unidade, ou "skip" para não carregar agora.
+ */
+data class ImportDraft(
+    val competence: String?, val authorId: java.util.UUID?, val authorName: String?, val units: Map<String, String>,
+    val collaboratorId: java.util.UUID?, val collaboratorName: String?, val problems: List<String>, val summary: String,
+)
+
+interface ImportDraftPort { fun prepare(attachment: AssistantAttachment, argumentsJson: String): ImportDraft }

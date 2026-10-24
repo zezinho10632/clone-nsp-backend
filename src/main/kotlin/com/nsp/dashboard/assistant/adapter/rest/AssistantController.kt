@@ -2,7 +2,10 @@ package com.nsp.dashboard.assistant.adapter.rest
 
 import com.nsp.dashboard.assistant.adapter.rest.request.AskAssistantRequest
 import com.nsp.dashboard.assistant.adapter.rest.response.*
+import com.nsp.dashboard.assistant.usecase.port.AssistantAttachment
+import com.nsp.dashboard.assistant.usecase.port.AssistantAttachmentUnit
 import com.nsp.dashboard.assistant.usecase.port.AssistantTurn
+import com.nsp.dashboard.assistant.usecase.port.DraftChoices
 import com.nsp.dashboard.assistant.usecase.query.AskAssistantInput
 import com.nsp.dashboard.assistant.usecase.query.AskAssistantQuery
 import com.nsp.dashboard.shared.web.ApiResponse
@@ -20,8 +23,12 @@ class AssistantController(private val ask: AskAssistantQuery) {
     @Operation(operationId = "assistantAsk", summary = "Perguntar ao assistente do sistema")
     fun ask(@Valid @RequestBody request: AskAssistantRequest): ApiResponse<AssistantAnswerResponse> {
         val answer = ask.execute(AskAssistantInput(request.question,
-            request.history.map { AssistantTurn(it.role == "user", it.text) }, request.screen))
+            request.history.map { AssistantTurn(it.role == "user", it.text) }, request.screen,
+            request.attachment?.let { a -> AssistantAttachment(a.fileName, a.person, a.competence, a.patients, a.hygiene,
+                a.units.map { AssistantAttachmentUnit(it.source, it.sectorId, it.patients, it.hygiene, it.responsibleName) }, a.blocking, a.warnings,
+                a.current?.let { DraftChoices(it.competence, it.authorId, it.units, it.collaboratorId) }) }))
         return ApiResponse.ok(AssistantAnswerResponse(answer.status.name, answer.text,
-            answer.sources.map { AssistantSourceResponse(it.area, it.title, it.route) }, answer.provider, answer.model))
+            answer.sources.map { AssistantSourceResponse(it.area, it.title, it.route) }, answer.provider, answer.model,
+            answer.draft?.let { AssistantImportDraftResponse(it.competence, it.authorId, it.authorName, it.units, it.collaboratorId, it.collaboratorName, it.problems) }))
     }
 }

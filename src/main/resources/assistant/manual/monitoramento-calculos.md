@@ -35,7 +35,7 @@ Ao enviar a unidade (e a cada correção depois do envio), o resultado do mês v
 - Pulseira completa = % da Meta 01; Comunicação com o paciente = % da Meta 02; Medicação identificada = % da Meta 03; Adesão à higiene das mãos = adesão da Meta 05.
 - Risco de queda na admissão = avaliados da Meta 06; Risco de queda diária = % da pergunta "Escala de risco de queda diária".
 - Risco de LP na admissão = avaliados da Meta 07; Risco de LP diária = % da pergunta "Escala de LPP diária".
-- Risco de Queda: Alto, Médio e Baixo. Risco de LP: Muito alto, Alto, Moderado, Baixo e a faixa SEM RISCO (que a tela Indicadores mostra como "Não Avaliado (%)"); o campo Médio da LP fica vazio.
+- Risco de Queda: Alto, Médio e Baixo. Risco de LP: Muito alto, Alto, Moderado, Baixo e Sem risco; o campo Médio da LP fica vazio. "Não avaliado" é só uma opção da pesquisa: entra em "avaliados na admissão" e não aparece no painel.
 
 No Painel, o quadro "O que entra na Conformidade e na Série Histórica" mostra esses 8 valores.
 

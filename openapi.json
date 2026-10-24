@@ -7403,9 +7403,120 @@
             "type" : [ "string", "null" ],
             "maxLength" : 200,
             "minLength" : 0
+          },
+          "attachment" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AssistantAttachmentRequest"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "question" ]
+      },
+      "AssistantAttachmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "fileName" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "person" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "competence" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 7,
+            "minLength" : 0
+          },
+          "patients" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hygiene" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssistantAttachmentUnitRequest"
+            },
+            "maxItems" : 60,
+            "minItems" : 0
+          },
+          "blocking" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "warnings" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "current" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AssistantDraftChoicesRequest"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "fileName" ]
+      },
+      "AssistantAttachmentUnitRequest" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "sectorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "patients" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hygiene" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "responsibleName" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "source" ]
+      },
+      "AssistantDraftChoicesRequest" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 7,
+            "minLength" : 0
+          },
+          "authorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "units" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "collaboratorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }
       },
       "AssistantTurnRequest" : {
         "type" : "object",
@@ -7460,6 +7571,47 @@
           },
           "model" : {
             "type" : [ "string", "null" ]
+          },
+          "draft" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AssistantImportDraftResponse"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
+      "AssistantImportDraftResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : [ "string", "null" ]
+          },
+          "authorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "authorName" : {
+            "type" : [ "string", "null" ]
+          },
+          "units" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "collaboratorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "collaboratorName" : {
+            "type" : [ "string", "null" ]
+          },
+          "problems" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
           }
         }
       },

@@ -156,3 +156,45 @@ class AssistantTest {
         assertEquals(AssistantChatOutcome.Answered("resposta da reserva", "gemini", "flash"), outcome)
     }
 }
+
+class AssistantImportDraftTest {
+    private val ped = java.util.UUID.randomUUID(); private val gastro = java.util.UUID.randomUUID(); private val emergencia = java.util.UUID.randomUUID()
+    private val ana = com.nsp.dashboard.assistant.adapter.data.MonitoringImportDrafts.Person(java.util.UUID.randomUUID(), "Ana Gestora Ficticia", Role.MANAGER)
+    private val bia = com.nsp.dashboard.assistant.adapter.data.MonitoringImportDrafts.Person(java.util.UUID.randomUUID(), "Bia Colaboradora", Role.COLLABORATOR)
+    private val drafts = com.nsp.dashboard.assistant.adapter.data.MonitoringImportDrafts({ listOf(ana, bia) },
+        { listOf(ped to "UTI PEDIÁTRICA", gastro to "2A - GASTRO", emergencia to "EMERGÊNCIA PEDIÁTRICA") }, tools.jackson.databind.json.JsonMapper.builder().build())
+    private val sheet = AssistantAttachment("10 OUTUBRO - FICTICIO.xlsx", "ANNA", "2026-10", 30, 5, listOf(
+        AssistantAttachmentUnit("UTI PED", ped, 10, 0, "Bia Colaboradora"), AssistantAttachmentUnit("ENFERMARIA GASTRO", null, 8, 0, null),
+        AssistantAttachmentUnit("EME. PED", emergencia, 12, 5, null)), 0, 1)
+
+    @Test fun `sem orientacao a ficha usa a sugestao do sistema e aponta o que falta`() {
+        val draft = drafts.prepare(sheet, "{}")
+        assertEquals(ana.id, draft.authorId, "ANNA na planilha = Ana (letra dobrada)")
+        assertEquals(mapOf("UTI PED" to ped.toString(), "EME. PED" to emergencia.toString()), draft.units)
+        assertTrue(draft.problems.any { "ENFERMARIA GASTRO" in it }, draft.problems.toString())
+        assertTrue(draft.problems.any { "colaborador" in it }, draft.problems.toString())
+    }
+
+    @Test fun `o que a pessoa disse vira a escolha da ficha`() {
+        val draft = drafts.prepare(sheet, """{"unidades":"enfermaria gastro = 2A GASTRO; EME. PED = não carregar","colaborador_responsavel":"Bia"}""")
+        assertEquals(mapOf("UTI PED" to ped.toString(), "ENFERMARIA GASTRO" to gastro.toString(), "EME. PED" to "skip"), draft.units)
+        assertEquals(bia.id, draft.collaboratorId)
+        assertEquals(emptyList(), draft.problems)
+        assertTrue("ENFERMARIA GASTRO → 2A - GASTRO" in draft.summary && "nada foi gravado" in draft.summary, draft.summary)
+    }
+
+    @Test fun `nome que nao existe vira pendencia, nunca chute`() {
+        val draft = drafts.prepare(sheet, """{"quem_lancou":"Carlos","unidades":{"ENFERMARIA GASTRO":"UTI"}}""")
+        assertEquals(null, draft.authorId)
+        assertTrue(draft.problems.any { "Carlos" in it } && draft.problems.any { "\"UTI\"" in it }, draft.problems.toString())
+    }
+
+    @Test fun `correcao anterior continua valendo quando a pessoa so muda outra coisa`() {
+        val first = drafts.prepare(sheet, """{"unidades":"ENFERMARIA GASTRO = 2A GASTRO; EME. PED = não carregar"}""")
+        val current = DraftChoices(first.competence, first.authorId, first.units, first.collaboratorId)
+        val next = drafts.prepare(sheet.copy(current = current), """{"colaborador_responsavel":"Bia"}""")
+        assertEquals(first.units, next.units)
+        assertEquals(bia.id, next.collaboratorId)
+        assertEquals(emptyList(), next.problems)
+    }
+}
