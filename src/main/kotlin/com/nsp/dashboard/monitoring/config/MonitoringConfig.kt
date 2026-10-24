@@ -1,6 +1,10 @@
 package com.nsp.dashboard.monitoring.config
 
 import com.nsp.dashboard.monitoring.adapter.persistence.MonitoringPersistenceAdapter
+import com.nsp.dashboard.monitoring.adapter.persistence.MonitoringSectorAliasPersistenceAdapter
+import com.nsp.dashboard.monitoring.adapter.spreadsheet.PoiMonitoringWorkbookReader
+import com.nsp.dashboard.monitoring.usecase.port.MonitoringSectorAliasPort
+import com.nsp.dashboard.monitoring.usecase.port.MonitoringWorkbookReaderPort
 import com.nsp.dashboard.monitoring.adapter.spreadsheet.PoiMonitoringWorkbookWriter
 import com.nsp.dashboard.monitoring.usecase.port.MonitoringWorkbookWriterPort
 import com.nsp.dashboard.monitoring.usecase.port.MonitoringRepositoryPort
@@ -16,4 +20,10 @@ class MonitoringConfig {
 
     @Bean
     fun monitoringRepository(jdbc: NamedParameterJdbcTemplate, mapper: ObjectMapper): MonitoringRepositoryPort = MonitoringPersistenceAdapter(jdbc, mapper)
+
+    @Bean
+    fun monitoringWorkbookReader(): MonitoringWorkbookReaderPort = PoiMonitoringWorkbookReader()
+
+    @Bean
+    fun monitoringSectorAliases(jdbc: NamedParameterJdbcTemplate): MonitoringSectorAliasPort = MonitoringSectorAliasPersistenceAdapter(jdbc)
 }

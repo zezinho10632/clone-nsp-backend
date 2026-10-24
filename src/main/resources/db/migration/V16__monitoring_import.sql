@@ -1,0 +1,13 @@
+-- Nome da unidade escrito nas planilhas do tablet ("UTI PED") já confirmado para uma unidade cadastrada.
+CREATE TABLE monitoring_sector_aliases (
+    alias_key  VARCHAR(160) PRIMARY KEY,
+    sector_id  UUID NOT NULL REFERENCES sectors(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE audit_logs DROP CONSTRAINT audit_logs_action_check;
+ALTER TABLE audit_logs ADD CONSTRAINT audit_logs_action_check CHECK (action IN (
+    'CREATE','INSERT','UPDATE','MODIFY','DELETE','REMOVE','ADD_PERMISSION','REMOVE_PERMISSION','CLOSE','REOPEN',
+    'BATCH_CREATE','INSERT_BATCH','UPSERT_BATCH','PASSWORD_CHANGE','PROFILE_IMAGE_UPDATE','LOG',
+    'XRAY_RUN','XRAY_READING','XRAY_FINDING','XRAY_REPORT','SURGERY_CREATE','SURGERY_UPDATE','MONITORING_EXPORT','BIRTH_CREATE','BIRTH_UPDATE',
+    'BIRTH_EXPORT','SURGERY_EXPORT','LAUNCH_EXPORT','MONITORING_IMPORT'
+));

@@ -1,0 +1,34 @@
+package com.nsp.dashboard.monitoring.domain
+
+import com.nsp.dashboard.monitoring.MonitoringFixtures as F
+import org.junit.jupiter.api.Test
+import java.util.UUID
+import kotlin.test.*
+
+class MonitoringImportTest {
+    private val sectors = listOf("UTI PEDIÁTRICA", "EMERGÊNCIA PEDIÁTRICA", "2B NEUROCLINICA", "UTI NEUROLÓGICA", "2A - GASTRO", "2A ONCOHEMATO", "2B - CARDIO", "UTI GERAL 1", "UTI GERAL 2")
+        .map { UUID.nameUUIDFromBytes(it.toByteArray()) to it }
+    private fun id(name: String) = sectors.single { it.second == name }.first
+
+    @Test fun `nome abreviado da planilha encontra a unidade cadastrada`() {
+        mapOf("UTI PED" to "UTI PEDIÁTRICA", "EME. PED" to "EMERGÊNCIA PEDIÁTRICA", "2B NEURO" to "2B NEUROCLINICA", "UTI NEURO" to "UTI NEUROLÓGICA",
+            "2A GASTRO" to "2A - GASTRO", "2B CARDIO" to "2B - CARDIO", "uti geral 1" to "UTI GERAL 1").forEach { (source, expected) ->
+            assertEquals(SectorNameMatcher.Match(id(expected), true), SectorNameMatcher.match(source, sectors, emptyMap()), source)
+        }
+    }
+    @Test fun `palavra desconhecida vira so sugestao e nome confirmado antes vale`() {
+        assertEquals(SectorNameMatcher.Match(id("2A - GASTRO"), false), SectorNameMatcher.match("ENFERMARIA GASTRO", sectors, emptyMap()))
+        assertEquals(SectorNameMatcher.Match(id("2A - GASTRO"), true), SectorNameMatcher.match("Enfermaria Gastro", sectors, mapOf("ENFERMARIA GASTRO" to id("2A - GASTRO"))))
+        assertEquals(SectorNameMatcher.Match(null, false), SectorNameMatcher.match("UTI", sectors, emptyMap()))
+    }
+    @Test fun `respostas da planilha viram as aceitas e o resto fica em branco`() {
+        val fields = F.fields()
+        fun q(meta: String, key: String) = fields.metas.getValue(meta).single { it.key == key }
+        assertEquals("NÃO", MonitoringWorkbookImport.normalize("nao", q("01", "pulseira")))
+        assertEquals("NÃO SE APLICA", MonitoringWorkbookImport.normalize("N/A", q("01", "pulseira")))
+        assertNull(MonitoringWorkbookImport.normalize("NÃO SE APLICA", q("06", "orientacao")), "pergunta SIM/NÃO não aceita N/A")
+        assertEquals("PONTUAÇÃO 3 OU 4", MonitoringWorkbookImport.normalize("PONTUAÇÃO 3 ou 4", q("06", "mews_adm")))
+        assertNull(MonitoringWorkbookImport.normalize("#ERRO", q("01", "pulseira")))
+        assertEquals("TEC. EM ENFERMAGEM", MonitoringWorkbookImport.option("TEC. EM ENFERMAGEN", MonitoringMetas.professionals))
+    }
+}

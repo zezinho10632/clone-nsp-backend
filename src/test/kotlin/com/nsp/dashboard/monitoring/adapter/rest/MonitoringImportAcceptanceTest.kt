@@ -1,0 +1,126 @@
+package com.nsp.dashboard.monitoring.adapter.rest
+
+import com.nsp.dashboard.TestcontainersConfiguration
+import com.nsp.dashboard.identity.domain.*
+import com.nsp.dashboard.identity.usecase.port.*
+import org.apache.poi.xssf.usermodel.XSSFWorkbook
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
+import org.springframework.context.annotation.Import
+import org.springframework.http.HttpMethod
+import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.mock.web.MockMultipartFile
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.MvcResult
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request
+import tools.jackson.databind.ObjectMapper
+import java.io.ByteArrayOutputStream
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+import kotlin.test.*
+
+/** Planilha fictícia no formato do tablet: uma aba por meta, linhas reservadas e tabela de resumo à direita. */
+@SpringBootTest(properties = ["nsp.ai.provider=none"])
+@AutoConfigureMockMvc
+@Import(TestcontainersConfiguration::class)
+class MonitoringImportAcceptanceTest {
+    @Autowired lateinit var mvc: MockMvc
+    @Autowired lateinit var mapper: ObjectMapper
+    @Autowired lateinit var users: UserRepositoryPort
+    @Autowired lateinit var passwords: PasswordHasherPort
+    @Autowired lateinit var jdbc: JdbcTemplate
+    private lateinit var admin: String
+    private lateinit var collaborator: String
+    private lateinit var collaboratorId: UUID
+    private lateinit var sector: UUID
+
+    @BeforeEach fun setup() {
+        jdbc.update("DELETE FROM monitoring_sector_aliases"); jdbc.update("DELETE FROM periods"); jdbc.update("DELETE FROM sectors")
+        fun account(role: Role): Pair<UUID, String> {
+            val user = users.save(User.create("Pessoa Fictícia $role", "${UUID.randomUUID()}@exemplo.test", passwords.hash("senha-ficticia-123"), role, null, Instant.now()))
+            val login = call("POST", "/auth/login", null, mapOf("email" to user.email, "password" to "senha-ficticia-123"))
+            return user.id to (data(login)["token"] as String)
+        }
+        admin = account(Role.ADMIN).second
+        account(Role.COLLABORATOR).also { collaboratorId = it.first; collaborator = it.second }
+        sector = UUID.fromString(data(call("POST", "/sectors", admin, mapOf("name" to "Unidade Fictícia Alfa")))["id"].toString())
+    }
+
+    private fun workbook(): ByteArray = XSSFWorkbook().use { book ->
+        val date = book.createCellStyle().apply { dataFormat = book.creationHelper.createDataFormat().getFormat("dd/mm/yyyy") }
+        fun sheet(name: String, vararg rows: List<Any?>) = book.createSheet(name).also { sheet ->
+            rows.forEachIndexed { r, values -> val row = sheet.createRow(r); values.forEachIndexed { c, v -> when (v) {
+                null -> Unit
+                is LocalDate -> row.createCell(c).apply { setCellValue(v); cellStyle = date }
+                is Number -> row.createCell(c).setCellValue(v.toDouble())
+                else -> row.createCell(c).setCellValue(v.toString())
+            } } }
+        }
+        sheet("META 01",
+            listOf("DATA DE ADMISSÃO NA UNIDADE", "DATA DO MONITORAMENTO", "NOME", "UNIDADE", "REGISTRO", "LEITO", "PULSEIRA", "PULSEIRA CORRETA", "PULSEIRA DE RISCO DE QUEDA", "PULSEIRA DE RISCO DE ALERGIA", "PAPEL / PERMANENTE", "OBSERVAÇÃO", "RESPONSÁVEL PELO LANÇAMENTO", null, "TOTAL", "SIM"),
+            listOf(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 5), "Paciente Fictício Um", "UNID. FIC. ALFA", 9000001.0, 4.0, "sim", "SIM", "nao", "N/A", "PAPEL", null, "FULANO", null, "PULSEIRA", 1),
+            listOf(LocalDate.of(2026, 10, 2), LocalDate.of(2026, 10, 5), "Paciente Fictício Dois", "UNID. FIC. ALFA", 9000002.0, 5.0, "SIM", "TALVEZ", "SIM", "SIM", "PERMANENTE", null, "FULANO"),
+            listOf(null, null, "Paciente Sem Registro", "UNID. FIC. ALFA", null, null, "SIM", null, null, null, null, null, "FULANO"),
+            listOf(null, null, null, "UNID. FIC. ALFA", null, null, null, null, null, null, null, null, "FULANO"),
+            listOf(null, null, "0", "0", "0"))
+        sheet("META 02",
+            listOf("NOME", "UNIDADE", "REGISTRO", "OS PROFISSIONAIS APRESENTAM-SE AO PACIENTE / ACOMPANHANTE?", "PASSAGEM DE BOLETIM / INFORMAÇÕES SOBRE A DOENÇA?", "FICHA DE TRANSIÇÃO BIOIMAGEM", "FICHA DE TRANSIÇÃO MUDANÇA DE UNIDADE", "RESPONSÁVEL PELO LANÇAMENTO"),
+            listOf("Paciente Fictício Um", "UNID. FIC. ALFA", null, "SIM", "SIM", "NÃO SE APLICA", "NÃO", "FULANO"))
+        sheet("META 05",
+            listOf("UNIDADE", "DATA", "RESPONSÁVEL", "PROFISSIONAL", "TURNO", "ADORNO", "ANTES DO CONTATO COM O PACIENTE", "ANTES DE REALIZAÇÃO DE PROCEDIMENTO ASSÉPTICO", "APÓS RISCO DE EXPOSIÇÃO A FLUÍDOS CORPORAIS", "APÓS O CONTATO COM O PACIENTE", "APÓS CONTATO COM ÁREAS PRÓXIMAS DO PACIENTE", "TÉCNICA"),
+            listOf("UNID. FIC. ALFA", LocalDate.of(2026, 10, 6), "FULANO", "TEC. EM ENFERMAGEN", "MATUTINO", "NÃO", "HIGIENIZOU COM ÁLCOOL GEL", null, null, "NÃO HIGIENIZOU", null, "TÉCNICA CORRETA"))
+        ByteArrayOutputStream().also(book::write).toByteArray()
+    }
+
+    @Test fun `previa le a planilha do tablet e gravar de novo nao duplica`() {
+        val audited = { jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'MONITORING_IMPORT'", Int::class.java)!! }
+        val auditedBefore = audited()
+        val preview = upload("/monitoring/import/preview", admin); status(preview, 200)
+        val body = data(preview)
+        assertEquals("FULANO", body["person"]); assertEquals("2026-10", body["competence"])
+        assertEquals(2, body["patients"]); assertEquals(1, body["hygiene"])
+        @Suppress("UNCHECKED_CAST") val unit = (body["units"] as List<Map<String, Any?>>).single()
+        assertEquals(sector.toString(), unit["sectorId"]); assertEquals(true, unit["sure"])
+        @Suppress("UNCHECKED_CAST") val issues = (body["issues"] as List<Map<String, Any?>>).map { it["message"] as String to it["blocking"] }
+        assertTrue(issues.any { it.first.contains("sem número de registro") && it.second == true }, issues.toString())
+        assertTrue(issues.any { it.first.contains("\"TALVEZ\"") && it.second == false }, issues.toString())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java))
+
+        val params = mapOf("competence" to "2026-10", "authorId" to collaboratorId.toString(), "units" to mapper.writeValueAsString(mapOf("UNID. FIC. ALFA" to sector)))
+        val first = upload("/monitoring/import", admin, params); status(first, 200)
+        assertEquals(3, data(first)["created"])
+        val payloads = jdbc.queryForList("SELECT payload::text FROM monitoring_entries", String::class.java).map { mapper.readTree(it) }
+        val one = payloads.single { it["data"]["record"]?.asString() == "9000001" }
+        assertEquals("NÃO", one["data"]["answers"]["01"]["pulseira_queda"].asString())
+        assertEquals("NÃO SE APLICA", one["data"]["answers"]["01"]["pulseira_alergia"].asString())
+        assertEquals("SIM", one["data"]["answers"]["02"]["apresentam"].asString(), "Meta 02 sem registro casa pelo nome")
+        assertEquals(collaboratorId.toString(), one["createdBy"]["id"].asString())
+        assertEquals("TEC. EM ENFERMAGEM", payloads.single { it["data"]["kind"].asString() == "hygiene" }["data"]["professional"].asString())
+
+        val again = upload("/monitoring/import", admin, params); status(again, 200)
+        assertEquals(0, data(again)["created"]); assertEquals(3, data(again)["unchanged"])
+        assertEquals(3, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java))
+        assertEquals(auditedBefore + 2, audited())
+        status(upload("/monitoring/import/preview", collaborator), 403)
+    }
+
+    private fun upload(path: String, token: String, params: Map<String, String> = emptyMap()): MvcResult {
+        val builder = multipart("/api/v1$path").file(MockMultipartFile("file", "10 OUTUBRO - MONITORAMENTO FICTICIO 2026.xlsx", "application/octet-stream", workbook())).contextPath("/api/v1")
+        params.forEach { (k, v) -> builder.param(k, v) }
+        return mvc.perform(builder.header("Authorization", "Bearer $token")).andReturn()
+    }
+    private fun call(method: String, path: String, token: String? = admin, body: Any? = null): MvcResult {
+        val builder = request(HttpMethod.valueOf(method), "/api/v1$path").contextPath("/api/v1")
+        token?.let { builder.header("Authorization", "Bearer $it") }
+        body?.let { builder.contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(it)) }
+        return mvc.perform(builder).andReturn()
+    }
+    @Suppress("UNCHECKED_CAST") private fun data(r: MvcResult): Map<String, Any?> = mapper.readValue(r.response.contentAsString, Map::class.java)["data"] as Map<String, Any?>
+    private fun status(r: MvcResult, expected: Int) = assertEquals(expected, r.response.status, r.response.contentAsString)
+}

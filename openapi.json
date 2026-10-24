@@ -1359,6 +1359,108 @@
         }
       }
     },
+    "/monitoring/import" : {
+      "post" : {
+        "tags" : [ "monitoring" ],
+        "summary" : "Gravar os lançamentos da planilha do tablet",
+        "description" : "`units` é um JSON { \"nome na planilha\": \"id da unidade\" }. Carregar o mesmo arquivo de novo atualiza em vez de duplicar.",
+        "operationId" : "monitoringImport",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "authorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "units",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "collaboratorId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringImportResultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/import/preview" : {
+      "post" : {
+        "tags" : [ "monitoring" ],
+        "summary" : "Ler a planilha do tablet sem gravar",
+        "operationId" : "monitoringImportPreview",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringImportPreviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/monitoring/distribution/copy" : {
       "post" : {
         "tags" : [ "monitoring" ],
@@ -6052,6 +6154,156 @@
           },
           "result" : {
             "$ref" : "#/components/schemas/MonitoringResultResponse"
+          }
+        }
+      },
+      "ApiResponseMonitoringImportResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringImportResultResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringImportIssueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sheet" : {
+            "type" : [ "string", "null" ]
+          },
+          "row" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "unit" : {
+            "type" : [ "string", "null" ]
+          },
+          "patient" : {
+            "type" : [ "string", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "blocking" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringImportResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "issues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringImportIssueResponse"
+            }
+          }
+        }
+      },
+      "ApiResponseMonitoringImportPreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringImportPreviewResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringImportPreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "fileName" : {
+            "type" : "string"
+          },
+          "person" : {
+            "type" : [ "string", "null" ]
+          },
+          "competence" : {
+            "type" : [ "string", "null" ]
+          },
+          "patients" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hygiene" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringImportUnitResponse"
+            }
+          },
+          "issues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringImportIssueResponse"
+            }
+          }
+        }
+      },
+      "MonitoringImportUnitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string"
+          },
+          "sectorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "sure" : {
+            "type" : "boolean"
+          },
+          "patients" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hygiene" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "responsibleName" : {
+            "type" : [ "string", "null" ]
+          },
+          "sent" : {
+            "type" : "boolean"
           }
         }
       },
