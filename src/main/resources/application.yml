@@ -67,6 +67,13 @@ nsp:
       base-url: ${NSP_AI_OPENAI_BASE_URL:https://api.openai.com/v1}
       api-key: ${NSP_AI_OPENAI_API_KEY:}
       models: ${NSP_AI_OPENAI_MODELS:gpt-4o-mini}
+  assistant:
+    # Assistente do canto da tela: fila de provedores (as chaves e os modelos são os de nsp.ai).
+    provider: ${NSP_ASSISTANT_PROVIDER:openai,gemini}
+    timeout: ${NSP_ASSISTANT_TIMEOUT:60s}
+    max-requests-per-user-per-hour: ${NSP_ASSISTANT_MAX_PER_HOUR:40}
+    # Vetores do manual (RAG); vazio desliga e a busca fica só por palavras.
+    embedding-model: ${NSP_ASSISTANT_EMBEDDING_MODEL:gemini-embedding-001}
   security:
     # Somente para desenvolvimento local. Em produção, defina NSP_JWT_SECRET.
     jwt-secret: ${NSP_JWT_SECRET:dev-only-secret-nao-use-em-producao-comprido-o-suficiente-para-hs512}

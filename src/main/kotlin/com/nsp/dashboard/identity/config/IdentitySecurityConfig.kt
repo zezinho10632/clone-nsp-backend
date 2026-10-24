@@ -48,9 +48,9 @@ class IdentitySecurityConfig {
             .logout { it.disable() }
             .authorizeHttpRequests {
                 it.requestMatchers(*PUBLIC_PATHS).permitAll()
-                // O colaborador só alcança a própria sessão e o monitoramento, a não ser que o administrador
+                // O colaborador só alcança a própria sessão, o monitoramento e o assistente, a não ser que o administrador
                 // tenha liberado para ele uma tela de outro sistema (aí valem as permissões de cada endpoint).
-                it.requestMatchers("/auth/**", "/monitoring/**").authenticated()
+                it.requestMatchers("/auth/**", "/monitoring/**", "/assistant/**").authenticated()
                 it.requestMatchers(HttpMethod.GET, "/users/me", "/access/me").authenticated()
                 // A Cirurgia Segura libera para o colaborador só as rotas dela; as demais seguem exigindo tela do Dashboard.
                 it.requestMatchers("/surgery/**").access { authentication, _ ->

@@ -1,0 +1,62 @@
+# Indicadores
+Tela: /indicators
+
+## Para que serve a tela Indicadores
+A tela **Indicadores** (menu Dashboard → Indicadores) é onde se lançam ou corrigem, por setor e por mês, os percentuais que alimentam o Dashboard e a Série Histórica. Ela tem três abas:
+- **Conformidade**: as 8 metas (pulseira, comunicação, medicação, higiene e avaliações de risco de queda e de LP);
+- **Queda**: avaliação na admissão e níveis de risco de queda;
+- **LP**: avaliação na admissão e níveis de risco de lesão por pressão.
+
+Todos os valores são percentuais de 0 a 100. Esses números também podem entrar pela tela Carregar planilha ou pelo envio do monitoramento.
+
+## Como lançar os indicadores de um mês
+Na tela Indicadores (menu Dashboard → Indicadores):
+1. Escolha a aba (Conformidade, Queda ou LP).
+2. Escolha **Setor**, **Ano** e **Mês**. O Mês só lista os meses que têm período criado e ativo para o setor.
+3. Digite os percentuais nos campos. O contador mostra "X de Y indicadores lançados".
+4. Clique em **Salvar indicadores**. Aparece "Indicador salvo.".
+
+Dica de teclado: Enter passa para o próximo campo. No botão de salvar, o primeiro Enter mostra "Confirmar?" e o segundo salva.
+
+Para desfazer o que digitou antes de salvar, clique em **Descartar alterações**.
+
+Se aparecer "Selecione setor e ano para continuar." ou "Selecione o período nos filtros acima.", falta escolher algum filtro. Se o mês não aparece na lista, crie o período em Cadastros Gerais → Períodos.
+
+## Quais campos tem a aba Conformidade
+Na tela Indicadores (menu Dashboard → Indicadores), aba **Conformidade**, os campos são:
+- Pulseira Completa (%)
+- Comunicação com o Paciente (%)
+- Medicação Identificada Corretamente (%)
+- Adesão à Higiene das Mãos (%)
+- Avaliação de Risco de Queda na Admissão (%)
+- Avaliação de Risco de LP na Admissão (%)
+- Avaliação de Risco de Queda Diária (%)
+- Avaliação de Risco de LP Diária (%)
+
+Os dois campos "na Admissão" podem ficar vazios. No Dashboard, os cartões de admissão usam primeiro o "Avaliado na Admissão" das abas Queda e LP; o campo da aba Conformidade só é usado quando aquele não existe no mês.
+
+## Quais campos têm as abas Queda e LP
+Na tela Indicadores (menu Dashboard → Indicadores):
+
+Aba **Queda**: Avaliado na Admissão (%), Alto Risco (%), Médio Risco (%) e Baixo Risco (%).
+
+Aba **LP**: Avaliado na Admissão (%), Muito Alto (%), Alto Risco (%), Médio Risco (%), Baixo Risco (%), Moderado Risco (%) e Não Avaliado (%).
+
+No Dashboard, o último campo da aba LP aparece com o nome **SEM RISCO** nas barras "Risco de LP no período". Os níveis de risco são mostrados no Dashboard como média dos meses com dado.
+
+## Quais valores os campos de indicador aceitam
+Na tela Indicadores (menu Dashboard → Indicadores), cada campo aceita um número de **0 a 100**, com até **duas casas decimais**, usando ponto como separador (por exemplo 87.5). O campo simplesmente não aceita o que for digitado fora disso (por exemplo 101, número negativo ou vírgula).
+
+Se você apagar um campo que já tinha valor salvo, o valor anterior é mantido. Para zerar, digite 0. Campo que nunca foi preenchido fica vazio e não conta como zero no Dashboard.
+
+## Por que não consigo editar os indicadores de um mês
+Na tela Indicadores (menu Dashboard → Indicadores), os campos ficam bloqueados quando:
+- o período está **fechado**: aparece "🔒 Este período está fechado. Reabra em Cadastros Gerais › Períodos para editar.";
+- o seu cargo não tem a permissão de criar ou editar aquele indicador (os botões Salvar e Descartar não aparecem). A permissão é dada na tela Usuários → Permissão por Cargo.
+
+Se o salvamento falhar, a mensagem de erro aparece acima dos campos. Se a tela mostrar "Erro ao carregar indicador de conformidade." (ou de risco de queda, ou de LP), clique em tentar de novo.
+
+## Como exportar a planilha do mês pela tela Indicadores
+Na tela Indicadores (menu Dashboard → Indicadores), o botão **Exportar planilha do mês** ("Baixar todos os lançamentos de um mês em uma planilha") abre uma janela com o campo **Mês**. Escolha o mês e clique em **Baixar planilha**. O arquivo traz tudo o que foi lançado no mês: notificações e indicadores de todas as unidades. Aparece "Planilha do mês baixada".
+
+Os meses oferecidos são os do ano escolhido no filtro; no ano atual, só até o mês corrente. O botão só aparece para quem tem a permissão de ver relatórios. O mesmo botão existe na tela Notificações.

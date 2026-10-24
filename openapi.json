@@ -1925,6 +1925,35 @@
         "security" : [ ]
       }
     },
+    "/assistant/ask" : {
+      "post" : {
+        "tags" : [ "assistant" ],
+        "summary" : "Perguntar ao assistente do sistema",
+        "operationId" : "assistantAsk",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AskAssistantRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseAssistantAnswerResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/{id}" : {
       "get" : {
         "tags" : [ "users" ],
@@ -7253,6 +7282,100 @@
             "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
           },
           "profileImageUrl" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "AskAssistantRequest" : {
+        "type" : "object",
+        "properties" : {
+          "question" : {
+            "type" : "string",
+            "maxLength" : 1500,
+            "minLength" : 0
+          },
+          "history" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssistantTurnRequest"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          },
+          "screen" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "question" ]
+      },
+      "AssistantTurnRequest" : {
+        "type" : "object",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "role" ]
+      },
+      "ApiResponseAssistantAnswerResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AssistantAnswerResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "AssistantAnswerResponse" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string"
+          },
+          "text" : {
+            "type" : [ "string", "null" ]
+          },
+          "sources" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssistantSourceResponse"
+            }
+          },
+          "provider" : {
+            "type" : [ "string", "null" ]
+          },
+          "model" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "AssistantSourceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "area" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "route" : {
             "type" : [ "string", "null" ]
           }
         }

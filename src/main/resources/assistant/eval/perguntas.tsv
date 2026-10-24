@@ -1,0 +1,55 @@
+nao consigo entrar no sistema da erro de rede	00-visao-geral.md	Como entrar no sistema (login)
+pq aparece cadeado em outros sistemas na tela inicial	00-visao-geral.md	Tela inicial Meus sistemas
+apareceu acesso negado 403 o que eu faço	00-visao-geral.md	O que significa Acesso negado
+como troco minha senha	00-visao-geral.md	Como editar meu nome ou trocar minha senha
+como deixar o sistema no modo escuro	00-visao-geral.md	Como trocar entre tema claro, escuro e do navegador
+qual a diferenca entre gestor e colaborador	00-visao-geral.md	Cargos do sistema e o que cada um faz
+como cadastro um usuario novo	usuarios-acessos.md	Como cadastrar um novo usuário
+a enfermeira esqueceu a senha como reseto	usuarios-acessos.md	Como editar um usuário ou definir uma nova senha
+como bloquear alguem de entrar no sistema	usuarios-acessos.md	Como desativar ou reativar um usuário
+quero liberar o raio x so pra uma pessoa	usuarios-acessos.md	Como liberar ou bloquear uma tela só para uma pessoa
+como libero a serie historica pra todos os gestores	usuarios-acessos.md	Como liberar uma tela para um cargo inteiro
+como e calculada a taxa de crescimento no dashboard	dashboard.md	Como é calculada a taxa de crescimento das notificações
+o % de auto notificacao ta diferente do antigo, como calcula?	dashboard.md	Como é calculado o percentual de auto-notificações
+como baixo o painel em pdf	dashboard.md	Como exportar o Dashboard em PDF
+da pra baixar o dashboard em powerpoint editavel	dashboard.md	Como baixar o Dashboard em PowerPoint
+quero deixar o painel passando sozinho na tv	dashboard.md	Como usar o Modo automático do Dashboard
+os cartoes de pulseira e higiene sao media de que	dashboard.md	O que são os 8 cartões coloridos do Dashboard
+como gero o relatorio ia de uma unidade	relatorio-ia.md	Como gerar o Relatório IA de uma unidade
+e se a ia nao responder o relatorio sai mesmo assim?	relatorio-ia.md	O que acontece se a IA não responder no relatório
+como exporto a serie historica	serie-historica.md	Como exportar a Série Histórica em PDF
+onde lanço a conformidade da pulseira do mes	indicadores.md	Como lançar os indicadores de um mês
+nao consigo editar indicador aparece periodo fechado	indicadores.md	Por que não consigo editar os indicadores de um mês
+o campo nao aceita 87,5 com virgula	indicadores.md	Quais valores os campos de indicador aceitam
+como baixar todos os lançamentos do mes numa planilha	indicadores.md	Como exportar a planilha do mês pela tela Indicadores
+como coloco a taxa de crescimento manual	notificacoes.md	Como definir a taxa de crescimento das notificações
+deu erro este item ja foi lancado neste mes	notificacoes.md	Erros comuns ao lançar notificações
+soma das descricoes nao bate com total de notificacoes	notificacoes.md	Por que a soma das descrições não bate com o total
+como crio os periodos de 2027	cadastros.md	Como criar os períodos de um ano
+como fecho o mes pra ninguem mexer mais	cadastros.md	Como fechar ou reabrir um período
+se eu excluir um setor perco os dados?	cadastros.md	Como cadastrar, editar ou excluir um setor
+como importo a planilha mensal de notificacoes e metas	carregar-planilha.md	Como carregar a planilha mensal passo a passo
+na importacao apareceu setor sem cadastro o que faco	carregar-planilha.md	Como resolver setores, classificações e categorias não encontrados
+deu erro na importacao, gravou alguma coisa?	carregar-planilha.md	O que acontece quando a importação dá erro ou termina
+como rodo o raio x	raio-x.md	Como rodar o Raio-X
+como marco um achado como resolvido	raio-x.md	Como tratar um achado do Raio-X
+quem alterou o total de notificacoes da uti? onde vejo	auditoria.md	Como ver os detalhes de um registro de auditoria
+como lanço paciente novo no tablet	monitoramento-tablet.md	Como lançar um novo paciente no monitoramento
+o tablet ficou sem internet perco os lancamentos?	monitoramento-tablet.md	Como funciona o tablet sem internet
+como envio a unidade quando termino o mes	monitoramento-tablet.md	Como fechar e enviar o monitoramento da unidade
+pq pede justificativa quando corrijo	monitoramento-tablet.md	Quando a justificativa é obrigatória no monitoramento
+como registrar higiene das maos meta 5	monitoramento-tablet.md	Como lançar uma observação de higiene das mãos (Meta 05)
+apareceu paciente ja lancado hoje	monitoramento-tablet.md	O que fazer quando aparece Paciente já lançado hoje
+nao se aplica entra na conta do percentual?	monitoramento-calculos.md	Como é calculado o percentual de cada pergunta do monitoramento
+como calcula a adesao de higiene das maos no monitoramento	monitoramento-calculos.md	Como é calculado o percentual da meta no monitoramento
+onde vejo as correcoes que a gestora fez	monitoramento-painel.md	Como ver as correções feitas no monitoramento
+como exporto a planilha do monitoramento do mes	monitoramento-painel.md	Como exportar a planilha do mês do monitoramento
+como acrescento uma pergunta na meta 2	monitoramento-campos.md	Como acrescentar ou editar uma pergunta da meta
+como distribuo as unidades pros colaboradores	monitoramento-distribuicao.md	Como distribuir uma unidade para um colaborador
+como subo a planilha que preencheram no tablet	monitoramento-distribuicao.md	Como carregar a planilha do tablet na Distribuição
+se eu carregar a planilha do tablet de novo vai duplicar?	monitoramento-distribuicao.md	Carregar a mesma planilha do tablet de novo duplica os lançamentos
+o que e nao carregar agora na planilha	monitoramento-distribuicao.md	Como escolher a unidade de cada aba na prévia da planilha do tablet
+como preencho o checklist de cirurgia segura	cirurgia-segura.md	Como preencher um checklist de Cirurgia Segura
+como calcula conformidade da cirurgia	cirurgia-segura.md	Como é calculada a conformidade do checklist de Cirurgia Segura
+diferenca entre preenchimento e conformidade no parto	parto-seguro.md	O que é Preenchimento e Conformidade no Parto Seguro
+onde coloco a perda sanguinea do parto	parto-seguro.md	Como preencher um checklist do Parto Seguro

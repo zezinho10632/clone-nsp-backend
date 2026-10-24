@@ -1,0 +1,69 @@
+# Carregar planilha mensal do Dashboard
+Tela: /spreadsheet-import
+
+## Para que serve a tela Carregar planilha
+A tela **Carregar planilha** (menu Dashboard → Carregar planilha) importa a **planilha mensal** com Notificações, Metas, Risco de Queda, Risco de LPP e Eventos Adversos de todas as unidades, tudo num único arquivo .xlsx. Os dados entram nas telas Notificações e Indicadores e aparecem no Dashboard e na Série Histórica.
+
+A importação tem quatro passos: **Upload**, **Revisão**, **Conferência** e **Resultado**. Nada é gravado antes da conferência final.
+
+Esta tela é diferente do botão "Carregar planilha" da Distribuição do monitoramento, que carrega a planilha preenchida no tablet.
+
+## Como carregar a planilha mensal passo a passo
+No menu Dashboard → Carregar planilha:
+1. **Upload**: escolha o **Mês de referência**, confira o **Ano** e arraste o arquivo .xlsx para a área indicada ou clique em "Clique para selecionar". Clique em **Continuar**. A tela mostra "Analisando a planilha…".
+2. **Revisão**: confira o que vai mudar e resolva as pendências (setores, classificações, categorias e períodos). Clique em **Avançar para conferência**.
+3. **Conferência**: confira os totais e clique em **Confirmar e Enviar**.
+4. **Resultado**: veja quantos lançamentos foram enviados. Clique em **Concluir** (abre a tela Notificações) ou em **Novo import**.
+
+Se sair da tela no meio, o sistema pergunta "Sair agora descarta a planilha carregada. Deseja sair?".
+
+## Quais arquivos a tela Carregar planilha aceita
+Na tela Carregar planilha (menu Dashboard → Carregar planilha), o arquivo precisa ser **.xlsx** e ter no máximo **10 MB**. Mensagens:
+- "Selecione um arquivo .xlsx.": o arquivo tem outro formato (por exemplo .xls, .csv ou PDF). Abra no Excel e salve como .xlsx.
+- "O arquivo está vazio.".
+- "O arquivo passa de 10 MB.".
+- "Informe um ano entre 2000 e 2100.".
+
+Se a análise falhar, aparece "Erro ao preparar importação unificada:" seguido do motivo. O botão Continuar fica desabilitado até um arquivo válido ser escolhido.
+
+## Como ler a revisão Da planilha para o site
+No passo **Revisão** da tela Carregar planilha, o quadro **Da planilha para o site** mostra cada valor com:
+- **Unidade** e **Indicador** (com o bloco: Notificações, Metas, Risco de Queda, Risco de LPP ou Eventos Adversos);
+- **Na planilha**: a célula de onde o valor saiu;
+- **No site hoje** e **Vai ficar**;
+- **Situação**: **Muda**, **Novo**, **Igual** ou **Não entra** (com o motivo, por exemplo "Bloco incompleto na planilha: não entra" ou "Vazio na planilha").
+
+Use os botões Mudam, Novos, Não entram, Iguais e Todos, e os filtros **Unidade** e **Bloco**, para focar no que interessa. No topo, os totais mostram **Setores resolvidos**, **Pendentes de revisão** e **Já existem — serão sobrescritos**. Em "Ver por unidade" dá para abrir cada setor e ver os valores extraídos de cada bloco.
+
+## Como resolver setores, classificações e categorias não encontrados
+No passo **Revisão** da tela Carregar planilha aparecem as pendências:
+- **Classificações e categorias não mapeadas**: o nome da planilha não existe no cadastro. Clique em **Criar e resolver** para cadastrar e atualizar a revisão.
+- **Setores da planilha sem cadastro**: setores que receberam notificações mas não existem em Setores. A linha mostra quantas notificações ficam de fora. Clique em **Criar e resolver** para os que você quer acompanhar; os demais podem ficar de fora.
+- **Setores que notificaram e não estão no cadastro**: aparecem só como setor notificador; as notificações deles já contam para a unidade notificada. Use **Cadastrar setor** só se quiser acompanhá-los no painel.
+
+Se uma criação falhar, o erro aparece na linha e o botão vira **Tentar novamente**.
+
+## O que fazer com Períodos faltantes na importação
+No passo **Revisão** da tela Carregar planilha, a seção **Períodos faltantes** lista os setores reconhecidos que ainda não têm período para o mês e o ano escolhidos. Sem o período, os indicadores e as notificações desses setores não são criados nem sobrescritos.
+
+Clique em **Criar períodos faltantes** para criar o mês para esses setores de uma vez. A revisão é atualizada em seguida.
+
+Na lista "Ver por unidade", um setor nessa situação aparece com o selo "Sem período criado neste mês"; um setor não reconhecido aparece com "Setor não reconhecido". Se o período existe mas está fechado, reabra-o em Cadastros Gerais → Períodos antes de importar.
+
+## O que a conferência final mostra antes de enviar
+No passo **Conferência** da tela Carregar planilha ("Conferência final — mês de ano"), aparecem o nome do arquivo e:
+- **Registros que serão sobrescritos**;
+- **Setores que serão gravados** (X de Y);
+- **Total de notificações**, **Casos de eventos adversos** e **Notificações de eventos adversos**;
+- **Média das metas no mês**, meta por meta, e a média geral.
+
+A gravação é feita de uma vez: ou todos os blocos entram, ou nenhum. Registros já existentes neste mês são atualizados.
+
+Se ainda há itens não mapeados, marque a caixa que diz que você pode continuar e enviar apenas o que foi resolvido, ou volte em **Voltar à revisão**. Depois clique em **Confirmar e Enviar**.
+
+## O que acontece quando a importação dá erro ou termina
+Na tela Carregar planilha, se o envio falhar, aparece a mensagem de erro seguida de "**Nada foi gravado.**": nenhum dado do arquivo entrou, então é seguro corrigir e enviar de novo.
+
+Quando dá certo, o passo **Resultado** mostra "Importação concluída", o total de "lançamentos enviados" e de "pendência(s)", e cada bloco (Notificações, Metas, Risco de Queda, Risco de LPP, Eventos Adversos) com quantos foram enviados e quantos ficaram pendentes.
+
+Importar de novo a planilha do mesmo mês atualiza os registros existentes desse mês em vez de criar outros. A importação fica registrada na Auditoria como "Importação de planilha".
