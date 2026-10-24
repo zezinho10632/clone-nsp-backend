@@ -35,6 +35,13 @@ class LangChain4jReportNarratorTest {
         assertIs<NarrationOutcome.Failed>(LangChain4jReportNarrator(listOf(named("a") { error("rede") }, second)).narrate(request))
         assertEquals(0, (second.chatModel as FakeModel).calls)
     }
+    @Test fun `falha no gemini pula para o proximo provedor da fila`() {
+        val sameProvider = named("b") { ok() }
+        val reserve = NamedReportChatModel("openai", "deepseek", FakeModel { ok() })
+        val result = LangChain4jReportNarrator(listOf(named("a") { error("rede") }, sameProvider, reserve)).narrate(request)
+        assertEquals(NarrationOutcome.Written("{}", "openai", "deepseek"), result)
+        assertEquals(0, (sameProvider.chatModel as FakeModel).calls)
+    }
     @Test fun `modelo efetivo fornecido pela resposta tem preferencia`() {
         assertEquals("real", (LangChain4jReportNarrator(listOf(named("alias") { ok("real") })).narrate(request) as NarrationOutcome.Written).model)
     }

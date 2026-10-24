@@ -18,7 +18,8 @@ import java.time.Clock
 class ReportingAiConfig {
     @Bean fun reportNarrator(properties: ReportingAiProperties): ReportNarratorPort {
         require(!properties.timeout.isNegative && !properties.timeout.isZero) { "nsp.ai.timeout deve ser positivo" }
-        val models = when (properties.provider.lowercase()) {
+        // Vários provedores em fila ("gemini,openai"): quando um esgota a cota ou falha, o próximo responde.
+        val models = properties.provider.lowercase().split(',').map { it.trim() }.filter { it.isNotEmpty() }.flatMap { provider -> when (provider) {
             "none" -> emptyList()
             "gemini" -> if (properties.gemini.apiKey.isBlank()) emptyList() else properties.gemini.models.map { name ->
                 NamedReportChatModel("gemini", name, GoogleAiGeminiChatModel.builder().apiKey(properties.gemini.apiKey)
@@ -31,8 +32,8 @@ class ReportingAiConfig {
                     .baseUrl(properties.openai.baseUrl).modelName(name).temperature(0.2).maxRetries(0)
                     .timeout(properties.timeout).responseFormat(ResponseFormat.JSON).logRequests(false).logResponses(false).build())
             }
-            else -> error("nsp.ai.provider deve ser gemini, openai ou none")
-        }
+            else -> error("nsp.ai.provider deve ser gemini, openai ou none (ou uma lista separada por vírgula)")
+        } }
         return LangChain4jReportNarrator(models)
     }
     @Bean fun reportKnowledge(): ReportKnowledgePort = ClasspathReportKnowledge()

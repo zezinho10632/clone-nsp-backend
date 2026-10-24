@@ -56,6 +56,7 @@ springdoc:
 
 nsp:
   ai:
+    # Fila de provedores separada por vírgula, ex.: gemini,openai (o segundo é a reserva).
     provider: ${NSP_AI_PROVIDER:gemini}
     timeout: ${NSP_AI_TIMEOUT:45s}
     max-requests-per-user-per-hour: ${NSP_AI_MAX_PER_HOUR:12}
