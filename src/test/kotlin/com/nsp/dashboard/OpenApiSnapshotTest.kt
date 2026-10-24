@@ -56,6 +56,7 @@ import kotlin.test.*
     com.nsp.dashboard.monitoring.usecase.query.GetMonitoringDistributionQuery::class,
 
     com.nsp.dashboard.audit.usecase.query.ListAuditLogsQuery::class,
+    com.nsp.dashboard.audit.usecase.query.GetLastEditQuery::class,
     com.nsp.dashboard.files.usecase.command.ImportSpreadsheetUseCase::class,
     com.nsp.dashboard.files.usecase.port.SpreadsheetReaderPort::class,
     com.nsp.dashboard.files.usecase.query.PreviewSpreadsheetImportQuery::class,

@@ -262,4 +262,19 @@ class AuditAcceptanceTest {
         actor { assertFailsWith<IllegalTransactionStateException> { register.execute(RegisterAuditEntryInput(AuditAction.LOG, "Sector", "Registro fictício")) } }
         assertEquals(0, count())
     }
+
+    @Test fun `ultima edicao da tela vem da auditoria do setor e do lote sem setor`() {
+        val name = "Unidade Fictícia ${UUID.randomUUID()}"; val id = sector(name)
+        append(AuditAction.UPDATE, "NotificationTotal", "Alterou total", 3, 2030, name)
+        append(AuditAction.UPDATE, "ComplianceIndicator", "Alterou meta", 3, 2030, name)
+        append(AuditAction.UPSERT_BATCH, "NotificationByDescription", "Planilha", 4, 2030, null)
+        append(AuditAction.UPDATE, "NotificationTotal", "Outro setor", 5, 2030, "Outra Unidade Fictícia")
+        fun last(query: String): Map<String, Any?>? { val r = call("GET", "/audit-logs/last-edit?sectorId=$id&year=2030&$query", manager); status(r, 200); @Suppress("UNCHECKED_CAST") return json(r)["data"] as Map<String, Any?>? }
+        assertEquals("NotificationByDescription", last("area=notifications")!!["resource"])
+        assertEquals("Autor Fictício", last("area=notifications")!!["userName"])
+        assertEquals("NotificationTotal", last("area=notifications&month=3")!!["resource"])
+        assertEquals("ComplianceIndicator", last("area=indicators")!!["resource"])
+        assertNull(last("area=indicators&month=6"))
+        status(call("GET", "/audit-logs/last-edit?sectorId=$id&year=2030&area=outra", manager), 400)
+    }
 }

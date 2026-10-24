@@ -18,3 +18,5 @@ data class AuditLogResponse(
     val details: String,
     val createdAt: Instant,
 )
+
+data class LastEditResponse(val userName: String, val at: java.time.Instant, val month: Int?, val resource: String)

@@ -3502,6 +3502,56 @@
         }
       }
     },
+    "/audit-logs/last-edit" : {
+      "get" : {
+        "tags" : [ "audit-log-controller" ],
+        "operationId" : "auditLastEdit",
+        "parameters" : [ {
+          "name" : "area",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "month",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseLastEditResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/access/users/{userId}" : {
       "get" : {
         "tags" : [ "screen-access-controller" ],
@@ -8737,6 +8787,43 @@
           },
           "last" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseLastEditResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/LastEditResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "LastEditResponse" : {
+        "type" : "object",
+        "properties" : {
+          "userName" : {
+            "type" : "string"
+          },
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "month" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "resource" : {
+            "type" : "string"
           }
         }
       },

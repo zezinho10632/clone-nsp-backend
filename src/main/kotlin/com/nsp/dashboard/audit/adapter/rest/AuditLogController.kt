@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*
 
 @RestController
 @RequestMapping("/audit-logs")
-class AuditLogController(private val listAuditLogs: ListAuditLogsQuery) {
+class AuditLogController(private val listAuditLogs: ListAuditLogsQuery, private val lastEdit: com.nsp.dashboard.audit.usecase.query.GetLastEditQuery) {
     @GetMapping
     @RequiresPermission("AUDIT_LOG_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "auditLogList")
@@ -26,4 +26,11 @@ class AuditLogController(private val listAuditLogs: ListAuditLogsQuery) {
         listAuditLogs.execute(AuditLogFilters(action, resource, userEmail, sectorName, month, year), PageParams.of(page, size)),
         AuditLogMapper::toResponse,
     ))
+
+    /** Sem permissão própria: quem lança vê quem editou por último a mesma tela. */
+    @GetMapping("/last-edit")
+    @io.swagger.v3.oas.annotations.Operation(operationId = "auditLastEdit")
+    fun lastEdit(@RequestParam area: String, @RequestParam sectorId: java.util.UUID, @RequestParam year: Int, @RequestParam(required = false) month: Int?):
+        ApiResponse<com.nsp.dashboard.audit.adapter.rest.response.LastEditResponse?> =
+        ApiResponse.ok(lastEdit.execute(area, sectorId, year, month)?.let { com.nsp.dashboard.audit.adapter.rest.response.LastEditResponse(it.userName, it.createdAt, it.periodMonth, it.resource) })
 }

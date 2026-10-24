@@ -32,7 +32,7 @@ class AuditRestContractTest {
     }
     @Test fun `metodos de mutacao retornam 405 supportedMethods GET sem chamar consulta`() {
         val query = mockk<ListAuditLogsQuery>()
-        val mvc = MockMvcBuilders.standaloneSetup(AuditLogController(query)).setControllerAdvice(GlobalExceptionHandler()).build()
+        val mvc = MockMvcBuilders.standaloneSetup(AuditLogController(query, io.mockk.mockk())).setControllerAdvice(GlobalExceptionHandler()).build()
         for (method in listOf("DELETE", "PUT", "PATCH")) {
             val result = mvc.perform(request(HttpMethod.valueOf(method), "/audit-logs")).andReturn()
             assertEquals(405, result.response.status)

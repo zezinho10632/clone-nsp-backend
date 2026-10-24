@@ -36,4 +36,14 @@ class AuditLogPersistenceAdapter(private val repository: AuditLogJpaRepository) 
             cb.and(*predicates.toTypedArray())
         }, pageable,
     )
+
+    override fun latest(resources: Set<String>, sectorName: String, year: Int, month: Int?): AuditLog? = repository.findAll(
+        Specification { root, _, cb ->
+            val batch = root.get<AuditAction>("action").`in`(AuditAction.UPSERT_BATCH, AuditAction.INSERT_BATCH, AuditAction.BATCH_CREATE)
+            val predicates = mutableListOf(root.get<String>("resource").`in`(resources), cb.equal(root.get<Int>("periodYear"), year),
+                cb.or(cb.equal(root.get<String>("sectorName"), sectorName), cb.and(cb.isNull(root.get<String>("sectorName")), batch)))
+            month?.let { predicates.add(cb.equal(root.get<Int>("periodMonth"), it)) }
+            cb.and(*predicates.toTypedArray())
+        }, org.springframework.data.domain.PageRequest.of(0, 1, org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Order.desc("createdAt"), org.springframework.data.domain.Sort.Order.desc("id"))),
+    ).content.firstOrNull()
 }

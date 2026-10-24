@@ -16,4 +16,6 @@ data class AuditLogFilters(
 interface AuditLogRepositoryPort {
     fun append(entry: AuditLog): AuditLog
     fun findAll(filters: AuditLogFilters, pageable: Pageable): Page<AuditLog>
+    /** Registro mais recente dos recursos no setor e ano (e mês, se informado); lote sem setor também conta. */
+    fun latest(resources: Set<String>, sectorName: String, year: Int, month: Int?): AuditLog?
 }
