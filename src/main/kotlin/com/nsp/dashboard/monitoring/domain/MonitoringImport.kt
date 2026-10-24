@@ -28,7 +28,7 @@ data class ImportedHygiene(
 }
 data class MonitoringImportReading(
     val person: String?, val competence: String?, val patients: List<ImportedPatient>,
-    val hygiene: List<ImportedHygiene>, val issues: List<ImportIssue>,
+    val hygiene: List<ImportedHygiene>, val issues: List<ImportIssue>, val metaSheets: Int = 0,
 ) { val units get() = (patients.map { it.unit } + hygiene.map { it.unit }).distinct() }
 
 /**
@@ -61,15 +61,33 @@ object MonitoringWorkbookImport {
     private val momentHeaders = mapOf("antes_contato" to "ANTES DO CONTATO", "antes_asseptico" to "ANTES DE REALIZACAO", "apos_fluidos" to "APO RISCO",
         "apos_contato" to "APO O CONTATO", "apos_areas" to "APO CONTATO COM AREA").mapValues { SameName.key(it.value) }
 
+    /**
+     * Planilha que não serve para o monitoramento (outra planilha do hospital, ou a do tablet sem nada preenchido):
+     * devolve o aviso para a pessoa em vez de mostrar uma prévia vazia.
+     */
+    fun unusable(reading: MonitoringImportReading, sheets: List<ImportSheet>, fileName: String): String? {
+        if (reading.patients.isNotEmpty() || reading.hygiene.isNotEmpty()) return null
+        if (reading.metaSheets > 0) return "A planilha tem as abas das metas, mas nenhuma linha com paciente ou observação preenchida."
+        val names = SameName.key(fileName + " " + sheets.joinToString(" ") { it.name })
+        val guess = when {
+            "CIRURGIA" in names -> " Ela parece ser da Cirurgia Segura."
+            "PARTO" in names -> " Ela parece ser do Parto Seguro."
+            else -> ""
+        }
+        return "Esta planilha não é a do monitoramento das metas: ela não tem as abas META 01 a META 07.$guess"
+    }
+
     fun read(sheets: List<ImportSheet>, fields: MonitoringFields, fileName: String = ""): MonitoringImportReading {
         val issues = mutableListOf<ImportIssue>()
         val people = mutableListOf<String>()
         val monitored = mutableListOf<LocalDate>()
         val patients = linkedMapOf<String, PatientDraft>()
         val hygiene = mutableListOf<ImportedHygiene>()
+        var metaSheets = 0
         for (sheet in sheets) {
             val meta = Regex("(\\d+)").find(sheet.name)?.groupValues?.get(1)?.padStart(2, '0') ?: continue
             if (meta !in MonitoringMetas.all) continue
+            metaSheets++
             val headerIndex = sheet.rows.indexOfFirst { row -> row.cells.any { SameName.key(it?.text.orEmpty()) == "UNIDADE" } }
             if (headerIndex < 0) { issues += ImportIssue(sheet.name, null, null, null, "Aba sem a coluna UNIDADE; não foi lida", true); continue }
             val columns = mainColumns(sheet.rows[headerIndex])
@@ -80,7 +98,7 @@ object MonitoringWorkbookImport {
         val imported = patients.values.mapNotNull { it.finish(fields, issues) }
         val person = people.groupingBy { SameName.key(it) }.eachCount().maxByOrNull { it.value }?.key
             ?.let { key -> people.first { SameName.key(it) == key } }
-        return MonitoringImportReading(person?.uppercase(), competence(monitored, fileName), imported, hygiene, issues)
+        return MonitoringImportReading(person?.uppercase(), competence(monitored, fileName), imported, hygiene, issues, metaSheets)
     }
 
     /** Colunas do lançamento: da primeira até a primeira vazia ou "TOTAL" (à direita ficam as tabelas de resumo). */

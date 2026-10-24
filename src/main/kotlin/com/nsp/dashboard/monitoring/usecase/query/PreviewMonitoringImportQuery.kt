@@ -5,6 +5,7 @@ import com.nsp.dashboard.monitoring.usecase.authorization.MonitoringAccessPolicy
 import com.nsp.dashboard.monitoring.usecase.port.*
 import com.nsp.dashboard.organization.usecase.port.OrganizationLookupPort
 import com.nsp.dashboard.shared.domain.SameName
+import com.nsp.dashboard.shared.domain.ValidationException
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -25,7 +26,9 @@ class PreviewMonitoringImportQuery(
 ) {
     fun execute(bytes: ByteArray, fileName: String): MonitoringImportPreview {
         access.require("DISTRIBUTION_MANAGE")
-        val reading = MonitoringWorkbookImport.read(reader.read(bytes), repository.fields(), fileName)
+        val sheets = reader.read(bytes)
+        val reading = MonitoringWorkbookImport.read(sheets, repository.fields(), fileName)
+        MonitoringWorkbookImport.unusable(reading, sheets, fileName)?.let { throw ValidationException("file", it) }
         val sectors = organization.listSectors().filter { it.active }.map { it.id to it.name }
         val known = aliases.aliases()
         val distributions = reading.competence?.let(repository::distributions).orEmpty()

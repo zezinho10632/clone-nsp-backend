@@ -6,4 +6,6 @@ data class MonitoringImportIssueResponse(val sheet: String?, val row: Int?, val 
 data class MonitoringImportUnitResponse(val source: String, val sectorId: UUID?, val sure: Boolean, val patients: Int, val hygiene: Int, val responsibleName: String?, val sent: Boolean)
 data class MonitoringImportPreviewResponse(val fileName: String, val person: String?, val competence: String?, val patients: Int, val hygiene: Int,
     val units: List<MonitoringImportUnitResponse>, val issues: List<MonitoringImportIssueResponse>)
-data class MonitoringImportResultResponse(val created: Int, val updated: Int, val unchanged: Int, val skipped: Int, val issues: List<MonitoringImportIssueResponse>)
+data class MonitoringImportUnitCountResponse(val source: String, val created: Int, val updated: Int, val unchanged: Int, val skipped: Int)
+data class MonitoringImportResultResponse(val created: Int, val updated: Int, val unchanged: Int, val skipped: Int, val issues: List<MonitoringImportIssueResponse>,
+    val units: List<MonitoringImportUnitCountResponse>)

@@ -93,6 +93,13 @@ class MonitoringImportAcceptanceTest {
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java))
 
         val params = mapOf("competence" to "2026-10", "authorId" to collaboratorId.toString(), "units" to mapper.writeValueAsString(mapOf("UNID. FIC. ALFA" to sector)))
+        val rehearsal = upload("/monitoring/import/check", admin, params); status(rehearsal, 200)
+        assertEquals(3, data(rehearsal)["created"]); assertEquals(0, data(rehearsal)["unchanged"])
+        @Suppress("UNCHECKED_CAST") val counted = (data(rehearsal)["units"] as List<Map<String, Any?>>).single()
+        assertEquals("UNID. FIC. ALFA", counted["source"]); assertEquals(3, counted["created"])
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java), "o ensaio não grava")
+        assertEquals(auditedBefore, audited(), "o ensaio não entra na auditoria")
+
         val first = upload("/monitoring/import", admin, params); status(first, 200)
         assertEquals(3, data(first)["created"])
         val payloads = jdbc.queryForList("SELECT payload::text FROM monitoring_entries", String::class.java).map { mapper.readTree(it) }
@@ -103,6 +110,9 @@ class MonitoringImportAcceptanceTest {
         assertEquals(collaboratorId.toString(), one["createdBy"]["id"].asString())
         assertEquals("TEC. EM ENFERMAGEM", payloads.single { it["data"]["kind"].asString() == "hygiene" }["data"]["professional"].asString())
 
+        val checked = upload("/monitoring/import/check", admin, params); status(checked, 200)
+        assertEquals(0, data(checked)["created"]); assertEquals(3, data(checked)["unchanged"])
+
         val again = upload("/monitoring/import", admin, params); status(again, 200)
         assertEquals(0, data(again)["created"]); assertEquals(3, data(again)["unchanged"])
         assertEquals(3, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java))
@@ -111,8 +121,18 @@ class MonitoringImportAcceptanceTest {
         status(upload("/monitoring/import", admin, params + ("units" to "{}")), 400)
     }
 
-    private fun upload(path: String, token: String, params: Map<String, String> = emptyMap()): MvcResult {
-        val builder = multipart("/api/v1$path").file(MockMultipartFile("file", "10 OUTUBRO - MONITORAMENTO FICTICIO 2026.xlsx", "application/octet-stream", workbook())).contextPath("/api/v1")
+    @Test fun `planilha de outro sistema e recusada na previa com o aviso`() {
+        val other = XSSFWorkbook().use { book ->
+            book.createSheet("JANEIRO").createRow(0).createCell(0).setCellValue("SETOR")
+            ByteArrayOutputStream().also(book::write).toByteArray()
+        }
+        val result = upload("/monitoring/import/preview", admin, file = other, name = "CHECK LIST - CIRURGIA SEGURA 2026.xlsx"); status(result, 400)
+        assertTrue(result.response.contentAsString.contains("não é a do monitoramento") && result.response.contentAsString.contains("Cirurgia Segura"), result.response.contentAsString)
+    }
+
+    private fun upload(path: String, token: String, params: Map<String, String> = emptyMap(), file: ByteArray = workbook(),
+        name: String = "10 OUTUBRO - MONITORAMENTO FICTICIO 2026.xlsx"): MvcResult {
+        val builder = multipart("/api/v1$path").file(MockMultipartFile("file", name, "application/octet-stream", file)).contextPath("/api/v1")
         params.forEach { (k, v) -> builder.param(k, v) }
         return mvc.perform(builder.header("Authorization", "Bearer $token")).andReturn()
     }

@@ -53,6 +53,8 @@ Na prévia, confira:
 3. a **Unidade no sistema** de cada unidade da planilha;
 4. o **Colaborador responsável**, quando pedido.
 
+Com tudo escolhido, a prévia compara a planilha com o que já está no sistema: a coluna **No sistema** mostra, por unidade, quantos lançamentos são novos, quantos mudam e quantos já estão iguais, e a linha **Ao carregar** resume o total. Se tudo já estiver igual, aparece "Esta planilha já foi carregada" e o botão vira **Nada novo para carregar**.
+
 Depois clique em **Carregar X pacientes e Y observações**. Só esse botão grava.
 
 ## Como escolher a unidade de cada aba na prévia da planilha do tablet
@@ -86,4 +88,4 @@ Na janela "Carregar planilha do monitoramento" (Monitoramento → Distribuição
 - "Observação sem nenhum momento preenchido; entra incompleta";
 - "[unidade] está com [mês] fechado; nada desta unidade entrou".
 
-Se o período do mês não existir para a unidade, ele é criado. Erros que impedem a leitura: "Não foi possível abrir a planilha; envie o arquivo .xlsx original". Use **Ver todos** para a lista completa e **Carregar outra** para outro arquivo.
+Se o período do mês não existir para a unidade, ele é criado. Erros que impedem a leitura: "Não foi possível abrir a planilha; envie o arquivo .xlsx original" e, quando o arquivo é de outro sistema (por exemplo, a planilha da Cirurgia Segura), "Esta planilha não é a do monitoramento das metas: ela não tem as abas META 01 a META 07". Use **Ver todos** para a lista completa e **Carregar outra** para outro arquivo.

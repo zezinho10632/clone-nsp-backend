@@ -1461,6 +1461,73 @@
         }
       }
     },
+    "/monitoring/import/check" : {
+      "post" : {
+        "tags" : [ "monitoring" ],
+        "summary" : "Ensaiar o carregamento da planilha do tablet",
+        "description" : "Mesmos campos da gravação. Conta, por unidade, o que é novo, o que muda e o que já está igual no sistema, sem gravar nada.",
+        "operationId" : "monitoringImportCheck",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "authorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "units",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "collaboratorId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringImportResultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/monitoring/distribution/copy" : {
       "post" : {
         "tags" : [ "monitoring" ],
@@ -6252,6 +6319,36 @@
             "items" : {
               "$ref" : "#/components/schemas/MonitoringImportIssueResponse"
             }
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringImportUnitCountResponse"
+            }
+          }
+        }
+      },
+      "MonitoringImportUnitCountResponse" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string"
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

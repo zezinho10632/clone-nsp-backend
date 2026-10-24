@@ -30,18 +30,30 @@ class MonitoringImportController(
             result.units.map { MonitoringImportUnitResponse(it.source, it.sectorId, it.sure, it.patients, it.hygiene, it.responsibleName, it.sent) }, result.issues.map(::issue)))
     }
 
+    @PostMapping("/check", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
+    @RequiresPermission("MONITORING_DISTRIBUTION_MANAGE") @Operation(operationId = "monitoringImportCheck", summary = "Ensaiar o carregamento da planilha do tablet",
+        description = "Mesmos campos da gravação. Conta, por unidade, o que é novo, o que muda e o que já está igual no sistema, sem gravar nada.")
+    fun check(
+        @RequestPart("file") file: MultipartFile, @RequestParam competence: String, @RequestParam authorId: UUID,
+        @RequestParam units: String, @RequestParam(required = false) collaboratorId: UUID?,
+    ): ApiResponse<MonitoringImportResultResponse> = ApiResponse.ok(response(run(file, competence, authorId, units, collaboratorId, dryRun = true)))
+
     @PostMapping(consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
     @RequiresPermission("MONITORING_DISTRIBUTION_MANAGE") @Operation(operationId = "monitoringImport", summary = "Gravar os lançamentos da planilha do tablet",
         description = "`units` é um JSON { \"nome na planilha\": \"id da unidade\" }. Carregar o mesmo arquivo de novo atualiza em vez de duplicar.")
     fun import(
         @RequestPart("file") file: MultipartFile, @RequestParam competence: String, @RequestParam authorId: UUID,
         @RequestParam units: String, @RequestParam(required = false) collaboratorId: UUID?,
-    ): ApiResponse<MonitoringImportResultResponse> {
+    ): ApiResponse<MonitoringImportResultResponse> =
+        ApiResponse.ok(response(run(file, competence, authorId, units, collaboratorId, dryRun = false)), "Planilha carregada")
+
+    private fun run(file: MultipartFile, competence: String, authorId: UUID, units: String, collaboratorId: UUID?, dryRun: Boolean): ImportMonitoringWorkbookResult {
         val map = runCatching { mapper.readValue(units, Map::class.java).entries.associate { it.key as String to UUID.fromString(it.value as String) } }
             .getOrElse { throw ValidationException("units", "Unidades inválidas") }
-        val result = importer.execute(ImportMonitoringWorkbookInput(bytes(file), file.originalFilename.orEmpty(), competence, authorId, map, collaboratorId))
-        return ApiResponse.ok(MonitoringImportResultResponse(result.created, result.updated, result.unchanged, result.skipped, result.issues.map(::issue)), "Planilha carregada")
+        return importer.execute(ImportMonitoringWorkbookInput(bytes(file), file.originalFilename.orEmpty(), competence, authorId, map, collaboratorId, dryRun))
     }
+    private fun response(result: ImportMonitoringWorkbookResult) = MonitoringImportResultResponse(result.created, result.updated, result.unchanged, result.skipped,
+        result.issues.map(::issue), result.units.map { MonitoringImportUnitCountResponse(it.source, it.created, it.updated, it.unchanged, it.skipped) })
 
     private fun bytes(file: MultipartFile): ByteArray {
         if (file.isEmpty || file.originalFilename?.endsWith(".xlsx", ignoreCase = true) != true) throw ValidationException("file", "Envie a planilha .xlsx")
