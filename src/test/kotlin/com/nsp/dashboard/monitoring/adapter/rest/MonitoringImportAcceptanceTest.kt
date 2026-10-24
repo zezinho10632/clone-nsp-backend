@@ -108,6 +108,7 @@ class MonitoringImportAcceptanceTest {
         assertEquals(3, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java))
         assertEquals(auditedBefore + 2, audited())
         status(upload("/monitoring/import/preview", collaborator), 403)
+        status(upload("/monitoring/import", admin, params + ("units" to "{}")), 400)
     }
 
     private fun upload(path: String, token: String, params: Map<String, String> = emptyMap()): MvcResult {
