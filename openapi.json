@@ -3059,6 +3059,33 @@
         }
       }
     },
+    "/reports/month-export" : {
+      "get" : {
+        "tags" : [ "reporting-controller" ],
+        "operationId" : "reportingMonthExport",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/reports/indicators/pressure-injury" : {
       "get" : {
         "tags" : [ "reporting-controller" ],

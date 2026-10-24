@@ -13,7 +13,7 @@ import java.util.UUID
 @RequestMapping("/reports")
 class ReportingController(private val dashboard: GetDashboardReportQuery, private val monthly: GetMonthlyReportQuery,
     private val audit: GetNotificationConsistencyAuditQuery,
-    private val analysis: WriteReportAnalysisUseCase) {
+    private val analysis: WriteReportAnalysisUseCase, private val export: com.nsp.dashboard.reporting.usecase.command.ExportLaunchMonthUseCase) {
     @PostMapping("/analysis", consumes = ["application/json"], produces = ["application/json"])
     @RequiresPermission("REPORT_VIEW", screenPermission = "DASHBOARD_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "reportingAnalysis")
@@ -70,4 +70,12 @@ class ReportingController(private val dashboard: GetDashboardReportQuery, privat
     @io.swagger.v3.oas.annotations.Operation(operationId = "reportingPressure")
     fun pressure(@RequestParam sectorId: UUID, @RequestParam year: Int) = report(MonthlyReportKind.PRESSURE_INJURY, sectorId, year)
     private fun report(kind: MonthlyReportKind, sectorId: UUID, year: Int) = ApiResponse.ok(ReportingMapper.toResponse(monthly.execute(kind, sectorId, year)))
+
+    @GetMapping("/month-export")
+    @RequiresPermission("REPORT_VIEW")
+    @io.swagger.v3.oas.annotations.Operation(operationId = "reportingMonthExport")
+    fun monthExport(@RequestParam competence: String): org.springframework.http.ResponseEntity<ByteArray> = org.springframework.http.ResponseEntity.ok()
+        .contentType(org.springframework.http.MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+        .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"lancamentos-$competence.xlsx\"")
+        .body(export.execute(competence))
 }

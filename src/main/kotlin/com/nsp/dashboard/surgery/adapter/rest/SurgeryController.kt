@@ -4,7 +4,7 @@ import com.nsp.dashboard.shared.security.RequiresPermission
 import com.nsp.dashboard.shared.web.ApiResponse
 import com.nsp.dashboard.surgery.adapter.rest.request.SaveSurgeryChecklistRequest
 import com.nsp.dashboard.surgery.domain.SurgeryFilter
-import com.nsp.dashboard.surgery.usecase.command.SaveSurgeryChecklistUseCase
+import com.nsp.dashboard.surgery.usecase.command.*
 import com.nsp.dashboard.surgery.usecase.query.*
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.*
@@ -12,7 +12,8 @@ import org.springframework.web.bind.annotation.*
 @RestController
 @RequestMapping("/surgery")
 class SurgeryController(private val catalog: GetSurgeryCatalogQuery, private val list: ListSurgeryChecklistsQuery,
-    private val get: GetSurgeryChecklistQuery, private val save: SaveSurgeryChecklistUseCase, private val stats: GetSurgeryStatsQuery) {
+    private val get: GetSurgeryChecklistQuery, private val save: SaveSurgeryChecklistUseCase, private val stats: GetSurgeryStatsQuery,
+    private val export: ExportSurgeryMonthUseCase) {
     @GetMapping("/catalog") @RequiresPermission("SURGERY_CHECKLIST")
     fun catalog() = ApiResponse.ok(SurgeryMapper.catalog(catalog.execute()))
     @GetMapping("/checklists") @RequiresPermission("SURGERY_CHECKLIST")
@@ -27,4 +28,9 @@ class SurgeryController(private val catalog: GetSurgeryCatalogQuery, private val
     @GetMapping("/stats") @RequiresPermission("SURGERY_CENTRAL_VIEW")
     fun stats(@RequestParam(required = false) from: String?, @RequestParam(required = false) to: String?, @RequestParam(required = false) sector: String?, @RequestParam(required = false) unit: String?) =
         ApiResponse.ok(SurgeryMapper.stats(stats.execute(SurgeryFilter(from,to,sector,unit))))
+    @GetMapping("/export") @RequiresPermission("SURGERY_CENTRAL_VIEW") @io.swagger.v3.oas.annotations.Operation(operationId = "surgeryExport")
+    fun export(@RequestParam competence: String): org.springframework.http.ResponseEntity<ByteArray> = org.springframework.http.ResponseEntity.ok()
+        .contentType(org.springframework.http.MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+        .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"cirurgia-segura-$competence.xlsx\"")
+        .body(export.execute(competence))
 }

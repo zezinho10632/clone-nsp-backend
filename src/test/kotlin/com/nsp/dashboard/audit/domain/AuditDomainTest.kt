@@ -23,6 +23,6 @@ class AuditDomainTest {
         assertEquals("Removeu usuário: Fictício ([email])", AuditLog.redactUserDetails("User", "Removeu usuário: Fictício ([email])"))
     }
     @Test fun `aceita acoes historicas raio x cirurgia parto e exportacao do monitoramento`() {
-        assertEquals(setOf("CREATE", "INSERT", "UPDATE", "MODIFY", "DELETE", "REMOVE", "ADD_PERMISSION", "REMOVE_PERMISSION", "CLOSE", "REOPEN", "BATCH_CREATE", "INSERT_BATCH", "UPSERT_BATCH", "PASSWORD_CHANGE", "PROFILE_IMAGE_UPDATE", "LOG", "XRAY_RUN", "XRAY_READING", "XRAY_FINDING", "XRAY_REPORT", "SURGERY_CREATE", "SURGERY_UPDATE", "MONITORING_EXPORT", "BIRTH_CREATE", "BIRTH_UPDATE"), AuditAction.entries.map { it.name }.toSet())
+        assertEquals(setOf("CREATE", "INSERT", "UPDATE", "MODIFY", "DELETE", "REMOVE", "ADD_PERMISSION", "REMOVE_PERMISSION", "CLOSE", "REOPEN", "BATCH_CREATE", "INSERT_BATCH", "UPSERT_BATCH", "PASSWORD_CHANGE", "PROFILE_IMAGE_UPDATE", "LOG", "XRAY_RUN", "XRAY_READING", "XRAY_FINDING", "XRAY_REPORT", "SURGERY_CREATE", "SURGERY_UPDATE", "MONITORING_EXPORT", "BIRTH_CREATE", "BIRTH_UPDATE", "BIRTH_EXPORT", "SURGERY_EXPORT", "LAUNCH_EXPORT"), AuditAction.entries.map { it.name }.toSet())
     }
 }
