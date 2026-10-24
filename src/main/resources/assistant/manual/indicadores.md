@@ -47,7 +47,7 @@ No Dashboard, o último campo da aba LP aparece com o nome **SEM RISCO** nas bar
 ## Os níveis de risco precisam somar 100%
 Sim. Os níveis de risco dividem os pacientes **avaliados**, então na aba **Queda** Alto + Médio + Baixo deve dar **100%**, e na aba **LP** Muito alto + Alto + Moderado + Médio + Baixo + Sem risco também. "Avaliados na Admissão" fica fora dessa soma. Aceita-se 1 ponto de diferença por causa do arredondamento (por exemplo 33,3 + 33,3 + 33,3).
 
-O sistema **não corrige sozinho e não impede de salvar**: ele não tem como saber qual número está errado. Quando a soma não dá 100%, a tela mostra um aviso amarelo embaixo dos campos, e quem corrige é a equipe. Lançamento com tudo zerado conta como não preenchido.
+O sistema **não corrige sozinho e não impede de salvar**: ele não tem como saber qual número está errado. Quando a soma não dá 100%, a tela mostra um aviso amarelo embaixo dos campos, e quem corrige é a equipe. Lançamento com tudo zerado (níveis e avaliados) conta como não preenchido e não aparece. Já um lançamento com Avaliados preenchido e os níveis em branco aparece com soma 0%, porque faltou lançar os níveis.
 
 No alto das abas Queda e LP aparece a faixa "lançamentos em que a soma dos riscos não dá 100% — conferir". Ao abrir, ela lista unidade, mês e a soma; clicando num item, a tela abre aquele mês para corrigir. Pelo monitoramento (planilha do tablet) a soma sempre fecha, porque o sistema conta os pacientes de cada nível. O assistente também pode listar esses lançamentos.
 

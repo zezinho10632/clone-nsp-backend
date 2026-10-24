@@ -55,7 +55,7 @@ class SystemDataTools(
         AssistantTool("parto_seguro_resumo", "Resumo do Parto Seguro: total de checklists, preenchimento, conformidade, por mês, por momento, piores itens.",
             listOf(AssistantToolParam("de", "string", "competência inicial AAAA-MM", false), AssistantToolParam("ate", "string", "competência final AAAA-MM", false))),
         AssistantTool("riscos_que_nao_fecham", "Lançamentos de Indicadores (Queda e LP) em que a soma dos níveis de risco não dá 100% " +
-            "(folga de 1 ponto pelo arredondamento), com unidade, mês e a soma. O sistema só avisa: não sabe qual número está errado; quem corrige é a equipe na tela Indicadores.",
+            "(folga de 1 ponto pelo arredondamento), com unidade, mês e a soma. Soma 0 aqui quer dizer Avaliados preenchido e níveis em branco. O sistema só avisa: não sabe qual número está errado; quem corrige é a equipe na tela Indicadores.",
             listOf(AssistantToolParam("tipo", "string", "queda ou lp; omita para os dois", false))),
     )
 
