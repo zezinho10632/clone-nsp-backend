@@ -24,7 +24,7 @@ Abaixo das linhas, um contador mostra a soma do ano (por exemplo o total de noti
 ## Como definir a taxa de crescimento das notificações
 Na tela Notificações (menu Dashboard → Notificações), aba **Total**, escolha Setor e Ano e clique em **Definir taxa de crescimento** (ou **Editar taxa de crescimento**, se já existe). Na janela "Taxa de crescimento — ano", preencha **Taxa de crescimento (%)**: comparada ao ano anterior, pode ser negativa (por exemplo 34 ou -12,5). Clique em **Salvar**; aparece "Taxa de crescimento salva.".
 
-Quando existe uma taxa digitada para o setor e o ano, o Dashboard mostra essa taxa no painel de notificações recebidas. Sem ela, o Dashboard calcula a taxa comparando com o ano anterior.
+O Dashboard calcula a taxa comparando com as notificações do ano anterior. A taxa digitada só aparece quando o ano anterior não tem notificações lançadas para o setor.
 
 Erro comum: "Digite um número, por exemplo 34 ou -12,5".
 

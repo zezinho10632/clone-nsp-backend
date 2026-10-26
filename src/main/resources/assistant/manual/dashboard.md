@@ -39,11 +39,13 @@ Os dois cartões "na admissão" usam o percentual "Avaliado na Admissão" lança
 ## Como é calculada a taxa de crescimento das notificações
 No painel "Número de notificações recebidas" (página 1 do Dashboard), ao lado do total aparece a taxa de crescimento em % com uma seta. A legenda diz: "taxa de crescimento comparada ao ano anterior".
 
-Regra usada:
-- Se houver uma **taxa de crescimento digitada** para o setor e o ano (menu Dashboard → Notificações, aba Total, botão "Definir taxa de crescimento"), o painel mostra essa taxa.
-- Se não houver, o painel calcula: soma as notificações dos meses do intervalo que têm dado nos dois anos e compara com os mesmos meses do ano anterior. Taxa = (total deste ano − total do ano anterior) ÷ total do ano anterior × 100, arredondado sem casas.
+Regra usada (desde 26/10/2026, a pedido do NQSP):
+- Se o ano anterior tem notificações lançadas, o painel **calcula**: soma as notificações dos meses do intervalo que têm dado nos dois anos e compara com os mesmos meses do ano anterior. Taxa = (total deste ano − total do ano anterior) ÷ total do ano anterior × 100, arredondado sem casas. Exemplo: UTI Geral 1, jan–set/2026 = 257 e jan–set/2025 = 204, taxa = 26%.
+- Só quando o ano anterior não tem notificações é que vale a **taxa de crescimento digitada** para o setor e o ano (menu Dashboard → Notificações, aba Total, botão "Definir taxa de crescimento").
 
-O Modo automático usa a mesma regra. No setor "Geral" não há taxa digitada, então ela é sempre calculada. Se o ano anterior não tem dados nos mesmos meses, a taxa não aparece.
+As notificações de jan–set/2025 foram carregadas em 26/10/2026 da planilha "NOTIFICAÇÃO 2025" do NQSP (uma linha por notificação). As unidades 2A e 2B de 2025 ainda não entraram, porque a planilha não diz a qual das duas unidades 2A (Gastro ou Oncohemato) e 2B (Cardio ou Neuroclínica) do sistema cada notificação pertence.
+
+Taxa negativa aparece em vermelho, com a seta para baixo. O Modo automático usa a mesma regra. Se o ano anterior não tem dados nos mesmos meses e não há taxa digitada, a taxa não aparece.
 
 ## Como é calculado o percentual de auto-notificações
 Na página 1 do Dashboard, o painel "Número de auto-notificações efetuadas" mostra o total de auto-notificações do intervalo e um gráfico de rosca com Notificações e Auto-notificações. O percentual no centro da rosca é:
@@ -56,6 +58,10 @@ Exemplo: 70 auto-notificações em 257 notificações dão 27%. O cálculo usa o
 Na página 1 do Dashboard (menu Dashboard → Dashboard):
 - **Classificação das notificações recebidas**: barras com a soma de cada classificação no intervalo, da maior para a menor (até 20 classificações com quantidade).
 - **Descrição das notificações mais recorrentes recebidas**: barras com cada descrição, com o "Total" no topo. Se houver mais de 36 descrições, as menores são somadas numa linha "DEMAIS DESCRIÇÕES".
+
+Grafias diferentes do mesmo nome viram uma barra só, nas descrições, nas classificações e no ranking de categorias profissionais: acento, maiúscula, plural ("FALHA" = "FALHAS", "EXAMES" = "EXAME", "PROFISSIONAIS" = "PROFISSIONAL") e os erros de digitação apontados pelo NQSP ("INFRASESTRUTURA", "PROFFISIONAL"). PAV e PAVM também viram uma barra só, por serem o mesmo evento. O nome mostrado é a grafia correta (no singular e com acento), e não a mais usada: "FALHA NO EXAME DE IMAGEM", e não "FALHAS NO EXAMES DE IMAGEM". Para corrigir a grafia nos lançamentos, use o Raio-X (botão Unificar).
+
+Nos 8 cartões do topo, quando algum mês do intervalo não tem dado, o cartão mostra no canto "sem SET" (por exemplo): a média usa só os meses com dado. Isso acontece com a higiene das mãos nas UTIs em setembro/2026, que é monitorada pelo SCIRAS.
 
 Se em algum mês a soma das descrições não bate com o total de notificações do mês, aparece um aviso como "As descrições somam X a mais (ou a menos) que o total de notificações em …", com o link **Ver no Raio-X**, que explica a diferença por unidade.
 
