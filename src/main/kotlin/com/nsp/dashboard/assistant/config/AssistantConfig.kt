@@ -2,6 +2,7 @@ package com.nsp.dashboard.assistant.config
 
 import com.nsp.dashboard.assistant.adapter.ai.*
 import com.nsp.dashboard.assistant.adapter.data.MonitoringImportDrafts
+import com.nsp.dashboard.assistant.adapter.data.NotificationListDrafts
 import com.nsp.dashboard.assistant.adapter.data.SystemDataTools
 import com.nsp.dashboard.assistant.adapter.persistence.JdbcEmbeddingCache
 import com.nsp.dashboard.assistant.usecase.port.*
@@ -12,6 +13,8 @@ import com.nsp.dashboard.indicators.usecase.query.ListRiskSumIssuesQuery
 import com.nsp.dashboard.identity.usecase.query.ListUsersQuery
 import com.nsp.dashboard.identity.usecase.authorization.CurrentUserProvider
 import com.nsp.dashboard.monitoring.usecase.query.*
+import com.nsp.dashboard.organization.usecase.query.ListClassificationsQuery
+import com.nsp.dashboard.organization.usecase.query.ListProfessionalCategoriesQuery
 import com.nsp.dashboard.organization.usecase.query.ListSectorsQuery
 import com.nsp.dashboard.reporting.config.ReportingAiProperties
 import com.nsp.dashboard.reporting.usecase.query.GetDashboardReportQuery
@@ -69,9 +72,15 @@ class AssistantConfig {
         { users.execute(PageRequest.of(0, 1000)).content.filter { it.active }.map { MonitoringImportDrafts.Person(it.id, it.name, it.role) } },
         { sectors.execute(PageRequest.of(0, 1000)).content.filter { it.active }.map { it.id to it.name } }, mapper)
 
+    @Bean fun notificationListDrafts(sectors: ListSectorsQuery, categories: ListProfessionalCategoriesQuery, classifications: ListClassificationsQuery,
+        mapper: ObjectMapper): NotificationListDraftPort = NotificationListDrafts(
+        { sectors.execute(PageRequest.of(0, 1000)).content.filter { it.active }.map { it.id to it.name } },
+        { categories.execute(PageRequest.of(0, 1000)).content.filter { it.active }.map { it.id to it.name } },
+        { classifications.execute(PageRequest.of(0, 1000)).content.filter { it.active }.map { it.id to it.name } }, mapper)
+
     @Bean fun askAssistant(manual: SearchManualQuery, data: AssistantDataPort, chat: AssistantChatPort, current: CurrentUserProvider,
-        clock: Clock, properties: AssistantProperties, drafts: ImportDraftPort) =
-        AskAssistantQuery(manual, data, chat, current, clock, properties.maxRequestsPerUserPerHour, drafts)
+        clock: Clock, properties: AssistantProperties, drafts: ImportDraftPort, listDrafts: NotificationListDraftPort) =
+        AskAssistantQuery(manual, data, chat, current, clock, properties.maxRequestsPerUserPerHour, drafts, listDrafts)
 
     /** Prepara os vetores do manual sem atrasar a subida; se não terminar, as perguntas tentam de novo a cada 10 minutos. */
     @EventListener(ApplicationReadyEvent::class)

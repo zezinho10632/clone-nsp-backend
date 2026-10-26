@@ -63,6 +63,8 @@ import kotlin.test.*
     com.nsp.dashboard.files.usecase.command.ImportSpreadsheetUseCase::class,
     com.nsp.dashboard.files.usecase.port.SpreadsheetReaderPort::class,
     com.nsp.dashboard.files.usecase.query.PreviewSpreadsheetImportQuery::class,
+    com.nsp.dashboard.files.usecase.query.PreviewNotificationListQuery::class,
+    com.nsp.dashboard.files.usecase.command.ImportNotificationListUseCase::class,
     com.nsp.dashboard.identity.usecase.command.AuthenticateUserUseCase::class,
     com.nsp.dashboard.identity.usecase.command.ChangePasswordUseCase::class,
     com.nsp.dashboard.identity.usecase.command.CreateUserUseCase::class,
@@ -132,6 +134,8 @@ class OpenApiSnapshotTest {
         assertEquals("previewSpreadsheetImport",document["paths"]["/files/spreadsheet-import/preview"]["post"]["operationId"].asString())
         for ((path,schema) in listOf("/files/spreadsheet-import" to "ApiResponseSpreadsheetImportResponse", "/files/spreadsheet-import/preview" to "ApiResponseSpreadsheetPreviewResponse"))
             assertEquals("#/components/schemas/$schema",document["paths"][path]["post"]["responses"]["200"]["content"]["application/json"]["schema"]["\$ref"].asString())
+        assertEquals("notificationListPreview", document["paths"]["/files/notification-list/preview"]["post"]["operationId"].asString())
+        assertNotNull(document["components"]["schemas"]["NotificationListPreviewResponse"])
         assertEquals("monitoringEntrySave", document["paths"]["/monitoring/entries/{id}"]["put"]["operationId"].asString())
         assertNotNull(document["components"]["schemas"]["MonitoringPanelResponse"])
         val analysis = document["paths"]["/reports/analysis"]["post"]
@@ -197,6 +201,7 @@ class OpenApiSnapshotTest {
     com.nsp.dashboard.notifications.adapter.rest.NotificationByClassificationController::class,
     com.nsp.dashboard.notifications.adapter.rest.NotificationTotalController::class,
     com.nsp.dashboard.files.adapter.rest.SpreadsheetImportController::class,
+    com.nsp.dashboard.files.adapter.rest.NotificationListImportController::class,
     com.nsp.dashboard.files.config.FilesWebConfig::class,
     com.nsp.dashboard.files.adapter.rest.SpreadsheetUploadResolver::class
 )

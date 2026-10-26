@@ -42,4 +42,11 @@ class ExistingSpreadsheetRecordsPersistenceAdapter(
         notification(NotificationKind.ADVERSE)?.let { result[SpreadsheetBlock.ADVERSE_EVENTS] = it }
         return result
     }
+
+    override fun notificationTotals(periodIds: Collection<UUID>): Map<UUID, Int> =
+        notifications.findByPeriods(NotificationKind.TOTAL, periodIds.distinct()).associate { it.periodId!! to ((it.values()["totalQuantity"] as? Number)?.toInt() ?: 0) }
+
+    override fun breakdownRows(periodIds: Collection<UUID>, descriptions: Boolean): Int =
+        listOfNotNull(NotificationKind.CLASSIFICATION, NotificationKind.PROFESSIONAL_CATEGORY, NotificationKind.SELF, NotificationKind.DESCRIPTION.takeIf { descriptions })
+            .sumOf { notifications.findByPeriods(it, periodIds.distinct()).size }
 }

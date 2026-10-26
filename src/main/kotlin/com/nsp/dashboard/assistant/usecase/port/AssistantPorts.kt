@@ -60,3 +60,23 @@ data class ImportDraft(
 )
 
 interface ImportDraftPort { fun prepare(attachment: AssistantAttachment, argumentsJson: String): ImportDraft }
+
+/**
+ * Lista de notificações anexada (uma linha por notificação, com a coluna MÊS): a prévia que a tela já leu. As unidades,
+ * categorias e classificações sem par certo vêm sem id, com as candidatas e a dica da regra do sistema antigo.
+ */
+data class NotificationListUnit(val source: String, val rows: Int, val sectorId: java.util.UUID?, val candidates: List<String>, val hint: String?)
+data class NotificationListName(val source: String, val rows: Int, val targetId: java.util.UUID?, val suggestions: List<String>)
+data class NotificationListChoicesSnapshot(val year: Int?, val units: Map<String, String>, val categories: Map<String, String>,
+    val classifications: Map<String, String>, val descriptions: Boolean?)
+data class NotificationListAttachment(
+    val fileName: String, val year: Int?, val months: List<Int>, val rows: Int, val units: List<NotificationListUnit>,
+    val categories: List<NotificationListName>, val classifications: List<NotificationListName>, val descriptions: Int,
+    val descriptionExamples: List<String>, val warnings: List<String>, val current: NotificationListChoicesSnapshot? = null,
+)
+
+/** Ficha da lista de notificações: nome na planilha → id do cadastro ou "skip". A pessoa confere e grava na tela. */
+data class NotificationListDraft(val year: Int?, val units: Map<String, String>, val categories: Map<String, String>,
+    val classifications: Map<String, String>, val descriptions: Boolean?, val problems: List<String>, val summary: String)
+
+interface NotificationListDraftPort { fun prepare(attachment: NotificationListAttachment, argumentsJson: String): NotificationListDraft }

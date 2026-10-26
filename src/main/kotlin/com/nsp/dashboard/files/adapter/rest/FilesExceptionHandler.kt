@@ -15,6 +15,9 @@ class FilesExceptionHandler {
     @ExceptionHandler(SpreadsheetValidationException::class)
     fun validation(ex: SpreadsheetValidationException, request: HttpServletRequest) =
         ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiErrors.body(ex.code, ex.message, ex.details, request))
+    @ExceptionHandler(NotANotificationListException::class)
+    fun notAList(ex: NotANotificationListException, request: HttpServletRequest) =
+        ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiErrors.body(ex.code, ex.message, null, request))
     @ExceptionHandler(SpreadsheetBadRequest::class)
     fun badRequest(ex: SpreadsheetBadRequest, request: HttpServletRequest) =
         ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiErrors.body(ex.code, ex.message, null, request))

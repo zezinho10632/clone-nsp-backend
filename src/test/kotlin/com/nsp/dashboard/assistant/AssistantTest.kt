@@ -198,3 +198,35 @@ class AssistantImportDraftTest {
         assertEquals(emptyList(), next.problems)
     }
 }
+
+class NotificationListDraftTest {
+    private val alfa = java.util.UUID.randomUUID(); private val beta = java.util.UUID.randomUUID(); private val norte = java.util.UUID.randomUUID()
+    private val outras = java.util.UUID.randomUUID(); private val enfermeiro = java.util.UUID.randomUUID()
+    private val drafts = com.nsp.dashboard.assistant.adapter.data.NotificationListDrafts(
+        { listOf(alfa to "5A - ALFA", beta to "5A BETA", norte to "ALA NORTE") },
+        { listOf(outras to "OUTRAS CATEGORIAS PROFISSIONAIS", enfermeiro to "ENFERMEIRO") }, { emptyList() }, tools.jackson.databind.json.JsonMapper.builder().build())
+    private val list = NotificationListAttachment("LISTA FICTICIA 2031.xlsx", 2031, listOf(1, 2), 30, listOf(
+        NotificationListUnit("ALA NORTE", 20, norte, emptyList(), null), NotificationListUnit("5 A", 10, null, listOf("5A - ALFA", "5A BETA"), "5A BETA")),
+        listOf(NotificationListName("OUTRAS CATEGORIAS", 4, null, listOf("OUTRAS CATEGORIAS PROFISSIONAIS")), NotificationListName("SEM INFORMAÇÃO", 1, null, emptyList())),
+        emptyList(), 12, listOf("Queda / Da própria altura"), emptyList())
+
+    @Test fun `sem conversa a ficha aponta unidade ambigua, categorias e descricoes, sem escolher`() {
+        val draft = drafts.prepare(list, "{}")
+        assertEquals(mapOf("ALA NORTE" to norte.toString()), draft.units)
+        assertEquals(2031, draft.year)
+        assertTrue(draft.problems.any { "\"5 A\"" in it && "5A BETA" in it }, draft.problems.toString())
+        assertTrue(draft.problems.any { "OUTRAS CATEGORIAS" in it } && draft.problems.any { "SEM INFORMAÇÃO" in it }, draft.problems.toString())
+        assertTrue(draft.problems.any { it.startsWith("Falta dizer se as descrições entram") }, draft.problems.toString())
+    }
+
+    @Test fun `o que a pessoa decide vira a ficha e uma palavra basta entre as candidatas`() {
+        val draft = drafts.prepare(list, """{"unidades":"5 A = beta","categorias":"OUTRAS CATEGORIAS = Outras categorias profissionais; SEM INFORMAÇÃO = não entra","descricoes":"não carregar"}""")
+        assertEquals(beta.toString(), draft.units["5 A"])
+        assertEquals(mapOf("OUTRAS CATEGORIAS" to outras.toString(), "SEM INFORMAÇÃO" to "skip"), draft.categories)
+        assertEquals(false, draft.descriptions)
+        assertEquals(emptyList(), draft.problems)
+        val next = drafts.prepare(list.copy(current = NotificationListChoicesSnapshot(draft.year, draft.units, draft.categories, draft.classifications, draft.descriptions)), """{"ano":"2030"}""")
+        assertEquals(2030, next.year); assertEquals(draft.units, next.units); assertEquals(emptyList(), next.problems)
+        assertTrue(drafts.prepare(list, """{"unidades":"5 A = UTI"}""").problems.any { "\"UTI\"" in it })
+    }
+}

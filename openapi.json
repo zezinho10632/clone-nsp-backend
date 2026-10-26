@@ -1873,6 +1873,94 @@
         }
       }
     },
+    "/files/notification-list" : {
+      "post" : {
+        "tags" : [ "files" ],
+        "summary" : "Gravar a lista de notificações",
+        "description" : "Substitui, nas unidades e meses da lista, total, auto-notificação, classificação, categoria e (se escolhido) descrição. Recusa com pendência.",
+        "operationId" : "notificationListImport",
+        "parameters" : [ {
+          "name" : "choices",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationListImportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/files/notification-list/preview" : {
+      "post" : {
+        "tags" : [ "files" ],
+        "summary" : "Ler a lista de notificações sem gravar",
+        "description" : "`choices` (opcional) é o JSON da ficha. Planilha que não é lista de notificações devolve 400 NOT_NOTIFICATION_LIST.",
+        "operationId" : "notificationListPreview",
+        "parameters" : [ {
+          "name" : "choices",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseNotificationListPreviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/classifications" : {
       "get" : {
         "tags" : [ "classification-controller" ],
@@ -7267,6 +7355,294 @@
           }
         }
       },
+      "ApiResponseNotificationListImportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationListImportResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "NotificationListImportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "units" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "notifications" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kinds" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationListKindResponse"
+            }
+          }
+        }
+      },
+      "NotificationListKindResponse" : {
+        "type" : "object",
+        "properties" : {
+          "kind" : {
+            "type" : "string"
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "removed" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ApiResponseNotificationListPreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationListPreviewResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "CatalogOptionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "NotificationListNameResponse" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string"
+          },
+          "rows" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "targetName" : {
+            "type" : [ "string", "null" ]
+          },
+          "chosen" : {
+            "type" : "boolean"
+          },
+          "skip" : {
+            "type" : "boolean"
+          },
+          "suggestions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogOptionResponse"
+            }
+          }
+        }
+      },
+      "NotificationListPreviewResponse" : {
+        "type" : "object",
+        "properties" : {
+          "fileName" : {
+            "type" : "string"
+          },
+          "sheet" : {
+            "type" : "string"
+          },
+          "year" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "detectedYear" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "rows" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationListUnitResponse"
+            }
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationListNameResponse"
+            }
+          },
+          "classifications" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationListNameResponse"
+            }
+          },
+          "descriptions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "descriptionExamples" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "loadDescriptions" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "selfNotifications" : {
+            "type" : "boolean"
+          },
+          "toLoad" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "replacedRows" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "problems" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "warnings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sectors" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogOptionResponse"
+            }
+          },
+          "categoryCatalog" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogOptionResponse"
+            }
+          },
+          "classificationCatalog" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogOptionResponse"
+            }
+          }
+        }
+      },
+      "NotificationListUnitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string"
+          },
+          "rows" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sectorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "sectorName" : {
+            "type" : [ "string", "null" ]
+          },
+          "chosen" : {
+            "type" : "boolean"
+          },
+          "skip" : {
+            "type" : "boolean"
+          },
+          "candidates" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/CatalogOptionResponse"
+            }
+          },
+          "hint" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/CatalogOptionResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "months" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
+          },
+          "selfNotifications" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "currentTotal" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "currentMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
       "CreateClassificationRequest" : {
         "type" : "object",
         "properties" : {
@@ -7446,6 +7822,13 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "notificationList" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationListAttachmentRequest"
+            }, {
+              "type" : "null"
+            } ]
           }
         },
         "required" : [ "question" ]
@@ -7569,6 +7952,174 @@
         },
         "required" : [ "role" ]
       },
+      "NotificationListAttachmentRequest" : {
+        "type" : "object",
+        "properties" : {
+          "fileName" : {
+            "type" : "string",
+            "maxLength" : 300,
+            "minLength" : 0
+          },
+          "year" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "type" : "integer",
+              "format" : "int32"
+            },
+            "maxItems" : 12,
+            "minItems" : 0
+          },
+          "rows" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationListUnitRequest"
+            },
+            "maxItems" : 80,
+            "minItems" : 0
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationListNameRequest"
+            },
+            "maxItems" : 80,
+            "minItems" : 0
+          },
+          "classifications" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationListNameRequest"
+            },
+            "maxItems" : 80,
+            "minItems" : 0
+          },
+          "descriptions" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "descriptionExamples" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 5,
+            "minItems" : 0
+          },
+          "warnings" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "current" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/NotificationListChoicesSnapshotRequest"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "fileName" ]
+      },
+      "NotificationListChoicesSnapshotRequest" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "units" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "categories" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "classifications" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "descriptions" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }
+      },
+      "NotificationListNameRequest" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "rows" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "targetId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "suggestions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "source" ]
+      },
+      "NotificationListUnitRequest" : {
+        "type" : "object",
+        "properties" : {
+          "source" : {
+            "type" : "string",
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "rows" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sectorId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "candidates" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 10,
+            "minItems" : 0
+          },
+          "hint" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "source" ]
+      },
       "ApiResponseAssistantAnswerResponse" : {
         "type" : "object",
         "properties" : {
@@ -7614,6 +8165,13 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "notificationListDraft" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AssistantNotificationListDraftResponse"
+            }, {
+              "type" : "null"
+            } ]
           }
         }
       },
@@ -7642,6 +8200,42 @@
           },
           "collaboratorName" : {
             "type" : [ "string", "null" ]
+          },
+          "problems" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "AssistantNotificationListDraftResponse" : {
+        "type" : "object",
+        "properties" : {
+          "year" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "units" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "categories" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "classifications" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "descriptions" : {
+            "type" : [ "boolean", "null" ]
           },
           "problems" : {
             "type" : "array",

@@ -67,3 +67,21 @@ Na tela Carregar planilha, se o envio falhar, aparece a mensagem de erro seguida
 Quando dá certo, o passo **Resultado** mostra "Importação concluída", o total de "lançamentos enviados" e de "pendência(s)", e cada bloco (Notificações, Metas, Risco de Queda, Risco de LPP, Eventos Adversos) com quantos foram enviados e quantos ficaram pendentes.
 
 Importar de novo a planilha do mesmo mês atualiza os registros existentes desse mês em vez de criar outros. A importação fica registrada na Auditoria como "Importação de planilha".
+
+## Como carregar a lista de notificações do ano pelo assistente
+A **lista de notificações** é a planilha do NQSP com **uma linha por notificação** e a coluna **MÊS** (por exemplo "NOTIFICAÇÃO 2025.xlsx", com janeiro a setembro numa aba só). Ela não é a planilha mensal: não tem abas de metas nem de eventos adversos. Quem carrega é o **assistente** (botão redondo no canto da tela), e é preciso poder abrir a tela Carregar planilha.
+
+Passo a passo:
+1. Abra o assistente e clique no **clipe** ao lado da caixa de texto. Escolha o arquivo .xlsx.
+2. O assistente diz o que a lista traz (quantas notificações, meses e ano) e pergunta o que não reconheceu:
+   - o **ano**, quando o nome do arquivo não diz;
+   - a **unidade** de cada nome sem par certo no cadastro. Exemplo: "2 A" pode ser 2A - GASTRO ou 2A ONCOHEMATO. Ele mostra a regra do sistema antigo ("ENFERMARIA 2 A" era a 2A Hemato, hoje 2A ONCOHEMATO) e espera você confirmar;
+   - **categorias e classificações** fora do cadastro (ex.: "OUTRAS CATEGORIAS", parecida com "OUTRAS CATEGORIAS PROFISSIONAIS"), que você pode apontar para uma do cadastro ou deixar de fora;
+   - se as **descrições** entram como estão na planilha.
+3. Responda na conversa ("o 2 A é a oncohemato", "SEM INFORMAÇÃO fica de fora", "não carregar as descrições"). A **Ficha da lista de notificações** aparece com o que ainda falta.
+4. Clique em **Conferir e carregar**. A janela "Carregar lista de notificações" mostra cada unidade, o que já está no sistema nesses meses e o que falta decidir. Dá para mudar qualquer escolha ali.
+5. Clique em **Carregar N notificações**. Só esse botão grava.
+
+O que a carga faz: nas unidades e meses da lista, grava o **total de notificações**, a **auto-notificação** (quando o setor notificador é o mesmo setor notificado, como no sistema antigo), a **classificação**, a **categoria profissional** e, se você quiser, a **descrição**. O que já estava nesses meses é substituído, e mês sem nenhuma linha da unidade fica com zero notificações. Linhas sem setor notificado não entram. Carregar o mesmo arquivo de novo atualiza, não duplica.
+
+Com o ano anterior carregado, a taxa de crescimento do Dashboard passa a ser calculada pelas notificações dos mesmos meses.
