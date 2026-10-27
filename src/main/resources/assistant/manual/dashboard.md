@@ -69,13 +69,13 @@ Se em algum mês a soma das descrições não bate com o total de notificações
 Na página 2 do Dashboard (menu Dashboard → Dashboard):
 - **Ranking de categorias profissionais notificantes**: as 8 categorias que mais notificaram no intervalo; as demais são somadas em "Demais". Fica do maior para o menor.
 - **Comparativo de nº de casos de eventos adversos gerenciados x nº de notificações**: por mês. A legenda explica que os eventos adversos são os registrados pela enfermagem na planilha de indicadores de qualidade: LP, perda de CVC, sonda, PCR, queda, extubação acidental.
-- **Conformidade da meta de identificação** e **Conformidade de medicamentos identificados corretamente**: gráficos por mês com a linha da meta de 80%.
+- **Conformidade da meta de identificação** e **Conformidade de medicamentos identificados corretamente**: gráficos por mês com a linha da meta de 90% (desde 27/10/2026).
 
 ## O que mostra a página Risco e higiene
 Na página 3 do Dashboard (menu Dashboard → Dashboard):
 - **Avaliação de risco de queda na admissão**: o percentual avaliado por mês e as barras "Risco de queda no período" com ALTO, MÉDIO e BAIXO.
 - **Avaliação de risco de LP na admissão**: o percentual avaliado por mês e as barras "Risco de LP no período" com MUITO ALTO, ALTO, MODERADO, MÉDIO, BAIXO e SEM RISCO.
-- **Conformidade de higiene de mãos**: por mês, com a linha da meta de 80%.
+- **Conformidade de higiene de mãos**: por mês, com a linha da meta de 90% (desde 27/10/2026).
 
 As barras de nível de risco mostram a média simples dos meses com dado. Na higiene das mãos aparece também uma seta que compara os dois últimos meses com dado: verde quando subiu, vermelha quando caiu, e "estável" quando não mudou (por exemplo "+5% SET vs AGO").
 

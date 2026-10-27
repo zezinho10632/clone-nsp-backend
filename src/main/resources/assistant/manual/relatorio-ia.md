@@ -24,4 +24,4 @@ Na janela do Relatório IA está escrito: "Se a IA não responder, o sistema esc
 
 Os números do texto são conferidos antes de montar as páginas (etapa "Números do texto conferidos").
 
-Metas usadas no relatório: 80% para pulseira completa, comunicação com o paciente, medicação identificada, adesão à higiene das mãos e avaliações diárias de risco de queda e de LP; 95% para as avaliações de risco de queda e de LP na admissão.
+Metas usadas no relatório (as mesmas do Dashboard): 90% para pulseira completa, medicação identificada e adesão à higiene das mãos (desde 27/10/2026); 80% para comunicação com o paciente e avaliações diárias de risco de queda e de LP; 95% para as avaliações de risco de queda e de LP na admissão.
