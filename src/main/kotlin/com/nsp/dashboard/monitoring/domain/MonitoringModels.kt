@@ -21,10 +21,15 @@ object MonitoringCompetence {
 
 data class MonitoringUser(val id: UUID, val name: String, val email: String)
 data class MonitoringSent(val at: Instant, val by: UUID, val byName: String, val done: Int, val quota: Int)
+/**
+ * Reunião de 26/10/2026: o envio do colaborador vai para "Aprovar monitoramento" e só a aprovação grava os indicadores
+ * do Dashboard. Correção depois de aprovado tira a aprovação (o Dashboard fica com o que foi aprovado até aprovar de novo).
+ */
+data class MonitoringApproval(val at: Instant, val by: UUID, val byName: String)
 data class MonitoringDistribution(
     val periodId: UUID, val competence: String, val sectorId: UUID, val responsible: MonitoringUser,
     val quotas: Map<String, Int> = MonitoringMetas.defaultQuotas,
-    val extra: Set<UUID> = emptySet(), val sent: MonitoringSent? = null,
+    val extra: Set<UUID> = emptySet(), val sent: MonitoringSent? = null, val approved: MonitoringApproval? = null,
 ) {
     fun validate() {
         MonitoringCompetence.parse(competence)

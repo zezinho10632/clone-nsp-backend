@@ -97,3 +97,13 @@ Você pode corrigir conversando, por exemplo: "quem lançou foi a Ana", "ENFERMA
 
 Depois clique em **Conferir e carregar**: abre a mesma janela "Carregar planilha do monitoramento", já preenchida, mostrando o que é novo, o que muda e o que já está no sistema. **Só grava quando você clica em Carregar** nessa janela. Disponível para quem pode abrir a Distribuição.
 
+
+## Como aprovar o monitoramento antes de ir para o Dashboard
+Pedido da reunião de 26/10/2026: nada do monitoramento vai para o Dashboard sem a conferência do administrador. A tela **Aprovar monitoramento** (menu Monitoramento → Aprovar monitoramento, só para quem distribui o monitoramento) mostra cada unidade do mês com:
+- o colaborador responsável e quem mais lançou na unidade;
+- a situação: **Em andamento**, **Enviado com X de Y · aguardando aprovação** ou **Aprovado**;
+- os números que vão para o Dashboard: Meta 1 Pulseira completa, Meta 2 Comunicação com o paciente, Meta 3 Medicação identificada, Meta 5 Higiene das mãos, Meta 6 Escala de risco de queda diária e pacientes avaliados na admissão, Meta 7 Escala de LP diária e avaliados na admissão, e os níveis de risco de queda (Alto, Médio, Baixo) e de LP (Muito alto, Alto, Moderado, Baixo, Sem risco).
+
+Filtros: **Competência**, **Colaborador** (Edson, Maria, Joana...) e **Situação** (Aguardando aprovação, Aprovadas, Ainda não enviadas). **Ver pacientes** abre o Painel na aba Pacientes daquela unidade.
+
+Para aprovar, clique em **Aprovar e enviar ao Dashboard** e confirme. Aparece "[unidade] aprovada. O Dashboard de [mês] foi atualizado.". Se alguém corrigir a unidade depois, ela volta para aguardando aprovação e o Dashboard fica com os números aprovados até a nova aprovação. As unidades enviadas antes de 27/10/2026 já estavam no Dashboard e aparecem como aguardando aprovação; aprovar de novo confirma os mesmos números.

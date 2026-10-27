@@ -13,9 +13,10 @@ object MonitoringMapper {
     fun question(r: MonitoringQuestionRequest) = MonitoringQuestion(r.key, r.text, r.type, r.percentage, r.options, r.active, r.optional, r.group, r.`when`, r.locked)
     fun user(u: MonitoringUser) = MonitoringUserResponse(u.id, u.name, u.email)
     fun sent(s: MonitoringSent) = MonitoringSentResponse(s.at, s.by, s.byName, s.done, s.quota)
+    fun approval(a: MonitoringApproval) = MonitoringApprovalResponse(a.at, a.by, a.byName)
     fun progress(p: MonitoringProgress) = MonitoringProgressResponse(p.metas.mapValues { MonitoringMetaProgressResponse(it.value.done, it.value.quota) }, p.done, p.quota)
-    fun distribution(d: MonitoringDistribution) = MonitoringDistributionResponse(d.competence, d.sectorId, user(d.responsible), d.quotas, d.extra, d.sent?.let(::sent))
-    fun unit(u: MonitoringUnitView) = MonitoringUnitResponse(MonitoringSectorResponse(u.sector.id, u.sector.name), u.distribution.competence, u.distribution.quotas, user(u.distribution.responsible), u.distribution.sent?.let(::sent), u.closed, progress(u.progress), u.changes, result(u.calculation.result))
+    fun distribution(d: MonitoringDistribution) = MonitoringDistributionResponse(d.competence, d.sectorId, user(d.responsible), d.quotas, d.extra, d.sent?.let(::sent), d.approved?.let(::approval))
+    fun unit(u: MonitoringUnitView) = MonitoringUnitResponse(MonitoringSectorResponse(u.sector.id, u.sector.name), u.distribution.competence, u.distribution.quotas, user(u.distribution.responsible), u.distribution.sent?.let(::sent), u.distribution.approved?.let(::approval), u.closed, progress(u.progress), u.changes, result(u.calculation.result))
     fun entry(e: MonitoringEntry): MonitoringEntryResponse {
         val d = e.data
         return MonitoringEntryResponse(e.id, d.kind, d.competence, d.sectorId, d.name, d.record, d.bed, d.admissionDate, d.monitoringDate, d.answers, d.notApplicable, d.professional, d.shift, d.adornment, d.moments, d.technique, user(e.createdBy), e.createdAt, user(e.updatedBy), e.updatedAt, e.deleted, e.fieldsVersion)
@@ -23,7 +24,7 @@ object MonitoringMapper {
     fun fix(f: MonitoringFix) = MonitoringFixResponse(f.id, f.entryId, f.sectorId, f.sector, f.competence, f.patient, f.field, f.question, f.before, f.after, f.reason, f.afterSend, f.userId, f.userName, f.userEmail, f.at)
     fun entries(e: MonitoringUnitEntries): MonitoringEntriesResponse {
         val u = unit(e.unit)
-        return MonitoringEntriesResponse(u.sector, u.quotas, u.sent, u.closed, u.responsible, e.users, e.entries.map(::entry), e.fixes.map(::fix), u.progress)
+        return MonitoringEntriesResponse(u.sector, u.quotas, u.sent, u.approved, u.closed, u.responsible, e.users, e.entries.map(::entry), e.fixes.map(::fix), u.progress)
     }
     fun fields(f: MonitoringFields, changes: List<String> = emptyList()) = MonitoringFieldsResponse(f.version, f.metas.mapValues { (_, questions) -> questions.map { MonitoringQuestionResponse(it.key, it.text, it.type, it.percentage, it.options, it.active, it.optional, it.group, it.`when`, it.locked) } }, f.updatedBy?.let(::user), f.updatedAt, changes)
     fun result(r: MonitoringIndicatorResult): MonitoringResultResponse {
@@ -46,4 +47,5 @@ object MonitoringMapper {
         return MonitoringPanelResponse(metas, result(c.result), MonitoringHygieneResponse(opportunity(h.total), h.byProfessional.mapValues { opportunity(it.value) }, h.byMoment.mapValues { opportunity(it.value) }, h.correctTechnique, h.adornmentCount, h.adornmentPercent), risk(c.fallRisk), risk(c.pressureInjuryRisk), p.snapshot.units.map(::unit), p.records.map(::record), p.snapshot.fixes.map(::fix))
     }
     fun send(r: SendMonitoringUnitResult) = MonitoringSendResponse(sent(r.sent), progress(r.progress), result(r.result))
+    fun approve(r: ApproveMonitoringUnitResult) = MonitoringApproveResponse(approval(r.approved), result(r.result))
 }

@@ -81,6 +81,7 @@ class MonitoringAcceptanceTest {
     private fun save(id: UUID, body: Map<String, Any?> = patient(), token: String = collaborator) = call("PUT", "/monitoring/entries/$id", token, body)
     private fun unit(token: String = collaborator) = call("GET", "/monitoring/entries?competence=$competence&sectorId=$sector", token)
     private fun send(token: String = collaborator) = call("POST", "/monitoring/send", token, mapOf("competence" to competence, "sectorId" to sector))
+    private fun approve(token: String = admin) = call("POST", "/monitoring/approve", token, mapOf("competence" to competence, "sectorId" to sector))
     private fun period() = organization.listPeriods(sector, 2026).single { it.month == 10 }
     private fun fixes() = data(unit())["fixes"] as List<*>
     private fun close() { status(call("PATCH", "/periods/${period().id}", admin, mapOf("status" to "CLOSED")), 200) }
@@ -165,8 +166,12 @@ class MonitoringAcceptanceTest {
         status(save(id, patient() + ("bed" to "FIC-B"), other), 403)
         status(save(UUID.randomUUID(), token = other), 200)
     }
-    @Test fun `envio abaixo da quota materializa indicadores e corrige com justificativa e historico por campo`() {
+    @Test fun `envio abaixo da quota vai para aprovacao e so a aprovacao materializa os indicadores`() {
         val id = UUID.randomUUID(); status(save(id), 200); status(send(), 200)
+        assertNull(indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id))
+        assertEquals(false, data(unit())["approved"] != null)
+        status(approve(collaborator), 403); status(approve(manager), 403); status(approve(), 200)
+        assertEquals("Pessoa Fictícia ADMIN", (data(unit())["approved"] as Map<*, *>)["byName"])
         assertEquals(100.0, indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id)!!.values["completeWristband"])
         assertEquals(100.0, indicators.byPeriod(IndicatorKind.FALL_RISK, period().id)!!.values["highRisk"])
         assertEquals(100.0, indicators.byPeriod(IndicatorKind.PRESSURE_INJURY, period().id)!!.values["notAssessed"])
@@ -174,6 +179,8 @@ class MonitoringAcceptanceTest {
         val updated = patient() + mapOf("bed" to "FIC-B", "monitoringDate" to "2026-10-18", "admissionDate" to "2026-10-02", "answers" to mapOf("01" to mapOf("pulseira" to "NÃO")))
         status(save(id, updated), 422)
         status(save(id, updated + ("reason" to "Conferido no prontuário fictício")), 200)
+        assertNull(data(unit())["approved"]); assertEquals(100.0, indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id)!!.values["completeWristband"])
+        status(approve(), 200)
         assertEquals(0.0, indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id)!!.values["completeWristband"])
         val fixes = fixes().map { it as Map<*, *> }
         assertTrue(fixes.all { it["afterSend"] == true && it["userId"] == collaboratorId.toString() && it["userName"] == "Pessoa Fictícia COLLABORATOR" })
@@ -185,10 +192,10 @@ class MonitoringAcceptanceTest {
     @Test fun `observacao de higiene persiste e materializa oportunidades com historico por momento`() {
         val id = UUID.randomUUID()
         val body = mapOf("kind" to "hygiene", "competence" to competence, "sectorId" to sector, "monitoringDate" to "2026-10-17", "professional" to "ENFERMEIRA(O)", "shift" to "MATUTINO", "adornment" to "SIM", "technique" to "NÃO SE APLICA", "moments" to mapOf("antes_contato" to "HIGIENIZOU COM ÁLCOOL GEL", "apos_contato" to "NÃO HIGIENIZOU"))
-        status(save(id, body), 200); status(send(), 200)
+        status(save(id, body), 200); status(send(), 200); status(approve(), 200)
         assertEquals(50.0, indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id)!!.values["handHygieneAdherence"])
         val updated = body + mapOf("moments" to mapOf("antes_contato" to "HIGIENIZOU COM ÁLCOOL GEL"), "reason" to "Conferido na ficha fictícia")
-        status(save(id, updated), 200)
+        status(save(id, updated), 200); status(approve(), 200)
         val fix = fixes().single() as Map<*, *>
         assertEquals("Após o contato com o paciente", fix["question"]); assertEquals(true, fix["afterSend"])
         assertEquals(100.0, indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id)!!.values["handHygieneAdherence"])
@@ -209,9 +216,12 @@ class MonitoringAcceptanceTest {
         status(save(UUID.randomUUID()), 423); status(save(id, patient() + ("bed" to "FIC-B"), manager), 423)
         status(call("DELETE", "/monitoring/entries/$id", collaborator), 423); status(send(), 423)
         status(save(id, patient() + mapOf("bed" to "FIC-B", "reason" to "Correção administrativa fictícia"), admin), 200)
-        status(send(admin), 200)
+        status(send(admin), 200); status(approve(), 200)
         status(call("DELETE", "/monitoring/entries/$id?reason=Correção%20administrativa%20fictícia", admin), 200)
         assertTrue(data(unit())["entries"] == emptyList<Any>())
+        // A exclusão devolve para aprovação; o Dashboard só zera quando aprova de novo.
+        assertEquals(100.0, indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id)!!.values["completeWristband"])
+        status(approve(), 200)
         assertNull(indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id)!!.values["completeWristband"])
     }
     @Test fun `exclusao logica idempotente preserva historico e inclui nao aplicavel`() {
@@ -247,15 +257,15 @@ class MonitoringAcceptanceTest {
         assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM monitoring_field_versions", Int::class.java))
         status(call("PUT", "/monitoring/fields", manager, data), 409)
     }
-    @Test fun `falha na auditoria reverte correcao historico e indicadores atomicamente`() {
-        val id = UUID.randomUUID(); status(save(id), 200); status(send(), 200)
+    @Test fun `falha na auditoria reverte aprovacao e indicadores atomicamente`() {
+        val id = UUID.randomUUID(); status(save(id), 200); status(send(), 200); status(approve(), 200)
+        status(save(id, patient() + mapOf("bed" to "FIC-B", "reason" to "Conferido na ficha fictícia")), 200)
         val before = indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id)
         jdbc.execute("CREATE FUNCTION reject_fictitious_monitoring_audit() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN IF NEW.resource = ''ComplianceIndicator'' AND NEW.details = ''Conformidade calculada a partir dos lançamentos do monitoramento'' THEN RAISE EXCEPTION ''Falha fictícia''; END IF; RETURN NEW; END'")
         jdbc.execute("CREATE TRIGGER reject_fictitious_monitoring_audit BEFORE INSERT ON audit_logs FOR EACH ROW EXECUTE FUNCTION reject_fictitious_monitoring_audit()")
         try {
-            status(save(id, patient() + mapOf("bed" to "FIC-B", "reason" to "Conferido na ficha fictícia")), 500)
-            assertTrue(fixes().isEmpty()); assertEquals(before, indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id))
-            assertNull(((data(unit())["entries"] as List<*>).single() as Map<*, *>)["bed"])
+            status(approve(), 500)
+            assertNull(data(unit())["approved"]); assertEquals(before, indicators.byPeriod(IndicatorKind.COMPLIANCE, period().id))
         } finally {
             jdbc.execute("DROP TRIGGER reject_fictitious_monitoring_audit ON audit_logs")
             jdbc.execute("DROP FUNCTION reject_fictitious_monitoring_audit()")
@@ -268,7 +278,7 @@ class MonitoringAcceptanceTest {
         assertEquals(MonitoringMetas.defaultQuotas, data(next)["quotas"])
     }
     @Test fun `R15 lote usado pela importacao METAS preserva monitoramento e campos sem dados`() {
-        val id = UUID.randomUUID(); status(save(id), 200); status(send(), 200)
+        val id = UUID.randomUUID(); status(save(id), 200); status(send(), 200); status(approve(), 200)
         for ((route, kind, values) in listOf(
             Triple("compliance", IndicatorKind.COMPLIANCE, listOf("completeWristband", "patientCommunication", "medicationIdentified", "handHygieneAdherence", "fallRiskAssessment", "pressureInjuryRiskAssessment")),
             Triple("fall-risk-assessments", IndicatorKind.FALL_RISK, listOf("assessedOnAdmission", "highRisk", "mediumRisk", "lowRisk")),

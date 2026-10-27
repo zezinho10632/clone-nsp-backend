@@ -32,7 +32,7 @@ class SaveMonitoringDistributionUseCase(
         val period = access.period(input.competence, input.sectorId, lock = true)
         val old = repository.distribution(period.id)
         if (old != null && old.responsible.id != user.id && !input.replaceExisting) throw ConflictException("Unidade já está com outro colaborador neste mês (cada unidade tem um só colaborador por mês)")
-        val distribution = MonitoringDistribution(period.id, input.competence, input.sectorId, MonitoringUser(user.id, user.name, user.email), input.quotas, input.extra, old?.sent)
+        val distribution = MonitoringDistribution(period.id, input.competence, input.sectorId, MonitoringUser(user.id, user.name, user.email), input.quotas, input.extra, old?.sent, old?.approved)
         distribution.validate()
         repository.saveDistribution(distribution)
         audit.execute(RegisterAuditEntryInput(AuditAction.UPDATE, "MonitoringDistribution", "Distribuiu unidade ao colaborador ${user.id}; quantidades ${input.quotas}; acessos extras ${input.extra}", month.monthValue, month.year, period.sector.name))

@@ -36,7 +36,7 @@ data class ImportMonitoringWorkbookResult(val created: Int, val updated: Int, va
 class ImportMonitoringWorkbookUseCase(
     private val access: MonitoringAccessPolicy, private val reader: MonitoringWorkbookReaderPort, private val repository: MonitoringRepositoryPort,
     private val aliases: MonitoringSectorAliasPort, private val organization: OrganizationLookupPort, private val users: GetUserReferenceQuery,
-    private val periods: CreatePeriodsUseCase, private val publish: PublishMonitoringIndicatorsUseCase,
+    private val periods: CreatePeriodsUseCase,
     private val audit: RegisterAuditEntryUseCase, private val clock: Clock,
 ) {
     @Transactional
@@ -96,6 +96,7 @@ class ImportMonitoringWorkbookUseCase(
                 id to MonitoringEntryData("hygiene", input.competence, sectorId, monitoringDate = item.date, professional = item.professional, shift = item.shift,
                     adornment = item.adornment, technique = item.technique, moments = item.moments)
             }
+            var touched = false
             for ((id, data) in drafts) {
                 if (!dry) repository.lockEntry(id)
                 val old = repository.entry(id)
@@ -103,7 +104,7 @@ class ImportMonitoringWorkbookUseCase(
                 if (old != null && old.data == data) { unchanged++; continue }
                 data.validate(fields, old?.data)
                 if (dry) { if (old == null) created++ else updated++; continue }
-                repository.saveEntry(MonitoringEntry(id, period.id, data, old?.createdBy ?: owner, old?.createdAt ?: now, owner, now, fieldsVersion = fields.version))
+                repository.saveEntry(MonitoringEntry(id, period.id, data, old?.createdBy ?: owner, old?.createdAt ?: now, owner, now, fieldsVersion = fields.version)); touched = true
                 if (old == null) created++ else {
                     updated++
                     MonitoringCorrections.diff(old.data, data).forEach { change ->
@@ -112,7 +113,8 @@ class ImportMonitoringWorkbookUseCase(
                     }
                 }
             }
-            if (!dry && unit.sent != null) publish.execute(unit)
+            // Planilha que muda uma unidade aprovada a devolve para aprovação.
+            if (touched && unit.approved != null) repository.saveDistribution(unit.copy(approved = null))
             count()
         }
         val created = counts.sumOf { it.created }; val updated = counts.sumOf { it.updated }

@@ -10,8 +10,8 @@ Se aparecer "Nenhuma unidade distribuída em [mês].", o administrador ainda nã
 
 ## O que mostra a aba Visão geral do Painel do monitoramento
 No Painel do monitoramento (menu Monitoramento → Painel do monitoramento), aba **Visão geral**:
-- **Unidades no mês**: tabela com Unidade, Monitoramento de (colaborador responsável), Lançados (barra), Situação (Em andamento, Enviado com X de Y ou Competência fechada), Alter. (número de alterações) e o percentual de cada meta, de M01 a M07, com cor. Clique na linha para abrir a unidade.
-- **O que entra na Conformidade e na Série Histórica**: os 8 valores calculados que vão para os indicadores, atualizados ao enviar cada unidade e a cada correção depois do envio. Com uma unidade escolhida aparece o link **Ver no Dashboard**, que abre o Dashboard já nessa unidade, no ano e no mês da competência.
+- **Unidades no mês**: tabela com Unidade, Monitoramento de (colaborador responsável), Lançados (barra), Situação (Em andamento, Enviado com X de Y · aguardando aprovação, Aprovado ou Competência fechada), Alter. (número de alterações) e o percentual de cada meta, de M01 a M07, com cor. Clique na linha para abrir a unidade.
+- **O que entra na Conformidade e na Série Histórica**: os 8 valores calculados com o que foi lançado. Eles só vão para os indicadores quando a unidade é aprovada em **Aprovar monitoramento**. Com uma unidade escolhida aparece o link **Ver no Dashboard**, que abre o Dashboard já nessa unidade, no ano e no mês da competência.
 - **Últimas correções**: as 4 mais recentes (quem corrigiu, em qual paciente e por quê), com **Ver todas (N)**.
 
 ## O que mostra a aba Por meta do Painel

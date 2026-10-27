@@ -17,7 +17,7 @@ data class SaveMonitoringEntryInput(val id: UUID, val entry: MonitoringEntryData
 @Component
 class SaveMonitoringEntryUseCase(
     private val repository: MonitoringRepositoryPort, private val access: MonitoringAccessPolicy,
-    private val publish: PublishMonitoringIndicatorsUseCase, private val audit: RegisterAuditEntryUseCase, private val clock: Clock,
+    private val audit: RegisterAuditEntryUseCase, private val clock: Clock,
 ) {
     @Transactional
     fun execute(input: SaveMonitoringEntryInput): MonitoringEntry {
@@ -44,7 +44,8 @@ class SaveMonitoringEntryUseCase(
         }
         val month = MonitoringCompetence.parse(unit.competence)
         audit.execute(RegisterAuditEntryInput(if (old == null) AuditAction.CREATE else AuditAction.UPDATE, "MonitoringEntry", "${if (old == null) "Criou" else "Alterou"} lançamento de monitoramento ${saved.id}", month.monthValue, month.year, access.period(unit.competence, unit.sectorId).sector.name))
-        if (unit.sent != null) publish.execute(unit)
+        // Corrigir o que já foi aprovado devolve a unidade para aprovação; o Dashboard fica com o aprovado até lá.
+        if (unit.approved != null) repository.saveDistribution(unit.copy(approved = null))
         return saved
     }
 }

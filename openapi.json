@@ -1556,6 +1556,34 @@
         }
       }
     },
+    "/monitoring/approve" : {
+      "post" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringApprove",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendMonitoringUnitRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringApproveResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/indicators/pressure-injury" : {
       "post" : {
         "tags" : [ "pressure-injury-risk-assessment-controller" ],
@@ -4364,6 +4392,22 @@
           }
         }
       },
+      "MonitoringApprovalResponse" : {
+        "type" : "object",
+        "properties" : {
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "by" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "byName" : {
+            "type" : "string"
+          }
+        }
+      },
       "MonitoringDistributionResponse" : {
         "type" : "object",
         "properties" : {
@@ -4395,6 +4439,13 @@
           "sent" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/MonitoringSentResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "approved" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringApprovalResponse"
             }, {
               "type" : "null"
             } ]
@@ -6579,6 +6630,35 @@
           },
           "success" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMonitoringApproveResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringApproveResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringApproveResponse" : {
+        "type" : "object",
+        "properties" : {
+          "approved" : {
+            "$ref" : "#/components/schemas/MonitoringApprovalResponse"
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/MonitoringResultResponse"
           }
         }
       },
@@ -9800,6 +9880,13 @@
               "type" : "null"
             } ]
           },
+          "approved" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringApprovalResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
           "closed" : {
             "type" : "boolean"
           },
@@ -9866,6 +9953,13 @@
           "sent" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/MonitoringSentResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "approved" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringApprovalResponse"
             }, {
               "type" : "null"
             } ]

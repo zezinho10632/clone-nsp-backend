@@ -15,7 +15,7 @@ import java.util.UUID
 @Component
 class DeleteMonitoringEntryUseCase(
     private val repository: MonitoringRepositoryPort, private val access: MonitoringAccessPolicy,
-    private val publish: PublishMonitoringIndicatorsUseCase, private val audit: RegisterAuditEntryUseCase, private val clock: Clock,
+    private val audit: RegisterAuditEntryUseCase, private val clock: Clock,
 ) {
     @Transactional
     fun execute(id: UUID, reason: String?): MonitoringEntry {
@@ -33,7 +33,8 @@ class DeleteMonitoringEntryUseCase(
         val period = access.period(unit.competence, unit.sectorId)
         repository.appendFix(MonitoringFix(UUID.randomUUID(), old.id, unit.sectorId, period.sector.name, unit.competence, old.data.label(), "deleted", "Lançamento excluído", "existia", "excluído", reason, unit.sent != null, author.id, author.name, author.email, now), unit.periodId)
         audit.execute(RegisterAuditEntryInput(AuditAction.DELETE, "MonitoringEntry", "Excluiu logicamente lançamento de monitoramento $id", period.month, period.year, period.sector.name))
-        if (unit.sent != null) publish.execute(unit)
+        // Corrigir o que já foi aprovado devolve a unidade para aprovação; o Dashboard fica com o aprovado até lá.
+        if (unit.approved != null) repository.saveDistribution(unit.copy(approved = null))
         return saved
     }
 }

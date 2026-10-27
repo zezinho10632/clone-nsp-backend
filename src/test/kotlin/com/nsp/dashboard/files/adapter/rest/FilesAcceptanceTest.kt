@@ -88,6 +88,7 @@ class FilesAcceptanceTest {
         status(monitoring("PUT", "/distribution", mapOf("competence" to "2030-01", "sectorId" to sector, "collaboratorId" to collaborator.id)), 200)
         status(monitoring("PUT", "/entries/${UUID.randomUUID()}", mapOf("kind" to "patient", "competence" to "2030-01", "sectorId" to sector, "name" to "Paciente Fictício Alfa", "record" to "FIC-203001", "answers" to mapOf("01" to mapOf("pulseira" to "SIM")))), 200)
         status(monitoring("POST", "/send", mapOf("competence" to "2030-01", "sectorId" to sector)), 200)
+        status(monitoring("POST", "/approve", mapOf("competence" to "2030-01", "sectorId" to sector)), 200)
         val before = jdbc.queryForMap("SELECT * FROM compliance_indicators WHERE period_id=?", period)
         val result = data(upload(spreadsheet()))
         assertEquals(before, jdbc.queryForMap("SELECT * FROM compliance_indicators WHERE period_id=?", period))

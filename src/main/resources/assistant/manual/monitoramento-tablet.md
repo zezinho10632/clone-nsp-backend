@@ -6,7 +6,8 @@ O sistema **Monitoramento** substitui a planilha do tablet usada para monitorar 
 1. O administrador **distribui** as unidades do mês para os colaboradores (Monitoramento → Distribuição).
 2. O colaborador (no tablet) e o gestor (no computador) **lançam** pacientes e observações de higiene das mãos.
 3. O sistema **calcula** os percentuais de cada meta.
-4. Ao **enviar** a unidade, o resultado do mês entra sozinho nos indicadores (Conformidade, Risco de queda e Risco de LP), que aparecem no Dashboard e na Série Histórica.
+4. O colaborador **envia** a unidade, que fica **aguardando aprovação**.
+5. O administrador confere em **Aprovar monitoramento** e clica em **Aprovar**. Só então o resultado do mês entra nos indicadores (Conformidade, Risco de queda e Risco de LP), que aparecem no Dashboard e na Série Histórica.
 
 As metas são: Meta 01 Identificação do paciente, Meta 02 Comunicação efetiva, Meta 03 Segurança na medicação, Meta 05 Higiene das mãos, Meta 06 Prevenção de queda e Meta 07 Prevenção de lesão por pressão. As metas 01, 02, 03, 06 e 07 são feitas com o mesmo paciente; a Meta 05 observa o profissional.
 
@@ -145,12 +146,12 @@ Na tela da unidade (Monitoramento → Meu monitoramento → Abrir unidade), no r
 - "Há metas abaixo da quantidade exigida. Você pode enviar e complementar depois.";
 - a lista de lançamentos incompletos, que não contam no progresso (toque no nome para abrir e completar).
 
-Clique em **Confirmar envio** (ou **Continuar lançando** para voltar). Aparece "Monitoramento enviado. Indicadores do mês atualizados." e a situação muda para **Enviado com X de Y**.
+Clique em **Confirmar envio** (ou **Continuar lançando** para voltar). Aparece "Monitoramento enviado. Os números vão para o Dashboard quando a administração aprovar." e a situação muda para **Enviado com X de Y · aguardando aprovação**. Depois que o administrador aprova, a situação vira **Aprovado**.
 
 O envio fica bloqueado sem internet ou com lançamentos guardados no tablet: "Conecte-se e envie todos os lançamentos do tablet antes de fechar o monitoramento." É possível enviar mesmo sem atingir a quantidade exigida.
 
 ## Posso enviar a unidade de novo ou corrigir depois do envio
-Sim. Depois do envio, o botão da tela da unidade passa a ser **Enviar novamente**, que recalcula e regrava os indicadores do mês. Lançar, corrigir ou excluir depois do envio também é permitido, mas pede **justificativa**, e cada correção depois do envio recalcula os indicadores.
+Sim. Depois do envio, o botão da tela da unidade passa a ser **Enviar novamente**, que manda a unidade de novo para aprovação. Lançar, corrigir ou excluir depois do envio também é permitido, mas pede **justificativa**. Se a unidade já estava aprovada, a correção a devolve para **aguardando aprovação**: o Dashboard continua com os números aprovados até o administrador aprovar de novo.
 
 Quem pode enviar: quem abre a tela Meu monitoramento e tem a permissão de envio. Para o gestor que não envia, o rodapé mostra "Enviado por [nome] em [data]. Abra um paciente para conferir; a correção pede justificativa." ou "[responsável] ainda não enviou. Você pode lançar e corrigir."
 

@@ -47,6 +47,7 @@ import kotlin.test.*
     com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringEntryUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.DeleteMonitoringEntryUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.SendMonitoringUnitUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.command.ApproveMonitoringUnitUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.GenerateMonitoringExportUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringFieldsUseCase::class,
     com.nsp.dashboard.monitoring.usecase.command.SaveMonitoringDistributionUseCase::class,
@@ -137,6 +138,7 @@ class OpenApiSnapshotTest {
         assertEquals("notificationListPreview", document["paths"]["/files/notification-list/preview"]["post"]["operationId"].asString())
         assertNotNull(document["components"]["schemas"]["NotificationListPreviewResponse"])
         assertEquals("monitoringEntrySave", document["paths"]["/monitoring/entries/{id}"]["put"]["operationId"].asString())
+        assertEquals("monitoringApprove", document["paths"]["/monitoring/approve"]["post"]["operationId"].asString())
         assertNotNull(document["components"]["schemas"]["MonitoringPanelResponse"])
         val analysis = document["paths"]["/reports/analysis"]["post"]
         assertEquals("reportingAnalysis", analysis["operationId"].asString())

@@ -30,8 +30,8 @@ Os níveis de risco vêm de duas perguntas: na Meta 06, "Escala de risco de qued
 
 No Painel, aba Por meta, aparece "Avaliação na admissão · meta de qualidade 95%", com "aplicada em X de Y". Pacientes com "não se aplica" naquela meta não entram.
 
-## O que entra nos indicadores quando a unidade é enviada
-Ao enviar a unidade (e a cada correção depois do envio), o resultado do mês vai para os indicadores do setor, os mesmos da tela Indicadores:
+## O que entra nos indicadores quando a unidade é aprovada
+Desde 27/10/2026 o envio do colaborador vai para **Aprovar monitoramento**. Quando o administrador aprova a unidade, o resultado do mês vai para os indicadores do setor, os mesmos da tela Indicadores:
 - Pulseira completa = % da Meta 01; Comunicação com o paciente = % da Meta 02; Medicação identificada = % da Meta 03; Adesão à higiene das mãos = adesão da Meta 05.
 - Risco de queda na admissão = avaliados da Meta 06; Risco de queda diária = % da pergunta "Escala de risco de queda diária".
 - Risco de LP na admissão = avaliados da Meta 07; Risco de LP diária = % da pergunta "Escala de LPP diária".
