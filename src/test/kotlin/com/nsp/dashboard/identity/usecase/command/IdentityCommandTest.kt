@@ -36,8 +36,11 @@ class IdentityCommandTest {
         every { users.findByEmail(user.email) } returns user
         every { passwords.matches("senha", "hash") } returns true
         every { issuer.issueFor(user) } returns pair
-        val result = AuthenticateUserUseCase(users, passwords, issuer).execute(AuthenticateUserInput("USER@EXEMPLO.TEST", "senha"))
+        every { users.save(user) } returns user
+        val result = AuthenticateUserUseCase(users, passwords, issuer, clock).execute(AuthenticateUserInput("USER@EXEMPLO.TEST", "senha"))
         assertSame(user, result.user)
+        // Último acesso (reunião de 26/10): gravado no login, sem mexer na última edição do cadastro.
+        assertEquals(clock.instant(), user.lastAccessAt); assertEquals(now, user.updatedAt)
         assertEquals(pair, result.tokens)
         verify(exactly = 1) { issuer.issueFor(user) }
     }
@@ -197,6 +200,7 @@ class IdentityCommandTest {
         every { refresh.findByJti(stored.jti) } returns stored
         every { users.findById(target.id) } returns target
         every { refresh.save(stored) } returns stored
+        every { users.save(target) } returns target
         every { issuer.issueFor(target) } returns pair
         assertEquals(pair, RefreshTokenUseCase(tokens, refresh, users, issuer, clock).execute("refresh-test"))
         assertTrue(stored.revoked)

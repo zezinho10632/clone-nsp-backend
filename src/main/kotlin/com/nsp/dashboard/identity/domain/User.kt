@@ -43,6 +43,10 @@ class User(
 
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant,
+
+    /** Último login ou renovação da sessão; não mexe em updatedAt, que é a última edição do cadastro. */
+    @Column(name = "last_access_at")
+    var lastAccessAt: Instant? = null,
 ) {
     fun rename(newName: String, now: Instant) {
         name = newName.trim()

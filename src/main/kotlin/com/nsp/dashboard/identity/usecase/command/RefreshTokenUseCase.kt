@@ -30,6 +30,7 @@ class RefreshTokenUseCase(
 
         stored.revoke()
         refreshTokens.save(stored)
-        return sessionTokenIssuer.issueFor(user)
+        user.lastAccessAt = clock.instant()
+        return sessionTokenIssuer.issueFor(users.save(user))
     }
 }

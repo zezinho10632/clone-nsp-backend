@@ -16,5 +16,6 @@ data class CurrentUserResponse(
     val updatedAt: Instant,
     val createdBy: UUID?,
     val profileImageUrl: String?,
+    val lastAccessAt: Instant?,
     val screens: Set<String>,
 )

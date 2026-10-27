@@ -38,7 +38,8 @@ class IdentityAcceptanceTest {
     @Autowired lateinit var userRepository: UserJpaRepository
     @Autowired lateinit var refreshRepository: RefreshTokenJpaRepository
     private val password = "senha-ficticia-123"
-    private val userFields = listOf("id", "name", "email", "role", "active", "createdAt", "updatedAt", "createdBy", "profileImageUrl")
+    // lastAccessAt: pedido da reunião de 26/10/2026 (saber se a pessoa entrou no sistema); não existe no original.
+    private val userFields = listOf("id", "name", "email", "role", "active", "createdAt", "updatedAt", "createdBy", "profileImageUrl", "lastAccessAt")
     private val permissionFields = listOf("id", "name", "description", "active")
     private val adminOnly = setOf("USER_CREATE", "USER_DELETE", "SECTOR_DELETE", "AUDIT_LOG_VIEW", "PERMISSION_VIEW", "ROLE_VIEW", "ROLE_PERMISSION_VIEW", "ROLE_PERMISSION_UPDATE", "ROLE_PERMISSION_DELETE")
 
@@ -399,7 +400,7 @@ class IdentityAcceptanceTest {
         assertEquals("Usuário atualizado com sucesso", json(updated)["message"])
         assertEquals("Nome Atualizado", data(updated)["name"])
         assertEquals(userFields, data(call("GET", "/users/$id", access)).keys.toList())
-        assertEquals(userFields + "screens", data(call("GET", "/users/me", access)).keys.toList())
+        assertEquals(userFields - "lastAccessAt" + "screens" + "lastAccessAt", data(call("GET", "/users/me", access)).keys.toList())
     }
 
     @Test fun `criterio paginas sete campos roles strings permissoes na ordem sortOrder usuarios createdAt id`() {

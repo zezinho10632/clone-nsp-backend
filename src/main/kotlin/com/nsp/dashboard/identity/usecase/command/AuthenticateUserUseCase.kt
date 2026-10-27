@@ -23,6 +23,7 @@ class AuthenticateUserUseCase(
     private val users: UserRepositoryPort,
     private val passwordHasher: PasswordHasherPort,
     private val sessionTokenIssuer: SessionTokenIssuer,
+    private val clock: java.time.Clock = java.time.Clock.systemUTC(),
 ) {
     // Comparado quando o e-mail não existe, para o tempo de resposta não revelar quais e-mails têm conta.
     private val absentUserHash: String by lazy { passwordHasher.hash("senha-de-usuario-inexistente") }
@@ -35,6 +36,7 @@ class AuthenticateUserUseCase(
         // Usuário inativo responde igual a senha errada (observado: INVALID_CREDENTIALS nos dois casos).
         if (user == null || !passwordMatches || !user.active) throw IdentityErrors.invalidCredentials()
 
-        return AuthenticatedSession(user, sessionTokenIssuer.issueFor(user))
+        user.lastAccessAt = clock.instant()
+        return AuthenticatedSession(users.save(user), sessionTokenIssuer.issueFor(user))
     }
 }

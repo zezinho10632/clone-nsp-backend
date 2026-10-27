@@ -16,4 +16,5 @@ data class UserResponse(
     val updatedAt: Instant,
     val createdBy: UUID?,
     val profileImageUrl: String?,
+    val lastAccessAt: Instant? = null,
 )

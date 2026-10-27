@@ -84,3 +84,6 @@ Tela: /acessos
 No menu Dashboard → Acessos, aba **Por pessoa**, escolha a pessoa. No quadro **Ajustes desta pessoa**, clique em **Voltar a seguir o cargo**. Todas as telas dela voltam para a opção "Segue o cargo", e ela passa a abrir exatamente as telas do cargo.
 
 Se o quadro diz "Nenhum ajuste diferente do cargo.", a pessoa já segue o cargo em todas as telas. Para ajustar só uma tela, use o botão "Segue o cargo" naquela linha.
+
+## Como saber se a pessoa entrou no sistema (último acesso)
+Na tela **Usuários**, embaixo do e-mail de cada pessoa aparece "Último acesso há X (data às hora)". O sistema grava o horário quando a pessoa entra e enquanto ela fica com a tela aberta (a sessão se renova sozinha). O registro começou em 27/10/2026: quem não entrou desde então aparece com "Sem acesso registrado desde 27/10/2026". Para o monitoramento, a tela **Aprovar monitoramento** também mostra, em cada unidade, em quantos dias houve lançamento e quando foi o último.
