@@ -21,6 +21,20 @@ class ReportingDomainTest {
         assertEquals(mapOf("assessedOnAdmission" to 96.0), policy.aggregate(listOf(zeroed, mapOf("assessedOnAdmission" to 96.0))))
         assertEquals(mapOf("assessedOnAdmission" to null), policy.aggregate(listOf(zeroed, zeroed)))
     }
+    @Test fun `nivel de risco em branco conta como zero e o geral volta a somar 100`() {
+        val policy = IndicatorCalculationPolicy()
+        val kind = com.nsp.dashboard.indicators.domain.IndicatorKind.FALL_RISK
+        // Unidade A preencheu os três níveis; a B deixou "médio" em branco. Antes o médio do Geral era 50 (só A): 125%.
+        val a = policy.riskLevels(kind, linkedMapOf("assessedOnAdmission" to 90.0, "highRisk" to 25.0, "mediumRisk" to 50.0, "lowRisk" to 25.0))
+        val b = policy.riskLevels(kind, linkedMapOf("assessedOnAdmission" to null, "highRisk" to 50.0, "mediumRisk" to null, "lowRisk" to 50.0))
+        assertEquals(mapOf("assessedOnAdmission" to null, "highRisk" to 50.0, "mediumRisk" to 0.0, "lowRisk" to 50.0), b)
+        val general = policy.aggregate(listOf(a, b))!!
+        assertEquals(100.0, listOf("highRisk", "mediumRisk", "lowRisk").sumOf { general[it]!! })
+        assertEquals(90.0, general["assessedOnAdmission"])
+        // Sem nenhum nível preenchido continua sem dado.
+        val empty = linkedMapOf<String, Double?>("assessedOnAdmission" to 80.0, "highRisk" to null, "mediumRisk" to null, "lowRisk" to null)
+        assertEquals(empty, policy.riskLevels(kind, empty))
+    }
     @Test fun `bases ausentes nao se tornam zeros conciliados`() {
         assertEquals(ConsistencyStatus.PENDENTE, consistency.assess(false, null, emptyMap()).status)
         assertEquals(ConsistencyStatus.SEM_FONTE, consistency.assess(true, null, emptyMap()).status)

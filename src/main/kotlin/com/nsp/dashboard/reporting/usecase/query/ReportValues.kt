@@ -17,7 +17,7 @@ internal fun ReportingSnapshot.dashboardPeriod(month: Int, periods: List<com.nsp
     val ids = periods.map { it.id }.toSet()
     val policy = IndicatorCalculationPolicy()
     fun indicator(kind: IndicatorKind): Map<String, Double?>? {
-        val values = indicators.getValue(kind).filterKeys { it in ids }.values.map { policy.recorded(it.values) }
+        val values = indicators.getValue(kind).filterKeys { it in ids }.values.map { policy.riskLevels(kind, policy.recorded(it.values)) }
         val result = if (general) policy.aggregate(values) else values.singleOrNull()
         // Ordem do dashboard difere da leitura detalhada de LP.
         return if (kind == IndicatorKind.PRESSURE_INJURY && result != null) listOf("assessedOnAdmission", "veryHigh", "highRisk", "mediumRisk", "moderateRisk", "lowRisk", "notAssessed").associateWith { result[it] } else result
