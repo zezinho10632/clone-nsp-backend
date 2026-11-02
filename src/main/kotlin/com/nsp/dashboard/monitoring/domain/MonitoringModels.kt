@@ -76,8 +76,9 @@ data class MonitoringEntryData(
         }
     }
     fun metaDone(meta: String, config: MonitoringFields): Boolean = kind == "patient" && notApplicable[meta] != true &&
-        config.metas.getValue(meta).filter { it.active && !it.optional && it.visible(answers[meta].orEmpty(), config.metas.getValue(meta)) }
-            .all { !answers[meta]?.get(it.key).isNullOrEmpty() }
+        config.metas.getValue(meta).filter { it.active && !it.optional && it.`when`.isNullOrEmpty() &&
+            (it.percentage || it.locked) && !(meta == "03" && it.key == "infusao") }
+            .all { !answers[meta]?.get(it.key).isNullOrBlank() }
     fun hygieneDone() = kind == "hygiene" && professional != null && shift != null && adornment != null && technique != null && moments.isNotEmpty()
     fun label() = if (kind == "patient") name.orEmpty() else "Observação · $professional"
     fun flattened(): Map<String, String?> = linkedMapOf(

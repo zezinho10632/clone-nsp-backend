@@ -43,11 +43,51 @@ class MonitoringDomainTest {
         assertEquals(50.0, h.byMoment.getValue("antes_contato").percent)
         assertNull(h.byProfessional.getValue("OUTROS").percent)
     }
-    @Test fun `rotulo so conta com infusao sim e condicao respeita visibilidade`() {
+    @Test fun `rotulo so entra no percentual com infusao sim mas nao impede conclusao`() {
         val no = F.patient(mapOf("03" to mapOf("identificadas" to "SIM", "aprazamento" to "SIM", "alergia_pront" to "SIM", "infusao" to "NÃO", "r_nome" to "NÃO")))
         assertTrue(no.metaDone("03", fields))
         assertEquals(100.0, MonitoringCalculations.calculate(listOf(no), fields).metas.getValue("03").percent)
-        assertFalse(no.copy(answers = mapOf("03" to (no.answers.getValue("03") + ("infusao" to "SIM")))).metaDone("03", fields))
+        val yes = no.copy(answers = mapOf("03" to (no.answers.getValue("03") + ("infusao" to "SIM"))))
+        assertTrue(yes.metaDone("03", fields))
+        assertEquals(75.0, MonitoringCalculations.calculate(listOf(yes), fields).metas.getValue("03").percent)
+        val blankLabel = yes.copy(answers = mapOf("03" to yes.answers.getValue("03").minus("r_nome")))
+        assertTrue(blankLabel.metaDone("03", fields))
+        assertEquals(100.0, MonitoringCalculations.calculate(listOf(blankLabel), fields).metas.getValue("03").percent)
+        for (infusion in listOf("NÃO", "")) {
+            val data = blankLabel.copy(answers = mapOf("03" to (blankLabel.answers.getValue("03") + ("infusao" to infusion))))
+            assertTrue(data.metaDone("03", fields))
+        }
+    }
+    @Test fun `exige exatamente principais de cada meta inclusive admissao travada sem campos extras`() {
+        val required = mapOf(
+            "01" to listOf("pulseira", "pulseira_correta", "pulseira_queda", "pulseira_alergia"),
+            "02" to listOf("apresentam", "boletim", "bioimagem", "mudanca"),
+            "03" to listOf("identificadas", "aprazamento", "alergia_pront"),
+            "06" to listOf("mews_dia", "escala_adm", "diaria", "orientacao", "folder"),
+            "07" to listOf("risco_adm", "diaria", "orientacao", "cartilha"),
+        )
+        for ((meta, keys) in required) {
+            val answers = keys.associateWith { key -> fields.metas.getValue(meta).single { it.key == key }.let { if (it.type == "list") it.options.first() else "SIM" } }
+            val data = F.patient(mapOf(meta to answers))
+            assertTrue(data.metaDone(meta, fields), meta)
+            assertEquals(1, MonitoringCalculations.progress(listOf(data), fields, MonitoringMetas.defaultQuotas).metas.getValue(meta).done)
+            assertFalse(data.copy(notApplicable = mapOf(meta to true)).metaDone(meta, fields))
+            for (q in fields.metas.getValue(meta)) {
+                for (blank in listOf("", "   ")) {
+                    val missing = data.copy(answers = mapOf(meta to (answers + (q.key to blank))))
+                    assertEquals(q.key !in keys, missing.metaDone(meta, fields), "$meta.${q.key}")
+                }
+            }
+        }
+    }
+    @Test fun `principais desativadas opcionais ou condicionais nao impedem conclusao`() {
+        val original = fields.metas.getValue("01").first()
+        val answers = fields.metas.getValue("01").filter { it.key != original.key }.associate { it.key to "SIM" }
+        val data = F.patient(mapOf("01" to answers))
+        for (changed in listOf(original.copy(active = false), original.copy(optional = true), original.copy(`when` = listOf("pulseira_correta", "SIM")), original.copy(percentage = false))) {
+            val config = fields.copy(metas = fields.metas + ("01" to fields.metas.getValue("01").map { if (it.key == original.key) changed else it }))
+            assertTrue(data.metaDone("01", config))
+        }
     }
     @Test fun `nao se aplica ao paciente exclui apenas aquela meta e nunca completa`() {
         val data = F.patient(mapOf("01" to mapOf("pulseira" to "NÃO"), "02" to mapOf("boletim" to "SIM"))).copy(notApplicable = mapOf("01" to true))
