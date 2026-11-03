@@ -30,7 +30,7 @@ class ImportSurgeryWorkbookUseCase(private val reader: SurgeryWorkbookReaderPort
                 if (!seen.add(row.id)) { skipped++; warn("Linha repetida no arquivo; não carregada"); continue }
                 if (periods.closed(row.sector!!,month,!dryRun)) { skipped++; warn("Mês fechado; linha não carregada"); continue }
                 // Historical JSON has arbitrary IDs and no timestamp. Reconcile only a unique clinical identity.
-                val matches = existing.filter { it.sector == row.sector && it.record == row.record && it.procedureDate == row.procedureDate && it.initials == row.initials }
+                val matches = existing.filter { !row.record.isNullOrEmpty() && it.sector == row.sector && it.record == row.record && it.procedureDate == row.procedureDate && it.initials == row.initials }
                 val exact = existing.firstOrNull { it.id == row.id }
                 if (matches.any { it.origin != "planilha" }) { skipped++; warn("Checklist lançado na tela preservado; linha não carregada"); continue }
                 if (exact == null && matches.size > 1) { skipped++; warn("Mais de um checklist histórico correspondente; conferir antes de carregar"); continue }

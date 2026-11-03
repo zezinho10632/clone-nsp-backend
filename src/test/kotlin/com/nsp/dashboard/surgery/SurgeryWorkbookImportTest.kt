@@ -195,6 +195,44 @@ class SurgeryWorkbookImportTest {
         val rejected = importer.execute(workbook(line("06/09/2026 11:00:00","JOSE","888","06/09/2026","06/09/2026",sector = "1B")),"fake.xlsx",true)
         assertTrue(rejected.issues.any { it.row == 2 && it.message.contains("setor") })
     }
+    /** Formulário novo: REGISTRO, nascimento, DATA DO PROCEDIMENTO e DATA DA COLETA vazios; valem as colunas 43 a 49. */
+    private fun newLine(stamp: String, collected: String, month: String, record2: String = "", procedure2: String = "", overrides: Map<Int,String> = emptyMap()) =
+        line(stamp,"CARLOS ALBERTO","","","", overrides = mapOf(3 to "",41 to "",44 to collected,46 to month,47 to record2,48 to procedure2) + overrides)
+
+    @Test fun `formulario novo e antigo na mesma aba entram pela competencia certa`() {
+        val result = importer.execute(workbook(a,
+            newLine("02/09/2026 08:00:00","02/09/2026","SETEMBRO","555","02/09/2026"),
+            newLine("30/10/2026 08:00:00","03/11/2026","OUTUBRO"),
+            newLine("04/11/2026 08:00:00","04/11/2026",""),
+            newLine("05/11/2026 08:00:00","05/11/2026","  novembro "),
+            newLine("06/09/2026 08:00:00","","SETEMBRO")),"fake.xlsx",false)
+        assertEquals(listOf("2026-08" to 1,"2026-09" to 2,"2026-10" to 1,"2026-11" to 2),result.months.map { it.competence to it.created }.filter { it.second > 0 })
+        assertEquals(6,store.size)
+        assertTrue(result.issues.none { it.message.contains("Sem data válida") || it.message.contains("registro ausente") }, result.issues.toString())
+        // sem DATA COLETA o ano vem do carimbo
+        assertTrue(store.values.any { it.competence == "2026-09" && it.collectionDate == null })
+    }
+    @Test fun `formulario novo usa registro 2 e data do procedimento 2, e grava sem data quando faltam`() {
+        importer.execute(workbook(newLine("02/09/2026 08:00:00","02/09/2026","SETEMBRO","555","01/09/2026"),
+            newLine("03/09/2026 08:00:00","03/09/2026","SETEMBRO","777"),
+            newLine("04/09/2026 08:00:00","04/09/2026","SETEMBRO")),"fake.xlsx",false)
+        val saved = store.values.toList()
+        assertEquals(listOf("555","777",null),saved.map { it.record })
+        assertEquals(listOf("2026-09-01",null,null),saved.map { it.procedureDate })
+        assertEquals(3,saved.map { it.id }.toSet().size)
+    }
+    @Test fun `formulario novo reimportar nao duplica, linhas sem registro nao colidem e mes fechado nao entra`() {
+        val rows = arrayOf(newLine("02/09/2026 08:00:00","02/09/2026","SETEMBRO"),newLine("02/09/2026 08:00:01","02/09/2026","SETEMBRO"),
+            newLine("05/10/2026 08:00:00","05/10/2026","OUTUBRO"))
+        assertEquals(3,importer.execute(workbook(*rows),"fake.xlsx",false).months.sumOf { it.created })
+        val again = importer.execute(workbook(*rows),"fake.xlsx",false)
+        assertEquals(listOf(0,0,3),listOf(again.months.sumOf { it.created },again.months.sumOf { it.updated },again.months.sumOf { it.unchanged }))
+        assertEquals(3,store.size)
+        store.clear(); closedMonths += "2026-09"
+        val closed = importer.execute(workbook(*rows),"fake.xlsx",false)
+        assertEquals(1,store.size); assertEquals(2,closed.months.first { it.competence == "2026-09" }.skipped)
+        assertTrue(closed.issues.any { it.message.contains("Mês fechado") })
+    }
     @Test fun `checklist lancado na tela nunca e sobrescrito`() {
         importer.execute(workbook(a),"fake.xlsx",false)
         val imported = store.values.single()

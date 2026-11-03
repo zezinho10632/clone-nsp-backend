@@ -55,14 +55,24 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
                     issues += SurgeryImportIssue(r+1,"Data digitada errada na planilha ($name)")
                     return null
                 }
-                val procedure = date("DATA DO PROCEDIMENTO")
-                val collection = date("DATA DA COLETA")
-                val competence = (collection ?: procedure)?.take(7)
-                if (competence == null) { issues += SurgeryImportIssue(r+1,"Sem data válida para determinar a competência; linha não carregada"); continue }
+                // Formulário novo (desde o fim de agosto/2026): DATA DO PROCEDIMENTO vem vazia e valem as colunas "… 2", DATA COLETA e MES DA COLETA.
+                val newForm = index("DATA DO PROCEDIMENTO").let { it >= 0 && value(row,it).isEmpty() }
+                val procedure = date("DATA DO PROCEDIMENTO") ?: if (newForm) date("DATA DO PROCEDIMENTO 2") else null
+                val collected = if (newForm) date("DATA COLETA") else null
+                val collection = date("DATA DA COLETA") ?: collected
                 val stampCell = row.getCell(index("Carimbo de data/hora"))
                 val stamp = if (stampCell?.cellType == CellType.NUMERIC) stampCell.numericCellValue.toString() else get("Carimbo de data/hora")
-                val record = get("REGISTRO").replace(Regex("[^0-9]"), "").take(12)
-                if (stamp.isBlank() || record.isBlank()) { issues += SurgeryImportIssue(r+1,"Carimbo ou registro ausente; linha não carregada"); continue }
+                val competence = if (!newForm) (collection ?: procedure)?.take(7) else {
+                    val month = MONTHS[norm(get("MES DA COLETA"))]
+                    val year = collected?.take(4)?.toInt()
+                        ?: if (stampCell?.cellType == CellType.NUMERIC && DateUtil.isCellDateFormatted(stampCell)) stampCell.localDateTimeCellValue.year
+                        else Regex("\\d{4}").find(stamp)?.value?.toInt()
+                    if (month != null && year != null) "%04d-%02d".format(year,month)
+                    else collected?.take(7).also { if (it != null && get("MES DA COLETA").isNotEmpty()) issues += SurgeryImportIssue(r+1,"Mês da coleta não reconhecido; usada a data da coleta") }
+                }
+                if (competence == null) { issues += SurgeryImportIssue(r+1,"Sem data válida para determinar a competência; linha não carregada"); continue }
+                val record = get("REGISTRO").ifEmpty { if (newForm) get("REGISTRO 2") else "" }.replace(Regex("[^0-9]"), "").take(12)
+                if (stamp.isBlank() || (record.isBlank() && !newForm)) { issues += SurgeryImportIssue(r+1,"Carimbo ou registro ausente; linha não carregada"); continue }
                 val sector = when(norm(get("UNIDADE CIRURGICA"))) { "HH", "HOSPITAL DO HOMEM" -> "HH"; "CC", "CENTRO CIRURGICO" -> "CC"; else -> null }
                 if (sector == null) { issues += SurgeryImportIssue(r+1,"Unidade cirúrgica (setor) não reconhecida; linha não carregada"); continue }
                 val unit = get("UNIDADE HOSPITALAR").let { raw -> SurgeryCatalog.units.firstOrNull { norm(it) == norm(raw) } ?: raw.uppercase().take(40) }.ifEmpty { null }
@@ -92,7 +102,7 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
                 if (defaulted.isNotEmpty()) issues += SurgeryImportIssue(r+1,"Pergunta ${defaulted.keys.joinToString(", ")} veio NÃO PREENCHIDO na planilha; gravada como NÃO")
                 val hash = MessageDigest.getInstance("SHA-256").digest("$stamp|$record|${procedure.orEmpty()}".toByteArray()).joinToString("") { "%02x".format(it) }.take(38)
                 rows += SurgeryChecklist("P$hash",competence,"planilha",sector,unit,procedure,
-                    date("DATA DA INTERNACAO"),collection,PatientInitials.of(get("NOME COMPLETO DO PACIENTE")).take(12),record,answers,
+                    date("DATA DA INTERNACAO"),collection,PatientInitials.of(get("NOME COMPLETO DO PACIENTE")).take(12),record.ifEmpty { null },answers,
                     invalidDates = invalid.ifEmpty { null },sheet = fileName.take(255),row = r+1, collaborators = staff)
             }
             SurgeryWorkbook(rows,issues)
@@ -104,6 +114,8 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
     private fun number(h: String) = Regex("^(\\d+(?:[.]\\d+)?)(?:[.]|\\s)").find(h)?.groupValues?.get(1)
 
     private companion object {
+        val MONTHS = listOf("JANEIRO","FEVEREIRO","MARCO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO")
+            .withIndex().associate { (i,m) -> m to i+1 }
         val UNFILLED = setOf("NAO PREENCHIDO", "NAO INFORMOU", "NAO INFORMADO")
         /** Forms headers resolved by question number, never by Excel position. Questions 1 and 13 feed several catalog items. */
         val QUESTIONS = mapOf(
@@ -115,7 +127,7 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
             "18" to listOf("cont_perfuro"), "19" to listOf("proc_realizado"), "20" to listOf("so_compressas"), "21" to listOf("so_instrumentais"),
             "22" to listOf("so_perfuro"), "23" to listOf("biopsia"), "24" to listOf("problema_equip"), "25" to listOf("intercorrencia"),
             "26" to listOf("cuidados_cir","cuidados_anest"))
-        /** Known non-question columns; the sheet's helper columns (MES DA COLETA, "… 2", DATA COLETA) are ignored on purpose. */
+        /** Known non-question columns; MES DA COLETA, "… 2" and DATA COLETA are read only for the new form (newForm); CIRURGIA DE EMERGENCIA has no field in the model. */
         val KNOWN = setOf("CARIMBO DE DATA/HORA", "NOME COMPLETO DO PACIENTE", "REGISTRO", "DATA DE NASCIMENTO", "DATA DO PROCEDIMENTO", "UNIDADE CIRURGICA",
             "SE SIM, QUAL?", "RESPONSAVEL PELA COLETA", "DATA DA COLETA", "CIRURGIA DE EMERGENCIA", "UNIDADE HOSPITALAR", "DATA COLETA", "DATA DA INTERNACAO",
             "MES DA COLETA", "REGISTRO 2", "DATA DO PROCEDIMENTO 2", "CIRURGIA DE EMERGENCIA 2")

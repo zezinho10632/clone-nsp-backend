@@ -127,9 +127,18 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   QUAL?" é o texto do sítio da pergunta 3: lido como parte dela e não gravado (o catálogo só guarda SIM/NÃO).
   (d) UNIDADE CIRURGICA = setor (HOSPITAL DO HOMEM → HH; CENTRO CIRURGICO → CC; outro valor rejeita a linha com
   aviso); UNIDADE HOSPITALAR = unidade de origem (1A, 1B, 1C, "UTI CIRURGICA" → "UTI CIRÚRGICA" do catálogo; vazio
-  fica sem unidade, contado na qualidade dos dados). (e) Colunas auxiliares (MES DA COLETA, REGISTRO 2, DATA DO
-  PROCEDIMENTO 2, CIRURGIA DE EMERGÊNCIA 2, DATA COLETA) e CIRURGIA DE EMERGÊNCIA são ignoradas sem aviso; a
-  competência e o id usam só as colunas principais. (f) Respostas (DECISÃO DO DOUGLAS, 03/11/2026, rodada 4; não vem da migração
+  fica sem unidade, contado na qualidade dos dados). (e) CORRIGIDO em 03/11/2026 (Douglas, opção A): as colunas
+  MES DA COLETA (46), DATA COLETA (44), REGISTRO 2 (47), DATA DO PROCEDIMENTO 2 (48) e CIRURGIA DE EMERGÊNCIA 2 (49) NÃO são
+  auxiliares: o formulário do hospital mudou no fim de agosto/2026 e nas linhas novas REGISTRO, DATA DE NASCIMENTO e DATA DO
+  PROCEDIMENTO vêm vazios. Linha "nova" = DATA DO PROCEDIMENTO vazia; linha com ela preenchida segue exatamente a regra antiga
+  (competência = DATA DA COLETA, senão DATA DO PROCEDIMENTO; registro obrigatório). Linha nova: competência = MES DA COLETA (nome
+  em português, sem acento/caixa) com o ano da DATA COLETA (ou do carimbo, se faltar) — OUTUBRO com coleta em novembro vale OUTUBRO
+  do mesmo ano; MES vazio ou não reconhecido (este com aviso) → mês da DATA COLETA. Registro = REGISTRO, senão REGISTRO 2 (pode
+  ficar vazio, gravado sem registro); data do procedimento = DATA DO PROCEDIMENTO, senão a 2 (pode ficar sem data; o modelo
+  aceita); data da coleta gravada = DATA DA COLETA, senão DATA COLETA. Id estável continua P+SHA-256(carimbo|registro|procedimento)
+  com os valores já resolvidos (vazio entra vazio; o carimbo diferencia linhas sem registro). A reconciliação por
+  setor+registro+procedimento+iniciais só vale com registro preenchido. CIRURGIA DE EMERGÊNCIA (1ª e 2ª) continua sem campo no
+  modelo (sem migration): é lida como conhecida, mas não gravada. (f) Respostas (DECISÃO DO DOUGLAS, 03/11/2026, rodada 4; não vem da migração
   inicial): "NÃO PREENCHIDO" e variações ("Não preenchido", "Nao informou", "NÃO INFORMOU", "NÃO INFORMADO") numa pergunta
   contam como NÃO (falha de preenchimento): são gravadas como NÃO, entram na conformidade (nas perguntas `conf`) e o
   checklist deixa de ser 100% conforme. Nas perguntas só informativas (`info`, como 4, 6, 8, 23-25) o NÃO não é falha. A
