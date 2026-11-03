@@ -125,8 +125,14 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   aviso); UNIDADE HOSPITALAR = unidade de origem (1A, 1B, 1C, "UTI CIRURGICA" → "UTI CIRÚRGICA" do catálogo; vazio
   fica sem unidade, contado na qualidade dos dados). (e) Colunas auxiliares (MES DA COLETA, REGISTRO 2, DATA DO
   PROCEDIMENTO 2, CIRURGIA DE EMERGÊNCIA 2, DATA COLETA) e CIRURGIA DE EMERGÊNCIA são ignoradas sem aviso; a
-  competência e o id usam só as colunas principais. (f) Respostas: "NÃO PREENCHIDO"/"Nao informou" = resposta em
-  branco (não entra em `answers`, conta como não preenchida no estado do momento e fora da conformidade); "NEGA" na
-  pergunta 4 (alergia) = NÃO; NEGA em outra pergunta e qualquer outro texto viram aviso por linha. O surgery.json da
-  migração inicial não está no acervo desta máquina: o tratamento de "NÃO PREENCHIDO" segue o modelo do catálogo
-  (só SIM/NÃO/NÃO SE APLICA são gravados, preenchimento = resposta não vazia) e deve ser conferido pelo dono contra a migração.
+  competência e o id usam só as colunas principais. (f) Respostas (DECISÃO DO DOUGLAS, 03/11/2026, rodada 4; não vem da migração
+  inicial): "NÃO PREENCHIDO" e variações ("Não preenchido", "Nao informou", "NÃO INFORMOU", "NÃO INFORMADO") numa pergunta
+  contam como NÃO (falha de preenchimento): são gravadas como NÃO, entram na conformidade (nas perguntas `conf`) e o
+  checklist deixa de ser 100% conforme. Nas perguntas só informativas (`info`, como 4, 6, 8, 23-25) o NÃO não é falha. A
+  procedência fica num aviso por linha no ensaio/carga ("Pergunta 2, 2.1 veio NÃO PREENCHIDO na planilha; gravada como
+  NÃO"); o modelo (`SurgeryChecklist`) não tem campo de observação e criar um exigiria mudar a tela, então não se grava
+  mais nada. Se a 2ª coluna da 15 trouxer resposta real, ela vale em vez do NÃO. "NEGA" na pergunta 4 (alergia) é
+  resposta preenchida que significa "paciente sem alergia": gravada como NÃO, igual à tela ("Paciente tem alergia" =
+  NÃO); `alergia` é `info`, então NEGA nunca vira falha. NEGA em outra pergunta e qualquer outro texto viram aviso por
+  linha ("Resposta não reconhecida"). O surgery.json da migração inicial NÃO existe nesta máquina, então não foi possível
+  conferir com a migração; a regra é decisão do Douglas e prevalece. Meses já migrados não são alterados.

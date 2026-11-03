@@ -148,16 +148,37 @@ class SurgeryWorkbookImportTest {
         importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","1","03/08/2026","03/08/2026",overrides = mapOf(23 to "",24 to "SIM"))),"fake.xlsx",false)
         assertEquals("SIM",store.values.single().answers["esterilizacao"])
     }
-    @Test fun `NAO PREENCHIDO fica em branco, NEGA na alergia vira NAO e emergencia vazia nao gera nada`() {
+    @Test fun `NAO PREENCHIDO vira NAO e tira a conformidade, NEGA na alergia vira NAO sem falha e emergencia vazia nao gera nada`() {
+        val clean = importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","2","03/08/2026","03/08/2026")),"fake.xlsx",false)
+        assertEquals(100.0,store.values.single().score.pct); assertTrue(clean.issues.none { it.message.contains("PREENCHIDO") })
+        store.clear()
         importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","1","03/08/2026","03/08/2026",allergy = "NEGA",
-            overrides = mapOf(7 to "NÃO PREENCHIDO",10 to "Não preenchido",32 to "Nao informou",42 to ""))),"fake.xlsx",false).let { result ->
+            overrides = mapOf(7 to "NÃO PREENCHIDO",8 to "Não preenchido",32 to "Nao informou",33 to "NÃO INFORMOU",42 to ""))),"fake.xlsx",false).let { result ->
             assertTrue(result.issues.none { it.message.contains("Resposta não reconhecida") })
+            // A procedência fica no aviso da linha (o modelo não tem campo próprio sem mudar a tela).
+            assertTrue(result.issues.any { it.row == 2 && it.message == "Pergunta 2, 2.1, 23, 24 veio NÃO PREENCHIDO na planilha; gravada como NÃO" }, result.issues.toString())
         }
         val saved = store.values.single()
         assertEquals("NÃO",saved.answers["alergia"])
-        assertFalse("termo_cir" in saved.answers); assertFalse("biopsia" in saved.answers)
-        // Em branco conta como não preenchido no estado do momento (Sign in: termo_cir ausente => parcial).
-        assertEquals("parcial",SurgeryRules.momentState(saved,"signin").state)
+        assertEquals("NÃO",saved.answers["termo_cir"]); assertEquals("NÃO",saved.answers["termo_anest"])
+        assertEquals("NÃO",saved.answers["biopsia"]); assertEquals("NÃO",saved.answers["problema_equip"])
+        // Conformidade: termo_cir e termo_anest (conf) viram falha; biopsia/problema_equip/alergia são informativas.
+        assertEquals(2,saved.score.failures); assertTrue(saved.score.pct!! < 100.0)
+        // NEGA (alergia, informativa) sozinha não é falha.
+        store.clear()
+        importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","3","03/08/2026","03/08/2026",allergy = "NEGA")),"fake.xlsx",false)
+        assertEquals("NÃO",store.values.single().answers["alergia"]); assertEquals(0,store.values.single().score.failures)
+        store.clear()
+        // A segunda coluna 15 com resposta real vence o NÃO PREENCHIDO da primeira.
+        importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","4","03/08/2026","03/08/2026",overrides = mapOf(23 to "NÃO PREENCHIDO",24 to "SIM"))),"fake.xlsx",false).let { r ->
+            assertTrue(r.issues.none { it.message.contains("veio NÃO PREENCHIDO") })
+        }
+        assertEquals("SIM",store.values.single().answers["esterilizacao"])
+        // Resposta preenchida (NÃO): conta como respondida no momento, igual a uma resposta normal (antes ficava em branco).
+        val reference = SurgeryRules.momentState(saved,"signin").done
+        store.clear()
+        importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","5","03/08/2026","03/08/2026")),"fake.xlsx",false)
+        assertEquals(reference,SurgeryRules.momentState(store.values.single(),"signin").done)
         // NEGA fora da pergunta 4 continua sendo resposta desconhecida.
         store.clear()
         val other = importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","1","03/08/2026","03/08/2026",overrides = mapOf(12 to "NEGA"))),"fake.xlsx",false)

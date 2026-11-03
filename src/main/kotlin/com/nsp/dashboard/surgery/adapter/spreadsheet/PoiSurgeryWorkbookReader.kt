@@ -68,6 +68,7 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
                 val unit = get("UNIDADE HOSPITALAR").let { raw -> SurgeryCatalog.units.firstOrNull { norm(it) == norm(raw) } ?: raw.uppercase().take(40) }.ifEmpty { null }
                 val answers = linkedMapOf<String,String>()
                 val staff = linkedMapOf<String,String>()
+                val unfilled = sortedMapOf<String,List<String>>(compareBy { it.toDouble() })
                 headers.forEachIndexed { i,h ->
                     val v = value(row,i)
                     if (h.startsWith("ASSINATURA") || h == "RESPONSAVEL PELA COLETA") staff[h] = v
@@ -76,14 +77,19 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
                     if (duplicate[i] && keys.any { it in answers }) return@forEachIndexed
                     val a = when(norm(v)) {
                         "SIM" -> "SIM"; "NAO" -> "NÃO"; "NAO SE APLICA", "NA" -> "NÃO SE APLICA"
+                        // Decisão do Douglas (03/11/2026): NEGA na pergunta 4 é "paciente sem alergia", gravado como a tela grava (NÃO).
                         "NEGA" -> if (keys == listOf("alergia")) "NÃO" else null
-                        // "não preenchido" stays a blank answer (counts against preenchimento), as in the initial migration.
-                        in UNFILLED -> ""
+                        // Decisão do Douglas (03/11/2026): "não preenchido" conta como NÃO (falha de preenchimento); resolvido após a linha.
+                        in UNFILLED -> { unfilled.getOrPut(numbers[i]!!) { keys }; return@forEachIndexed }
                         else -> null
                     }
                     if (a == null) issues += SurgeryImportIssue(r+1,"Resposta não reconhecida na coluna ${i+1}; não incorporada")
-                    else if (a.isNotEmpty()) keys.forEach { key -> if (key !in answers) answers[key] = a else if (answers[key] != a) issues += SurgeryImportIssue(r+1,"Respostas divergentes para $key; primeira coluna mantida") }
+                    else keys.forEach { key -> if (key !in answers) answers[key] = a else if (answers[key] != a) issues += SurgeryImportIssue(r+1,"Respostas divergentes para $key; primeira coluna mantida") }
                 }
+                // A second column of the same question (the duplicated "15.") may already have supplied a real answer.
+                val defaulted = unfilled.filter { (_,keys) -> keys.any { it !in answers } }
+                defaulted.values.forEach { keys -> keys.forEach { answers.putIfAbsent(it,"NÃO") } }
+                if (defaulted.isNotEmpty()) issues += SurgeryImportIssue(r+1,"Pergunta ${defaulted.keys.joinToString(", ")} veio NÃO PREENCHIDO na planilha; gravada como NÃO")
                 val hash = MessageDigest.getInstance("SHA-256").digest("$stamp|$record|${procedure.orEmpty()}".toByteArray()).joinToString("") { "%02x".format(it) }.take(38)
                 rows += SurgeryChecklist("P$hash",competence,"planilha",sector,unit,procedure,
                     date("DATA DA INTERNACAO"),collection,PatientInitials.of(get("NOME COMPLETO DO PACIENTE")).take(12),record,answers,
