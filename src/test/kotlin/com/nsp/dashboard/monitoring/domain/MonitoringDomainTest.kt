@@ -46,7 +46,7 @@ class MonitoringDomainTest {
     @Test fun `paciente gravado com todas metas em branco conclui e conta sem mudar percentual`() {
         val data = F.patient()
         data.validate(fields)
-        val progress = MonitoringCalculations.progress(listOf(data), fields, MonitoringMetas.defaultQuotas)
+        val progress = MonitoringCalculations.progress(listOf(data), fields, MonitoringMetas.defaultQuotas, "UTI GERAL 1")
         assertEquals(5, progress.done)
         for (meta in MonitoringMetas.patient) {
             assertTrue(data.metaDone(meta, fields))
@@ -54,7 +54,7 @@ class MonitoringDomainTest {
             assertNull(MonitoringCalculations.calculate(listOf(data), fields).metas.getValue(meta).percent)
             val na = data.copy(notApplicable = mapOf(meta to true))
             assertFalse(na.metaDone(meta, fields))
-            assertEquals(0, MonitoringCalculations.progress(listOf(na), fields, MonitoringMetas.defaultQuotas).metas.getValue(meta).done)
+            assertEquals(0, MonitoringCalculations.progress(listOf(na), fields, MonitoringMetas.defaultQuotas, "UTI GERAL 1").metas.getValue(meta).done)
         }
         assertFalse(F.hygiene(emptyMap()).metaDone("01", fields))
         val answered = F.patient(mapOf("01" to mapOf("pulseira" to "SIM", "pulseira_correta" to "NÃO")))
@@ -87,7 +87,7 @@ class MonitoringDomainTest {
             val answers = keys.associateWith { key -> fields.metas.getValue(meta).single { it.key == key }.let { if (it.type == "list") it.options.first() else "SIM" } }
             val data = F.patient(mapOf(meta to answers))
             assertTrue(data.metaDone(meta, fields), meta)
-            assertEquals(1, MonitoringCalculations.progress(listOf(data), fields, MonitoringMetas.defaultQuotas).metas.getValue(meta).done)
+            assertEquals(1, MonitoringCalculations.progress(listOf(data), fields, MonitoringMetas.defaultQuotas, "UTI GERAL 1").metas.getValue(meta).done)
             assertFalse(data.copy(notApplicable = mapOf(meta to true)).metaDone(meta, fields))
             for (q in fields.metas.getValue(meta)) {
                 for (blank in listOf("", "   ")) {
@@ -114,11 +114,28 @@ class MonitoringDomainTest {
     }
     @Test fun `progresso limita total exigido permite quantidade zero e nao exige envio completo`() {
         val hygiene = F.hygiene(mapOf("antes_contato" to MonitoringMetas.actions[0]))
-        assertTrue(hygiene.hygieneDone()); assertFalse(hygiene.copy(moments = emptyMap()).hygieneDone())
+        assertTrue(hygiene.hygieneDone("UTI GERAL 1")); assertFalse(hygiene.copy(moments = emptyMap()).hygieneDone("UTI GERAL 1"))
         val quotas = MonitoringMetas.all.associateWith { if (it == "05") 1 else 0 }
-        val progress = MonitoringCalculations.progress(List(4) { hygiene }, fields, quotas)
+        val progress = MonitoringCalculations.progress(List(4) { hygiene }, fields, quotas, "UTI GERAL 1")
         assertEquals(4, progress.metas.getValue("05").done); assertEquals(1, progress.done); assertEquals(1, progress.quota)
-        assertEquals(0, MonitoringCalculations.progress(emptyList(), fields, quotas).done)
+        assertEquals(0, MonitoringCalculations.progress(emptyList(), fields, quotas, "UTI GERAL 1").done)
+    }
+    @Test fun `03 novembro observacao gravada conta fora de UTI mesmo em branco e em UTI segue a regra completa`() {
+        val blank = F.hygiene(emptyMap()).copy(professional = null, shift = null, adornment = null, technique = null)
+        val complete = F.hygiene(mapOf("antes_contato" to MonitoringMetas.actions[0]))
+        assertTrue(blank.hygieneDone("1A")); assertTrue(blank.hygieneDone("Utilidades"))
+        assertFalse(blank.hygieneDone("UTI GERAL 1")); assertFalse(blank.hygieneDone("uti  cirúrgica"))
+        assertTrue(complete.hygieneDone("UTI CIRURGICA")); assertTrue(complete.hygieneDone("1A"))
+        assertFalse(F.patient().hygieneDone("1A"))
+        val quotas = MonitoringMetas.all.associateWith { 20 }
+        assertEquals(20, MonitoringCalculations.progress(List(20) { blank }, fields, quotas, "1A").metas.getValue("05").done)
+        assertEquals(0, MonitoringCalculations.progress(List(20) { blank }, fields, quotas, "UTI GERAL 1").metas.getValue("05").done)
+        assertEquals(0, MonitoringCalculations.calculate(listOf(blank), fields).hygiene.total.observed)
+        assertEquals(100.0, MonitoringCalculations.calculate(listOf(blank, complete), fields).hygiene.total.percent)
+    }
+    @Test fun `UTI e palavra no nome do setor`() {
+        for (name in listOf("UTI GERAL 1", "UTI CIRURGICA", " uti  geral ", "Uti Cirúrgica", "SALA UTI", "UTI-2")) assertTrue(MonitoringSectors.isIntensiveCare(name), name)
+        for (name in listOf("Utilidades", "UTILIDADES", "1A", "ROUTING", "", "CUTI")) assertFalse(MonitoringSectors.isIntensiveCare(name), name)
     }
     @Test fun `tecnica exclui nao se aplica e adorno e contado por observacao`() {
         val h = F.hygiene(mapOf("antes_contato" to MonitoringMetas.actions[0]))

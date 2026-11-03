@@ -53,9 +53,9 @@ object MonitoringCalculations {
         )
         return MonitoringCalculation(MonitoringMetas.all.associateWith { if (it == "05") MonitoringMetaResult(hygieneResult.total.percent, emptyList()) else metas.getValue(it) }, hygieneResult, fall, pressure, result)
     }
-    fun progress(entries: List<MonitoringEntryData>, fields: MonitoringFields, quotas: Map<String, Int>): MonitoringProgress {
+    fun progress(entries: List<MonitoringEntryData>, fields: MonitoringFields, quotas: Map<String, Int>, sectorName: String): MonitoringProgress {
         val metas = MonitoringMetas.all.associateWith { meta ->
-            MonitoringMetaProgress(entries.count { if (meta == "05") it.hygieneDone() else it.metaDone(meta, fields) }, quotas.getValue(meta))
+            MonitoringMetaProgress(entries.count { if (meta == "05") it.hygieneDone(sectorName) else it.metaDone(meta, fields) }, quotas.getValue(meta))
         }
         return MonitoringProgress(metas, metas.values.sumOf { minOf(it.done, it.quota) }, metas.values.sumOf { it.quota })
     }

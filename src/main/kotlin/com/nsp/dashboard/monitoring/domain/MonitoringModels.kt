@@ -79,7 +79,11 @@ data class MonitoringEntryData(
      * Entradas excluídas são retiradas pelo repositório antes dos cálculos.
      */
     fun metaDone(meta: String, config: MonitoringFields): Boolean = kind == "patient" && meta in config.metas && notApplicable[meta] != true
-    fun hygieneDone() = kind == "hygiene" && professional != null && shift != null && adornment != null && technique != null && moments.isNotEmpty()
+    /** 03/11/2026: observação de higiene gravada e ativa conta como concluída, mesmo em branco, exceto em UTI,
+     * onde segue profissional, turno, adorno, técnica e ao menos um momento.
+     */
+    fun hygieneDone(sectorName: String) = kind == "hygiene" &&
+        (!MonitoringSectors.isIntensiveCare(sectorName) || professional != null && shift != null && adornment != null && technique != null && moments.isNotEmpty())
     fun label() = if (kind == "patient") name.orEmpty() else "Observação · $professional"
     fun flattened(): Map<String, String?> = linkedMapOf(
         "name" to name, "record" to record, "bed" to bed, "admissionDate" to admissionDate?.toString(), "monitoringDate" to monitoringDate?.toString(),

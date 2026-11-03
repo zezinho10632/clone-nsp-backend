@@ -29,7 +29,7 @@ class ExportMonitoringWorkbookQuery(
         val data = source.copy(entries = entries, units = source.units.map { unit ->
             if (source.entries.none { it.deleted && it.periodId == unit.distribution.periodId }) unit else {
                 val active = entries.filter { it.periodId == unit.distribution.periodId }.map { it.data }
-                unit.copy(progress = MonitoringCalculations.progress(active, source.fields, unit.distribution.quotas),
+                unit.copy(progress = MonitoringCalculations.progress(active, source.fields, unit.distribution.quotas, unit.sector.name),
                     calculation = MonitoringCalculations.calculate(active, source.fields))
             }
         })

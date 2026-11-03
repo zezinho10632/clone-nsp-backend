@@ -11,8 +11,9 @@ internal fun monitoringPanel(data: MonitoringSnapshot): MonitoringPanel {
                     else -> "incomplete"
                 }
             } else emptyMap()
-            MonitoringRecordView(entry, data.units.single { it.distribution.periodId == entry.periodId }, metas,
-                if (entry.data.kind == "hygiene") entry.data.hygieneDone() else null, data.fixes.count { it.entryId == entry.id })
+            val unit = data.units.single { it.distribution.periodId == entry.periodId }
+            MonitoringRecordView(entry, unit, metas,
+                if (entry.data.kind == "hygiene") entry.data.hygieneDone(unit.sector.name) else null, data.fixes.count { it.entryId == entry.id })
         }
         return MonitoringPanel(data, MonitoringCalculations.calculate(data.entries.map { it.data }, data.fields), records)
 }

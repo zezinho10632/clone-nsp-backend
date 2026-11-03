@@ -140,3 +140,5 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   NÃO); `alergia` é `info`, então NEGA nunca vira falha. NEGA em outra pergunta e qualquer outro texto viram aviso por
   linha ("Resposta não reconhecida"). O surgery.json da migração inicial NÃO existe nesta máquina, então não foi possível
   conferir com a migração; a regra é decisão do Douglas e prevalece. Meses já migrados não são alterados.
+
+- 03/11/2026 — Douglas: Meta 05 conta toda observação salva como concluída, exceto em UTIs (nome com UTI), onde segue profissional+turno+adorno+técnica+momento
