@@ -1,4 +1,6 @@
 -- Somente leitura; pode rodar antes ou depois da V20. Não exibe nomes.
+-- Mede conversão bruta: após V20 também conta iniciais concatenadas que encurtariam.
+-- Não use para decidir reaplicar V20: Flyway executa a conversão uma única vez.
 WITH campos(campo) AS (VALUES
     ('monitoring_entries.payload.data.name'),
     ('monitoring_fixes.payload.patient'),
@@ -25,9 +27,7 @@ SELECT 'birth_checklists.initials' AS campo, initials AS value FROM birth_checkl
         SELECT (m)[1] AS word, ord
         FROM regexp_matches(regexp_replace(normalize(value, NFD), U&'[\0300-\036f]+', '', 'g'), '[A-Za-z]+', 'g') WITH ORDINALITY AS r(m, ord)
     )
-    SELECT CASE WHEN count(*) = 1 AND bool_and(word = upper(word))
-                THEN max(word)
-                WHEN count(*) > 1 AND bool_and(length(word) = 1) AND position('.' in value) > 0
+    SELECT CASE WHEN count(*) > 0 AND bool_and(length(word) = 1) AND position('.' in value) > 0
                 THEN string_agg(upper(word), '' ORDER BY ord)
                 ELSE coalesce(string_agg(left(upper(word), 1), '' ORDER BY ord)
                     FILTER (WHERE upper(word) NOT IN ('DE','DA','DO','DAS','DOS','E')), '') END

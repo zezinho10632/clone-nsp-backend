@@ -21,11 +21,12 @@ class SaveMonitoringEntryUseCase(
 ) {
     @Transactional
     fun execute(input: SaveMonitoringEntryInput): MonitoringEntry {
-        val entry = input.entry.copy(name = input.entry.name?.let(com.nsp.dashboard.shared.domain.PatientInitials::of))
         access.requireRead()
-        val unit = access.unit(entry.competence, entry.sectorId, lock = true)
+        val unit = access.unit(input.entry.competence, input.entry.sectorId, lock = true)
         repository.lockEntry(input.id)
         val old = repository.entry(input.id)
+        val entry = input.entry.copy(name = if (input.entry.kind != "patient" || (old != null && input.entry.name == old.data.name))
+            input.entry.name else input.entry.name?.let(com.nsp.dashboard.shared.domain.PatientInitials::of))
         access.require(if (old == null) "ENTRY_CREATE" else "ENTRY_UPDATE")
         if (old != null && (old.periodId != unit.periodId || old.data.kind != entry.kind)) throw ConflictException("Lançamento pertence a outra unidade, competência ou tipo")
         old?.let(access::requireAuthor)

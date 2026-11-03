@@ -63,6 +63,16 @@ class MonitoringEntryUseCaseTest {
         assertEquals("ACE", fixes.single().before); assertEquals("DB", fixes.single().after)
         assertEquals(F.user.name, fixes.single().userName)
     }
+    @Test fun `LGPD reeditando JSS preserva iniciais e MARIA vira M`() {
+        val first = save(data = F.patient().copy(name = "JOAO DA SILVA SANTOS"))
+        assertEquals("JSS", first.data.name)
+        assertEquals(first, save(first.id, first.data))
+        val edited = save(first.id, first.data.copy(bed = "FIC-NOVO"))
+        assertEquals("JSS", edited.data.name)
+        assertEquals(listOf("bed"), fixes.map { it.field })
+        assertEquals("M", save(data = F.patient().copy(name = "MARIA")).data.name)
+        assertEquals("JSS", save(data = F.patient().copy(name = "J.S.S")).data.name)
+    }
     @Test fun `CA6 mesmo PUT nao duplica nao audita nem altera horario`() {
         val first = save(); val second = save(first.id)
         assertEquals(first, second); assertEquals(1, entries.size); assertTrue(fixes.isEmpty())

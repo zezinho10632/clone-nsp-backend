@@ -123,7 +123,8 @@ object MonitoringWorkbookImport {
             if (admission != null && monitoring != null && admission!! > monitoring!!)
                 issues += ImportIssue(null, null, unit, label, "Data de admissão (${br(admission!!)}) depois da data do monitoramento (${br(monitoring!!)}); confira na planilha")
             answers["03"]?.let { meta3 -> inferInfusion(meta3, fields) }
-            return ImportedPatient(unit, record, com.nsp.dashboard.shared.domain.PatientInitials.of(label), bed, admission, monitoring, answers.mapValues { it.value.toMap() })
+            // readPatients já converteu o nome antes de comparar as abas.
+            return ImportedPatient(unit, record, name.orEmpty(), bed, admission, monitoring, answers.mapValues { it.value.toMap() })
         }
         /** A planilha não tem a pergunta "em infusão?": o rótulo preenchido mostra que há infusão; só N/A mostra que não há. */
         private fun inferInfusion(values: MutableMap<String, String>, fields: MonitoringFields) {

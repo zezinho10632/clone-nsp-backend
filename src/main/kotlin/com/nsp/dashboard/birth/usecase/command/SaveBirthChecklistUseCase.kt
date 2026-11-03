@@ -20,8 +20,9 @@ class SaveBirthChecklistUseCase(private val repository: BirthRepositoryPort, pri
     @Transactional
     fun execute(id: String?, input: BirthInput): BirthChecklist {
         val user = access.requireChecklist()
-        val v = BirthRules.validate(input)
+        val validated = BirthRules.validate(input)
         val old = id?.let { repository.get(it) ?: throw NotFoundException("Checklist",it,message = "Checklist não encontrado") }
+        val v = if (old != null && input.initials == old.initials) validated.copy(initials = old.initials) else validated
         if (old != null && !access.visible(user,old.userId)) throw AccessDeniedException(message = "Só quem lançou ou o gestor altera este checklist")
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         val rec = (old ?: BirthChecklist("P" + now.toEpochMilli().toString(36) + UUID.randomUUID().mostSignificantBits.toULong().toString(36).take(4),

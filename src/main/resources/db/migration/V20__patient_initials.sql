@@ -4,15 +4,14 @@
 -- monitoring_fixes.payload.before/after quando field=name;
 -- surgery_checklists.initials; birth_checklists.initials.
 -- Autoria, responsáveis, perguntas/respostas de conferência e audit_logs são preservados.
+-- Executada uma única vez pelo Flyway; não reconverter iniciais concatenadas manualmente.
 CREATE OR REPLACE FUNCTION patient_initials(value text) RETURNS text
 LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
     WITH parts AS (
         SELECT (m)[1] AS word, ord
         FROM regexp_matches(regexp_replace(normalize(value, NFD), U&'[\0300-\036f]+', '', 'g'), '[A-Za-z]+', 'g') WITH ORDINALITY AS r(m, ord)
     )
-    SELECT CASE WHEN count(*) = 1 AND bool_and(word = upper(word))
-                THEN max(word)
-                WHEN count(*) > 1 AND bool_and(length(word) = 1) AND position('.' in value) > 0
+    SELECT CASE WHEN count(*) > 0 AND bool_and(length(word) = 1) AND position('.' in value) > 0
                 THEN string_agg(upper(word), '' ORDER BY ord)
                 ELSE coalesce(string_agg(left(upper(word), 1), '' ORDER BY ord)
                     FILTER (WHERE upper(word) NOT IN ('DE','DA','DO','DAS','DOS','E')), '') END

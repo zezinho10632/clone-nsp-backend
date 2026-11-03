@@ -1,6 +1,6 @@
 # Iniciais de paciente — 03/11/2026
 
-A API converte nomes de pacientes ao salvar monitoramento (PUT de tela/tablet/fila offline e importação), Cirurgia e Parto, inclusive a carga histórica por arquivo. O frontend converte leitura, envio, histórico e prévia de correção, fila e cópias offline antigas. Relatórios e exportações usam os mesmos dados convertidos; não houve alteração de contrato HTTP.
+A API converte nomes de pacientes ao salvar monitoramento (PUT de tela/tablet/fila offline e importação), Cirurgia e Parto, inclusive a carga histórica por arquivo. O frontend converte entrada nova e prévia de correção; preserva as iniciais devolvidas pela API no histórico e na exibição. Fila e cópias offline antigas recebem conversão versionada uma vez. Relatórios e exportações usam os mesmos dados convertidos; não houve alteração de contrato HTTP.
 
 ## Inventário de persistência (código e migrations V5–V19; auditoria V4)
 
@@ -26,23 +26,25 @@ Demais campos verificados:
 
 A regra trata campos de identificação; texto livre de observação/justificativa/chat não é analisado para tentar adivinhar nomes. Não houve leitura de dados reais.
 
-## Regra e idempotência
+## Regra — correção da rodada 2
 
-Kotlin `shared/domain/PatientInitials.kt`, TypeScript `monitoring/domain/patientInitials.ts` e SQL `patient_initials(text)` usam decomposição Unicode, removem acentos, extraem partes alfabéticas e ignoram de/da/do/das/dos/e em qualquer caixa. Vazio permanece vazio, SQL NULL permanece NULL.
+Kotlin `shared/domain/PatientInitials.kt`, TypeScript `monitoring/domain/patientInitials.ts`, SQL `patient_initials(text)` e o contador usam decomposição Unicode, removem acentos, extraem partes alfabéticas e ignoram de/da/do/das/dos/e em qualquer caixa. Cada parte dá sua primeira letra, inclusive palavras maiúsculas: MARIA → M, MR bruto → M; M.R. e M R → MR. Vazio permanece vazio e SQL NULL permanece NULL. Iniciais explicitamente pontuadas conservam também a letra E (D.E. → DE; E. → E); E isolado sem ponto é partícula. A heurística de bloco maiúsculo foi removida.
 
-Ambiguidade explicitada: bloco único em maiúsculas é considerado iniciais já informadas, mesmo quando poderia ser nome isolado ou coincidir com partícula (DE). Iniciais pontuadas também são preservadas, inclusive D.E. → DE. Isso permite idempotência sem lista de nomes. Uma palavra isolada em minúsculas é abreviada. Convenção informada ao usuário durante o trabalho.
+A transformação bruta não é idempotente sobre iniciais concatenadas. Conforme a decisão explícita da rodada 2, o PUT/edição preserva o nome enviado igual ao persistido; isso vale para Monitoramento, Cirurgia e Parto. Importação normaliza uma única vez na leitura das células, preserva o resultado ao finalizar a ficha e agrupa/compara entre abas e compara com as iniciais persistidas, usando registro na identidade estável da ficha. Recarregar a mesma planilha completa não duplica fichas nem gera alterações.
 
-A importação normaliza antes de agrupar/comparar entre abas. Registro continua sendo a chave estável de união e do UUID determinístico (com competência/unidade/autor); comparar conteúdo usa nome já convertido. Recarregar planilha com nome completo ou com as mesmas iniciais não duplica fichas.
+O frontend converte apenas nome novo/alterado. As respostas da API são a autoridade e já contêm iniciais; reconvertê-las encurtaria JSS. Ao enviar iniciais convertidas, usa pontos entre as letras (J.S.S), que o backend interpreta pela regra normal. Fila e cache marcam a versão da conversão para evitar abreviar novamente ao reabrir. Cache antigo tolera ausência de `fixes` e `patient`; identifica higiene pelo `kind` do lançamento vinculado, sem depender de rótulo. O mapper recebe o histórico já convertido da API e preserva o rótulo.
 
 ## Migration e diagnóstico
 
-`V20__patient_initials.sql` contém função SQL sem extensões/lista de nomes; preserva IDs, quantidades, autoria e horários. Só atualiza valores que mudariam, sendo reaplicável. `scripts/contar-iniciais-paciente.sql` é somente leitura, independente da V20, conta os seis campos e nunca imprime nomes.
+`V20__patient_initials.sql` transforma os seis campos do inventário acima uma única vez pelo Flyway, sem lista de nomes, preservando IDs, quantidade, autoria e horários. Não reaplicar manualmente seu SQL: isso encurtaria iniciais concatenadas. O teste reaplica o **Flyway** e comprova que a V20 não roda outra vez.
 
-Teste de migration inclui registros fictícios nos quatro destinos, ficha excluída, higiene, autor/responsável e auditoria; verifica conversão, reaplicação e equivalência SQL/Kotlin. Front testa regra, mapeamento, tabela/histórico, fila e cache antigos. Expectativas antigas de nomes completos/pontos foram ajustadas explicitamente à LGPD, sem remover verificações.
+`scripts/contar-iniciais-paciente.sql` é somente leitura, independente da V20, conta os seis campos sem imprimir nomes. Mede a transformação bruta: após V20 pode contar iniciais concatenadas que mudariam numa nova transformação. Não é um detector de nomes completos, nem uma indicação para reaplicar a migration. Dados legados concatenados também são abreviados na primeira V20, como determinado na rodada 2.
 
-## Validação
+Testes só com dados fictícios: regra incluindo palavra única maiúscula; preservação em reedição; importação real da mesma planilha duas vezes; migration com os quatro destinos, ficha excluída, higiene, autor/responsável, auditoria e equivalência SQL/Kotlin; frontend com tabela, histórico, envio pontuado, reabertura da fila/cache e formatos antigos incompletos.
 
-- Frontend: `npm run lint` (zero erros, oito avisos preexistentes), `npm run test -- --maxWorkers=2` (121 arquivos, 602 testes) e `npm run build` (inclui `vue-tsc --noEmit`) passaram.
-- PostgreSQL 16 temporário local: migrations V1–V19 + fixtures fictícias + contador antes da V20 (1 por campo) + V20 + contador depois (0 nos seis campos), sem dados de produção.
-- Backend: `./gradlew test --offline --console=plain` passou: 535 testes, zero falhas/erros/ignorados, incluindo Testcontainers/PostgreSQL 17 e reaplicação da V20. O teste adicional `PatientInitialsSourceTest` também passou (1 teste), executado com `--tests '*PatientInitialsSourceTest' -Pkotlin.compiler.execution.strategy=in-process`, após sua inclusão.
-- `git diff --check`: passou nos dois repositórios. Contrato HTTP inalterado, sem regeneração necessária de tipos.
+## Validação da rodada 2
+
+- Frontend: `npm run lint` sem erros (oito avisos preexistentes); `npm run test -- --maxWorkers=2`: 121 arquivos e 608 testes passaram; `npm run build`, incluindo `vue-tsc --noEmit`, passou.
+- Backend: validação final em execução.
+- Contrato HTTP inalterado; nenhum tipo gerado precisou de ajuste.
+- `git diff --check` passou nos dois repositórios.

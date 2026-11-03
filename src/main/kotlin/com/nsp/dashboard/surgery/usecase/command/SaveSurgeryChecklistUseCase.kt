@@ -20,8 +20,9 @@ class SaveSurgeryChecklistUseCase(private val repository: SurgeryRepositoryPort,
     @Transactional
     fun execute(id: String?, input: SurgeryInput): SurgeryChecklist {
         val user = access.requireChecklist()
-        val v = SurgeryRules.validate(input)
+        val validated = SurgeryRules.validate(input)
         val old = id?.let { repository.get(it) ?: throw NotFoundException("Checklist", it, message = "Checklist não encontrado") }
+        val v = if (old != null && input.initials == old.initials) validated.copy(initials = old.initials) else validated
         if (old != null && !access.visible(user,old.userId)) throw AccessDeniedException(message = "Só quem lançou ou o gestor altera este checklist")
         val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         val rec = (old ?: SurgeryChecklist("C" + now.toEpochMilli().toString(36) + UUID.randomUUID().toString().replace("-", "").take(8), v.procedureDate!!.take(7), "sistema", userId = user.id, userName = user.name, createdAt = now))

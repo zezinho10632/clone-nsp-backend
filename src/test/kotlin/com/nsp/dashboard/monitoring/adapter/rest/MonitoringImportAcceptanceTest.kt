@@ -65,7 +65,7 @@ class MonitoringImportAcceptanceTest {
         sheet("META 01",
             listOf("DATA DE ADMISSÃO NA UNIDADE", "DATA DO MONITORAMENTO", "NOME", "UNIDADE", "REGISTRO", "LEITO", "PULSEIRA", "PULSEIRA CORRETA", "PULSEIRA DE RISCO DE QUEDA", "PULSEIRA DE RISCO DE ALERGIA", "PAPEL / PERMANENTE", "OBSERVAÇÃO", "RESPONSÁVEL PELO LANÇAMENTO", null, "TOTAL", "SIM"),
             listOf(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 5), "Paciente Fictício Um", "UNID. FIC. ALFA", 9000001.0, 4.0, "sim", "SIM", "nao", "N/A", "PAPEL", null, "FULANO", null, "PULSEIRA", 1),
-            listOf(LocalDate.of(2026, 10, 2), LocalDate.of(2026, 10, 5), "Paciente Fictício Dois", "UNID. FIC. ALFA", 9000002.0, 5.0, "SIM", "TALVEZ", "SIM", "SIM", "PERMANENTE", null, "FULANO"),
+            listOf(LocalDate.of(2026, 10, 2), LocalDate.of(2026, 10, 5), "MARIA", "UNID. FIC. ALFA", 9000002.0, 5.0, "SIM", "TALVEZ", "SIM", "SIM", "PERMANENTE", null, "FULANO"),
             listOf(null, null, "Paciente Sem Registro", "UNID. FIC. ALFA", null, null, "SIM", null, null, null, null, null, "FULANO"),
             listOf(null, null, null, "UNID. FIC. ALFA", null, null, null, null, null, null, null, null, "FULANO"),
             listOf(null, null, "0", "0", "0"))
@@ -101,8 +101,9 @@ class MonitoringImportAcceptanceTest {
         assertEquals(auditedBefore, audited(), "o ensaio não entra na auditoria")
 
         val first = upload("/monitoring/import", admin, params); status(first, 200)
-        assertEquals(3, data(first)["created"])
+        assertEquals(3, data(first)["created"]); assertEquals(0, data(first)["updated"])
         val payloads = jdbc.queryForList("SELECT payload::text FROM monitoring_entries", String::class.java).map { mapper.readTree(it) }
+        assertEquals("M",payloads.single { it["data"]["record"]?.asString() == "9000002" }["data"]["name"].asString())
         val one = payloads.single { it["data"]["record"]?.asString() == "9000001" }
         assertEquals("PFU", one["data"]["name"].asString(), "LGPD: importa apenas iniciais")
         assertEquals("Pessoa Fictícia COLLABORATOR", one["createdBy"]["name"].asString())
@@ -116,7 +117,7 @@ class MonitoringImportAcceptanceTest {
         assertEquals(0, data(checked)["created"]); assertEquals(3, data(checked)["unchanged"])
 
         val again = upload("/monitoring/import", admin, params); status(again, 200)
-        assertEquals(0, data(again)["created"]); assertEquals(3, data(again)["unchanged"])
+        assertEquals(0, data(again)["created"]); assertEquals(0, data(again)["updated"]); assertEquals(3, data(again)["unchanged"])
         assertEquals(3, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java))
         assertEquals(auditedBefore + 2, audited())
         status(upload("/monitoring/import/preview", collaborator), 403)

@@ -15,10 +15,20 @@ class MonitoringImportTest {
             ImportRow(1, listOf("UNIDADE", "REGISTRO", "NOME", "RESPONSAVEL").map { ImportCell(it) }),
             ImportRow(2, listOf("UNIDADE FICTICIA", "12345", name, "Responsável Fictícia").map { ImportCell(it) }),
         ))
-        val result = MonitoringWorkbookImport.read(listOf(sheet("META 01", "Ágata de Çedro Élios"), sheet("META 02", "ACE")), F.fields())
+        val result = MonitoringWorkbookImport.read(listOf(sheet("META 01", "Ágata de Çedro Élios"), sheet("META 02", "A.C.E.")), F.fields())
         assertEquals(1, result.patients.size); assertEquals("ACE", result.patients.single().name)
         assertEquals("12345", result.patients.single().record)
         assertEquals("RESPONSÁVEL FICTÍCIA", result.person)
+    }
+    @Test fun `LGPD converte uma vez no import incluindo palavra maiuscula inicial E e vazio`() {
+        for ((raw, expected) in listOf("MARIA" to "M", "Ester" to "E", "JOAO DA SILVA SANTOS" to "JSS", "" to "")) {
+            val sheet = ImportSheet("META 01", listOf(
+                ImportRow(1, listOf("UNIDADE", "REGISTRO", "NOME").map { ImportCell(it) }),
+                ImportRow(2, listOf("UNIDADE FICTICIA", "12345", raw).map { ImportCell(it) }),
+            ))
+            val result = MonitoringWorkbookImport.read(listOf(sheet), F.fields())
+            assertEquals(expected, result.patients.single().name, raw)
+        }
     }
     @Test fun `nome abreviado da planilha encontra a unidade cadastrada`() {
         mapOf("UTI PED" to "UTI PEDIÁTRICA", "EME. PED" to "EMERGÊNCIA PEDIÁTRICA", "2B NEURO" to "2B NEUROCLINICA", "UTI NEURO" to "UTI NEUROLÓGICA",

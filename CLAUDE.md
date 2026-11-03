@@ -83,9 +83,13 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   E-mail existente conserva seus dados e id, atualizando hash, ativação e data
   de atualização; os acessos do assistente são definidos pelo e-mail.
 
-- 03/11/2026 (LGPD): nomes de pacientes são gravados/exibidos apenas como iniciais,
-  por PatientInitials (também importação e PUT offline). Remove acentos, ignora
-  de/da/do/das/dos/e e pontuação; bloco único em maiúsculas e iniciais pontuadas
-  são preservados para idempotência. Um bloco maiúsculo isolado é ambíguo e é
-  considerado iniciais, inclusive DE. Autores, profissionais e responsáveis mantêm
-  o nome inteiro. V20 converte o legado e o histórico de correções.
+- 03/11/2026 (LGPD, correção rodada 2): nomes de pacientes são gravados/exibidos
+  apenas como iniciais por PatientInitials, inclusive importação e PUT offline.
+  Cada parte contribui com a primeira letra sem acento; ignora de/da/do/das/dos/e,
+  sem distinguir caixa. Pontuação separa partes: MARIA → M; M.R. e M R → MR;
+  MR bruto → M. Não existe exceção para bloco maiúsculo. Na edição, nome enviado
+  igual ao persistido conserva as iniciais (JSS → JSS); importação compara nome
+  da planilha convertido com o persistido e registro. V20 converte o legado uma
+  única vez pelo Flyway; não reaplicar manualmente a transformação. Autores,
+  profissionais, colaboradores e responsáveis conservam nome inteiro.
+  Iniciais pontuadas preservam a letra E (D.E. → DE; E. → E); E sem ponto é partícula.

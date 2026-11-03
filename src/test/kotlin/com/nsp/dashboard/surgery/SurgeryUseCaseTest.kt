@@ -50,4 +50,18 @@ class SurgeryUseCaseTest {
         assertEquals("Só quem lançou ou o gestor altera este checklist",assertFailsWith<AccessDeniedException> { save.execute("F1",SurgeryInput("HH","1B","2026-01-02")) }.message)
         verify(exactly = 0) { repository.save(any()) }; verify { audit wasNot Called }
     }
+    @Test fun `LGPD converte MARIA e preserva JSS ao reeditar sem mudar nome`() {
+        every { current.require() } returns owner
+        every { repository.save(any()) } just Runs
+        val audit = mockk<RegisterAuditEntryUseCase>(relaxed = true)
+        val save = SaveSurgeryChecklistUseCase(repository,access,audit,Clock.fixed(Instant.parse("2026-11-03T00:00:00Z"),ZoneOffset.UTC))
+        val input = SurgeryInput("HH","1B","2026-11-03",initials = "MARIA")
+        val first = save.execute(null,input)
+        assertEquals("M",first.initials)
+        val stored = first.copy(initials = "JSS")
+        every { repository.get(stored.id) } returns stored
+        assertEquals("JSS",save.execute(stored.id,input.copy(initials = "JSS",record = "234")).initials)
+        assertEquals(owner.name,first.userName)
+    }
+
 }

@@ -7,6 +7,6 @@ INSERT INTO monitoring_entries VALUES
 INSERT INTO monitoring_fixes VALUES
 ('00000000-0000-0000-0000-000000000025','00000000-0000-0000-0000-000000000023','00000000-0000-0000-0000-000000000022','{"patient":"Dália e Bruma","field":"name","before":"Ágata de Çedro Élios","after":"Dália e Bruma","userName":"Gestora Fictícia"}'),
 ('00000000-0000-0000-0000-000000000026','00000000-0000-0000-0000-000000000024','00000000-0000-0000-0000-000000000022','{"patient":"Observação · ENFERMEIRO","field":"professional","before":"ENFERMEIRO","after":"MÉDICO","userName":"Gestora Fictícia"}');
-INSERT INTO surgery_checklists(id,competence,origin,initials,answers,created_by_name,updated_by_name) VALUES ('FICTICIO-S','2026-11','sistema','Dália Bruma','{"nome":"SIM"}','Autora Fictícia','Gestora Fictícia');
+INSERT INTO surgery_checklists(id,competence,origin,initials,answers,created_by_name,updated_by_name) VALUES ('FICTICIO-S','2026-11','sistema','MARIA','{"nome":"SIM"}','Autora Fictícia','Gestora Fictícia');
 INSERT INTO birth_checklists(id,competence,origin,initials,answers,responsible,created_by_name,updated_by_name) VALUES ('FICTICIO-B','2026-11','sistema','M.R.','{"nome_ig":"SIM"}','Responsável Fictícia','Autora Fictícia','Gestora Fictícia');
 INSERT INTO audit_logs(id,user_id,user_email,user_name,action,resource,details,created_at) VALUES ('00000000-0000-0000-0000-000000000027','00000000-0000-0000-0000-000000000028','autor@example.test','Autora Fictícia','UPDATE','MonitoringEntry','Alterou lançamento de monitoramento 00000000-0000-0000-0000-000000000023',now());
