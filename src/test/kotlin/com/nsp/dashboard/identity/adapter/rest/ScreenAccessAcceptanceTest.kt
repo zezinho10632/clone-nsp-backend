@@ -112,6 +112,26 @@ class ScreenAccessAcceptanceTest {
         call("/surgery/checklists", token = collaborator)
         call("/reports/dashboard", token = collaborator, expected = 403)
     }
+    private fun upload(path: String, token: String): Int {
+        val file = org.springframework.mock.web.MockMultipartFile("file", "nao-e-planilha.txt", "text/plain", "x".toByteArray())
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/api/v1$path").file(file)
+            .contextPath("/api/v1").header("Authorization", "Bearer $token")).andReturn().response.status
+    }
+    @Test fun `assistente so com distribuicao carrega planilha da cirurgia mas nao ve o resto da cirurgia`() {
+        for (screen in listOf("meu-monitoramento", "cirurgia-lancamentos", "parto-lancamentos"))
+            call("/access/users/$collaboratorId/screens/$screen", "PUT", mapOf("allowed" to false))
+        call("/access/users/$collaboratorId/screens/distribuicao", "PUT", mapOf("allowed" to true))
+        // Passa da barreira de segurança (400 = arquivo inválido, validado dentro do controller); nunca 403.
+        for (path in listOf("/surgery/import/preview", "/surgery/import/check", "/surgery/import")) assertEquals(400, upload(path, collaborator), path)
+        call("/surgery/checklists", token = collaborator, expected = 403)
+        call("/surgery/checklists", "POST", emptyMap<String, Any>(), collaborator, 403)
+    }
+    @Test fun `colaborador sem permissao de planilha recebe 403 no carregar planilha`() {
+        // Tem a tela da Cirurgia Segura (lançamentos), mas não SURGERY_CENTRAL_VIEW nem MONITORING_DISTRIBUTION_MANAGE.
+        for (path in listOf("/surgery/import/preview", "/surgery/import/check", "/surgery/import")) assertEquals(403, upload(path, collaborator), path)
+        call("/access/users/$collaboratorId/screens/cirurgia-lancamentos", "PUT", mapOf("allowed" to false))
+        for (path in listOf("/surgery/import/preview", "/surgery/import/check", "/surgery/import")) assertEquals(403, upload(path, collaborator), path)
+    }
     @Test fun `ajuste falso e nulo persistem corretamente e excluir usuario cascateia`() {
         call("/access/users/$managerId/screens/raio-x", "PUT", mapOf("allowed" to false))
         val rows = call("/access/users/$managerId")["data"]

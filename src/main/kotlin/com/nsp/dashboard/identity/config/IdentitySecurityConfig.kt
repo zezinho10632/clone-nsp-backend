@@ -52,6 +52,9 @@ class IdentitySecurityConfig {
                 // tenha liberado para ele uma tela de outro sistema (aí valem as permissões de cada endpoint).
                 it.requestMatchers("/auth/**", "/monitoring/**", "/assistant/**").authenticated()
                 it.requestMatchers(HttpMethod.GET, "/users/me", "/access/me").authenticated()
+                // Carregar planilha da Cirurgia Segura: a conta do assistente (só a tela 'distribuicao') passa daqui e quem decide
+                // é o @PreAuthorize do controller (SURGERY_CENTRAL_VIEW ou MONITORING_DISTRIBUTION_MANAGE). Nada mais de /surgery/**.
+                it.requestMatchers(HttpMethod.POST, "/surgery/import", "/surgery/import/preview", "/surgery/import/check").authenticated()
                 // A Cirurgia Segura libera para o colaborador só as rotas dela; as demais seguem exigindo tela do Dashboard.
                 it.requestMatchers("/surgery/**").access { authentication, _ ->
                     val user = authentication.get().principal as? AuthenticatedUser

@@ -101,7 +101,11 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   sem migration, vale para lançamentos antigos.
 - 03/11/2026 (Carregar planilha da Cirurgia Segura): `POST /surgery/import/{preview,check}` (ensaio) e
   `POST /surgery/import` (grava), multipart `file`, aba "Respostas ao formulário 1". Permissão:
-  `SURGERY_CENTRAL_VIEW` ou `MONITORING_DISTRIBUTION_MANAGE` (esta é a do assistente do site). Id estável =
+  `SURGERY_CENTRAL_VIEW` ou `MONITORING_DISTRIBUTION_MANAGE` (esta é a do assistente do site). Em
+  `IdentitySecurityConfig` um matcher só para POST `/surgery/import`, `/surgery/import/preview` e
+  `/surgery/import/check` (antes de `/surgery/**`) deixa o colaborador passar para o `@PreAuthorize` do controller, de
+  modo que a conta do assistente (só a tela 'distribuicao') carrega a planilha; o resto de `/surgery/**` continua
+  exigindo tela da Cirurgia Segura. O use case lê setores/períodos por portas internas, sem rota extra. Id estável =
   `P` + SHA-256(carimbo|registro|data do procedimento); nunca grava cada carimbo duas vezes. Linha só
   reconcilia com checklist de origem `planilha` (id igual, ou setor+registro+procedimento+iniciais únicos);
   checklist de origem diferente (lançado na tela) nunca é sobrescrito. Mês fechado não entra. Nome do
