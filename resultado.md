@@ -45,6 +45,6 @@ Testes só com dados fictícios: regra incluindo palavra única maiúscula; pres
 ## Validação da rodada 2
 
 - Frontend: `npm run lint` sem erros (oito avisos preexistentes); `npm run test -- --maxWorkers=2`: 121 arquivos e 608 testes passaram; `npm run build`, incluindo `vue-tsc --noEmit`, passou.
-- Backend: validação final em execução.
+- Backend: `./gradlew test --offline --console=plain` passou: 539 testes, zero falhas/erros/ignorados, incluindo Testcontainers/PostgreSQL 17, V20 e importação repetida. Depois, `./gradlew test --offline --console=plain --tests '*MonitoringImportTest'` passou com cinco testes, incluindo a regressão adicional (nome vazio, inicial E, palavra maiúscula e conversão única) acrescentada após a compilação da bateria completa.
 - Contrato HTTP inalterado; nenhum tipo gerado precisou de ajuste.
 - `git diff --check` passou nos dois repositórios.
