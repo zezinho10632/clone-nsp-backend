@@ -43,6 +43,23 @@ class MonitoringDomainTest {
         assertEquals(50.0, h.byMoment.getValue("antes_contato").percent)
         assertNull(h.byProfessional.getValue("OUTROS").percent)
     }
+    @Test fun `paciente gravado com todas metas em branco conclui e conta sem mudar percentual`() {
+        val data = F.patient()
+        data.validate(fields)
+        val progress = MonitoringCalculations.progress(listOf(data), fields, MonitoringMetas.defaultQuotas)
+        assertEquals(5, progress.done)
+        for (meta in MonitoringMetas.patient) {
+            assertTrue(data.metaDone(meta, fields))
+            assertEquals(1, progress.metas.getValue(meta).done)
+            assertNull(MonitoringCalculations.calculate(listOf(data), fields).metas.getValue(meta).percent)
+            val na = data.copy(notApplicable = mapOf(meta to true))
+            assertFalse(na.metaDone(meta, fields))
+            assertEquals(0, MonitoringCalculations.progress(listOf(na), fields, MonitoringMetas.defaultQuotas).metas.getValue(meta).done)
+        }
+        assertFalse(F.hygiene(emptyMap()).metaDone("01", fields))
+        val answered = F.patient(mapOf("01" to mapOf("pulseira" to "SIM", "pulseira_correta" to "NÃO")))
+        assertEquals(50.0, MonitoringCalculations.calculate(listOf(data, answered), fields).metas.getValue("01").percent)
+    }
     @Test fun `rotulo so entra no percentual com infusao sim mas nao impede conclusao`() {
         val no = F.patient(mapOf("03" to mapOf("identificadas" to "SIM", "aprazamento" to "SIM", "alergia_pront" to "SIM", "infusao" to "NÃO", "r_nome" to "NÃO")))
         assertTrue(no.metaDone("03", fields))
@@ -58,7 +75,7 @@ class MonitoringDomainTest {
             assertTrue(data.metaDone("03", fields))
         }
     }
-    @Test fun `exige exatamente principais de cada meta inclusive admissao travada sem campos extras`() {
+    @Test fun `03 novembro paciente lancado conclui metas mesmo com principais em branco`() {
         val required = mapOf(
             "01" to listOf("pulseira", "pulseira_correta", "pulseira_queda", "pulseira_alergia"),
             "02" to listOf("apresentam", "boletim", "bioimagem", "mudanca"),
@@ -75,7 +92,7 @@ class MonitoringDomainTest {
             for (q in fields.metas.getValue(meta)) {
                 for (blank in listOf("", "   ")) {
                     val missing = data.copy(answers = mapOf(meta to (answers + (q.key to blank))))
-                    assertEquals(q.key !in keys, missing.metaDone(meta, fields), "$meta.${q.key}")
+                    assertTrue(missing.metaDone(meta, fields), "$meta.${q.key}: lançado substitui exigência de principais")
                 }
             }
         }

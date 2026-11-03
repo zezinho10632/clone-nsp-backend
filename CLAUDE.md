@@ -93,3 +93,9 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   única vez pelo Flyway; não reaplicar manualmente a transformação. Autores,
   profissionais, colaboradores e responsáveis conservam nome inteiro.
   Iniciais pontuadas preservam a letra E (D.E. → DE; E. → E); E sem ponto é partícula.
+
+- 03/11/2026 — Douglas: todo paciente gravado e não excluído conclui as metas
+  01/02/03/06/07 aplicáveis, inclusive inteiramente em branco, em todas as unidades.
+  Substitui a exigência das perguntas principais de 02/11. O repositório exclui
+  registros removidos antes dos cálculos. Percentuais SIM/NÃO e Meta 05 não mudam;
+  sem migration, vale para lançamentos antigos.

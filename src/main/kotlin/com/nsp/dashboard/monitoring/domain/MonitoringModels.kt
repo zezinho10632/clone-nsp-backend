@@ -75,10 +75,10 @@ data class MonitoringEntryData(
             if (name != null || record != null || bed != null || admissionDate != null || answers.isNotEmpty() || notApplicable.isNotEmpty()) invalid("kind")
         }
     }
-    fun metaDone(meta: String, config: MonitoringFields): Boolean = kind == "patient" && notApplicable[meta] != true &&
-        config.metas.getValue(meta).filter { it.active && !it.optional && it.`when`.isNullOrEmpty() &&
-            (it.percentage || it.locked) && !(meta == "03" && it.key == "infusao") }
-            .all { !answers[meta]?.get(it.key).isNullOrBlank() }
+    /** 03/11/2026: dados de pacientes gravados e ativos concluem toda meta aplicável, mesmo em branco.
+     * Entradas excluídas são retiradas pelo repositório antes dos cálculos.
+     */
+    fun metaDone(meta: String, config: MonitoringFields): Boolean = kind == "patient" && meta in config.metas && notApplicable[meta] != true
     fun hygieneDone() = kind == "hygiene" && professional != null && shift != null && adornment != null && technique != null && moments.isNotEmpty()
     fun label() = if (kind == "patient") name.orEmpty() else "Observação · $professional"
     fun flattened(): Map<String, String?> = linkedMapOf(

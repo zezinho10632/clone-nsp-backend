@@ -41,6 +41,7 @@ class MonitoringEntryUseCaseTest {
         every { repository.distributions("2026-10") } answers { listOf(unit) }
         every { repository.distribution(period.id) } answers { unit }
         every { repository.fields(any()) } returns fields
+        every { repository.fixes(any()) } answers { fixes.toList() }
         every { repository.entry(any()) } answers { entries[firstArg()] }
         every { repository.lockEntry(any()) } just Runs
         every { repository.saveEntry(any()) } answers { val e = firstArg<MonitoringEntry>(); entries[e.id] = e }
@@ -72,6 +73,19 @@ class MonitoringEntryUseCaseTest {
         assertEquals(listOf("bed"), fixes.map { it.field })
         assertEquals("M", save(data = F.patient().copy(name = "MARIA")).data.name)
         assertEquals("JSS", save(data = F.patient().copy(name = "J.S.S")).data.name)
+    }
+    @Test fun `paciente salvo em branco conta no envio e no painel mas excluido nao conta`() {
+        val first = save(data = F.patient().copy(notApplicable = mapOf("06" to true)))
+        val send = SendMonitoringUnitUseCase(repository, access, clock)
+        val sent = send.execute("2026-10", F.sectorId)
+        assertEquals(4, sent.progress.done)
+        for (meta in MonitoringMetas.patient) assertEquals(if (meta == "06") 0 else 1, sent.progress.metas.getValue(meta).done)
+        val snapshot = com.nsp.dashboard.monitoring.usecase.query.ReadMonitoringSnapshotQuery(repository, access).execute("2026-10", F.sectorId)
+        val panel = com.nsp.dashboard.monitoring.usecase.query.monitoringPanel(snapshot)
+        assertEquals("notApplicable", panel.records.single().metas["06"])
+        for (meta in MonitoringMetas.patient.filter { it != "06" }) assertEquals("complete", panel.records.single().metas[meta])
+        delete.execute(first.id, "Registro fictício excluído")
+        assertEquals(0, send.execute("2026-10", F.sectorId).progress.done)
     }
     @Test fun `CA6 mesmo PUT nao duplica nao audita nem altera horario`() {
         val first = save(); val second = save(first.id)
