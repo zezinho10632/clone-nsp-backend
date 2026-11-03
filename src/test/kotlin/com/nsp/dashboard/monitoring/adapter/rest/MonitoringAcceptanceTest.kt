@@ -86,8 +86,10 @@ class MonitoringAcceptanceTest {
     private fun fixes() = data(unit())["fixes"] as List<*>
     private fun close() { status(call("PATCH", "/periods/${period().id}", admin, mapOf("status" to "CLOSED")), 200) }
 
-    @Test fun `gestor exporta xlsx completo com paciente identificado total e auditoria`() {
-        status(save(UUID.randomUUID()), 200)
+    @Test fun `LGPD gestor exporta xlsx completo com iniciais total e auditoria`() {
+        val saved = save(UUID.randomUUID()); status(saved, 200)
+        assertEquals("PFA", data(saved)["name"], "LGPD: PUT retorna iniciais")
+        assertEquals("PFA", jdbc.queryForObject("SELECT payload #>> '{data,name}' FROM monitoring_entries", String::class.java))
         val result = call("GET", "/monitoring/export?competence=$competence", manager)
         assertEquals(200, result.response.status)
         assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", result.response.contentType)
@@ -104,7 +106,7 @@ class MonitoringAcceptanceTest {
             val patients = workbook.getSheetAt(1)
             val header = patients.getRow(0).toList().associate { it.stringCellValue to it.columnIndex }
             val patient = patients.getRow(1)
-            assertEquals("Paciente Fictício Alfa", patient.getCell(header.getValue("Paciente")).stringCellValue)
+            assertEquals("PFA", patient.getCell(header.getValue("Paciente")).stringCellValue)
             assertEquals("FIC-17017", patient.getCell(header.getValue("Registro")).stringCellValue)
             val admission = patient.getCell(header.getValue("Data de admissão"))
             assertEquals(CellType.NUMERIC, admission.cellType)

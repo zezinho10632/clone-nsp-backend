@@ -104,6 +104,8 @@ class MonitoringImportAcceptanceTest {
         assertEquals(3, data(first)["created"])
         val payloads = jdbc.queryForList("SELECT payload::text FROM monitoring_entries", String::class.java).map { mapper.readTree(it) }
         val one = payloads.single { it["data"]["record"]?.asString() == "9000001" }
+        assertEquals("PFU", one["data"]["name"].asString(), "LGPD: importa apenas iniciais")
+        assertEquals("Pessoa Fictícia COLLABORATOR", one["createdBy"]["name"].asString())
         assertEquals("NÃO", one["data"]["answers"]["01"]["pulseira_queda"].asString())
         assertEquals("NÃO SE APLICA", one["data"]["answers"]["01"]["pulseira_alergia"].asString())
         assertEquals("SIM", one["data"]["answers"]["02"]["apresentam"].asString(), "Meta 02 sem registro casa pelo nome")

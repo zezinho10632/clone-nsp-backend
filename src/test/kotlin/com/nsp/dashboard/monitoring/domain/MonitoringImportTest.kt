@@ -10,6 +10,16 @@ class MonitoringImportTest {
         .map { UUID.nameUUIDFromBytes(it.toByteArray()) to it }
     private fun id(name: String) = sectors.single { it.second == name }.first
 
+    @Test fun `LGPD importacao compara iniciais com registro entre abas e preserva responsavel`() {
+        fun sheet(meta: String, name: String) = ImportSheet(meta, listOf(
+            ImportRow(1, listOf("UNIDADE", "REGISTRO", "NOME", "RESPONSAVEL").map { ImportCell(it) }),
+            ImportRow(2, listOf("UNIDADE FICTICIA", "12345", name, "Responsável Fictícia").map { ImportCell(it) }),
+        ))
+        val result = MonitoringWorkbookImport.read(listOf(sheet("META 01", "Ágata de Çedro Élios"), sheet("META 02", "ACE")), F.fields())
+        assertEquals(1, result.patients.size); assertEquals("ACE", result.patients.single().name)
+        assertEquals("12345", result.patients.single().record)
+        assertEquals("RESPONSÁVEL FICTÍCIA", result.person)
+    }
     @Test fun `nome abreviado da planilha encontra a unidade cadastrada`() {
         mapOf("UTI PED" to "UTI PEDIÁTRICA", "EME. PED" to "EMERGÊNCIA PEDIÁTRICA", "2B NEURO" to "2B NEUROCLINICA", "UTI NEURO" to "UTI NEUROLÓGICA",
             "2A GASTRO" to "2A - GASTRO", "2B CARDIO" to "2B - CARDIO", "uti geral 1" to "UTI GERAL 1").forEach { (source, expected) ->

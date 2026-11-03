@@ -37,7 +37,7 @@ object BirthMigrationJson {
         id = v["id"] as String, competence = v["competence"] as String, origin = v["origin"] as String,
         birthDate = v["birth_date"] as String?, submittedAt = v["submitted_at"] as String?, responsible = v["responsible"] as String?,
         collectionDate = v["collection_date"] as String?,
-        initials = v["initials"] as String?, record = v["record"] as String?,
+        initials = (v["initials"] as String?)?.let(com.nsp.dashboard.shared.domain.PatientInitials::of), record = v["record"] as String?,
         answers = mapper.readValue(v["answers"] as String,object: TypeReference<Map<String,String>>() {}),
         details = mapper.readValue(v["details"] as String,object: TypeReference<Map<String,String>>() {}),
         multi = mapper.readValue(v["multi"] as String,object: TypeReference<Map<String,List<String>>>() {}),

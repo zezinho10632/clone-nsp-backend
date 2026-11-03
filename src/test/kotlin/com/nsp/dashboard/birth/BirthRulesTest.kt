@@ -11,6 +11,9 @@ import kotlin.test.*
 class BirthRulesTest {
     private fun rec(id: String = "F1", answers: Map<String,String> = emptyMap(), multi: Map<String,List<String>> = emptyMap()) =
         BirthChecklist(id,"2026-04","planilha",answers = answers,multi = multi)
+    @Test fun `LGPD nome ficticio completo vira iniciais`() {
+        assertEquals("ACE", BirthRules.validate(BirthInput("2026-11-03",initials = "Ágata de Çedro Élios")).initials)
+    }
     @Test fun `multi conta um item com uma opcao e yn conta mesmo NAO sem detalhes`() {
         val r = rec(answers = mapOf("pulseira" to "NÃO","alergia" to "SIM"),multi = mapOf("categorias" to listOf("ENFERMEIRA")))
         assertEquals(34,BirthCatalog.questions.size)
@@ -86,7 +89,7 @@ class BirthRulesTest {
             mapOf("alergia" to "SIM","inst_inicial" to "SIM","comp_inicial" to "SIM","jejum" to "NÃO","pulseira" to "SIM","estranho" to "INVÁLIDO"),
             mapOf("alergia" to "  "+"a".repeat(130),"inst_inicial" to "a12-345678", "comp_inicial" to "abc","jejum" to "descartar","pulseira" to "descartar"),
             mapOf("categorias" to listOf("OBSTETRA","ENFERMEIRA","OBSTETRA","INVÁLIDA"),"assinaturas" to listOf("INVÁLIDA")),"350,5","1,2"))
-        assertEquals("M.S",v.initials); assertEquals("123",v.record); assertNull(v.collectionDate)
+        assertEquals("MS",v.initials); assertEquals("123",v.record); assertNull(v.collectionDate)
         assertEquals(mapOf("alergia" to "a".repeat(120),"inst_inicial" to "12345","comp_inicial" to ""),v.details)
         assertEquals(mapOf("categorias" to listOf("ENFERMEIRA","OBSTETRA")),v.multi)
         assertEquals(350.5,v.bloodLossMl); assertEquals(1.2,v.bloodLossIc); assertFalse("estranho" in v.answers)

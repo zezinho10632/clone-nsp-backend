@@ -83,7 +83,7 @@ object BirthRules {
             return n
         }
         return input.copy(collectionDate = input.collectionDate?.ifEmpty { null },
-            initials = input.initials.orEmpty().trim().uppercase(Locale.ROOT).take(12).ifEmpty { null },
+            initials = com.nsp.dashboard.shared.domain.PatientInitials.of(input.initials.orEmpty()).take(12).ifEmpty { null },
             record = input.record.orEmpty().replace(Regex("[^0-9]"),"").take(12).ifEmpty { null },
             answers = answers, details = details, multi = multi,
             bloodLossMl = number(input.bloodLossMl,10000.0), bloodLossIc = number(input.bloodLossIc,10.0))

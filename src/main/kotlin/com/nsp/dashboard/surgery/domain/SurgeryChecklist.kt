@@ -54,7 +54,7 @@ object SurgeryRules {
             answers[q.key] = a
         }
         for (q in SurgeryCatalog.questions) if (q.whenCondition != null && answers.containsKey(q.whenCondition.key) && !q.applies(answers)) answers[q.key] = "NÃO SE APLICA"
-        return input.copy(unit = unit, initials = input.initials.orEmpty().trim().uppercase(Locale.ROOT).take(12).ifEmpty { null },
+        return input.copy(unit = unit, initials = com.nsp.dashboard.shared.domain.PatientInitials.of(input.initials.orEmpty()).take(12).ifEmpty { null },
             record = input.record.orEmpty().replace(Regex("[^0-9]"), "").take(12).ifEmpty { null },
             admissionDate = input.admissionDate?.ifEmpty { null }, collectionDate = input.collectionDate?.ifEmpty { null }, answers = answers)
     }

@@ -20,8 +20,9 @@ class ExportMonitoringWorkbookQueryTest {
     private val fields = F.fields()
     private val query = ExportMonitoringWorkbookQuery(snapshot, repository, access, Clock.fixed(F.at, ZoneOffset.UTC))
     private val period = UUID.randomUUID()
+    // LGPD: a consulta recebe o estado persistido já convertido pela gravação/V20.
     private fun entry(data: MonitoringEntryData = F.patient(), deleted: Boolean = false, version: Long = 1) =
-        MonitoringEntry(UUID.randomUUID(), period, data, F.user, F.at, F.user, F.at, deleted, version)
+        MonitoringEntry(UUID.randomUUID(), period, data.copy(name = data.name?.let(com.nsp.dashboard.shared.domain.PatientInitials::of)), F.user, F.at, F.user, F.at, deleted, version)
     private fun unit(id: UUID = period, sent: MonitoringSent? = null) = MonitoringUnitView(
         MonitoringDistribution(id, "2026-10", F.sectorId, F.user, sent = sent),
         SectorReference(F.sectorId, "Unidade Fictícia $id", true), false,
@@ -57,7 +58,7 @@ class ExportMonitoringWorkbookQueryTest {
         assertEquals("SIM", sheet.rows[0][oldIndex]); assertNull(sheet.rows[0][currentIndex])
         assertEquals("NÃO", sheet.rows[1][currentIndex]); assertNull(sheet.rows[1][oldIndex])
         assertEquals("Texto preservado", sheet.rows[0][labels.indexOf("Pergunta histórica")])
-        assertEquals("Paciente Fictício Alfa", sheet.rows[0][2]); assertEquals("FIC-17017", sheet.rows[0][3])
+        assertEquals("PFA", sheet.rows[0][2]); assertEquals("FIC-17017", sheet.rows[0][3])
     }
 
     @Test fun `versao ausente usa rotulos atuais e chave desconhecida permanece exportavel`() {
@@ -70,7 +71,7 @@ class ExportMonitoringWorkbookQueryTest {
 
     @Test fun `excluidos nao entram nos dados nem totais mas exclusoes aparecem nas correcoes`() {
         val deleted = entry(deleted = true)
-        val fix = MonitoringFix(UUID.randomUUID(), deleted.id, F.sectorId, "Unidade Fictícia", "2026-10", "Paciente Fictício Alfa",
+        val fix = MonitoringFix(UUID.randomUUID(), deleted.id, F.sectorId, "Unidade Fictícia", "2026-10", "PFA",
             "deleted", "Lançamento excluído", "false", "true", "Registro fictício duplicado", false, F.user.id, F.user.name, F.user.email, F.at)
         prepare(listOf(deleted), fixes = listOf(fix))
         val workbook = query.execute("2026-10")

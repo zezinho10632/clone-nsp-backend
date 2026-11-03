@@ -123,7 +123,7 @@ object MonitoringWorkbookImport {
             if (admission != null && monitoring != null && admission!! > monitoring!!)
                 issues += ImportIssue(null, null, unit, label, "Data de admissão (${br(admission!!)}) depois da data do monitoramento (${br(monitoring!!)}); confira na planilha")
             answers["03"]?.let { meta3 -> inferInfusion(meta3, fields) }
-            return ImportedPatient(unit, record, label, bed, admission, monitoring, answers.mapValues { it.value.toMap() })
+            return ImportedPatient(unit, record, com.nsp.dashboard.shared.domain.PatientInitials.of(label), bed, admission, monitoring, answers.mapValues { it.value.toMap() })
         }
         /** A planilha não tem a pergunta "em infusão?": o rótulo preenchido mostra que há infusão; só N/A mostra que não há. */
         private fun inferInfusion(values: MutableMap<String, String>, fields: MonitoringFields) {
@@ -160,11 +160,11 @@ object MonitoringWorkbookImport {
             // Linhas-modelo puxadas por fórmula chegam com 0 em unidade e registro: são linhas vazias.
             val unit = row.at(unitColumn)?.text?.trim().orEmpty().takeUnless { it == "0" }.orEmpty()
             val rawRecord = row.at(recordColumn)?.text?.trim().orEmpty().takeUnless { it.trimStart('0').isEmpty() }.orEmpty()
-            val name = row.at(nameColumn)?.text?.trim()?.takeIf { it.isNotEmpty() && it != "0" && row.at(nameColumn)?.date == null }
+            val name = row.at(nameColumn)?.text?.let(com.nsp.dashboard.shared.domain.PatientInitials::of)?.takeIf { it.isNotEmpty() && it != "0" && row.at(nameColumn)?.date == null }
             val answered = mapped.any { (col, _) -> row.at(col)?.text?.isNotBlank() == true }
             // Linha só com unidade e responsável já preenchidos é linha reservada que ninguém usou.
             if (rawRecord.isEmpty() && name == null && !answered) continue
-            // Sem registro nesta aba, mas o mesmo nome na mesma unidade já tem registro em outra aba: é o mesmo paciente.
+            // Sem registro nesta aba: só recupera o registro se as iniciais na mesma unidade identificam uma única ficha.
             val record = rawRecord.removeSuffix(".0").filter(Char::isDigit).ifEmpty {
                 name?.let { n -> patients.values.filter { it.name != null && SameName.key(it.name!!) == SameName.key(n) && (unit.isEmpty() || SameName.key(it.unit.orEmpty()) == SameName.key(unit)) }
                     .singleOrNull()?.record }.orEmpty()

@@ -52,6 +52,17 @@ class MonitoringEntryUseCaseTest {
     private fun sent() { unit = unit.copy(sent = MonitoringSent(F.at, F.user.id, F.user.name, 0, 95)) }
     private fun approved() { sent(); unit = unit.copy(approved = MonitoringApproval(F.at, UUID.randomUUID(), "Administração Fictícia")) }
     private fun save(id: UUID = UUID.randomUUID(), data: MonitoringEntryData = F.patient(), reason: String? = null) = save.execute(SaveMonitoringEntryInput(id, data, reason))
+    @Test fun `LGPD PUT de tablet grava iniciais e historico sem abreviar autoria`() {
+        val first = save(data = F.patient().copy(name = "Ágata de Çedro Élios"))
+        assertEquals("ACE", first.data.name)
+        assertEquals(F.user.name, first.createdBy.name)
+        assertEquals(first, save(first.id, first.data.copy(name = "Ágata de Çedro Élios")))
+        save(first.id, first.data.copy(name = "Dália e Bruma"))
+        assertEquals("DB", entries.getValue(first.id).data.name)
+        assertEquals("DB", fixes.single().patient)
+        assertEquals("ACE", fixes.single().before); assertEquals("DB", fixes.single().after)
+        assertEquals(F.user.name, fixes.single().userName)
+    }
     @Test fun `CA6 mesmo PUT nao duplica nao audita nem altera horario`() {
         val first = save(); val second = save(first.id)
         assertEquals(first, second); assertEquals(1, entries.size); assertTrue(fixes.isEmpty())

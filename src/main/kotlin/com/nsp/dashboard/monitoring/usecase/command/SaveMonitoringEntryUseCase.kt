@@ -21,21 +21,22 @@ class SaveMonitoringEntryUseCase(
 ) {
     @Transactional
     fun execute(input: SaveMonitoringEntryInput): MonitoringEntry {
+        val entry = input.entry.copy(name = input.entry.name?.let(com.nsp.dashboard.shared.domain.PatientInitials::of))
         access.requireRead()
-        val unit = access.unit(input.entry.competence, input.entry.sectorId, lock = true)
+        val unit = access.unit(entry.competence, entry.sectorId, lock = true)
         repository.lockEntry(input.id)
         val old = repository.entry(input.id)
         access.require(if (old == null) "ENTRY_CREATE" else "ENTRY_UPDATE")
-        if (old != null && (old.periodId != unit.periodId || old.data.kind != input.entry.kind)) throw ConflictException("Lançamento pertence a outra unidade, competência ou tipo")
+        if (old != null && (old.periodId != unit.periodId || old.data.kind != entry.kind)) throw ConflictException("Lançamento pertence a outra unidade, competência ou tipo")
         old?.let(access::requireAuthor)
         val fields = repository.fields()
-        input.entry.validate(fields, old?.data)
+        entry.validate(fields, old?.data)
         if (old?.deleted == true) throw ConflictException("Lançamento excluído não pode ser recriado")
         // Repetição de PUT já aplicado é um no-op: conserva autoria, horários e histórico.
-        if (old != null && old.data == input.entry) return old
+        if (old != null && old.data == entry) return old
         val author = access.user(); val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         MonitoringCorrections.requireReason(MonitoringCorrections.needsReason(author.id, unit.sent != null, old), input.reason)
-        val saved = MonitoringEntry(input.id, unit.periodId, input.entry, old?.createdBy ?: author, old?.createdAt ?: now, author, now, fieldsVersion = fields.version)
+        val saved = MonitoringEntry(input.id, unit.periodId, entry, old?.createdBy ?: author, old?.createdAt ?: now, author, now, fieldsVersion = fields.version)
         repository.saveEntry(saved)
         if (old != null) MonitoringCorrections.diff(old.data, saved.data).forEach { change ->
             repository.appendFix(MonitoringFix(UUID.randomUUID(), saved.id, unit.sectorId, access.period(unit.competence, unit.sectorId).sector.name,

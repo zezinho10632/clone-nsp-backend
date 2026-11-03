@@ -34,7 +34,7 @@ object SurgeryMigrationJson {
         id = v["id"] as String, competence = v["competence"] as String, origin = v["origin"] as String,
         sector = v["sector"] as String?, unit = v["unit"] as String?, procedureDate = v["procedure_date"] as String?,
         admissionDate = v["admission_date"] as String?, collectionDate = v["collection_date"] as String?,
-        initials = v["initials"] as String?, record = v["record"] as String?,
+        initials = (v["initials"] as String?)?.let(com.nsp.dashboard.shared.domain.PatientInitials::of), record = v["record"] as String?,
         answers = mapper.readValue(v["answers"] as String,object: TypeReference<Map<String,String>>() {}),
         invalidDates = (v["invalid_dates"] as String?)?.let { mapper.readValue(it,Any::class.java) }, sheet = v["sheet"] as String?, row = v["sheet_row"] as Int?,
         userId = v["created_by"] as UUID?, userName = v["created_by_name"] as String?, updatedBy = v["updated_by_name"] as String?,

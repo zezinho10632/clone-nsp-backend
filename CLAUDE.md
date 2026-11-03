@@ -82,3 +82,10 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   pelo Zezinho. Sem senha em texto no código: apenas os hashes BCrypt fornecidos.
   E-mail existente conserva seus dados e id, atualizando hash, ativação e data
   de atualização; os acessos do assistente são definidos pelo e-mail.
+
+- 03/11/2026 (LGPD): nomes de pacientes são gravados/exibidos apenas como iniciais,
+  por PatientInitials (também importação e PUT offline). Remove acentos, ignora
+  de/da/do/das/dos/e e pontuação; bloco único em maiúsculas e iniciais pontuadas
+  são preservados para idempotência. Um bloco maiúsculo isolado é ambíguo e é
+  considerado iniciais, inclusive DE. Autores, profissionais e responsáveis mantêm
+  o nome inteiro. V20 converte o legado e o histórico de correções.

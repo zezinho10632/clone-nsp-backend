@@ -10,6 +10,9 @@ import kotlin.test.*
 class SurgeryRulesTest {
     private fun rec(answers: Map<String,String> = emptyMap(), sector: String? = "HH", unit: String? = "1B", comp: String = "2026-01", id: String = "F1") =
         SurgeryChecklist(id,comp,"planilha",sector,unit,answers = answers)
+    @Test fun `LGPD nome ficticio completo vira iniciais`() {
+        assertEquals("ACE", SurgeryRules.validate(SurgeryInput("HH","1B","2026-11-03",initials = "Ágata de Çedro Élios")).initials)
+    }
     @Test fun `catalogo tem 46 perguntas e os seis condicionais originais`() {
         assertEquals(46,SurgeryCatalog.questions.size)
         assertEquals(listOf("signin","timeout","signout","assinaturas"),SurgeryCatalog.moments.map { it.id })
@@ -39,7 +42,7 @@ class SurgeryRulesTest {
     @Test fun `validacao normaliza respostas sem inventar condicional com pai ausente`() {
         val v = SurgeryRules.validate(SurgeryInput("HH","  uti geral 1  ","2026-01-06",initials = "  a.b.cdefghijklmn ",record = "ABC 12.345-678901234",
             answers = mapOf("vad" to "NÃO","vad_equip" to "SIM","biopsia_id" to "NÃO","desconhecida" to "INVÁLIDA","nome" to "")))
-        assertEquals("UTI GERAL 1",v.unit); assertEquals("A.B.CDEFGHIJ",v.initials); assertEquals("123456789012",v.record)
+        assertEquals("UTI GERAL 1",v.unit); assertEquals("ABC",v.initials); assertEquals("123456789012",v.record)
         assertEquals(mapOf("vad" to "NÃO","vad_equip" to "NÃO SE APLICA","biopsia_id" to "NÃO"),v.answers)
         for (q in SurgeryCatalog.questions.filter { it.whenCondition != null }) {
             val whenCondition = q.whenCondition!!
