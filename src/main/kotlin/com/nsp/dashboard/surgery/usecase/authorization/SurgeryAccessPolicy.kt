@@ -7,6 +7,10 @@ import org.springframework.stereotype.Component
 
 @Component
 class SurgeryAccessPolicy(private val current: CurrentUserProvider) {
+    fun requireImport() = current.require().also {
+        if (!it.has("SURGERY_CENTRAL_VIEW") && !it.has("MONITORING_DISTRIBUTION_MANAGE"))
+            throw AccessDeniedException("SURGERY_CENTRAL_VIEW ou MONITORING_DISTRIBUTION_MANAGE")
+    }
     fun requireChecklist() = require("SURGERY_CHECKLIST")
     fun requireCentral() = require("SURGERY_CENTRAL_VIEW")
     private fun require(permission: String) = current.require().also { if (!it.has(permission)) throw AccessDeniedException(permission) }

@@ -174,6 +174,7 @@ class OpenApiSnapshotTest {
     com.nsp.dashboard.xray.adapter.rest.XrayExceptionHandler::class,
     com.nsp.dashboard.monitoring.adapter.rest.MonitoringController::class,
     com.nsp.dashboard.monitoring.adapter.rest.MonitoringImportController::class,
+    com.nsp.dashboard.surgery.adapter.rest.SurgeryImportController::class,
     com.nsp.dashboard.assistant.adapter.rest.AssistantController::class,
     com.nsp.dashboard.monitoring.adapter.rest.MonitoringExceptionHandler::class,
     com.nsp.dashboard.config.OpenApiConfig::class,

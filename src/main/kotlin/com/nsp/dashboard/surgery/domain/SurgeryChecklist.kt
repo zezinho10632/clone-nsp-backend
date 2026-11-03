@@ -13,6 +13,7 @@ data class SurgeryChecklist(
     val userId: UUID? = null, val userName: String? = null, val updatedBy: String? = null,
     val createdAt: Instant? = null, val updatedAt: Instant? = null,
     val invalidDates: Any? = null, val sheet: String? = null, val row: Int? = null,
+    val collaborators: Map<String, String> = emptyMap(),
 ) {
     val momentStates: Map<String,String> get() = SurgeryCatalog.moments.associate { it.id to SurgeryRules.momentState(this,it.id).state }
     val complete: Boolean get() = SurgeryRules.isComplete(this)
