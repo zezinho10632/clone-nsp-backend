@@ -30,6 +30,15 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
             val questions = headers.map { question(it) }
             val known = setOf("CARIMBO DE DATA/HORA", "NOME COMPLETO DO PACIENTE", "REGISTRO", "DATA DE NASCIMENTO", "DATA DO PROCEDIMENTO", "UNIDADE CIRURGICA", "RESPONSAVEL PELA COLETA", "DATA DA COLETA", "UNIDADE HOSPITALAR", "DATA COLETA", "DATA DA INTERNACAO", "MES DA COLETA", "REGISTRO 2", "DATA DO PROCEDIMENTO 2")
             val rows = mutableListOf<SurgeryChecklist>()
+            var firstSterilization = true
+            headers.forEachIndexed { i,h ->
+                if (questions[i].isEmpty() && h !in known && !h.startsWith("ASSINATURA"))
+                    issues += SurgeryImportIssue(1,"Coluna ${i+1} sem pergunta correspondente no catálogo; não incorporada")
+                if (questions[i].contains("esterilizacao")) {
+                    if (!firstSterilization) issues += SurgeryImportIssue(1,"Coluna ${i+1}: segunda coluna da pergunta 15 (esterilização); só a primeira é usada")
+                    firstSterilization = false
+                }
+            }
             for (r in 1..sheet.lastRowNum) {
                 val row = sheet.getRow(r) ?: continue
                 if (headers.indices.all { value(row,it).isEmpty() }) continue
@@ -64,10 +73,7 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
                     val v = value(row,i)
                     if (h.startsWith("ASSINATURA") || h == "RESPONSAVEL PELA COLETA") staff[h] = v
                     val keys = questions[i]
-                    if (keys.isEmpty() && h !in known && !h.startsWith("ASSINATURA")) {
-                        issues += SurgeryImportIssue(r+1,"Coluna ${i+1} sem pergunta correspondente no catálogo; não incorporada")
-                    }
-                    if (h.startsWith("15.")) issues += SurgeryImportIssue(r+1,"Pergunta 15: esterilização usa a primeira coluna; segunda coluna não incorporada")
+                    if (i > 0 && keys.contains("esterilizacao") && questions.indexOfFirst { it.contains("esterilizacao") } != i) return@forEachIndexed
                     if (keys.isNotEmpty() && v.isNotEmpty()) {
                         val a = when(norm(v)) { "SIM" -> "SIM"; "NAO" -> "NÃO"; "NAO SE APLICA", "NA" -> "NÃO SE APLICA"; else -> null }
                         if (a == null) issues += SurgeryImportIssue(r+1,"Resposta não reconhecida na coluna ${i+1}; não incorporada")

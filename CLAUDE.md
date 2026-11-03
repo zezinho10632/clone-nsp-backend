@@ -99,3 +99,15 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   Substitui a exigência das perguntas principais de 02/11. O repositório exclui
   registros removidos antes dos cálculos. Percentuais SIM/NÃO e Meta 05 não mudam;
   sem migration, vale para lançamentos antigos.
+- 03/11/2026 (Carregar planilha da Cirurgia Segura): `POST /surgery/import/{preview,check}` (ensaio) e
+  `POST /surgery/import` (grava), multipart `file`, aba "Respostas ao formulário 1". Permissão:
+  `SURGERY_CENTRAL_VIEW` ou `MONITORING_DISTRIBUTION_MANAGE` (esta é a do assistente do site). Id estável =
+  `P` + SHA-256(carimbo|registro|data do procedimento); nunca grava cada carimbo duas vezes. Linha só
+  reconcilia com checklist de origem `planilha` (id igual, ou setor+registro+procedimento+iniciais únicos);
+  checklist de origem diferente (lançado na tela) nunca é sobrescrito. Mês fechado não entra. Nome do
+  paciente só como iniciais (PatientInitials); data de nascimento não é lida. Assinaturas e responsável pela
+  coleta vão para `collaborators` (V21) com o nome. Colunas numeradas são mapeadas à pergunta do catálogo por
+  palavra-chave do enunciado, não por posição; coluna sem pergunta no catálogo vira aviso (linha 1) e não é
+  incorporada. DECISÃO (ambígua): a pergunta 15 aparece em duas colunas; vale a primeira e a segunda gera aviso.
+  Perguntas de Time out/Sign out sem enunciado reconhecível (contagens, sítio/procedimento do Time out) ficam
+  como aviso até haver a planilha real para conferir os enunciados.

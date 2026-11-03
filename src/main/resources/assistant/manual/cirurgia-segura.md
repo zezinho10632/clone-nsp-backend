@@ -61,6 +61,15 @@ Abas: **Visão geral** (lançamentos por mês, os 4 momentos, indicadores com me
 
 A Central não abre para o colaborador.
 
+## Como carregar a planilha de respostas da Cirurgia Segura
+Tela: /cirurgia-lancamentos
+Para alimentar o site com os meses novos, use a planilha exportada do Google Forms ("LISTA DE VERIFICAÇÃO DE CIRURGIA SEGURA (respostas)", aba "Respostas ao formulário 1"). Quem tem acesso à Central da Cirurgia Segura (gestor ou administrador) ou à Distribuição do Monitoramento pode carregar; o assistente do site usa a mesma rota com a permissão da Distribuição.
+1. Em Cirurgia Segura → Lançamentos (ou na Central), clique em **Carregar planilha**.
+2. Escolha o arquivo .xlsx. O site faz um **ensaio** sem gravar nada e mostra, por mês, quantos checklists são **novos**, quantos **mudam** e quantos já estão **iguais**, além dos **avisos** com o número da linha.
+3. Confira os avisos e clique em **Carregar**. Aparece "Planilha carregada".
+
+Regras: mês fechado não entra (aviso "Mês fechado"); carregar o mesmo arquivo de novo só atualiza ou iguala, nunca duplica; checklist lançado na tela nunca é sobrescrito (aviso); o nome do paciente vira só as iniciais; assinaturas e responsável pela coleta mantêm o nome; data errada vira "Data digitada errada na planilha"; coluna sem pergunta correspondente no catálogo aparece como aviso e não é incorporada. Na pergunta 15 (esterilização), que aparece em duas colunas, vale a primeira.
+
 ## Como exportar a planilha do mês da Cirurgia Segura
 Na Central da Cirurgia Segura (menu Cirurgia Segura → Central), clique em **Exportar planilha do mês**, escolha o **Mês** e clique em **Baixar planilha**. O arquivo traz todos os checklists de cirurgia do mês. Aparece "Planilha do mês baixada". Se der erro, a mensagem aparece na própria janela.
 

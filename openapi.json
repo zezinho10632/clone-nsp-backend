@@ -635,6 +635,108 @@
         }
       }
     },
+    "/surgery/import" : {
+      "post" : {
+        "tags" : [ "surgery-import-controller" ],
+        "operationId" : "load",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSurgeryImportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surgery/import/preview" : {
+      "post" : {
+        "tags" : [ "surgery-import-controller" ],
+        "operationId" : "preview",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSurgeryImportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surgery/import/check" : {
+      "post" : {
+        "tags" : [ "surgery-import-controller" ],
+        "operationId" : "check",
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "type" : "object",
+                "properties" : {
+                  "file" : {
+                    "type" : "string",
+                    "format" : "binary"
+                  }
+                },
+                "required" : [ "file" ]
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSurgeryImportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sectors" : {
       "get" : {
         "tags" : [ "sector-controller" ],
@@ -5262,6 +5364,77 @@
           "lastAccessAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
+          }
+        }
+      },
+      "ApiResponseSurgeryImportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SurgeryImportResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SurgeryImportIssueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "row" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SurgeryImportMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SurgeryImportResponse" : {
+        "type" : "object",
+        "properties" : {
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryImportMonthResponse"
+            }
+          },
+          "issues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryImportIssueResponse"
+            }
           }
         }
       },

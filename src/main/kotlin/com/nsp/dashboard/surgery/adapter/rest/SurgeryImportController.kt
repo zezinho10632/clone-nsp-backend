@@ -24,7 +24,8 @@ class SurgeryImportController(private val importer: ImportSurgeryWorkbookUseCase
     private fun run(file: MultipartFile, dry: Boolean): ApiResponse<SurgeryImportResponse> {
         if (file.isEmpty || file.originalFilename?.endsWith(".xlsx",true) != true) throw ValidationException("file","Envie a planilha .xlsx")
         val result = importer.execute(file.bytes,file.originalFilename.orEmpty(),dry)
-        return ApiResponse.ok(SurgeryImportResponse(result.months.map { SurgeryImportMonthResponse(it.competence,it.created,it.updated,it.unchanged,it.skipped) },
-            result.issues.map { SurgeryImportIssueResponse(it.row,it.message) }),if (dry) null else "Planilha carregada")
+        val body = SurgeryImportResponse(result.months.map { SurgeryImportMonthResponse(it.competence,it.created,it.updated,it.unchanged,it.skipped) },
+            result.issues.map { SurgeryImportIssueResponse(it.row,it.message) })
+        return if (dry) ApiResponse.ok(body) else ApiResponse.ok(body,"Planilha carregada")
     }
 }

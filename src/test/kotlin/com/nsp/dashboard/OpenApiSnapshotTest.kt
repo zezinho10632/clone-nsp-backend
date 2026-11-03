@@ -37,6 +37,7 @@ import kotlin.test.*
     com.nsp.dashboard.assistant.usecase.query.AskAssistantQuery::class,
     com.nsp.dashboard.birth.usecase.command.ExportBirthMonthUseCase::class,
     com.nsp.dashboard.surgery.usecase.command.ExportSurgeryMonthUseCase::class,
+    com.nsp.dashboard.surgery.usecase.command.ImportSurgeryWorkbookUseCase::class,
     com.nsp.dashboard.reporting.usecase.command.ExportLaunchMonthUseCase::class,
     com.nsp.dashboard.xray.usecase.command.RegisterXrayReportUseCase::class,
     com.nsp.dashboard.xray.usecase.query.GetXrayRunQuery::class,
