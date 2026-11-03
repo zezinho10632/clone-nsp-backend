@@ -106,8 +106,27 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   reconcilia com checklist de origem `planilha` (id igual, ou setor+registro+procedimento+iniciais únicos);
   checklist de origem diferente (lançado na tela) nunca é sobrescrito. Mês fechado não entra. Nome do
   paciente só como iniciais (PatientInitials); data de nascimento não é lida. Assinaturas e responsável pela
-  coleta vão para `collaborators` (V21) com o nome. Colunas numeradas são mapeadas à pergunta do catálogo por
-  palavra-chave do enunciado, não por posição; coluna sem pergunta no catálogo vira aviso (linha 1) e não é
-  incorporada. DECISÃO (ambígua): a pergunta 15 aparece em duas colunas; vale a primeira e a segunda gera aviso.
-  Perguntas de Time out/Sign out sem enunciado reconhecível (contagens, sítio/procedimento do Time out) ficam
-  como aviso até haver a planilha real para conferir os enunciados.
+  coleta vão para `collaborators` (V21) com o nome.
+  Rodada 3 (cabeçalhos reais, 50 colunas): colunas numeradas são mapeadas pelo NÚMERO do cabeçalho (espaços no
+  fim ignorados), nunca pela posição nem por palavra-chave: 1→nome+sitio+procedimento, 2→termo_cir, 2.1→termo_anest,
+  3→lateralidade, 4→alergia, 5→materiais, 6→atb_necessidade, 7→monitorizacao, 8→perda_sangue, 9→reserva_sangue,
+  10→reserva_uti, 11→tev, 12→hipotermia, 12.1→aquecedor, 13→equipe+to_sitio+to_procedimento, 14→atb_60,
+  15→esterilizacao, 16→cont_compressas, 17→cont_instrumentais, 18→cont_perfuro, 19→proc_realizado,
+  20→so_compressas, 21→so_instrumentais, 22→so_perfuro, 23→biopsia, 24→problema_equip, 25→intercorrencia,
+  26→cuidados_cir+cuidados_anest. O catálogo tem itens que o formulário não tem (ignorado, acesso, opme, equip_anest,
+  medicacoes, vad, vad_equip, leito, biopsia_id): ficam em branco. Número fora da tabela ou coluna desconhecida vira
+  aviso (linha 1) e não é incorporada.
+  DECISÕES (ambíguas): (a) a pergunta 15 está em duas colunas ("… instrumentais " e "… instrumentais  2", quase
+  sempre vazia): vale a primeira; a segunda só completa quando a primeira está em branco e gera um aviso único na
+  linha 1. (b) A 13 ("Equipe completa… confirma sítio e procedimento") é uma só coluna no formulário e alimenta os 3
+  itens do Time out (equipe, to_sitio, to_procedimento), como a 1 alimenta nome/sítio/procedimento. (c) "SE SIM,
+  QUAL?" é o texto do sítio da pergunta 3: lido como parte dela e não gravado (o catálogo só guarda SIM/NÃO).
+  (d) UNIDADE CIRURGICA = setor (HOSPITAL DO HOMEM → HH; CENTRO CIRURGICO → CC; outro valor rejeita a linha com
+  aviso); UNIDADE HOSPITALAR = unidade de origem (1A, 1B, 1C, "UTI CIRURGICA" → "UTI CIRÚRGICA" do catálogo; vazio
+  fica sem unidade, contado na qualidade dos dados). (e) Colunas auxiliares (MES DA COLETA, REGISTRO 2, DATA DO
+  PROCEDIMENTO 2, CIRURGIA DE EMERGÊNCIA 2, DATA COLETA) e CIRURGIA DE EMERGÊNCIA são ignoradas sem aviso; a
+  competência e o id usam só as colunas principais. (f) Respostas: "NÃO PREENCHIDO"/"Nao informou" = resposta em
+  branco (não entra em `answers`, conta como não preenchida no estado do momento e fora da conformidade); "NEGA" na
+  pergunta 4 (alergia) = NÃO; NEGA em outra pergunta e qualquer outro texto viram aviso por linha. O surgery.json da
+  migração inicial não está no acervo desta máquina: o tratamento de "NÃO PREENCHIDO" segue o modelo do catálogo
+  (só SIM/NÃO/NÃO SE APLICA são gravados, preenchimento = resposta não vazia) e deve ser conferido pelo dono contra a migração.

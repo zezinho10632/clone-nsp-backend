@@ -8,6 +8,7 @@ import com.nsp.dashboard.shared.domain.AccessDeniedException
 import com.nsp.dashboard.shared.domain.ValidationException
 import com.nsp.dashboard.surgery.adapter.spreadsheet.PoiSurgeryWorkbookReader
 import com.nsp.dashboard.surgery.domain.SurgeryChecklist
+import com.nsp.dashboard.surgery.domain.SurgeryRules
 import com.nsp.dashboard.surgery.usecase.authorization.SurgeryAccessPolicy
 import com.nsp.dashboard.surgery.usecase.command.ImportSurgeryWorkbookUseCase
 import com.nsp.dashboard.surgery.usecase.port.SurgeryImportPeriodPort
@@ -37,11 +38,34 @@ class SurgeryWorkbookImportTest {
     private val importer = ImportSurgeryWorkbookUseCase(PoiSurgeryWorkbookReader(),repository,SurgeryAccessPolicy(current),periods,audit,
         Clock.fixed(Instant.parse("2026-11-03T12:00:00Z"),ZoneOffset.UTC))
 
-    private val headers = listOf("Carimbo de data/hora","NOME COMPLETO DO PACIENTE","REGISTRO","DATA DE NASCIMENTO","DATA DO PROCEDIMENTO","UNIDADE CIRURGICA",
-        "1. Sua identidade, local da cirurgia e p…","4. Alergia ou reação conhecida","15. Esterilização adequada dos instrumen…","15. Esterilização adequada dos instrumen…",
-        "ASSINATURA 1","RESPONSÁVEL PELA COLETA","DATA DA COLETA","UNIDADE HOSPITALAR","COLUNA INVENTADA")
-    private fun line(stamp: String, name: String, record: String, procedure: String, collection: String, allergy: String = "NÃO") =
-        listOf(stamp,name,record,"01/01/1980",procedure,"1B","SIM",allergy,"SIM","NÃO","Enfermeira Fictícia","Enfermeira Fictícia",collection,"Hospital do Homem","x")
+    /** The 50 real Forms headers (same order, trailing spaces included); only the answers in the rows are fictitious. */
+    private val baseHeaders = listOf("Carimbo de data/hora","NOME COMPLETO DO PACIENTE","REGISTRO","DATA DE NASCIMENTO","DATA DO PROCEDIMENTO","UNIDADE CIRURGICA",
+        "1. Sua identidade, local da cirurgia e procedimento a ser realizado   ","2. Termo de consentimento cirúrgico no prontuário  ",
+        "2.1 Termo de consentimento anestésico no prontuário ","3. Sítio e/ou lateralidade demarcada ","SE SIM, QUAL?","4. Alergia/reação conhecida ",
+        "5. Materiais e equipamentos necessários para cirurgia estão testados, disponíveis e funcionantes ","6. Necessidade de antibiótico profilático ",
+        "7. Monitorização do paciente ","8. Risco perda sanguínea > 500ml em adultos ou >7ml/Kg em crianças até 8 anos) ","9. Reserva de sangue ",
+        "10. Reserva de UTI ","11. Profilaxia de TEV intraoperatória ","12. Risco de hipotermia ","12.1 Aquecedor disponível ",
+        "13. Equipe completa identificada confirma sítio cirúrgico e procedimento","14. Antibiótico profilático até 60 min antes da incisão (degermação) ",
+        "15. Esterilização adequada dos instrumentais ","15. Esterilização adequada dos instrumentais  2","16. Contagem de compressas ",
+        "17. Contagem de instrumentais ","18. Contagem de perfuros (agulhas e lâminas) ","19. Procedimento cirúrgico proposto foi realizado  ",
+        "20. Contagem de compressas ","21. Contagem de instrumentais ","22. Contagem dos perfuros ","23. Houve amostra para biópsia ",
+        "24. Houve algum problema com equipamentos ","25. Houve alguma intercorrência com o paciente ","26. Preocupações ou orientações pós-operatórias ",
+        "ASSINATURA 1","ASSINATURA 2","ASSINATURA 3","ASSINATURA 4","RESPONSÁVEL PELA COLETA","DATA DA COLETA","CIRURGIA DE EMERGÊNCIA","UNIDADE HOSPITALAR",
+        "DATA COLETA","DATA DA INTERNAÇÃO","MES DA COLETA","REGISTRO 2","DATA DO PROCEDIMENTO 2","CIRURGIA DE EMERGÊNCIA 2")
+    private var extraHeaders = emptyList<String>()
+    private val headers get() = baseHeaders + extraHeaders
+    private fun line(stamp: String, name: String, record: String, procedure: String, collection: String, allergy: String = "NÃO",
+        overrides: Map<Int,String> = emptyMap(), sector: String = "HOSPITAL DO HOMEM", unit: String = "1B"): List<String> {
+        val cells = MutableList(50) { "" }
+        cells[0] = stamp; cells[1] = name; cells[2] = record; cells[3] = "01/01/1980"; cells[4] = procedure; cells[5] = sector
+        for (i in 6..35) cells[i] = "SIM"
+        cells[10] = "Esquerdo"; cells[11] = allergy; cells[24] = ""
+        for (i in 36..39) cells[i] = "Enfermeira Fictícia"
+        cells[40] = "Enfermeira Fictícia"; cells[41] = collection; cells[43] = unit
+        cells[44] = collection; cells[46] = "AGOSTO"; cells[47] = record; cells[48] = procedure
+        overrides.forEach { (i,v) -> cells[i] = v }
+        return cells + extraHeaders.map { "x" }
+    }
     private fun workbook(vararg lines: List<String>, sheet: String = "Respostas ao formulário 1"): ByteArray = XSSFWorkbook().use { book ->
         val s = book.createSheet(sheet)
         (listOf(headers) + lines).forEachIndexed { r,cells -> val row = s.createRow(r); cells.forEachIndexed { c,v -> row.createCell(c).setCellValue(v) } }
@@ -81,15 +105,74 @@ class SurgeryWorkbookImportTest {
         assertTrue(result.issues.any { it.row == 2 && it.message.contains("Mês fechado") })
     }
     @Test fun `coluna desconhecida, segunda coluna 15 e data errada viram avisos`() {
+        extraHeaders = listOf("COLUNA INVENTADA")
         val result = importer.execute(workbook(line("05/10/2026 09:00:00","ANA SOUZA","111","31/02/2026","05/10/2026")),"fake.xlsx",true)
-        assertTrue(result.issues.any { it.row == 1 && it.message.contains("Coluna 15") && it.message.contains("sem pergunta") })
-        assertTrue(result.issues.any { it.row == 1 && it.message.contains("pergunta 15") })
+        assertTrue(result.issues.any { it.row == 1 && it.message.contains("Coluna 51") && it.message.contains("sem pergunta") })
+        assertTrue(result.issues.any { it.row == 1 && it.message.contains("Coluna 25") && it.message.contains("pergunta 15") })
         assertTrue(result.issues.any { it.row == 2 && it.message.contains("Data digitada errada na planilha") })
         assertEquals(1,result.months.sumOf { it.created })
     }
-    @Test fun `primeira coluna 15 vale e a segunda e ignorada`() {
-        importer.execute(workbook(a),"fake.xlsx",false)
+    @Test fun `cabecalhos reais mapeiam cada pergunta 1 a 26 sem aviso de coluna sem pergunta`() {
+        val result = importer.execute(workbook(a),"fake.xlsx",false)
+        assertEquals(listOf("Coluna 25: repete a pergunta 15; só vale quando a primeira coluna da pergunta está em branco"),result.issues.map { it.message })
+        val answers = store.values.single().answers
+        val expected = listOf("nome","sitio","procedimento","termo_cir","termo_anest","lateralidade","alergia","materiais","atb_necessidade","monitorizacao",
+            "perda_sangue","reserva_sangue","reserva_uti","tev","hipotermia","aquecedor","equipe","to_sitio","to_procedimento","atb_60","esterilizacao",
+            "cont_compressas","cont_instrumentais","cont_perfuro","proc_realizado","so_compressas","so_instrumentais","so_perfuro","biopsia",
+            "problema_equip","intercorrencia","cuidados_cir","cuidados_anest")
+        expected.forEach { assertTrue(it in answers,"pergunta $it sem resposta") }
+        // 'SE SIM, QUAL?' (texto do sítio), emergência e colunas auxiliares não geram aviso nem entram nas respostas.
+        assertEquals(expected.toSet(),answers.keys)
+    }
+    @Test fun `cada numero cai na pergunta certa do catalogo`() {
+        // Cada coluna recebe uma resposta própria só nela; apenas as chaves daquela pergunta podem aparecer.
+        val perColumn = mapOf(6 to setOf("nome","sitio","procedimento"),7 to setOf("termo_cir"),8 to setOf("termo_anest"),9 to setOf("lateralidade"),
+            11 to setOf("alergia"),12 to setOf("materiais"),13 to setOf("atb_necessidade"),14 to setOf("monitorizacao"),15 to setOf("perda_sangue"),
+            16 to setOf("reserva_sangue"),17 to setOf("reserva_uti"),18 to setOf("tev"),19 to setOf("hipotermia"),20 to setOf("aquecedor"),
+            21 to setOf("equipe","to_sitio","to_procedimento"),22 to setOf("atb_60"),23 to setOf("esterilizacao"),25 to setOf("cont_compressas"),
+            26 to setOf("cont_instrumentais"),27 to setOf("cont_perfuro"),28 to setOf("proc_realizado"),29 to setOf("so_compressas"),
+            30 to setOf("so_instrumentais"),31 to setOf("so_perfuro"),32 to setOf("biopsia"),33 to setOf("problema_equip"),34 to setOf("intercorrencia"),
+            35 to setOf("cuidados_cir","cuidados_anest"))
+        perColumn.forEach { (column,keys) ->
+            store.clear()
+            val blank = (6..35).associateWith { "" }
+            importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","123456","03/08/2026","03/08/2026",overrides = blank + (column to "NÃO"))),"fake.xlsx",false)
+            assertEquals(keys,store.values.single().answers.keys,"coluna $column")
+            assertTrue(store.values.single().answers.values.all { it == "NÃO" })
+        }
+    }
+    @Test fun `primeira coluna 15 vale, a segunda so completa quando a primeira esta em branco`() {
+        importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","1","03/08/2026","03/08/2026",overrides = mapOf(24 to "NÃO"))),"fake.xlsx",false)
         assertEquals("SIM",store.values.single().answers["esterilizacao"])
+        store.clear()
+        importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","1","03/08/2026","03/08/2026",overrides = mapOf(23 to "",24 to "SIM"))),"fake.xlsx",false)
+        assertEquals("SIM",store.values.single().answers["esterilizacao"])
+    }
+    @Test fun `NAO PREENCHIDO fica em branco, NEGA na alergia vira NAO e emergencia vazia nao gera nada`() {
+        importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","1","03/08/2026","03/08/2026",allergy = "NEGA",
+            overrides = mapOf(7 to "NÃO PREENCHIDO",10 to "Não preenchido",32 to "Nao informou",42 to ""))),"fake.xlsx",false).let { result ->
+            assertTrue(result.issues.none { it.message.contains("Resposta não reconhecida") })
+        }
+        val saved = store.values.single()
+        assertEquals("NÃO",saved.answers["alergia"])
+        assertFalse("termo_cir" in saved.answers); assertFalse("biopsia" in saved.answers)
+        // Em branco conta como não preenchido no estado do momento (Sign in: termo_cir ausente => parcial).
+        assertEquals("parcial",SurgeryRules.momentState(saved,"signin").state)
+        // NEGA fora da pergunta 4 continua sendo resposta desconhecida.
+        store.clear()
+        val other = importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","1","03/08/2026","03/08/2026",overrides = mapOf(12 to "NEGA"))),"fake.xlsx",false)
+        assertTrue(other.issues.any { it.row == 2 && it.message.contains("Resposta não reconhecida") })
+        assertFalse("materiais" in store.values.single().answers)
+    }
+    @Test fun `setor vem de UNIDADE CIRURGICA e unidade de origem de UNIDADE HOSPITALAR`() {
+        importer.execute(workbook(a,line("04/09/2026 11:00:00","JOSE","654321","04/09/2026","04/09/2026",unit = "UTI CIRURGICA"),
+            line("05/09/2026 11:00:00","JOSE","777","05/09/2026","05/09/2026",unit = "")),"fake.xlsx",false)
+        val byRecord = store.values.associateBy { it.record }
+        assertEquals("HH" to "1B",byRecord.getValue("123456").let { it.sector to it.unit })
+        assertEquals("UTI CIRÚRGICA",byRecord.getValue("654321").unit)
+        assertNull(byRecord.getValue("777").unit)
+        val rejected = importer.execute(workbook(line("06/09/2026 11:00:00","JOSE","888","06/09/2026","06/09/2026",sector = "1B")),"fake.xlsx",true)
+        assertTrue(rejected.issues.any { it.row == 2 && it.message.contains("setor") })
     }
     @Test fun `checklist lancado na tela nunca e sobrescrito`() {
         importer.execute(workbook(a),"fake.xlsx",false)
