@@ -74,3 +74,11 @@ Nada de pacotes globais `controller/`, `service/`, `repository/`, `utils/`,
 Este backend reproduz a API do site que estamos clonando (com permissão). Os
 contratos e regras vêm da análise do site original (ver `../CLAUDE.md`), mas os
 nomes e a modelagem seguem o padrão acima, não os do site original.
+
+## Decisões
+
+- 03/11/2026: V19 inclui as contas Assistente (bot do grupo), colaborador com
+  acesso somente à Distribuição, e Zezinho (admin), por migration autorizada
+  pelo Zezinho. Sem senha em texto no código: apenas os hashes BCrypt fornecidos.
+  E-mail existente conserva seus dados e id, atualizando hash, ativação e data
+  de atualização; os acessos do assistente são definidos pelo e-mail.
