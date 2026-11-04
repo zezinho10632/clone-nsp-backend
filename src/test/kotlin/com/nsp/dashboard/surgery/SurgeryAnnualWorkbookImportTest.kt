@@ -121,6 +121,11 @@ class SurgeryAnnualWorkbookImportTest {
         assertEquals(listOf("MSS","JPL","MSS","MS"),store.values.sortedBy { it.record }.map { it.initials })
         assertFalse(store.values.joinToString { it.toString() }.contains("SILVA",true))
     }
+    @Test fun `iniciais com nome curto nunca grava o nome inteiro`() {
+        importer.execute(workbook(sheet("SET 2026",line("1",sep,initials = "ANA LIMA"),line("2",sep,initials = "JOSE LUIZ"),line("3",sep,initials = "A.M.S.M."),
+            line("4",sep,initials = "C M S"),line("5",sep,initials = "AMSM"),line("6",sep,initials = "",name = "ANA LIMA"))),"anual.xlsx",false)
+        assertEquals(listOf("AL","JL","AMSM","CMS","AMSM","AL"),store.values.sortedBy { it.record }.map { it.initials })
+    }
     @Test fun `linha sem registro e sem data e ignorada sem aviso, so com um dos dois entra`() {
         val empty = MutableList<Any?>(55) { null }.also { it[3] = "1A"; it[8] = "SIM" }
         val result = importer.execute(workbook(sheet("SET 2026",empty,line(null,sep),line("77",null),empty)),"anual.xlsx",false)

@@ -97,12 +97,15 @@ internal class PoiSurgeryAnnualSheetReader {
         return SurgeryWorkbook(rows,issues)
     }
 
-    /** Só iniciais (LGPD). Coluna de iniciais já abreviada vale como está; se trouxer um nome inteiro, ou vier vazia, converte como nome. */
+    /**
+     * Só iniciais (LGPD). A coluna vale como está apenas se cada parte tiver 1 letra ("A.M.S.M.", "C M S") ou se for uma
+     * palavra única de até 4 letras sem ponto ("AMSM"). Qualquer outro caso (nome inteiro, vazia) passa por PatientInitials.
+     */
     private fun initialsOf(initials: String, name: String): String? {
-        val typed = Normalizer.normalize(initials,Normalizer.Form.NFD).replace(Regex("\\p{M}+"),"")
-        val tokens = Regex("[A-Za-z]+").findAll(typed).map { it.value }.toList()
-        val result = if (tokens.isNotEmpty() && tokens.all { it.length <= 4 }) tokens.joinToString("").uppercase()
-            else PatientInitials.of(initials.ifEmpty { name })
+        val typed = Normalizer.normalize(initials,Normalizer.Form.NFD).replace(Regex("\\p{M}+"),"").trim()
+        val abbreviated = Regex("[A-Za-z](?:[.\\s]+[A-Za-z])*\\.?").matches(typed) || Regex("[A-Za-z]{1,4}").matches(typed)
+        val result = if (abbreviated) typed.filter { it.isLetter() }.uppercase()
+            else PatientInitials.of(initials.ifBlank { name })
         return result.take(12).ifEmpty { null }
     }
 

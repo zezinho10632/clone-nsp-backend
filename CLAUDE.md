@@ -163,8 +163,9 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   texto do cabeçalho (divergência vira aviso e a coluna não entra), porque há nomes repetidos. `ass_condutor/anestesista/cirurgiao/
   enfermeira` (Boletim) vêm das colunas ASSINATURA/ANESTESISTA/CIRURGIÃO/ENFERMEIRA; `ignorado` de PACIENTE IGNORADO. DECISÃO: o item
   `nome` (Nome confirmado) não tem coluna nessa planilha e fica em branco (não inventamos SIM), então o Sign in nunca fica "completo".
-  "NÃO SE APLCIA" = NÃO SE APLICA; resposta desconhecida vira aviso. Iniciais: INICIAIS DO PACIENTE como está (só letras, até 12; se
-  vier nome inteiro, converte por PatientInitials), senão NOME. Id estável = `A` + SHA-256(setor|registro|data procedimento|aba).
+  "NÃO SE APLCIA" = NÃO SE APLICA; resposta desconhecida vira aviso. Iniciais: INICIAIS DO PACIENTE como está só se cada parte tiver 1 letra
+  ("A.M.S.M.", "C M S") ou for uma palavra única de até 4 letras sem ponto ("AMSM"); qualquer outro caso ("ANA LIMA" → AL) passa por
+  PatientInitials; vazia → NOME. Id estável = `A` + SHA-256(setor|registro|data procedimento|aba).
   Reconciliação: linha anual casa com checklist existente por setor+registro+data do procedimento (sem exigir iniciais, que podem
   diferir do Forms): origem planilha → igual/muda, nunca novo; origem tela → preservado com aviso. Parâmetro opcional `sector`
   (HH/CC, multipart) nas três rotas: outras linhas são puladas com um aviso agregado por setor (row 0, "N linhas de HOSPITAL DO
