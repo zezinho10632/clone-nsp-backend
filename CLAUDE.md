@@ -150,4 +150,6 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   linha ("Resposta não reconhecida"). O surgery.json da migração inicial NÃO existe nesta máquina, então não foi possível
   conferir com a migração; a regra é decisão do Douglas e prevalece. Meses já migrados não são alterados.
 
+- 03/11/2026 — Douglas: V22 deixa 25 checklists de set/2026 no Hospital do Homem (21 excluídos ao acaso por md5(id)), só se havia 46
+
 - 03/11/2026 — Douglas: Meta 05 conta toda observação salva como concluída, exceto em UTIs (nome com UTI), onde segue profissional+turno+adorno+técnica+momento
