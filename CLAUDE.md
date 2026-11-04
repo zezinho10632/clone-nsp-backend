@@ -83,6 +83,14 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   E-mail existente conserva seus dados e id, atualizando hash, ativação e data
   de atualização; os acessos do assistente são definidos pelo e-mail.
 
+- 04/11/2026 — Douglas: Assistente lê relatórios e notificações, sem escrita. V23 liga à conta (mesmo e-mail da V19) as telas
+  `dashboard` e `serie-historica` (pacotes só de leitura: DASHBOARD_VIEW, HISTORICAL_SERIES_VIEW, REPORT_VIEW, SECTOR_VIEW,
+  PERIOD_VIEW, NOTIFICATION_GROWTH_RATE_VIEW); a Distribuição fica. Uma tela do sistema "Dashboard" também abre o portão de
+  `IdentitySecurityConfig` (antes só havia Monitoramento, daí o 403 em tudo). `notificacoes` e `indicadores` NÃO são concedidas
+  (misturam ver e editar); em vez disso `@RequiresPermission(orScreenPermission = "DASHBOARD_VIEW")` nos GET `/reports/notifications/*`,
+  `/reports/self-notifications` e `/reports/indicators/*` aceita REPORT_VIEW + (permissão da tela OU DASHBOARD_VIEW). Escritas
+  inalteradas. Fora do pedido: GETs próprios de CRUD (`/notifications/*/{id}`, `sum-check`) seguem exigindo a tela de origem.
+
 - 03/11/2026 (LGPD, correção rodada 2): nomes de pacientes são gravados/exibidos
   apenas como iniciais por PatientInitials, inclusive importação e PUT offline.
   Cada parte contribui com a primeira letra sem acento; ignora de/da/do/das/dos/e,

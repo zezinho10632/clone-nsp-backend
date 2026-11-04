@@ -12,6 +12,9 @@ import org.springframework.security.access.prepost.PreAuthorize
  */
 @Target(AnnotationTarget.FUNCTION)
 @Retention(AnnotationRetention.RUNTIME)
-@PreAuthorize("hasAuthority('{value}') and ('{screenPermission}' == '' or hasAuthority('{screenPermission}'))")
-/** Optional second authority separates an exclusive HTTP action from an operation shared by imports. */
-annotation class RequiresPermission(val value: String, val screenPermission: String = "")
+@PreAuthorize("hasAuthority('{value}') and ('{screenPermission}' == '' or hasAuthority('{screenPermission}') or ('{orScreenPermission}' != '' and hasAuthority('{orScreenPermission}')))")
+/**
+ * Optional second authority separates an exclusive HTTP action from an operation shared by imports.
+ * [orScreenPermission] é uma alternativa só de leitura a [screenPermission] (a tela de origem mistura ver e editar).
+ */
+annotation class RequiresPermission(val value: String, val screenPermission: String = "", val orScreenPermission: String = "")
