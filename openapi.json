@@ -639,6 +639,14 @@
       "post" : {
         "tags" : [ "surgery-import-controller" ],
         "operationId" : "load",
+        "parameters" : [ {
+          "name" : "sector",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -673,6 +681,14 @@
       "post" : {
         "tags" : [ "surgery-import-controller" ],
         "operationId" : "preview",
+        "parameters" : [ {
+          "name" : "sector",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -707,6 +723,14 @@
       "post" : {
         "tags" : [ "surgery-import-controller" ],
         "operationId" : "check",
+        "parameters" : [ {
+          "name" : "sector",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -5435,6 +5459,27 @@
             "items" : {
               "$ref" : "#/components/schemas/SurgeryImportIssueResponse"
             }
+          },
+          "sectors" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryImportSectorResponse"
+            }
+          }
+        }
+      },
+      "SurgeryImportSectorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sector" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "rows" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },

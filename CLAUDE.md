@@ -153,3 +153,19 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
 - 03/11/2026 — Douglas: V22 deixa 25 checklists de set/2026 no Hospital do Homem (21 excluídos ao acaso por md5(id)), só se havia 46
 
 - 03/11/2026 — Douglas: Meta 05 conta toda observação salva como concluída, exceto em UTIs (nome com UTI), onde segue profissional+turno+adorno+técnica+momento
+
+- 04/11/2026 (Carregar planilha, formato anual "CHECK LIST - CIRURGIA SEGURA 2026 JAN A DEZ"; pedido do Douglas): as mesmas rotas
+  `/surgery/import{,/preview,/check}` aceitam também a planilha anual. Detecção: aba "Respostas ao formulário 1" → Forms
+  (`PoiSurgeryWorkbookReader`); senão abas "MMM AAAA" (`PoiSurgeryAnnualSheetReader`, cabeçalho na linha 2, dados da linha 3); aba
+  que não é mês é ignorada com aviso; nenhuma aba de mês → recusa. Competência = mês da aba (data do procedimento em outro mês: aviso
+  por linha, mantém a aba). Linha sem REGISTRO e sem DATA DO PROCEDIMENTO é ignorada sem aviso. Colunas mapeadas por POSIÇÃO no bloco
+  (blocos separados por coluna sem cabeçalho: Sign in, Time out, Sign out + as 4 assinaturas coladas ao Sign out) e conferidas pelo
+  texto do cabeçalho (divergência vira aviso e a coluna não entra), porque há nomes repetidos. `ass_condutor/anestesista/cirurgiao/
+  enfermeira` (Boletim) vêm das colunas ASSINATURA/ANESTESISTA/CIRURGIÃO/ENFERMEIRA; `ignorado` de PACIENTE IGNORADO. DECISÃO: o item
+  `nome` (Nome confirmado) não tem coluna nessa planilha e fica em branco (não inventamos SIM), então o Sign in nunca fica "completo".
+  "NÃO SE APLCIA" = NÃO SE APLICA; resposta desconhecida vira aviso. Iniciais: INICIAIS DO PACIENTE como está (só letras, até 12; se
+  vier nome inteiro, converte por PatientInitials), senão NOME. Id estável = `A` + SHA-256(setor|registro|data procedimento|aba).
+  Reconciliação: linha anual casa com checklist existente por setor+registro+data do procedimento (sem exigir iniciais, que podem
+  diferir do Forms): origem planilha → igual/muda, nunca novo; origem tela → preservado com aviso. Parâmetro opcional `sector`
+  (HH/CC, multipart) nas três rotas: outras linhas são puladas com um aviso agregado por setor (row 0, "N linhas de HOSPITAL DO
+  HOMEM puladas"); a resposta traz `sectors` (linhas válidas por setor, antes do filtro) para a tela oferecer a escolha. Sem migration.

@@ -8,7 +8,6 @@ import org.apache.poi.ss.usermodel.*
 import org.springframework.stereotype.Component
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
-import java.text.Normalizer
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
@@ -18,7 +17,8 @@ import java.time.format.ResolverStyle
 class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
     override fun read(bytes: ByteArray, fileName: String): SurgeryWorkbook = try {
         WorkbookFactory.create(ByteArrayInputStream(bytes)).use { book ->
-            val sheet = book.getSheet("Respostas ao formulário 1") ?: throw ValidationException("file", "Aba Respostas ao formulário 1 não encontrada")
+            // Sem a aba do Forms, tenta a planilha anual do hospital (uma aba "MMM AAAA" por mês).
+            val sheet = book.getSheet("Respostas ao formulário 1") ?: return@use PoiSurgeryAnnualSheetReader().read(book, fileName)
             val formatter = DataFormatter(java.util.Locale.ROOT)
             fun value(row: Row, i: Int): String = row.getCell(i)?.let { formatter.formatCellValue(it).trim() }.orEmpty()
             val header = sheet.getRow(0) ?: throw ValidationException("file", "Cabeçalho ausente")
@@ -109,7 +109,7 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
         }
     } catch (e: ValidationException) { throw e } catch (_: Exception) { throw ValidationException("file", "Não foi possível ler a planilha .xlsx") }
 
-    private fun norm(s: String) = Normalizer.normalize(s,Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").uppercase().trim().replace(Regex("\\s+"), " ")
+    private fun norm(s: String) = surgeryNorm(s)
     /** "2.1 Termo…" -> "2.1"; "15. Esterilização…  2" -> "15"; headers that are not questions -> null. */
     private fun number(h: String) = Regex("^(\\d+(?:[.]\\d+)?)(?:[.]|\\s)").find(h)?.groupValues?.get(1)
 
