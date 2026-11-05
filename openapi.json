@@ -10069,6 +10069,13 @@
               "type" : "number",
               "format" : "double"
             }
+          },
+          "levelCounts" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int32"
+            }
           }
         }
       },

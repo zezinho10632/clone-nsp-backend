@@ -38,7 +38,8 @@ object MonitoringCalculations {
         fun risk(meta: String, key: String, levels: List<String>): MonitoringRiskResult {
             val responses = patients.filter { it.notApplicable[meta] != true }.mapNotNull { it.answers[meta]?.get(key)?.takeIf(String::isNotBlank) }
             val assessed = responses.count { it != "NÃO AVALIADO" }
-            return MonitoringRiskResult(responses.size, assessed, percentage(assessed, responses.size), levels.associateWith { percentage(responses.count { r -> r == it }, assessed) })
+            return MonitoringRiskResult(responses.size, assessed, percentage(assessed, responses.size), levels.associateWith { percentage(responses.count { r -> r == it }, assessed) },
+                levels.associateWith { responses.count { r -> r == it } })
         }
         val fall = risk("06", "escala_adm", listOf("BAIXO", "MÉDIO", "ALTO"))
         val pressure = risk("07", "risco_adm", listOf("SEM RISCO", "BAIXO", "MODERADO", "ALTO", "MUITO ALTO"))
@@ -67,7 +68,7 @@ data class MonitoringQuestionResult(val key: String, val text: String, val type:
 data class MonitoringMetaResult(val percent: Double?, val questions: List<MonitoringQuestionResult>)
 data class MonitoringOpportunityResult(val observed: Int, val cleaned: Int) { val percent get() = MonitoringCalculations.percentage(cleaned, observed) }
 data class MonitoringHygieneResult(val total: MonitoringOpportunityResult, val byProfessional: Map<String, MonitoringOpportunityResult>, val byMoment: Map<String, MonitoringOpportunityResult>, val correctTechnique: Double?, val adornmentCount: Int, val adornmentPercent: Double?)
-data class MonitoringRiskResult(val responses: Int, val assessed: Int, val assessedOnAdmission: Double?, val levels: Map<String, Double?>)
+data class MonitoringRiskResult(val responses: Int, val assessed: Int, val assessedOnAdmission: Double?, val levels: Map<String, Double?>, val levelCounts: Map<String, Int>)
 data class MonitoringIndicatorResult(val complianceIndicator: Map<String, Double?>, val fallRisk: Map<String, Double?>, val pressureInjuryRisk: Map<String, Double?>)
 data class MonitoringCalculation(val metas: Map<String, MonitoringMetaResult>, val hygiene: MonitoringHygieneResult, val fallRisk: MonitoringRiskResult, val pressureInjuryRisk: MonitoringRiskResult, val result: MonitoringIndicatorResult)
 data class MonitoringMetaProgress(val done: Int, val quota: Int)

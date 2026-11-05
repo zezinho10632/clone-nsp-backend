@@ -36,7 +36,7 @@ object MonitoringMapper {
         )
     }
     fun opportunity(r: MonitoringOpportunityResult) = MonitoringOpportunityResponse(r.observed, r.cleaned, r.percent)
-    fun risk(r: MonitoringRiskResult) = MonitoringRiskResponse(r.responses, r.assessed, r.assessedOnAdmission, r.levels)
+    fun risk(r: MonitoringRiskResult) = MonitoringRiskResponse(r.responses, r.assessed, r.assessedOnAdmission, r.levels, r.levelCounts)
     fun record(r: MonitoringRecordView): MonitoringRecordResponse {
         val e = r.entry; val d = e.data
         return MonitoringRecordResponse(e.id, d.kind, MonitoringSectorResponse(r.unit.sector.id, r.unit.sector.name), user(r.unit.distribution.responsible), d.name, d.record, d.bed, d.admissionDate, d.monitoringDate, d.professional, d.shift, r.metas, r.done, user(e.createdBy), e.createdAt, user(e.updatedBy), e.updatedAt, r.fixes > 0, r.fixes)

@@ -146,6 +146,8 @@ class MonitoringDomainTest {
         val entries = listOf("ALTO", "BAIXO", "NÃO AVALIADO").map { F.patient(mapOf("06" to mapOf("escala_adm" to it, "diaria" to "SIM"), "07" to mapOf("risco_adm" to if (it == "NÃO AVALIADO") it else "SEM RISCO"))) }
         val c = MonitoringCalculations.calculate(entries, fields)
         assertEquals(66.7, c.fallRisk.assessedOnAdmission); assertEquals(50.0, c.fallRisk.levels["ALTO"])
+        assertEquals(mapOf("BAIXO" to 1, "MÉDIO" to 0, "ALTO" to 1), c.fallRisk.levelCounts)
+        assertEquals(2, c.pressureInjuryRisk.levelCounts["SEM RISCO"]); assertEquals(0, c.pressureInjuryRisk.levelCounts["ALTO"])
         assertEquals(100.0, c.result.pressureInjuryRisk["notAssessed"]); assertNull(c.result.pressureInjuryRisk["mediumRisk"])
         assertEquals(100.0, c.result.complianceIndicator["fallRiskAssessment"])
         assertEquals(66.7, c.result.complianceIndicator["fallRiskAssessmentAdmission"])

@@ -27,7 +27,7 @@ data class MonitoringQuestionResultResponse(val key: String, val text: String, v
 data class MonitoringMetaResultResponse(val percent: Double?, val questions: List<MonitoringQuestionResultResponse>)
 data class MonitoringOpportunityResponse(val observed: Int, val cleaned: Int, val percent: Double?)
 data class MonitoringHygieneResponse(val total: MonitoringOpportunityResponse, val byProfessional: Map<String, MonitoringOpportunityResponse>, val byMoment: Map<String, MonitoringOpportunityResponse>, val correctTechnique: Double?, val adornmentCount: Int, val adornmentPercent: Double?)
-data class MonitoringRiskResponse(val responses: Int, val assessed: Int, val assessedOnAdmission: Double?, val levels: Map<String, Double?>)
+data class MonitoringRiskResponse(val responses: Int, val assessed: Int, val assessedOnAdmission: Double?, val levels: Map<String, Double?>, val levelCounts: Map<String, Int>)
 data class MonitoringComplianceResponse(val completeWristband: Double?, val patientCommunication: Double?, val medicationIdentified: Double?, val handHygieneAdherence: Double?, val fallRiskAssessmentAdmission: Double?, val fallRiskAssessment: Double?, val pressureInjuryRiskAssessmentAdmission: Double?, val pressureInjuryRiskAssessment: Double?)
 data class MonitoringFallRiskResponse(val assessedOnAdmission: Double?, val highRisk: Double?, val mediumRisk: Double?, val lowRisk: Double?)
 data class MonitoringPressureInjuryRiskResponse(val assessedOnAdmission: Double?, val veryHigh: Double?, val highRisk: Double?, val moderateRisk: Double?, val lowRisk: Double?, val notAssessed: Double?, val mediumRisk: Double?)
