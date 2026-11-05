@@ -170,7 +170,7 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   sem auditoria. Sem base, comportamento antigo. O corpo do 409 de `RECORD_CHANGED` não traz o registro (o aparelho lê a rota do período);
   o de `DUPLICATE_RESOURCE` já traz o registro existente em `error.details.conflictingResource`, e é com ele que o aparelho decide se o `POST`
   reenviado já tinha sido aplicado (valores iguais) ou é conflito (valores diferentes). `POST` não mudou.
-- 05/11/2026 — Douglas (pergunta da meta que vai ao Dashboard; V24, só tabela nova `monitoring_indicator_choices`): FLUXO REAL: lançamentos →
+- 05/11/2026 — Douglas (pergunta da meta que vai ao Dashboard; V25, só tabela nova `monitoring_indicator_choices`): FLUXO REAL: lançamentos →
   `SendMonitoringUnitUseCase` (só marca `sent`, não grava indicador) → `ApproveMonitoringUnitUseCase` (`MONITORING_DISTRIBUTION_MANAGE`) chama
   `PublishMonitoringIndicatorsUseCase`, que roda `MonitoringCalculations.calculate` e entrega `result.complianceIndicator` a
   `WriteMonitoringIndicatorsUseCase` (indicador `COMPLIANCE` do período, com arredondamento de 1 casa de `rounded`). Escolha por unidade e
@@ -186,7 +186,7 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   mudar. O Dashboard só muda na aprovação: escolher/desfazer antes disso não grava indicador; `unit.indicatorChoices` volta em `/monitoring/panel`
   e `/monitoring/me`. Publicação e `ReadSentMonitoringComplianceQuery` leem só as escolhas da própria unidade/competência.
   Testes: `MonitoringIndicatorChoiceTest`.
-  CORREÇÃO 1 — "Usar no Dashboard" em TODAS as metas (05/11/2026, Douglas; V24 ainda não publicada, então só o CHECK de `meta` passou a aceitar
+  CORREÇÃO 1 — "Usar no Dashboard" em TODAS as metas (05/11/2026, Douglas; V25 ainda não publicada, então só o CHECK de `meta` passou a aceitar
   05/06/07; mesma tabela, mesma PK, mesmas permissões, aprovação/mês fechado e `online-only`; `choosable = all`). O que cada meta escolhe:
   Metas 06 e 07: qualquer pergunta que entra no % (`percentage`, ativa) ou a linha de admissão (`MonitoringMetas.admissionQuestion`: `escala_adm`
   / `risco_adm`, que não entra no %: vale o % de avaliados na admissão). DECISÃO (ambígua no pedido): a escolha troca o valor "da meta" no
