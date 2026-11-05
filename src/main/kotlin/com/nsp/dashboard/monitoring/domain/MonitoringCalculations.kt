@@ -14,7 +14,8 @@ object MonitoringCalculations {
     fun rounded(value: Double) = floor(value * 10 + 0.5) / 10
     fun percentage(numerator: Int, denominator: Int): Double? = if (denominator == 0) null else rounded(numerator * 100.0 / denominator)
 
-    fun calculate(entries: List<MonitoringEntryData>, fields: MonitoringFields): MonitoringCalculation {
+    /** `choices` (meta → chave da pergunta) troca, no indicador do Dashboard, o % da meta inteira pelo % da pergunta escolhida; os `metas` não mudam. */
+    fun calculate(entries: List<MonitoringEntryData>, fields: MonitoringFields, choices: Map<String, String> = emptyMap()): MonitoringCalculation {
         val patients = entries.filter { it.kind == "patient" }
         val metas = MonitoringMetas.patient.associateWith { meta ->
             val questions = fields.metas.getValue(meta).filter { it.active }.map { q ->
@@ -43,10 +44,12 @@ object MonitoringCalculations {
         }
         val fall = risk("06", "escala_adm", listOf("BAIXO", "MÉDIO", "ALTO"))
         val pressure = risk("07", "risco_adm", listOf("SEM RISCO", "BAIXO", "MODERADO", "ALTO", "MUITO ALTO"))
+        // Escolha sem respostas válidas (ou de pergunta que saiu do %) volta ao % da meta, para o indicador não sumir do Dashboard.
+        fun indicator(meta: String) = choices[meta]?.let { key -> metas.getValue(meta).questions.find { it.key == key && it.percentage && it.valid > 0 }?.percent } ?: metas.getValue(meta).percent
         fun question(meta: String, key: String) = metas.getValue(meta).questions.find { it.key == key }?.percent
         val result = MonitoringIndicatorResult(
-            linkedMapOf("completeWristband" to metas.getValue("01").percent, "patientCommunication" to metas.getValue("02").percent,
-                "medicationIdentified" to metas.getValue("03").percent, "handHygieneAdherence" to hygieneResult.total.percent,
+            linkedMapOf("completeWristband" to indicator("01"), "patientCommunication" to indicator("02"),
+                "medicationIdentified" to indicator("03"), "handHygieneAdherence" to hygieneResult.total.percent,
                 "fallRiskAssessmentAdmission" to fall.assessedOnAdmission, "fallRiskAssessment" to question("06", "diaria"),
                 "pressureInjuryRiskAssessmentAdmission" to pressure.assessedOnAdmission, "pressureInjuryRiskAssessment" to question("07", "diaria")),
             mapOf("assessedOnAdmission" to fall.assessedOnAdmission, "highRisk" to fall.levels["ALTO"], "mediumRisk" to fall.levels["MÉDIO"], "lowRisk" to fall.levels["BAIXO"]),

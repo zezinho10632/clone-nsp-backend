@@ -14,7 +14,8 @@ class PublishMonitoringIndicatorsUseCase(private val repository: MonitoringRepos
     @Transactional(propagation = Propagation.MANDATORY)
     fun execute(unit: MonitoringDistribution): MonitoringCalculation {
         val entries = repository.entries(listOf(unit.periodId)).map { it.data }
-        val result = MonitoringCalculations.calculate(entries, repository.fields())
+        val choices = repository.choices(listOf(unit.periodId))[unit.periodId].orEmpty().mapValues { it.value.questionKey }
+        val result = MonitoringCalculations.calculate(entries, repository.fields(), choices)
         indicators.execute(WriteMonitoringIndicatorsInput(unit.periodId, unit.sectorId, result.result.complianceIndicator, result.result.fallRisk, result.result.pressureInjuryRisk))
         return result
     }

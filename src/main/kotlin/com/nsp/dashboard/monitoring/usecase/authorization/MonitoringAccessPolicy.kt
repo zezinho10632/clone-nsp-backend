@@ -21,6 +21,10 @@ class MonitoringAccessPolicy(
         val user = current.require()
         if (!user.has("MONITORING_$permission")) throw AccessDeniedException()
     }
+    fun requireAny(vararg permissions: String) {
+        val user = current.require()
+        if (permissions.none { user.has("MONITORING_$it") }) throw AccessDeniedException()
+    }
     fun requireRead() {
         if (current.require().permissions.none { it.startsWith("MONITORING_") }) throw AccessDeniedException()
     }

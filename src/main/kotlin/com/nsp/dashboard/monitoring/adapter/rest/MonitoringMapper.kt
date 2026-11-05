@@ -16,7 +16,9 @@ object MonitoringMapper {
     fun approval(a: MonitoringApproval) = MonitoringApprovalResponse(a.at, a.by, a.byName)
     fun progress(p: MonitoringProgress) = MonitoringProgressResponse(p.metas.mapValues { MonitoringMetaProgressResponse(it.value.done, it.value.quota) }, p.done, p.quota)
     fun distribution(d: MonitoringDistribution) = MonitoringDistributionResponse(d.competence, d.sectorId, user(d.responsible), d.quotas, d.extra, d.sent?.let(::sent), d.approved?.let(::approval))
-    fun unit(u: MonitoringUnitView) = MonitoringUnitResponse(MonitoringSectorResponse(u.sector.id, u.sector.name), u.distribution.competence, u.distribution.quotas, user(u.distribution.responsible), u.distribution.sent?.let(::sent), u.distribution.approved?.let(::approval), u.closed, progress(u.progress), u.changes, result(u.calculation.result))
+    fun unit(u: MonitoringUnitView) = MonitoringUnitResponse(MonitoringSectorResponse(u.sector.id, u.sector.name), u.distribution.competence, u.distribution.quotas, user(u.distribution.responsible), u.distribution.sent?.let(::sent), u.distribution.approved?.let(::approval), u.closed, progress(u.progress), u.changes, result(u.calculation.result), choices(u.choices))
+    fun choices(c: Map<String, MonitoringIndicatorChoice>) = c.mapValues { MonitoringIndicatorChoiceResponse(it.value.questionKey, it.value.by, it.value.byName, it.value.at) }
+    fun choice(r: ChooseMonitoringIndicatorResult) = MonitoringIndicatorChoiceResultResponse(choices(r.choices), result(r.result))
     fun entry(e: MonitoringEntry): MonitoringEntryResponse {
         val d = e.data
         return MonitoringEntryResponse(e.id, d.kind, d.competence, d.sectorId, d.name, d.record, d.bed, d.admissionDate, d.monitoringDate, d.answers, d.notApplicable, d.professional, d.shift, d.adornment, d.moments, d.technique, user(e.createdBy), e.createdAt, user(e.updatedBy), e.updatedAt, e.deleted, e.fieldsVersion)

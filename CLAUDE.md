@@ -170,6 +170,22 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   sem auditoria. Sem base, comportamento antigo. O corpo do 409 de `RECORD_CHANGED` não traz o registro (o aparelho lê a rota do período);
   o de `DUPLICATE_RESOURCE` já traz o registro existente em `error.details.conflictingResource`, e é com ele que o aparelho decide se o `POST`
   reenviado já tinha sido aplicado (valores iguais) ou é conflito (valores diferentes). `POST` não mudou.
+- 05/11/2026 — Douglas (pergunta da meta que vai ao Dashboard; V24, só tabela nova `monitoring_indicator_choices`): FLUXO REAL: lançamentos →
+  `SendMonitoringUnitUseCase` (só marca `sent`, não grava indicador) → `ApproveMonitoringUnitUseCase` (`MONITORING_DISTRIBUTION_MANAGE`) chama
+  `PublishMonitoringIndicatorsUseCase`, que roda `MonitoringCalculations.calculate` e entrega `result.complianceIndicator` a
+  `WriteMonitoringIndicatorsUseCase` (indicador `COMPLIANCE` do período, com arredondamento de 1 casa de `rounded`). Escolha por unidade e
+  competência (`PUT /monitoring/indicator-choice` `{competence, sectorId, meta, questionKey|null}`; null desfaz), PK (period_id, meta), com
+  quem escolheu e quando; cada escolha/desfazer vai à auditoria (`MonitoringIndicatorChoice`). Vale para as Metas 01, 02 e 03
+  (`MonitoringMetas.choosable`: completeWristband, patientCommunication, medicationIdentified). 06 e 07 ficam de fora: o Dashboard já usa uma
+  pergunta fixa (`diaria`) e a admissão é distribuição de níveis, não "% da meta"; 05 também (não é por pergunta). Com escolha,
+  `calculate(..., choices)` põe o % da pergunta (SIM ÷ (SIM+NÃO), mesmo `rounded`) no lugar do % da meta; sem escolha, ou se a pergunta
+  escolhida saiu do % / não tem resposta válida no mês, volta ao % da meta (o indicador não some). `metas`/Painel/Boletim/exportação NÃO
+  mudam (continuam com o % da meta inteira). Quem escolhe: `MONITORING_SEND` ou `MONITORING_DISTRIBUTION_MANAGE` (as do envio e da aprovação),
+  dentro do escopo da unidade (`access.unit`; colaborador só nas suas). Unidade aprovada → 409 `MONITORING_UNIT_APPROVED`; mês fechado → 423
+  (admin passa, como nas demais edições). Corrigir lançamento de unidade aprovada tira a aprovação (regra antiga), e aí a escolha pode
+  mudar. O Dashboard só muda na aprovação: escolher/desfazer antes disso não grava indicador; `unit.indicatorChoices` volta em `/monitoring/panel`
+  e `/monitoring/me`. Publicação e `ReadSentMonitoringComplianceQuery` leem só as escolhas da própria unidade/competência.
+  Testes: `MonitoringIndicatorChoiceTest`.
 
 - 03/11/2026 — Douglas: V22 deixa 25 checklists de set/2026 no Hospital do Homem (21 excluídos ao acaso por md5(id)), só se havia 46
 

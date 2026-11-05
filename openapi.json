@@ -97,6 +97,34 @@
         }
       }
     },
+    "/monitoring/indicator-choice" : {
+      "put" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringIndicatorChoiceSave",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveMonitoringIndicatorChoiceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringIndicatorChoiceResultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/monitoring/fields" : {
       "get" : {
         "tags" : [ "monitoring" ],
@@ -4122,6 +4150,180 @@
           }
         }
       },
+      "SaveMonitoringIndicatorChoiceRequest" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "meta" : {
+            "type" : "string"
+          },
+          "questionKey" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "ApiResponseMonitoringIndicatorChoiceResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringIndicatorChoiceResultResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringComplianceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "completeWristband" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "patientCommunication" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "medicationIdentified" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "handHygieneAdherence" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "fallRiskAssessmentAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "fallRiskAssessment" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "pressureInjuryRiskAssessmentAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "pressureInjuryRiskAssessment" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "MonitoringFallRiskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "assessedOnAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "highRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "mediumRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "lowRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "MonitoringIndicatorChoiceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "questionKey" : {
+            "type" : "string"
+          },
+          "by" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "byName" : {
+            "type" : "string"
+          },
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "MonitoringIndicatorChoiceResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "indicatorChoices" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/MonitoringIndicatorChoiceResponse"
+            }
+          },
+          "result" : {
+            "$ref" : "#/components/schemas/MonitoringResultResponse"
+          }
+        }
+      },
+      "MonitoringPressureInjuryRiskResponse" : {
+        "type" : "object",
+        "properties" : {
+          "assessedOnAdmission" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "veryHigh" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "highRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "moderateRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "lowRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "notAssessed" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "mediumRisk" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "MonitoringResultResponse" : {
+        "type" : "object",
+        "properties" : {
+          "complianceIndicator" : {
+            "$ref" : "#/components/schemas/MonitoringComplianceResponse"
+          },
+          "fallRisk" : {
+            "$ref" : "#/components/schemas/MonitoringFallRiskResponse"
+          },
+          "pressureInjuryRisk" : {
+            "$ref" : "#/components/schemas/MonitoringPressureInjuryRiskResponse"
+          }
+        }
+      },
       "MonitoringQuestionRequest" : {
         "type" : "object",
         "properties" : {
@@ -6503,64 +6705,6 @@
           }
         }
       },
-      "MonitoringComplianceResponse" : {
-        "type" : "object",
-        "properties" : {
-          "completeWristband" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "patientCommunication" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "medicationIdentified" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "handHygieneAdherence" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "fallRiskAssessmentAdmission" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "fallRiskAssessment" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "pressureInjuryRiskAssessmentAdmission" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "pressureInjuryRiskAssessment" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          }
-        }
-      },
-      "MonitoringFallRiskResponse" : {
-        "type" : "object",
-        "properties" : {
-          "assessedOnAdmission" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "highRisk" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "mediumRisk" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "lowRisk" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          }
-        }
-      },
       "MonitoringMetaProgressResponse" : {
         "type" : "object",
         "properties" : {
@@ -6571,39 +6715,6 @@
           "quota" : {
             "type" : "integer",
             "format" : "int32"
-          }
-        }
-      },
-      "MonitoringPressureInjuryRiskResponse" : {
-        "type" : "object",
-        "properties" : {
-          "assessedOnAdmission" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "veryHigh" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "highRisk" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "moderateRisk" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "lowRisk" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "notAssessed" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
-          },
-          "mediumRisk" : {
-            "type" : [ "number", "null" ],
-            "format" : "double"
           }
         }
       },
@@ -6623,20 +6734,6 @@
           "quota" : {
             "type" : "integer",
             "format" : "int32"
-          }
-        }
-      },
-      "MonitoringResultResponse" : {
-        "type" : "object",
-        "properties" : {
-          "complianceIndicator" : {
-            "$ref" : "#/components/schemas/MonitoringComplianceResponse"
-          },
-          "fallRisk" : {
-            "$ref" : "#/components/schemas/MonitoringFallRiskResponse"
-          },
-          "pressureInjuryRisk" : {
-            "$ref" : "#/components/schemas/MonitoringPressureInjuryRiskResponse"
           }
         }
       },
@@ -10184,6 +10281,12 @@
           },
           "result" : {
             "$ref" : "#/components/schemas/MonitoringResultResponse"
+          },
+          "indicatorChoices" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/MonitoringIndicatorChoiceResponse"
+            }
           }
         }
       },

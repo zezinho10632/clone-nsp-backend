@@ -20,6 +20,8 @@ data class SaveMonitoringEntryRequest(
 )
 data class SendMonitoringUnitRequest(val competence: String, val sectorId: UUID)
 data class SaveMonitoringDistributionRequest(val competence: String, val sectorId: UUID, val collaboratorId: UUID, @field:JsonDeserialize(contentUsing = MonitoringQuotaDeserializer::class) val quotas: Map<String, Int>? = null, val extra: Set<UUID> = emptySet(), val replaceExisting: Boolean = false)
+/** `questionKey` nulo desfaz a escolha ("usar o % da meta"). */
+data class SaveMonitoringIndicatorChoiceRequest(val competence: String, val sectorId: UUID, val meta: String, val questionKey: String? = null)
 data class CopyMonitoringDistributionRequest(val competence: String)
 data class MonitoringQuestionRequest(
     val key: String = "", val text: String, val type: String, val percentage: Boolean = false,

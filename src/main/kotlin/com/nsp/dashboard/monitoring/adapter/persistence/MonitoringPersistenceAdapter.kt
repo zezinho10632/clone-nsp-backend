@@ -14,6 +14,15 @@ class MonitoringPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate,
         jdbc.update("INSERT INTO monitoring_distributions(period_id, responsible_id, payload) VALUES (:id, :responsible, CAST(:payload AS jsonb)) ON CONFLICT (period_id) DO UPDATE SET responsible_id = EXCLUDED.responsible_id, payload = EXCLUDED.payload", mapOf("id" to distribution.periodId, "responsible" to distribution.responsible.id, "payload" to mapper.writeValueAsString(distribution)))
     }
     override fun deleteDistribution(periodId: UUID) { jdbc.update("DELETE FROM monitoring_distributions WHERE period_id = :id", mapOf("id" to periodId)) }
+    override fun choices(periodIds: List<UUID>): Map<UUID, Map<String, MonitoringIndicatorChoice>> = if (periodIds.isEmpty()) emptyMap() else
+        jdbc.query("SELECT period_id, meta, question_key, chosen_by, chosen_by_name, chosen_at FROM monitoring_indicator_choices WHERE period_id IN (:ids)", mapOf("ids" to periodIds)) { rs, _ ->
+            MonitoringIndicatorChoice(rs.getObject(1, UUID::class.java), rs.getString(2), rs.getString(3), rs.getObject(4, UUID::class.java), rs.getString(5), rs.getTimestamp(6).toInstant())
+        }.groupBy { it.periodId }.mapValues { (_, list) -> list.associateBy { it.meta } }
+    override fun saveChoice(choice: MonitoringIndicatorChoice) {
+        jdbc.update("INSERT INTO monitoring_indicator_choices(period_id, meta, question_key, chosen_by, chosen_by_name, chosen_at) VALUES (:period, :meta, :key, :by, :name, :at) ON CONFLICT (period_id, meta) DO UPDATE SET question_key = EXCLUDED.question_key, chosen_by = EXCLUDED.chosen_by, chosen_by_name = EXCLUDED.chosen_by_name, chosen_at = EXCLUDED.chosen_at",
+            mapOf("period" to choice.periodId, "meta" to choice.meta, "key" to choice.questionKey, "by" to choice.by, "name" to choice.byName, "at" to java.sql.Timestamp.from(choice.at)))
+    }
+    override fun deleteChoice(periodId: UUID, meta: String) { jdbc.update("DELETE FROM monitoring_indicator_choices WHERE period_id = :period AND meta = :meta", mapOf("period" to periodId, "meta" to meta)) }
     override fun lockEntry(id: UUID) { jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(:id, 0))", mapOf("id" to id.toString())) { _, _ -> Unit } }
     override fun entry(id: UUID) = jdbc.query("SELECT payload FROM monitoring_entries WHERE id = :id", mapOf("id" to id)) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringEntry::class.java) }.singleOrNull()
     override fun entries(periodIds: List<UUID>): List<MonitoringEntry> = if (periodIds.isEmpty()) emptyList() else jdbc.query("SELECT payload FROM monitoring_entries WHERE period_id IN (:ids) ORDER BY id", mapOf("ids" to periodIds)) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringEntry::class.java) }.filterNot { it.deleted }

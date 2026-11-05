@@ -11,7 +11,9 @@ data class MonitoringApprovalResponse(val at: Instant, val by: UUID, val byName:
 data class MonitoringMetaProgressResponse(val done: Int, val quota: Int)
 data class MonitoringProgressResponse(val metas: Map<String, MonitoringMetaProgressResponse>, val done: Int, val quota: Int)
 data class MonitoringDistributionResponse(val competence: String, val sectorId: UUID, val responsible: MonitoringUserResponse, val quotas: Map<String, Int>, val extra: Set<UUID>, val sent: MonitoringSentResponse?, val approved: MonitoringApprovalResponse?)
-data class MonitoringUnitResponse(val sector: MonitoringSectorResponse, val competence: String, val quotas: Map<String, Int>, val responsible: MonitoringUserResponse, val sent: MonitoringSentResponse?, val approved: MonitoringApprovalResponse?, val closed: Boolean, val progress: MonitoringProgressResponse, val changes: Int, val result: MonitoringResultResponse)
+data class MonitoringIndicatorChoiceResponse(val questionKey: String, val by: UUID, val byName: String, val at: Instant)
+data class MonitoringIndicatorChoiceResultResponse(val indicatorChoices: Map<String, MonitoringIndicatorChoiceResponse>, val result: MonitoringResultResponse)
+data class MonitoringUnitResponse(val sector: MonitoringSectorResponse, val competence: String, val quotas: Map<String, Int>, val responsible: MonitoringUserResponse, val sent: MonitoringSentResponse?, val approved: MonitoringApprovalResponse?, val closed: Boolean, val progress: MonitoringProgressResponse, val changes: Int, val result: MonitoringResultResponse, val indicatorChoices: Map<String, MonitoringIndicatorChoiceResponse>)
 data class MonitoringEntryResponse(
     val id: UUID, val kind: String, val competence: String, val sectorId: UUID,
     val name: String?, val record: String?, val bed: String?, val admissionDate: LocalDate?, val monitoringDate: LocalDate?,

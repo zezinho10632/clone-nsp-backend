@@ -23,6 +23,7 @@ class ReadSentMonitoringComplianceQuery(private val repository: MonitoringReposi
         val sent = (1..12).flatMap { repository.distributions("$year-${it.toString().padStart(2, '0')}") }.filter { it.approved != null && it.periodId in periods }
         if (sent.isEmpty()) return emptyList()
         val entries = repository.entries(sent.map { it.periodId }).groupBy { it.periodId }; val fields = repository.fields()
-        return sent.map { u -> SentMonitoringCompliance(u.competence, u.sectorId, MonitoringCalculations.calculate(entries[u.periodId].orEmpty().map { it.data }, fields).result.complianceIndicator) }
+        val choices = repository.choices(sent.map { it.periodId })
+        return sent.map { u -> SentMonitoringCompliance(u.competence, u.sectorId, MonitoringCalculations.calculate(entries[u.periodId].orEmpty().map { it.data }, fields, choices[u.periodId].orEmpty().mapValues { it.value.questionKey }).result.complianceIndicator) }
     }
 }

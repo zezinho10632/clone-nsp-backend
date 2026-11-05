@@ -25,7 +25,7 @@ class MonitoringController(
     private val deleteEntry: DeleteMonitoringEntryUseCase, private val send: SendMonitoringUnitUseCase,
     private val saveFields: SaveMonitoringFieldsUseCase, private val saveDistribution: SaveMonitoringDistributionUseCase,
     private val deleteDistribution: DeleteMonitoringDistributionUseCase, private val copyDistribution: CopyMonitoringDistributionUseCase,
-    private val approve: ApproveMonitoringUnitUseCase,
+    private val approve: ApproveMonitoringUnitUseCase, private val chooseIndicator: ChooseMonitoringIndicatorUseCase,
 ) {
     @GetMapping("/export") @RequiresPermission("MONITORING_PANEL_VIEW") @Operation(operationId = "monitoringExport")
     fun export(@RequestParam competence: String): ResponseEntity<ByteArray> {
@@ -53,6 +53,10 @@ class MonitoringController(
 
     @PostMapping("/approve") @RequiresPermission("MONITORING_DISTRIBUTION_MANAGE") @Operation(operationId = "monitoringApprove")
     fun approve(@RequestBody request: SendMonitoringUnitRequest): ApiResponse<MonitoringApproveResponse> = ApiResponse.ok(MonitoringMapper.approve(approve.execute(request.competence, request.sectorId)), "Monitoramento aprovado; o Dashboard foi atualizado")
+
+    @PutMapping("/indicator-choice") @Operation(operationId = "monitoringIndicatorChoiceSave")
+    fun saveIndicatorChoice(@RequestBody request: SaveMonitoringIndicatorChoiceRequest): ApiResponse<MonitoringIndicatorChoiceResultResponse> =
+        ApiResponse.ok(MonitoringMapper.choice(chooseIndicator.execute(request.competence, request.sectorId, request.meta, request.questionKey)), "Escolha do Dashboard salva")
 
     @GetMapping("/panel") @RequiresPermission("MONITORING_PANEL_VIEW") @Operation(operationId = "monitoringPanel")
     fun panel(@RequestParam competence: String, @RequestParam(required = false) sectorId: UUID?): ApiResponse<MonitoringPanelResponse> = ApiResponse.ok(MonitoringMapper.panel(panel.execute(competence, sectorId)))

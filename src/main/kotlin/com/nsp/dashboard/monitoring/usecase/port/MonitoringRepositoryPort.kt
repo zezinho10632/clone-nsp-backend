@@ -8,6 +8,9 @@ interface MonitoringRepositoryPort {
     fun distributions(competence: String): List<MonitoringDistribution>
     fun saveDistribution(distribution: MonitoringDistribution)
     fun deleteDistribution(periodId: UUID)
+    fun choices(periodIds: List<UUID>): Map<UUID, Map<String, MonitoringIndicatorChoice>>
+    fun saveChoice(choice: MonitoringIndicatorChoice)
+    fun deleteChoice(periodId: UUID, meta: String)
     /** Trava global do id do aparelho, inclusive antes do primeiro INSERT. */
     fun lockEntry(id: UUID)
     fun entry(id: UUID): MonitoringEntry?

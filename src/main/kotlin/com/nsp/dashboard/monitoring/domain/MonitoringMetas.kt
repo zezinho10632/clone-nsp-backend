@@ -3,6 +3,8 @@ package com.nsp.dashboard.monitoring.domain
 object MonitoringMetas {
     val patient = listOf("01", "02", "03", "06", "07")
     val all = listOf("01", "02", "03", "05", "06", "07")
+    /** Metas cujo % do Dashboard pode vir de uma só pergunta, com o campo do indicador. A 06 e a 07 já usam uma pergunta fixa (a diária). */
+    val choosable = mapOf("01" to "completeWristband", "02" to "patientCommunication", "03" to "medicationIdentified")
     val defaultQuotas = all.associateWith { if (it == "05") 20 else 15 }
     val moments = listOf("antes_contato", "antes_asseptico", "apos_fluidos", "apos_contato", "apos_areas")
     val momentLabels = mapOf("antes_contato" to "Antes do contato com o paciente", "antes_asseptico" to "Antes de procedimento asséptico", "apos_fluidos" to "Após risco de exposição a fluidos corporais", "apos_contato" to "Após o contato com o paciente", "apos_areas" to "Após contato com áreas próximas ao paciente")

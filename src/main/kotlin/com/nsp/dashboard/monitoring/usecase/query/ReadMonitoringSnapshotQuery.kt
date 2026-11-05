@@ -16,10 +16,11 @@ class ReadMonitoringSnapshotQuery(private val repository: MonitoringRepositoryPo
         sectorId?.let { access.unit(competence, it) }
         val distributions = repository.distributions(competence).filter { access.visible(it) && (sectorId == null || it.sectorId == sectorId) }
         val ids = distributions.map { it.periodId }
-        val entries = repository.entries(ids); val fixes = repository.fixes(ids); val fields = repository.fields()
+        val choices = repository.choices(ids); val entries = repository.entries(ids); val fixes = repository.fixes(ids); val fields = repository.fields()
         val units = distributions.map { unit ->
             val period = access.period(competence, unit.sectorId)
-            MonitoringUnitView(unit, period.sector, period.status.name == "CLOSED", MonitoringCalculations.progress(entries.filter { it.periodId == unit.periodId }.map { it.data }, fields, unit.quotas, period.sector.name), fixes.count { it.sectorId == unit.sectorId }, MonitoringCalculations.calculate(entries.filter { it.periodId == unit.periodId }.map { it.data }, fields))
+            val unitChoices = choices[unit.periodId].orEmpty()
+            MonitoringUnitView(unit, period.sector, period.status.name == "CLOSED", MonitoringCalculations.progress(entries.filter { it.periodId == unit.periodId }.map { it.data }, fields, unit.quotas, period.sector.name), fixes.count { it.sectorId == unit.sectorId }, MonitoringCalculations.calculate(entries.filter { it.periodId == unit.periodId }.map { it.data }, fields, unitChoices.mapValues { it.value.questionKey }), unitChoices)
         }
         return MonitoringSnapshot(units, entries, fixes, fields)
     }

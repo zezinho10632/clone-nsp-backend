@@ -22,6 +22,6 @@ class SendMonitoringUnitUseCase(private val repository: MonitoringRepositoryPort
         val user = access.user()
         val sent = MonitoringSent(clock.instant().truncatedTo(ChronoUnit.MICROS), user.id, user.name, progress.done, progress.quota)
         repository.saveDistribution(unit.copy(sent = sent, approved = null))
-        return SendMonitoringUnitResult(sent, progress, MonitoringCalculations.calculate(entries, fields).result)
+        return SendMonitoringUnitResult(sent, progress, MonitoringCalculations.calculate(entries, fields, repository.choices(listOf(unit.periodId))[unit.periodId].orEmpty().mapValues { it.value.questionKey }).result)
     }
 }

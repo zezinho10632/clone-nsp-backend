@@ -26,6 +26,9 @@ data class MonitoringSent(val at: Instant, val by: UUID, val byName: String, val
  * do Dashboard. Correção depois de aprovado tira a aprovação (o Dashboard fica com o que foi aprovado até aprovar de novo).
  */
 data class MonitoringApproval(val at: Instant, val by: UUID, val byName: String)
+/** Pergunta que a unidade escolheu para representar a meta no Dashboard naquela competência (tabela própria, fora do jsonb da distribuição). */
+data class MonitoringIndicatorChoice(val periodId: UUID, val meta: String, val questionKey: String, val by: UUID, val byName: String, val at: Instant)
+class MonitoringUnitApprovedException : DomainException("MONITORING_UNIT_APPROVED", "Unidade já aprovada: a escolha da pergunta do Dashboard só muda antes da aprovação (corrigir um lançamento devolve a unidade para aprovação)")
 data class MonitoringDistribution(
     val periodId: UUID, val competence: String, val sectorId: UUID, val responsible: MonitoringUser,
     val quotas: Map<String, Int> = MonitoringMetas.defaultQuotas,
