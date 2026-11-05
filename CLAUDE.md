@@ -158,6 +158,11 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   linha ("Resposta não reconhecida"). O surgery.json da migração inicial NÃO existe nesta máquina, então não foi possível
   conferir com a migração; a regra é decisão do Douglas e prevalece. Meses já migrados não são alterados.
 
+- 05/11/2026 (Offline, Fase 4; sem migration): `PUT /monitoring/entries/{id}` aceita `baseUpdatedAt` opcional (o `updatedAt` que o aparelho copiou).
+  Em `SaveMonitoringEntryUseCase` a conferência vem DEPOIS do no-op `old.data == entry` (repetir envio já aplicado não dá erro) e antes de gravar,
+  histórico ou auditoria: base diferente de `old.updatedAt` → 409 `RECORD_CHANGED`, nada muda. Sem base, comportamento antigo. A regra está em
+  `shared/domain/RecordVersion.requireBase`, para a Fase 5 reutilizar.
+
 - 03/11/2026 — Douglas: V22 deixa 25 checklists de set/2026 no Hospital do Homem (21 excluídos ao acaso por md5(id)), só se havia 46
 
 - 03/11/2026 — Douglas: Meta 05 conta toda observação salva como concluída, exceto em UTIs (nome com UTI), onde segue profissional+turno+adorno+técnica+momento

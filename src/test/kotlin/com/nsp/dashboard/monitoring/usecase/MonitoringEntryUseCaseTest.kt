@@ -92,6 +92,29 @@ class MonitoringEntryUseCaseTest {
         assertEquals(first, second); assertEquals(1, entries.size); assertTrue(fixes.isEmpty())
         verify(exactly = 1) { repository.saveEntry(any()); audit.execute(any()) }
     }
+    private fun saveBased(id: UUID, data: MonitoringEntryData, base: java.time.Instant?) = save.execute(SaveMonitoringEntryInput(id, data, null, base))
+    @Test fun `base igual grava`() {
+        val first = save()
+        val edited = saveBased(first.id, first.data.copy(bed = "FIC-B"), first.updatedAt)
+        assertEquals("FIC-B", edited.data.bed); assertEquals(1, fixes.size)
+    }
+    @Test fun `base diferente da 409 RECORD_CHANGED sem mudar nada`() {
+        val first = save()
+        val error = assertFailsWith<ConflictException> { saveBased(first.id, first.data.copy(bed = "FIC-C"), first.updatedAt.minusSeconds(60)) }
+        assertEquals("RECORD_CHANGED", error.code)
+        assertEquals(first, entries.getValue(first.id)); assertTrue(fixes.isEmpty())
+        verify(exactly = 1) { repository.saveEntry(any()); audit.execute(any()) }
+    }
+    @Test fun `repetir envio ja aplicado com base antiga nao da erro`() {
+        val first = save()
+        val old = first.updatedAt.minusSeconds(60)
+        assertEquals(first, saveBased(first.id, first.data, old))
+        verify(exactly = 1) { repository.saveEntry(any()) }
+    }
+    @Test fun `sem base funciona como antes`() {
+        val first = save()
+        assertEquals("FIC-D", save(first.id, first.data.copy(bed = "FIC-D")).data.bed)
+    }
     @Test fun `gestor cria e edita proprio antes do envio e nao envia`() {
         manager(); val first = save(); assertEquals(actor.id, first.createdBy.id)
         save(first.id, first.data.copy(bed = "FIC-A")); assertEquals(1, fixes.size); assertFalse(fixes.single().afterSend)

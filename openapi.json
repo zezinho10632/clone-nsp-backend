@@ -4355,6 +4355,10 @@
           },
           "reason" : {
             "type" : [ "string", "null" ]
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           }
         }
       },

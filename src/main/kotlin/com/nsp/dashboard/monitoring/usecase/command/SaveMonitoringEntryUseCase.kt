@@ -8,11 +8,13 @@ import com.nsp.dashboard.audit.domain.AuditAction
 import com.nsp.dashboard.audit.usecase.command.*
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import com.nsp.dashboard.shared.domain.RecordVersion
 import java.time.Clock
+import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-data class SaveMonitoringEntryInput(val id: UUID, val entry: MonitoringEntryData, val reason: String?)
+data class SaveMonitoringEntryInput(val id: UUID, val entry: MonitoringEntryData, val reason: String?, val baseUpdatedAt: Instant? = null)
 
 @Component
 class SaveMonitoringEntryUseCase(
@@ -35,6 +37,8 @@ class SaveMonitoringEntryUseCase(
         if (old?.deleted == true) throw ConflictException("Lançamento excluído não pode ser recriado")
         // Repetição de PUT já aplicado é um no-op: conserva autoria, horários e histórico.
         if (old != null && old.data == entry) return old
+        // Só depois do no-op: um envio já aplicado repetido continua sem erro mesmo com a base antiga.
+        old?.let { RecordVersion.requireBase(input.baseUpdatedAt, it.updatedAt) }
         val author = access.user(); val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         MonitoringCorrections.requireReason(MonitoringCorrections.needsReason(author.id, unit.sent != null, old), input.reason)
         val saved = MonitoringEntry(input.id, unit.periodId, entry, old?.createdBy ?: author, old?.createdAt ?: now, author, now, fieldsVersion = fields.version)

@@ -2,6 +2,7 @@ package com.nsp.dashboard.monitoring.adapter.rest.request
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import tools.jackson.databind.annotation.JsonDeserialize
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
@@ -14,6 +15,8 @@ data class SaveMonitoringEntryRequest(
     val answers: Map<String, Map<String, String>> = emptyMap(), val notApplicable: Map<String, Boolean> = emptyMap(),
     val professional: String? = null, val shift: String? = null, val adornment: String? = null,
     val moments: Map<String, String> = emptyMap(), val technique: String? = null, val reason: String? = null,
+    /** `updatedAt` do registro quando o aparelho o copiou; diferente do atual dá 409 RECORD_CHANGED. Omitido: sem conferência. */
+    val baseUpdatedAt: Instant? = null,
 )
 data class SendMonitoringUnitRequest(val competence: String, val sectorId: UUID)
 data class SaveMonitoringDistributionRequest(val competence: String, val sectorId: UUID, val collaboratorId: UUID, @field:JsonDeserialize(contentUsing = MonitoringQuotaDeserializer::class) val quotas: Map<String, Int>? = null, val extra: Set<UUID> = emptySet(), val replaceExisting: Boolean = false)

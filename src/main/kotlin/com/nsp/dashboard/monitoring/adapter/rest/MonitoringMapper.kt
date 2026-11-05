@@ -8,7 +8,7 @@ import com.nsp.dashboard.monitoring.adapter.rest.response.*
 import java.util.UUID
 
 object MonitoringMapper {
-    fun input(id: UUID, r: SaveMonitoringEntryRequest) = SaveMonitoringEntryInput(id, MonitoringEntryData(r.kind, r.competence, r.sectorId, r.name, r.record, r.bed, r.admissionDate, r.monitoringDate, r.answers, r.notApplicable, r.professional, r.shift, r.adornment, r.moments, r.technique), r.reason)
+    fun input(id: UUID, r: SaveMonitoringEntryRequest) = SaveMonitoringEntryInput(id, MonitoringEntryData(r.kind, r.competence, r.sectorId, r.name, r.record, r.bed, r.admissionDate, r.monitoringDate, r.answers, r.notApplicable, r.professional, r.shift, r.adornment, r.moments, r.technique), r.reason, r.baseUpdatedAt)
     fun input(r: SaveMonitoringDistributionRequest) = SaveMonitoringDistributionInput(r.competence, r.sectorId, r.collaboratorId, r.quotas ?: MonitoringMetas.defaultQuotas, r.extra, r.replaceExisting)
     fun question(r: MonitoringQuestionRequest) = MonitoringQuestion(r.key, r.text, r.type, r.percentage, r.options, r.active, r.optional, r.group, r.`when`, r.locked)
     fun user(u: MonitoringUser) = MonitoringUserResponse(u.id, u.name, u.email)
