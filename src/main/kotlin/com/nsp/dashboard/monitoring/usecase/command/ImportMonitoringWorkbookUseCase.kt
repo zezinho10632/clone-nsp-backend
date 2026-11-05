@@ -28,9 +28,9 @@ data class ImportMonitoringWorkbookInput(
     val bytes: ByteArray, val fileName: String, val competence: String, val authorId: UUID,
     val units: Map<String, UUID>, val collaboratorId: UUID?, val dryRun: Boolean = false,
 )
-data class ImportUnitCount(val source: String, val created: Int, val updated: Int, val unchanged: Int, val skipped: Int)
+data class ImportUnitCount(val source: String, val created: Int, val updated: Int, val unchanged: Int, val skipped: Int, val filled: Int = 0)
 data class ImportMonitoringWorkbookResult(val created: Int, val updated: Int, val unchanged: Int, val skipped: Int, val issues: List<ImportIssue>,
-    val units: List<ImportUnitCount> = emptyList())
+    val units: List<ImportUnitCount> = emptyList(), val filled: Int = 0)
 
 @Component
 class ImportMonitoringWorkbookUseCase(
@@ -55,8 +55,8 @@ class ImportMonitoringWorkbookUseCase(
         val dry = input.dryRun
         val counts = mutableListOf<ImportUnitCount>()
         for (source in reading.units) {
-            var created = 0; var updated = 0; var unchanged = 0; var skipped = 0
-            fun count() { counts += ImportUnitCount(source, created, updated, unchanged, skipped) }
+            var created = 0; var updated = 0; var unchanged = 0; var skipped = 0; var filled = 0
+            fun count() { counts += ImportUnitCount(source, created, updated, unchanged, skipped, filled) }
             val patients = reading.patients.filter { it.unit == source }
             val hygiene = reading.hygiene.filter { it.unit == source }
             // Unidade fora do mapa = "Não carregar agora": fica para quando alguém souber qual é.
@@ -97,12 +97,16 @@ class ImportMonitoringWorkbookUseCase(
                     adornment = item.adornment, technique = item.technique, moments = item.moments)
             }
             var touched = false
-            for ((id, data) in drafts) {
+            for ((id, draft) in drafts) {
                 if (!dry) repository.lockEntry(id)
                 val old = repository.entry(id)
-                if (old?.deleted == true) { skipped++; issues += ImportIssue(null, null, source, data.label(), "Lançamento excluído no sistema; não foi recriado"); continue }
-                if (old != null && old.data == data) { unchanged++; continue }
+                if (old?.deleted == true) { skipped++; issues += ImportIssue(null, null, source, draft.label(), "Lançamento excluído no sistema; não foi recriado"); continue }
+                // Recarga: o branco da planilha não apaga o que já está no sistema; só preenche o que estava em branco.
+                val reload = old?.let { MonitoringWorkbookImport.reload(it.data, draft) }
+                if (old != null && reload!!.data == old.data) { unchanged++; continue }
+                val data = reload?.data ?: draft
                 data.validate(fields, old?.data)
+                if (reload != null && reload.filled > 0) filled++
                 if (dry) { if (old == null) created++ else updated++; continue }
                 repository.saveEntry(MonitoringEntry(id, period.id, data, old?.createdBy ?: owner, old?.createdAt ?: now, owner, now, fieldsVersion = fields.version)); touched = true
                 if (old == null) created++ else {
@@ -118,11 +122,11 @@ class ImportMonitoringWorkbookUseCase(
             count()
         }
         val created = counts.sumOf { it.created }; val updated = counts.sumOf { it.updated }
-        val unchanged = counts.sumOf { it.unchanged }; val skipped = counts.sumOf { it.skipped }
-        if (dry) return ImportMonitoringWorkbookResult(created, updated, unchanged, skipped, issues, counts)
+        val unchanged = counts.sumOf { it.unchanged }; val skipped = counts.sumOf { it.skipped }; val filled = counts.sumOf { it.filled }
+        if (dry) return ImportMonitoringWorkbookResult(created, updated, unchanged, skipped, issues, counts, filled)
         audit.execute(RegisterAuditEntryInput(AuditAction.MONITORING_IMPORT, "MonitoringEntry",
-            "Carregou a planilha \"${input.fileName}\" de ${author.name}: $created novos, $updated atualizados, $unchanged iguais, $skipped fora", month.monthValue, month.year, null))
-        return ImportMonitoringWorkbookResult(created, updated, unchanged, skipped, issues, counts)
+            "Carregou a planilha \"${input.fileName}\" de ${author.name}: $created novos, $updated atualizados ($filled com respostas novas), $unchanged iguais, $skipped fora", month.monthValue, month.year, null))
+        return ImportMonitoringWorkbookResult(created, updated, unchanged, skipped, issues, counts, filled)
     }
     private fun competenceLabel(competence: String) = competence.split('-').let { "${it[1]}/${it[0]}" }
 }

@@ -42,17 +42,18 @@ object MonitoringWorkbookImport {
 
     /** Títulos de coluna usados nas planilhas de 2026, por pergunta. Pergunta nova cai na comparação com o texto. */
     private val headers: Map<String, Map<String, List<String>>> = mapOf(
-        "01" to mapOf("pulseira" to listOf("PULSEIRA"), "pulseira_correta" to listOf("PULSEIRA CORRETA"),
+        "01" to mapOf("pulseira" to listOf("PULSEIRA", "O PACIENTE USA PULSEIRA"), "pulseira_correta" to listOf("PULSEIRA CORRETA", "A PULSEIRA ESTA CORRETA"),
             "pulseira_queda" to listOf("PULSEIRA DE RISCO DE QUEDA"), "pulseira_alergia" to listOf("PULSEIRA DE RISCO DE ALERGIA", "PULSEIRA DE ALERGIA"),
+            "placa_identificacao" to listOf("PLACA DE IDENTIFICACAO CORRETA", "PLACA DE IDENTIFICACAO"),
             "tipo" to listOf("PAPEL PERMANENTE", "TIPO DE PULSEIRA"), "obs" to listOf("OBSERVACAO")),
         "02" to mapOf("apresentam" to listOf("OS PROFISSIONAIS APRESENTAM SE", "PROFISSIONAIS APRESENTAM SE"), "boletim" to listOf("PASSAGEM DE BOLETIM"),
             "bioimagem" to listOf("FICHA DE TRANSICAO BIOIMAGEM"), "mudanca" to listOf("FICHA DE TRANSICAO MUDANCA", "FICHA DE TRANSICAO DE MUDANCA")),
-        "03" to mapOf("identificadas" to listOf("MEDICACOES IDENTIFICADA", "MEDICACAO IDENTIFICADA"), "aprazamento" to listOf("APRAZAMENTO E CHECAGEM", "PRESCRICAO APRAZADA"),
-            "alergia_pront" to listOf("SINALIZACAO DE ALERGIA"), "infusao" to listOf("PACIENTE COM MEDICACAO EM INFUSAO", "INFUSAO"),
+        "03" to mapOf("identificadas" to listOf("MEDICACOES IDENTIFICADA", "MEDICACAO IDENTIFICADA"), "aprazamento" to listOf("APRAZAMENTO E CHECAGEM", "PRESCRICAO APRAZADA", "PRESCRICAO APRAZADA E CHECADA"),
+            "alergia_pront" to listOf("SINALIZACAO DE ALERGIA", "ALERGIA SINALIZADA EM PRONTUARIO"), "infusao" to listOf("PACIENTE COM MEDICACAO EM INFUSAO", "INFUSAO"),
             "r_nasc" to listOf("DT NASCIMENTO", "DATA DE NASCIMENTO"), "r_solucao" to listOf("SOLUCAO"), "r_dose" to listOf("CONCETRACAO", "CONCENTRACAO"),
             "r_volume" to listOf("VOLUME"), "r_velocidade" to listOf("VELOCIDADE"), "r_hora" to listOf("HORA"), "r_validade" to listOf("VALIDADE"),
             "r_assinatura" to listOf("ASSINATURA")),
-        "06" to mapOf("menos24h" to listOf("MENO DE 24H"), "mews_adm" to listOf("ESCALA DE MEW NA ADMISSAO"), "mews_dia" to listOf("ESCALA DE MEW DIARI"),
+        "06" to mapOf("menos24h" to listOf("MENO DE 24H"), "mews_adm" to listOf("ESCALA DE MEW NA ADMISSAO", "ESCALA DE MEW ADMISSAO"), "mews_dia" to listOf("ESCALA DE MEW DIARI", "ESCALA DE MEW DIARIO"),
             "escala_adm" to listOf("ESCALA DE RISCO DE QUEDA NA ADMISSAO"), "diaria" to listOf("DIARIA"),
             "orientacao" to listOf("RECEBEU ORIENTACAO"), "folder" to listOf("RECEBEU O FOLDER")),
         "07" to mapOf("menos24h" to listOf("MENO DE 24H"), "risco_adm" to listOf("ADMISSAO"), "escala" to listOf("ESCALA DE LPP", "ESCALA LP"),
@@ -93,7 +94,7 @@ object MonitoringWorkbookImport {
             val columns = mainColumns(sheet.rows[headerIndex])
             val body = sheet.rows.drop(headerIndex + 1)
             if (meta == "05") hygiene += readHygiene(sheet.name, columns, body, issues, people, monitored)
-            else readPatients(meta, sheet.name, columns, body, fields, issues, people, monitored, patients)
+            else readPatients(meta, sheet.name, columns, sheet.rows[headerIndex], body, fields, issues, people, monitored, patients)
         }
         val imported = patients.values.mapNotNull { it.finish(fields, issues) }
         val person = people.groupingBy { SameName.key(it) }.eachCount().maxByOrNull { it.value }?.key
@@ -139,7 +140,7 @@ object MonitoringWorkbookImport {
     }
 
     private fun readPatients(
-        meta: String, sheet: String, columns: List<Pair<Int, String>>, body: List<ImportRow>, fields: MonitoringFields,
+        meta: String, sheet: String, columns: List<Pair<Int, String>>, header: ImportRow, body: List<ImportRow>, fields: MonitoringFields,
         issues: MutableList<ImportIssue>, people: MutableList<String>, monitored: MutableList<LocalDate>, patients: MutableMap<String, PatientDraft>,
     ) {
         fun first(vararg keys: String) = columns.firstOrNull { (_, key) -> keys.any { key == it } }?.first
@@ -156,6 +157,12 @@ object MonitoringWorkbookImport {
         val responsibleColumn = starting("RESPONSAVEL")
         val questions = fields.metas.getValue(meta)
         val mapped = mapQuestions(meta, columns, questions, setOfNotNull(unitColumn, recordColumn, nameColumn, bedColumn, admissionColumn, monitoringColumn, responsibleColumn))
+        // Título dentro da área de perguntas (antes de RESPONSÁVEL; as colunas de resumo à direita não contam) que não virou pergunta.
+        val unknown = columns.filter { (col, key) -> (responsibleColumn == null || col < responsibleColumn) && mapped.none { it.first == col } &&
+            col !in setOfNotNull(unitColumn, recordColumn, nameColumn, bedColumn, admissionColumn, monitoringColumn) &&
+            !key.startsWith("DATA DE ADMISSAO") && !key.startsWith("DATA DO MONITORAMENTO") }
+            .map { (col, _) -> header.at(col)?.text.orEmpty().trim().replace(Regex("\\s+"), " ") }
+        if (unknown.isNotEmpty()) issues += ImportIssue(sheet, 0, null, null, "Colunas não reconhecidas: ${unknown.joinToString(", ")}")
         val seen = mutableSetOf<String>()
         for (row in body) {
             // Linhas-modelo puxadas por fórmula chegam com 0 em unidade e registro: são linhas vazias.
@@ -297,6 +304,27 @@ object MonitoringWorkbookImport {
             for (j in 1..b.length) { val temp = row[j]; row[j] = minOf(row[j] + 1, row[j - 1] + 1, previous + if (a[i - 1] == b[j - 1]) 0 else 1); previous = temp }
         }
         return row[b.length]
+    }
+
+    /**
+     * Recarga de uma linha já gravada: o que a planilha traz vale (resposta diferente muda), mas branco na planilha nunca apaga
+     * o que já está no sistema (preenchido antes ou editado na tela). [filled] = respostas que estavam em branco e ganharam valor.
+     */
+    data class Reload(val data: MonitoringEntryData, val filled: Int)
+    fun reload(old: MonitoringEntryData, sheet: MonitoringEntryData): Reload {
+        fun <K> overlay(before: Map<K, String>, after: Map<K, String>) = before + after.filterValues { it.isNotBlank() }
+        val answers = (old.answers.keys + sheet.answers.keys).associateWith { meta -> overlay(old.answers[meta].orEmpty(), sheet.answers[meta].orEmpty()) }
+        val merged = sheet.copy(
+            name = sheet.name?.takeIf { it.isNotBlank() } ?: old.name, record = sheet.record?.takeIf { it.isNotBlank() } ?: old.record,
+            bed = sheet.bed?.takeIf { it.isNotBlank() } ?: old.bed, admissionDate = sheet.admissionDate ?: old.admissionDate,
+            monitoringDate = sheet.monitoringDate ?: old.monitoringDate, answers = answers, notApplicable = old.notApplicable + sheet.notApplicable,
+            professional = sheet.professional ?: old.professional, shift = sheet.shift ?: old.shift, adornment = sheet.adornment ?: old.adornment,
+            technique = sheet.technique ?: old.technique, moments = overlay(old.moments, sheet.moments),
+        )
+        val before = old.flattened(); val after = merged.flattened()
+        val filled = after.count { (key, value) -> value != null && before[key] == null &&
+            (key.startsWith("answers.") || key.startsWith("moments.") || key in setOf("professional", "shift", "adornment", "technique")) }
+        return Reload(merged, filled)
     }
 
     /** Id estável: carregar a mesma planilha de novo atualiza o lançamento em vez de duplicar. */

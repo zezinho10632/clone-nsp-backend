@@ -191,3 +191,17 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   diferir do Forms): origem planilha → igual/muda, nunca novo; origem tela → preservado com aviso. Parâmetro opcional `sector`
   (HH/CC, multipart) nas três rotas: outras linhas são puladas com um aviso agregado por setor (row 0, "N linhas de HOSPITAL DO
   HOMEM puladas"); a resposta traz `sectors` (linhas válidas por setor, antes do filtro) para a tela oferecer a escolha. Sem migration.
+
+- 05/11/2026 (Carregar planilha do monitoramento, planilha do tablet do CHD; pedido do Douglas): (a) Títulos novos em `MonitoringWorkbookImport.headers`
+  (comparados por `SameName.key`: acento, caixa, espaço duplo e plural não importam): Meta 01 "O PACIENTE USA PULSEIRA", "A PULSEIRA ESTÁ CORRETA",
+  "PLACA DE IDENTIFICAÇÃO (CORRETA)"; Meta 03 "ALERGIAS SINALIZADAS EM PRONTUÁRIO", "PRESCRIÇÃO APRAZADA E CHECADA"; Meta 06 "ESCALA DE MEWS ADMISSÃO" e "…DIÁRIO".
+  (b) Coluna com título na área de perguntas (antes de "RESPONSÁVEL…"; resumo à direita segue ignorado) que não casou gera UM aviso por aba, linha 0, não
+  bloqueante: "Colunas não reconhecidas: …" (ex.: "ESCALA DE MEOWS OBSTÉTRICA", que não tem pergunta no sistema). (c) V24 (opção A do Douglas): Meta 01 ganha
+  `placa_identificacao` ("Placa de identificação correta", yn, entra no %, ativa, não travada) logo após `pulseira_alergia`, como nova versão da configuração
+  (versão+1, `updatedBy` nulo) com auditoria `UPDATE MonitoringFields` "M01: nova pergunta "Placa de identificação correta"" feita pelo usuário "Sistema"
+  (`audit_logs.user_id` é NOT NULL: usa o UUID zero e e-mail `sistema`). Idempotente: se a última versão já tem a chave, nada acontece. O padrão só existe no
+  SQL (V8): não há lista em código; `MonitoringFixtures.fieldsWithPlaca()` lê a pergunta da própria V24. (d) Recarga (`MonitoringWorkbookImport.reload`): a linha da
+  planilha tem id estável; se o lançamento já existe, o resultado é o existente + o que a planilha traz preenchido. Branco na planilha NUNCA apaga (resposta já
+  gravada ou editada na tela, "não se aplica", leito/datas); resposta diferente continua "muda" (a da planilha vence, com histórico de correção). O lançamento só é
+  regravado se algo mudou. O ensaio e a gravação passam a devolver `filled` (por unidade e total) = lançamentos que ganham respostas que estavam em branco
+  (também aparece na auditoria da carga). Lançamento excluído continua não recriado. Contrato: `filled` em `MonitoringImportResultResponse` e `…UnitCountResponse`.

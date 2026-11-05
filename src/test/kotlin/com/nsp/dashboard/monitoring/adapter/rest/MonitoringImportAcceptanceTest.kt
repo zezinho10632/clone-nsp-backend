@@ -124,6 +124,45 @@ class MonitoringImportAcceptanceTest {
         status(upload("/monitoring/import", admin, params + ("units" to "{}")), 400)
     }
 
+    /** Meta 01 com os títulos reais da planilha do tablet e uma coluna sem pergunta no sistema. */
+    private fun mini(pulseira: String?, correta: String?, placa: String?, extra: String? = null): ByteArray = XSSFWorkbook().use { book ->
+        val sheet = book.createSheet("META 01")
+        sheet.createRow(0).also { header ->
+            listOf("UNIDADE", "REGISTRO", "NOME", "O PACIENTE USA PULSEIRA", "A PULSEIRA ESTÁ CORRETA", "PLACA DE IDENTIFICAÇÃO CORRETA", "COLUNA SEM PERGUNTA", "RESPONSÁVEL PELO LANÇAMENTO")
+                .forEachIndexed { c, v -> header.createCell(c).setCellValue(v) }
+        }
+        sheet.createRow(1).also { row ->
+            listOf("UNID. FIC. ALFA", "9100001", "Paciente Fictício Dois", pulseira, correta, placa, extra, "FULANO").forEachIndexed { c, v -> v?.let { row.createCell(c).setCellValue(it) } }
+        }
+        ByteArrayOutputStream().also(book::write).toByteArray()
+    }
+
+    @Test fun `recarga preenche respostas em branco sem apagar edicao da tela nem duplicar`() {
+        val params = mapOf("competence" to "2026-10", "authorId" to collaboratorId.toString(), "units" to mapper.writeValueAsString(mapOf("UNID. FIC. ALFA" to sector)))
+        val first = mini("SIM", null, null, "SIM")
+        val preview = upload("/monitoring/import/preview", admin, file = first); status(preview, 200)
+        @Suppress("UNCHECKED_CAST") val warnings = (data(preview)["issues"] as List<Map<String, Any?>>).filter { (it["message"] as String).startsWith("Colunas não reconhecidas") }
+        assertEquals("Colunas não reconhecidas: COLUNA SEM PERGUNTA", warnings.single()["message"]); assertEquals(0, warnings.single()["row"])
+        status(upload("/monitoring/import", admin, params, first), 200)
+        // Alguém edita na tela depois da primeira carga.
+        jdbc.update("UPDATE monitoring_entries SET payload = jsonb_set(payload, '{data,answers,01,pulseira}', '\"NÃO\"')")
+
+        val second = mini(null, "SIM", "NÃO")
+        val rehearsal = upload("/monitoring/import/check", admin, params, second); status(rehearsal, 200)
+        assertEquals(0, data(rehearsal)["created"]); assertEquals(1, data(rehearsal)["updated"]); assertEquals(1, data(rehearsal)["filled"])
+        assertEquals("NÃO", mapper.readTree(jdbc.queryForObject("SELECT payload::text FROM monitoring_entries", String::class.java))["data"]["answers"]["01"]["pulseira"].asString(), "o ensaio não grava")
+        status(upload("/monitoring/import", admin, params, second), 200)
+        val saved = mapper.readTree(jdbc.queryForObject("SELECT payload::text FROM monitoring_entries", String::class.java))["data"]["answers"]["01"]
+        assertEquals("SIM", saved["pulseira_correta"].asString()); assertEquals("NÃO", saved["placa_identificacao"].asString())
+        assertEquals("NÃO", saved["pulseira"].asString(), "branco da planilha não apaga a edição da tela")
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java))
+        // Planilha antiga, com brancos, não apaga o que foi preenchido; e a que já foi carregada fica igual.
+        val blank = upload("/monitoring/import/check", admin, params, first); status(blank, 200)
+        assertEquals(1, data(blank)["updated"], "pulseira=SIM da planilha difere da edição NÃO: segue a regra de 'muda'"); assertEquals(0, data(blank)["filled"])
+        val same = upload("/monitoring/import/check", admin, params, mini("NÃO", "SIM", "NÃO")); status(same, 200)
+        assertEquals(1, data(same)["unchanged"]); assertEquals(0, data(same)["filled"])
+    }
+
     @Test fun `planilha de outro sistema e recusada na previa com o aviso`() {
         val other = XSSFWorkbook().use { book ->
             book.createSheet("JANEIRO").createRow(0).createCell(0).setCellValue("SETOR")

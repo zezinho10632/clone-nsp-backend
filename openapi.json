@@ -6726,6 +6726,10 @@
             "items" : {
               "$ref" : "#/components/schemas/MonitoringImportUnitCountResponse"
             }
+          },
+          "filled" : {
+            "type" : "integer",
+            "format" : "int32"
           }
         }
       },
@@ -6748,6 +6752,10 @@
             "format" : "int32"
           },
           "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "filled" : {
             "type" : "integer",
             "format" : "int32"
           }

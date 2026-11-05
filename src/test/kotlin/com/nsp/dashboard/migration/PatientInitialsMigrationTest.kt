@@ -41,7 +41,7 @@ class PatientInitialsMigrationTest {
                 assertEquals("Gestora Fictícia", jdbc.queryForObject("SELECT updated_by_name FROM $table", String::class.java))
             }
             assertEquals("Responsável Fictícia", jdbc.queryForObject("SELECT responsible FROM birth_checklists", String::class.java))
-            assertEquals(originals.getValue("audit_logs"), jdbc.queryForMap("SELECT jsonb_object_agg(id,to_jsonb(t))::text AS snapshot FROM audit_logs t")["snapshot"])
+            assertEquals(originals.getValue("audit_logs"), jdbc.queryForMap("SELECT jsonb_object_agg(id,to_jsonb(t))::text AS snapshot FROM audit_logs t WHERE user_email <> 'sistema'")["snapshot"]) // a V24 acrescenta uma entrada do sistema
             assertEquals("Observação · ENFERMEIRO", jdbc.queryForObject("SELECT payload->>'patient' FROM monitoring_fixes WHERE payload->>'field'='professional'", String::class.java))
             assertEquals("ENFERMEIRO", jdbc.queryForObject("SELECT payload->>'before' FROM monitoring_fixes WHERE payload->>'field'='professional'", String::class.java))
             // O contador mede conversão bruta; iniciais concatenadas também mudariam numa segunda conversão.

@@ -53,7 +53,7 @@ class MonitoringImportController(
         return importer.execute(ImportMonitoringWorkbookInput(bytes(file), file.originalFilename.orEmpty(), competence, authorId, map, collaboratorId, dryRun))
     }
     private fun response(result: ImportMonitoringWorkbookResult) = MonitoringImportResultResponse(result.created, result.updated, result.unchanged, result.skipped,
-        result.issues.map(::issue), result.units.map { MonitoringImportUnitCountResponse(it.source, it.created, it.updated, it.unchanged, it.skipped) })
+        result.issues.map(::issue), result.units.map { MonitoringImportUnitCountResponse(it.source, it.created, it.updated, it.unchanged, it.skipped, it.filled) }, result.filled)
 
     private fun bytes(file: MultipartFile): ByteArray {
         if (file.isEmpty || file.originalFilename?.endsWith(".xlsx", ignoreCase = true) != true) throw ValidationException("file", "Envie a planilha .xlsx")
