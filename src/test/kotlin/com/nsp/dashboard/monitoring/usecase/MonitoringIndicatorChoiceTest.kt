@@ -122,7 +122,77 @@ class MonitoringIndicatorChoiceTest {
         actor = actor.copy(role = Role.ADMIN, permissions = setOf("MONITORING_DISTRIBUTION_MANAGE"))
         assertEquals("mudanca", choose.execute("2026-10", F.sectorId, "02", "mudanca").choices.getValue("02").questionKey)
         assertFailsWith<ValidationException> { choose.execute("2026-10", F.sectorId, "05", "x") }
-        assertFailsWith<ValidationException> { choose.execute("2026-10", F.sectorId, "06", "diaria") }
+        assertFailsWith<ValidationException> { choose.execute("2026-10", F.sectorId, "04", "x") }
         assertFailsWith<ValidationException> { choose.execute("2026-10", F.sectorId, "02", "inexistente") }
+        // Fora do % e que não é a linha de admissão (ex.: "Menos de 24h", só informação) não serve.
+        assertFailsWith<ValidationException> { choose.execute("2026-10", F.sectorId, "06", "menos24h") }
+        assertFailsWith<ValidationException> { choose.execute("2026-10", F.sectorId, "07", "escala_adm") }
+    }
+
+    // Metas 06 e 07 (dados fictícios): 10 pacientes, 8 avaliados na admissão (80%); diária 6 SIM de 10 (60%), orientação 9 de 10 (90%).
+    private fun risk06() = (1..10).map { F.patient(mapOf("06" to mapOf("escala_adm" to if (it <= 8) "ALTO" else "NÃO AVALIADO", "diaria" to if (it <= 6) "SIM" else "NÃO", "orientacao" to if (it <= 9) "SIM" else "NÃO"),
+        "07" to mapOf("risco_adm" to if (it <= 5) "BAIXO" else "NÃO AVALIADO", "diaria" to if (it <= 4) "SIM" else "NÃO", "cartilha" to "SIM"))) }
+
+    @Test fun `metas 06 e 07 sem escolha levam exatamente o que ia antes ao Dashboard`() {
+        val base = MonitoringCalculations.calculate(risk06(), fields).result.complianceIndicator
+        assertEquals(80.0, base["fallRiskAssessmentAdmission"])
+        assertEquals(60.0, base["fallRiskAssessment"])
+        assertEquals(50.0, base["pressureInjuryRiskAssessmentAdmission"])
+        assertEquals(40.0, base["pressureInjuryRiskAssessment"])
+    }
+
+    @Test fun `meta 06 e 07 escolhem pergunta do percentual ou a linha de admissao sem mexer nos outros campos`() {
+        val data = risk06(); val base = MonitoringCalculations.calculate(data, fields).result.complianceIndicator
+        val byQuestion = MonitoringCalculations.calculate(data, fields, mapOf("06" to "orientacao", "07" to "cartilha")).result.complianceIndicator
+        assertEquals(90.0, byQuestion["fallRiskAssessment"])
+        assertEquals(100.0, byQuestion["pressureInjuryRiskAssessment"])
+        assertEquals(base.filterKeys { it != "fallRiskAssessment" && it != "pressureInjuryRiskAssessment" }, byQuestion.filterKeys { it != "fallRiskAssessment" && it != "pressureInjuryRiskAssessment" })
+        val admission = MonitoringCalculations.calculate(data, fields, mapOf("06" to "escala_adm", "07" to "risco_adm")).result.complianceIndicator
+        assertEquals(80.0, admission["fallRiskAssessment"])
+        assertEquals(50.0, admission["pressureInjuryRiskAssessment"])
+        // Escolha sem resposta válida volta à diária.
+        assertEquals(60.0, MonitoringCalculations.calculate(data, fields, mapOf("06" to "mews_dia")).result.complianceIndicator["fallRiskAssessment"])
+        // Linha de admissão sem nenhuma resposta no mês: também volta à diária.
+        val onlyDaily = (1..4).map { F.patient(mapOf("06" to mapOf("diaria" to if (it <= 3) "SIM" else "NÃO"))) }
+        assertEquals(75.0, MonitoringCalculations.calculate(onlyDaily, fields, mapOf("06" to "escala_adm")).result.complianceIndicator["fallRiskAssessment"])
+    }
+
+    @Test fun `unidade escolhe e desfaz nas metas 06 e 07 com auditoria`() {
+        val data = risk06()
+        every { repository.entries(any()) } answers { data.map { MonitoringEntry(UUID.randomUUID(), period.id, it, F.user, F.at, F.user, F.at, fieldsVersion = 1) } }
+        val first = choose.execute("2026-10", F.sectorId, "06", "escala_adm")
+        assertEquals(80.0, first.result.complianceIndicator["fallRiskAssessment"])
+        assertEquals("orientacao", choose.execute("2026-10", F.sectorId, "06", "orientacao").choices.getValue("06").questionKey)
+        assertEquals(50.0, choose.execute("2026-10", F.sectorId, "07", "risco_adm").result.complianceIndicator["pressureInjuryRiskAssessment"])
+        val undone = choose.execute("2026-10", F.sectorId, "07", null)
+        assertEquals(40.0, undone.result.complianceIndicator["pressureInjuryRiskAssessment"])
+        assertEquals(setOf("06"), undone.choices.keys)
+        verify { audit.execute(match { it.details.contains("Meta 06") && it.details.contains("Escala de risco de queda na admissão") }) }
+    }
+
+    @Test fun `meta 05 marca o percentual geral de adesao e o valor do Dashboard nao muda`() {
+        val hygiene = listOf(F.hygiene(mapOf("antes_contato" to "HIGIENIZOU COM ÁLCOOL GEL", "apos_contato" to "NÃO HIGIENIZOU")),
+            F.hygiene(mapOf("antes_contato" to "HIGIENIZOU COM ÁGUA E SABÃO", "apos_contato" to "HIGIENIZOU COM ÁLCOOL GEL"), "MÉDICO(A)"))
+        every { repository.entries(any()) } answers { hygiene.map { MonitoringEntry(UUID.randomUUID(), period.id, it, F.user, F.at, F.user, F.at, fieldsVersion = 1) } }
+        val before = MonitoringCalculations.calculate(hygiene, fields).result.complianceIndicator
+        assertEquals(75.0, before["handHygieneAdherence"])
+        val marked = choose.execute("2026-10", F.sectorId, "05", "adesao")
+        assertEquals("adesao", marked.choices.getValue("05").questionKey)
+        assertEquals(before, marked.result.complianceIndicator)
+        assertEquals(before, MonitoringCalculations.calculate(hygiene, fields, mapOf("05" to "adesao")).result.complianceIndicator)
+        verify { audit.execute(match { it.details.contains("Meta 05") && it.details.contains("adesão") }) }
+        assertTrue(choose.execute("2026-10", F.sectorId, "05", null).choices.isEmpty())
+        // Categoria profissional e momento não são escolhas.
+        assertFailsWith<ValidationException> { choose.execute("2026-10", F.sectorId, "05", "MÉDICO(A)") }
+        assertFailsWith<ValidationException> { choose.execute("2026-10", F.sectorId, "05", "antes_contato") }
+    }
+
+    @Test fun `metas 05 06 e 07 seguem as mesmas travas de aprovacao e mes fechado`() {
+        approved()
+        for ((meta, key) in listOf("05" to "adesao", "06" to "escala_adm", "07" to "diaria")) assertFailsWith<MonitoringUnitApprovedException> { choose.execute("2026-10", F.sectorId, meta, key) }
+        unit = unit.copy(approved = null)
+        every { organization.resolvePeriodForLaunch(period.id) } returns period.copy(status = PeriodStatus.CLOSED)
+        for ((meta, key) in listOf("05" to "adesao", "06" to "escala_adm", "07" to "diaria")) assertFailsWith<MonitoringClosedException> { choose.execute("2026-10", F.sectorId, meta, key) }
+        assertTrue(choices.isEmpty())
     }
 }

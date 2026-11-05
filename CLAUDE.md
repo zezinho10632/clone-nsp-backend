@@ -176,8 +176,8 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   `WriteMonitoringIndicatorsUseCase` (indicador `COMPLIANCE` do período, com arredondamento de 1 casa de `rounded`). Escolha por unidade e
   competência (`PUT /monitoring/indicator-choice` `{competence, sectorId, meta, questionKey|null}`; null desfaz), PK (period_id, meta), com
   quem escolheu e quando; cada escolha/desfazer vai à auditoria (`MonitoringIndicatorChoice`). Vale para as Metas 01, 02 e 03
-  (`MonitoringMetas.choosable`: completeWristband, patientCommunication, medicationIdentified). 06 e 07 ficam de fora: o Dashboard já usa uma
-  pergunta fixa (`diaria`) e a admissão é distribuição de níveis, não "% da meta"; 05 também (não é por pergunta). Com escolha,
+  (`MonitoringMetas.choosable`: completeWristband, patientCommunication, medicationIdentified). CORREÇÃO 1 (mesmo dia, Douglas): vale também para
+  05, 06 e 07 (regras no fim deste item). Com escolha,
   `calculate(..., choices)` põe o % da pergunta (SIM ÷ (SIM+NÃO), mesmo `rounded`) no lugar do % da meta; sem escolha, ou se a pergunta
   escolhida saiu do % / não tem resposta válida no mês, volta ao % da meta (o indicador não some). `metas`/Painel/Boletim/exportação NÃO
   mudam (continuam com o % da meta inteira). Quem escolhe: `MONITORING_SEND` ou `MONITORING_DISTRIBUTION_MANAGE` (as do envio e da aprovação),
@@ -186,6 +186,15 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   mudar. O Dashboard só muda na aprovação: escolher/desfazer antes disso não grava indicador; `unit.indicatorChoices` volta em `/monitoring/panel`
   e `/monitoring/me`. Publicação e `ReadSentMonitoringComplianceQuery` leem só as escolhas da própria unidade/competência.
   Testes: `MonitoringIndicatorChoiceTest`.
+  CORREÇÃO 1 — "Usar no Dashboard" em TODAS as metas (05/11/2026, Douglas; V24 ainda não publicada, então só o CHECK de `meta` passou a aceitar
+  05/06/07; mesma tabela, mesma PK, mesmas permissões, aprovação/mês fechado e `online-only`; `choosable = all`). O que cada meta escolhe:
+  Metas 06 e 07: qualquer pergunta que entra no % (`percentage`, ativa) ou a linha de admissão (`MonitoringMetas.admissionQuestion`: `escala_adm`
+  / `risco_adm`, que não entra no %: vale o % de avaliados na admissão). DECISÃO (ambígua no pedido): a escolha troca o valor "da meta" no
+  Dashboard, que hoje é a pergunta `diaria` (`fallRiskAssessment` / `pressureInjuryRiskAssessment`); o campo de admissão do Dashboard
+  (`*RiskAssessmentAdmission`) NÃO muda. Sem escolha, ou escolha sem resposta válida no mês, continua a `diaria` (exatamente o que ia antes).
+  Meta 05: a única opção é `adesao` (o % geral de adesão, `hygieneChoice`); categoria profissional e momento são recusados (400). A Meta 05 JÁ ia
+  ao Dashboard (`handHygieneAdherence` = adesão geral, desde sempre), então marcar NÃO muda número nenhum: só registra a marca explícita (quem,
+  quando, auditoria) e a mantém. Testes novos em `MonitoringIndicatorChoiceTest` (05, 06, 07; dados fictícios).
 
 - 03/11/2026 — Douglas: V22 deixa 25 checklists de set/2026 no Hospital do Homem (21 excluídos ao acaso por md5(id)), só se havia 46
 

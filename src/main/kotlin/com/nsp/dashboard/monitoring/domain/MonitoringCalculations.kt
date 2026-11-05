@@ -47,11 +47,17 @@ object MonitoringCalculations {
         // Escolha sem respostas válidas (ou de pergunta que saiu do %) volta ao % da meta, para o indicador não sumir do Dashboard.
         fun indicator(meta: String) = choices[meta]?.let { key -> metas.getValue(meta).questions.find { it.key == key && it.percentage && it.valid > 0 }?.percent } ?: metas.getValue(meta).percent
         fun question(meta: String, key: String) = metas.getValue(meta).questions.find { it.key == key }?.percent
+        // Metas 06 e 07: a escolha troca o valor "da meta" (a pergunta diária); a linha de admissão vale o % de avaliados na admissão.
+        // O campo de admissão do Dashboard segue como está. Sem escolha, ou escolha sem resposta válida, fica a diária.
+        fun riskIndicator(meta: String, admission: Double?) = choices[meta]?.let { key ->
+            if (key == MonitoringMetas.admissionQuestion[meta]) admission else metas.getValue(meta).questions.find { it.key == key && it.percentage && it.valid > 0 }?.percent
+        } ?: question(meta, MonitoringMetas.dailyQuestion)
+        // Meta 05: a única opção é o % geral de adesão, que já é o que vai ao Dashboard; a escolha só deixa isso marcado.
         val result = MonitoringIndicatorResult(
             linkedMapOf("completeWristband" to indicator("01"), "patientCommunication" to indicator("02"),
                 "medicationIdentified" to indicator("03"), "handHygieneAdherence" to hygieneResult.total.percent,
-                "fallRiskAssessmentAdmission" to fall.assessedOnAdmission, "fallRiskAssessment" to question("06", "diaria"),
-                "pressureInjuryRiskAssessmentAdmission" to pressure.assessedOnAdmission, "pressureInjuryRiskAssessment" to question("07", "diaria")),
+                "fallRiskAssessmentAdmission" to fall.assessedOnAdmission, "fallRiskAssessment" to riskIndicator("06", fall.assessedOnAdmission),
+                "pressureInjuryRiskAssessmentAdmission" to pressure.assessedOnAdmission, "pressureInjuryRiskAssessment" to riskIndicator("07", pressure.assessedOnAdmission)),
             mapOf("assessedOnAdmission" to fall.assessedOnAdmission, "highRisk" to fall.levels["ALTO"], "mediumRisk" to fall.levels["MÉDIO"], "lowRisk" to fall.levels["BAIXO"]),
             mapOf("assessedOnAdmission" to pressure.assessedOnAdmission, "veryHigh" to pressure.levels["MUITO ALTO"], "highRisk" to pressure.levels["ALTO"], "moderateRisk" to pressure.levels["MODERADO"], "lowRisk" to pressure.levels["BAIXO"], "notAssessed" to pressure.levels["SEM RISCO"], "mediumRisk" to null),
         )

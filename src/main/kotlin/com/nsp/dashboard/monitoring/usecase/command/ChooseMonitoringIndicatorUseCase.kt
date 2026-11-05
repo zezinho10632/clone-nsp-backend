@@ -15,8 +15,9 @@ import java.util.UUID
 data class ChooseMonitoringIndicatorResult(val choices: Map<String, MonitoringIndicatorChoice>, val result: MonitoringIndicatorResult)
 
 /**
- * Pedido do Douglas (05/11/2026): a unidade escolhe, por meta (01, 02, 03) e competência, a pergunta cujo % vai ao Dashboard no lugar
- * do % da meta inteira. Mesmas permissões do envio/aprovação; unidade aprovada ou mês fechado não trocam. O Dashboard só muda na aprovação.
+ * Pedido do Douglas (05/11/2026): a unidade escolhe, por meta (01, 02, 03, 05, 06, 07) e competência, o que vai ao Dashboard: a pergunta
+ * (no lugar do % da meta inteira, nas 01-03; no lugar da pergunta diária, nas 06-07) ou, na 05, o % geral de adesão.
+ * Mesmas permissões do envio/aprovação; unidade aprovada ou mês fechado não trocam. O Dashboard só muda na aprovação.
  */
 @Component
 class ChooseMonitoringIndicatorUseCase(private val repository: MonitoringRepositoryPort, private val access: MonitoringAccessPolicy,
@@ -24,12 +25,11 @@ class ChooseMonitoringIndicatorUseCase(private val repository: MonitoringReposit
     @Transactional
     fun execute(competence: String, sectorId: UUID, meta: String, questionKey: String?): ChooseMonitoringIndicatorResult {
         access.requireAny("SEND", "DISTRIBUTION_MANAGE")
-        if (meta !in MonitoringMetas.choosable) throw ValidationException("meta", "Só as metas 01, 02 e 03 permitem escolher a pergunta do Dashboard")
+        if (meta !in MonitoringMetas.choosable) throw ValidationException("meta", "Meta inválida para escolher o que vai ao Dashboard")
         val unit = access.unit(competence, sectorId, lock = true)
         if (unit.approved != null) throw MonitoringUnitApprovedException()
         val fields = repository.fields()
-        val question = questionKey?.let { key -> fields.metas.getValue(meta).find { it.key == key && it.active && it.percentage }
-            ?: throw ValidationException("questionKey", "Esta pergunta não entra no % da Meta $meta") }
+        val question = questionKey?.let { key -> choice(fields, meta, key) }
         val current = repository.choices(listOf(unit.periodId))[unit.periodId].orEmpty()[meta]
         if (current?.questionKey != questionKey) {
             val user = access.user(); val period = access.period(competence, sectorId)
@@ -46,4 +46,14 @@ class ChooseMonitoringIndicatorUseCase(private val repository: MonitoringReposit
         val entries = repository.entries(listOf(unit.periodId)).map { it.data }
         return ChooseMonitoringIndicatorResult(choices, MonitoringCalculations.calculate(entries, fields, choices.mapValues { it.value.questionKey }).result)
     }
+
+    /** Texto e chave do que pode ser marcado: Meta 05 = % geral de adesão; 06/07 = perguntas do % e a linha de admissão; 01-03 = perguntas do %. */
+    private fun choice(fields: MonitoringFields, meta: String, key: String): ChosenItem {
+        if (meta == "05") return if (key == MonitoringMetas.hygieneChoice) ChosenItem(key, "% geral de adesão à higiene das mãos")
+            else throw ValidationException("questionKey", "Na Meta 05 só o % geral de adesão pode ser marcado")
+        val question = fields.metas.getValue(meta).find { it.key == key && it.active && (it.percentage || key == MonitoringMetas.admissionQuestion[meta]) }
+            ?: throw ValidationException("questionKey", "Esta pergunta não entra no % da Meta $meta")
+        return ChosenItem(question.key, question.text)
+    }
+    private class ChosenItem(val key: String, val text: String)
 }
