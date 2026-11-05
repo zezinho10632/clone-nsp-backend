@@ -24,4 +24,5 @@ data class UpdatePressureInjuryRiskAssessmentRequest(
     @field:DecimalMin("0", message = "deve ser maior ou igual a 0")
     @field:DecimalMax("100", message = "deve ser menor ou igual a 100")
     val notAssessed: Double? = null,
+    val baseUpdatedAt: java.time.Instant? = null,
 )

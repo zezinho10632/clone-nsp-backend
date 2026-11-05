@@ -37,7 +37,7 @@ class PressureInjuryRiskAssessmentController(
     @RequiresPermission("PRESSURE_INJURY_INDICATOR_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "pressureInjuryRiskAssessmentPatch")
     fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdatePressureInjuryRiskAssessmentRequest) =
-        ApiResponse.ok(IndicatorMapper.toPressureInjuryRiskAssessmentResponse(update.execute(id, IndicatorMapper.toInput(request))), "Indicador de risco de LPP atualizado com sucesso")
+        ApiResponse.ok(IndicatorMapper.toPressureInjuryRiskAssessmentResponse(update.execute(id, IndicatorMapper.toInput(request), request.baseUpdatedAt)), "Indicador de risco de LPP atualizado com sucesso")
 
     /** Lançamentos cujos níveis de risco não somam 100%; a tela só avisa. */
     @GetMapping("/sum-check")

@@ -33,7 +33,7 @@ class NotificationTotalController(private val create: CreateNotificationUseCase,
     @PatchMapping("/{id}")
     @RequiresPermission("NOTIFICATION_TOTAL_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationTotalPatch")
-    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateNotificationTotalRequest) = ApiResponse.ok(mapper.toNotificationTotalResponse(update.execute(NotificationKind.TOTAL, id, mapper.toInput(request))), "Notificação total atualizada com sucesso")
+    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateNotificationTotalRequest) = ApiResponse.ok(mapper.toNotificationTotalResponse(update.execute(NotificationKind.TOTAL, id, mapper.toInput(request), request.baseUpdatedAt)), "Notificação total atualizada com sucesso")
     @GetMapping("/{id}")
     @RequiresPermission("NOTIFICATION_TOTAL_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationTotalGet")

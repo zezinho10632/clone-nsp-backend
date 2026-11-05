@@ -34,7 +34,7 @@ class NotificationByProfessionalCategoryController(private val create: CreateNot
     @PatchMapping("/{id}")
     @RequiresPermission("NOTIFICATION_BY_PROFESSIONAL_CATEGORY_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationByProfessionalCategoryPatch")
-    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateNotificationByProfessionalCategoryRequest) = ApiResponse.ok(mapper.toNotificationByProfessionalCategoryResponse(update.execute(NotificationKind.PROFESSIONAL_CATEGORY, id, mapper.toInput(request))), "Notificação por categoria profissional atualizada com sucesso")
+    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateNotificationByProfessionalCategoryRequest) = ApiResponse.ok(mapper.toNotificationByProfessionalCategoryResponse(update.execute(NotificationKind.PROFESSIONAL_CATEGORY, id, mapper.toInput(request), request.baseUpdatedAt)), "Notificação por categoria profissional atualizada com sucesso")
     // não observado: resposta de DELETE segue 204 dos cadastros.
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

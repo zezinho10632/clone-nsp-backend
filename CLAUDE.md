@@ -163,6 +163,14 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   histórico ou auditoria: base diferente de `old.updatedAt` → 409 `RECORD_CHANGED`, nada muda. Sem base, comportamento antigo. A regra está em
   `shared/domain/RecordVersion.requireBase`, para a Fase 5 reutilizar.
 
+- 05/11/2026 (Offline, Fase 5; sem migration): os `PATCH` de Indicadores (`/indicators/{compliance,fall-risk,pressure-injury}/{id}`) e de Notificações
+  (`/notifications/{totals,self-notifications,adverse-events,classifications,descriptions,professional-categories,growth-rates}/{id}`) aceitam
+  `baseUpdatedAt` opcional, conferido com `shared/domain/RecordVersion.requireBase` (a mesma função da Fase 4) logo depois de ler o registro atual e,
+  nos indicadores e nas notificações, DEPOIS da conferência de período fechado: base diferente de `updatedAt` → 409 `RECORD_CHANGED`, nada muda,
+  sem auditoria. Sem base, comportamento antigo. O corpo do 409 de `RECORD_CHANGED` não traz o registro (o aparelho lê a rota do período);
+  o de `DUPLICATE_RESOURCE` já traz o registro existente em `error.details.conflictingResource`, e é com ele que o aparelho decide se o `POST`
+  reenviado já tinha sido aplicado (valores iguais) ou é conflito (valores diferentes). `POST` não mudou.
+
 - 03/11/2026 — Douglas: V22 deixa 25 checklists de set/2026 no Hospital do Homem (21 excluídos ao acaso por md5(id)), só se havia 46
 
 - 03/11/2026 — Douglas: Meta 05 conta toda observação salva como concluída, exceto em UTIs (nome com UTI), onde segue profissional+turno+adorno+técnica+momento

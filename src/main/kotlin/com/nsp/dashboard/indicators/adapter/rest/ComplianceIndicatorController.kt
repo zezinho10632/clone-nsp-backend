@@ -43,7 +43,7 @@ class ComplianceIndicatorController(
     @RequiresPermission("COMPLIANCE_INDICATOR_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "complianceIndicatorPatch")
     fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateComplianceIndicatorRequest) =
-        ApiResponse.ok(IndicatorMapper.toComplianceIndicatorResponse(update.execute(id, IndicatorMapper.toInput(request))), "Indicador de conformidade atualizado com sucesso")
+        ApiResponse.ok(IndicatorMapper.toComplianceIndicatorResponse(update.execute(id, IndicatorMapper.toInput(request), request.baseUpdatedAt)), "Indicador de conformidade atualizado com sucesso")
 
     // não observado: critério exige DELETE; catálogo só oferece UPDATE para essa escrita.
     @DeleteMapping("/{id}")

@@ -25,6 +25,7 @@ data class UpdateSelfNotificationRequest(
     @field:DecimalMax("100.0", message = "deve ser menor ou igual a 100.0")
     @field:FiniteNumber
     val notificationPercentage: Double? = null,
+    val baseUpdatedAt: java.time.Instant? = null,
 )
 
 data class SelfNotificationBatchRequest(@field:Valid @field:NotEmpty(message = "não deve estar vazio") val items: List<CreateSelfNotificationRequest>)

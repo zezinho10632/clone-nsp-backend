@@ -33,7 +33,7 @@ class NotificationGrowthRateController(private val create: CreateNotificationUse
     @PatchMapping("/{id}")
     @RequiresPermission("NOTIFICATION_GROWTH_RATE_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationGrowthRatePatch")
-    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateNotificationGrowthRateRequest) = ApiResponse.ok(mapper.toNotificationGrowthRateResponse(update.execute(NotificationKind.GROWTH, id, mapper.toInput(request))), "Taxa de crescimento atualizada com sucesso")
+    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateNotificationGrowthRateRequest) = ApiResponse.ok(mapper.toNotificationGrowthRateResponse(update.execute(NotificationKind.GROWTH, id, mapper.toInput(request), request.baseUpdatedAt)), "Taxa de crescimento atualizada com sucesso")
     @GetMapping
     @RequiresPermission("NOTIFICATION_GROWTH_RATE_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationGrowthRateList")

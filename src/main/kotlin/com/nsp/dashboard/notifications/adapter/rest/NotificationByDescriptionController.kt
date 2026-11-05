@@ -34,7 +34,7 @@ class NotificationByDescriptionController(private val create: CreateNotification
     @PatchMapping("/{id}")
     @RequiresPermission("NOTIFICATION_BY_DESCRIPTION_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationByDescriptionPatch")
-    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateNotificationByDescriptionRequest) = ApiResponse.ok(mapper.toNotificationByDescriptionResponse(update.execute(NotificationKind.DESCRIPTION, id, mapper.toInput(request))), "Notificação por descrição atualizada com sucesso")
+    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateNotificationByDescriptionRequest) = ApiResponse.ok(mapper.toNotificationByDescriptionResponse(update.execute(NotificationKind.DESCRIPTION, id, mapper.toInput(request), request.baseUpdatedAt)), "Notificação por descrição atualizada com sucesso")
     // não observado: resposta de DELETE segue 204 dos cadastros.
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

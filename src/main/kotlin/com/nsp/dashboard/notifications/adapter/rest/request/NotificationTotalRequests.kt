@@ -17,6 +17,7 @@ data class UpdateNotificationTotalRequest(
     @field:Min(0, message = "deve ser maior ou igual a zero")
     @field:JsonDeserialize(using = NotificationIntegerDeserializer::class)
     val totalQuantity: Int? = null,
+    val baseUpdatedAt: java.time.Instant? = null,
 )
 
 data class NotificationTotalBatchRequest(@field:Valid @field:NotEmpty(message = "não deve estar vazio") val items: List<CreateNotificationTotalRequest>)

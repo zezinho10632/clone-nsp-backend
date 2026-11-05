@@ -9,19 +9,22 @@ import com.nsp.dashboard.audit.usecase.command.*
 import com.nsp.dashboard.shared.domain.NotFoundException
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import com.nsp.dashboard.shared.domain.RecordVersion
 import java.time.Clock
+import java.time.Instant
 import java.util.UUID
 
 @Component
 class UpdateNotificationUseCase(private val records: NotificationRepositoryPort, private val validate: ValidateNotificationLaunch,
     private val organization: OrganizationLookupPort, private val clock: Clock, private val audit: RegisterAuditEntryUseCase, private val text: NotificationAuditText) {
     @Transactional
-    fun execute(kind: NotificationKind, id: UUID, values: Map<String, Any>): NotificationRecord {
+    fun execute(kind: NotificationKind, id: UUID, values: Map<String, Any>, baseUpdatedAt: Instant? = null): NotificationRecord {
         NotificationValues.validate(values)
         val found = records.findById(kind, id) ?: throw NotFoundException(kind.resource, id)
         val period = validate.execute(kind, NotificationInput(found.sectorId, found.periodId, found.year, found.values() + values))
         if (kind == NotificationKind.GROWTH) records.lockSector(found.sectorId)
         val old = records.findById(kind, id) ?: throw NotFoundException(kind.resource, id)
+        old.updatedAt?.let { RecordVersion.requireBase(baseUpdatedAt, it) }
         val r = NotificationRecords.overwrite(kind, old, values, clock.instant())
         val input = NotificationInput(r.sectorId, r.periodId, r.year, r.values())
         records.findByKey(kind, input)?.takeIf { it.id != id }?.let { throw DuplicateNotificationException(it) }

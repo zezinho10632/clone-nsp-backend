@@ -34,7 +34,7 @@ class NotificationByClassificationController(private val create: CreateNotificat
     @PatchMapping("/{id}")
     @RequiresPermission("NOTIFICATION_BY_CLASSIFICATION_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationByClassificationPatch")
-    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateNotificationByClassificationRequest) = ApiResponse.ok(mapper.toNotificationByClassificationResponse(update.execute(NotificationKind.CLASSIFICATION, id, mapper.toInput(request))), "Notificação por classificação atualizada com sucesso")
+    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateNotificationByClassificationRequest) = ApiResponse.ok(mapper.toNotificationByClassificationResponse(update.execute(NotificationKind.CLASSIFICATION, id, mapper.toInput(request), request.baseUpdatedAt)), "Notificação por classificação atualizada com sucesso")
     // não observado: resposta de DELETE segue 204 dos cadastros.
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

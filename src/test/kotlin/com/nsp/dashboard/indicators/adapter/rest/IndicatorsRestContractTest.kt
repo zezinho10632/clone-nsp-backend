@@ -66,6 +66,12 @@ class IndicatorsRestContractTest {
             }
         }
     }
+    @Test fun `PATCH aceita baseUpdatedAt opcional que nao entra nos valores gravados`() {
+        val withBase = mapper.readValue("""{"completeWristband":55.5,"baseUpdatedAt":"2026-11-05T10:00:00.123456Z"}""", UpdateComplianceIndicatorRequest::class.java)
+        assertEquals(java.time.Instant.parse("2026-11-05T10:00:00.123456Z"), withBase.baseUpdatedAt)
+        assertEquals(mapOf<String, Double?>("completeWristband" to 55.5), IndicatorMapper.toInput(withBase))
+        for (type in patchTypes) assertEquals(null, mapper.readValue("{}", type).let { type.getMethod("getBaseUpdatedAt").invoke(it) })
+    }
     @Test fun `PATCH distingue omissao de null explicito nos campos de admissao`() {
         val omitted = mapper.readValue("{}", UpdateComplianceIndicatorRequest::class.java)
         assertTrue(IndicatorMapper.toInput(omitted).isEmpty())

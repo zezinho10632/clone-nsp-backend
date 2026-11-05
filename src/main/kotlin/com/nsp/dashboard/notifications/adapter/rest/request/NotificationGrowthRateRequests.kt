@@ -18,6 +18,7 @@ data class CreateNotificationGrowthRateRequest(
 data class UpdateNotificationGrowthRateRequest(
     @field:FiniteNumber
     val growthPercentage: Double? = null,
+    val baseUpdatedAt: java.time.Instant? = null,
 )
 
 data class NotificationGrowthRateBatchRequest(@field:Valid @field:NotEmpty(message = "não deve estar vazio") val items: List<CreateNotificationGrowthRateRequest>)

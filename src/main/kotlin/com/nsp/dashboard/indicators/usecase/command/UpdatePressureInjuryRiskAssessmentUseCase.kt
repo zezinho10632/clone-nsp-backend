@@ -9,7 +9,9 @@ import com.nsp.dashboard.audit.usecase.command.*
 import com.nsp.dashboard.shared.domain.NotFoundException
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import com.nsp.dashboard.shared.domain.RecordVersion
 import java.time.Clock
+import java.time.Instant
 import java.util.UUID
 
 @Component
@@ -20,13 +22,14 @@ class UpdatePressureInjuryRiskAssessmentUseCase(
     private val audit: RegisterAuditEntryUseCase,
 ) {
     @Transactional
-    fun execute(id: UUID, values: Map<String, Double?>): IndicatorRecord {
+    fun execute(id: UUID, values: Map<String, Double?>, baseUpdatedAt: Instant? = null): IndicatorRecord {
         IndicatorPercentages.validate(values)
         val kind = IndicatorKind.PRESSURE_INJURY
         val found = records.findById(kind, id) ?: throw NotFoundException(kind.resource, id)
         val period = organization.resolvePeriodForLaunch(found.periodId)
         val old = records.findById(kind, id) ?: throw NotFoundException(kind.resource, id)
         PeriodLaunchPolicy.requireOpen(period.status)
+        old.updatedAt?.let { RecordVersion.requireBase(baseUpdatedAt, it) }
         val updated = old.overwrite(old.values() + values, clock.instant())
         records.update(kind, updated)
         val labels = linkedMapOf("assessedOnAdmission" to "admissão", "veryHigh" to "muito alto", "highRisk" to "alto", "mediumRisk" to "médio", "moderateRisk" to "moderado", "lowRisk" to "baixo", "notAssessed" to "não avaliado")

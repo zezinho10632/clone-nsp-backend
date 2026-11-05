@@ -33,5 +33,5 @@ class SelfNotificationController(private val create: CreateNotificationUseCase, 
     @PatchMapping("/{id}")
     @RequiresPermission("SELF_NOTIFICATION_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "selfNotificationPatch")
-    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateSelfNotificationRequest) = ApiResponse.ok(mapper.toSelfNotificationResponse(update.execute(NotificationKind.SELF, id, mapper.toInput(request))), "Auto-Notificação atualizada com sucesso")
+    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateSelfNotificationRequest) = ApiResponse.ok(mapper.toSelfNotificationResponse(update.execute(NotificationKind.SELF, id, mapper.toInput(request), request.baseUpdatedAt)), "Auto-Notificação atualizada com sucesso")
 }

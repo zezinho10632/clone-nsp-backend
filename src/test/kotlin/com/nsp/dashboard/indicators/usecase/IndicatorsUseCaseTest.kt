@@ -109,6 +109,16 @@ class IndicatorsUseCaseTest {
         assertEquals(old.id, updated.id); assertEquals(old.createdAt, updated.createdAt); assertEquals(20.12345, updated.values()["patientCommunication"])
         verify { records.update(kind, updated); audit.execute(match { it.action == AuditAction.UPDATE && it.details.startsWith("Atualizou compliance: pulseira 10.12345 → 99.9, comunicação 20.12345 → 20.12345") && it.periodMonth == 1 && it.sectorName == sector.name }) }
     }
+    @Test fun `patch com base antiga da 409 RECORD_CHANGED sem escrever e base igual ou ausente passa`() {
+        setup(); val old = record(); every { records.findById(kind, old.id) } returns old
+        val useCase = UpdateComplianceIndicatorUseCase(records, organization, clock, audit)
+        val error = assertFailsWith<ConflictException> { useCase.execute(old.id, mapOf("completeWristband" to 99.9), old.updatedAt!!.minusSeconds(60)) }
+        assertEquals("RECORD_CHANGED", error.code)
+        verify(exactly = 0) { records.update(any(), any()); audit.execute(any()) }
+        useCase.execute(old.id, mapOf("completeWristband" to 99.9), old.updatedAt)
+        useCase.execute(old.id, mapOf("completeWristband" to 98.0))
+        verify(exactly = 2) { records.update(kind, any()) }
+    }
     @Test fun `patch ausente e fechado nao atualizam nem auditam`() {
         setup(); val old = record(); every { records.findById(kind, old.id) } returns null
         val useCase = UpdateComplianceIndicatorUseCase(records, organization, clock, audit)

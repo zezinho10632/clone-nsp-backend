@@ -8684,6 +8684,10 @@
             "type" : [ "integer", "null" ],
             "format" : "int32",
             "minimum" : 0
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           }
         }
       },
@@ -8700,6 +8704,10 @@
             "format" : "double",
             "maximum" : 100.0,
             "minimum" : 0.0
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           }
         }
       },
@@ -8714,6 +8722,10 @@
             "type" : [ "integer", "null" ],
             "format" : "int32",
             "minimum" : 0
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           }
         }
       },
@@ -8723,6 +8735,10 @@
           "growthPercentage" : {
             "type" : [ "number", "null" ],
             "format" : "double"
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           }
         }
       },
@@ -8737,6 +8753,10 @@
             "type" : [ "integer", "null" ],
             "format" : "int32",
             "minimum" : 0
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           }
         }
       },
@@ -8751,6 +8771,10 @@
             "type" : [ "integer", "null" ],
             "format" : "int32",
             "minimum" : 0
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           }
         }
       },
@@ -8766,6 +8790,10 @@
             "type" : [ "integer", "null" ],
             "format" : "int32",
             "minimum" : 0
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           }
         }
       },
@@ -8813,6 +8841,10 @@
             "format" : "double",
             "maximum" : 100,
             "minimum" : 0
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           }
         }
       },
@@ -8842,6 +8874,10 @@
             "format" : "double",
             "maximum" : 100,
             "minimum" : 0
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           }
         }
       },
@@ -8883,6 +8919,10 @@
             "format" : "double",
             "maximum" : 100,
             "minimum" : 0
+          },
+          "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
           },
           "fallRiskAssessmentAdmission" : {
             "type" : [ "number", "null" ],

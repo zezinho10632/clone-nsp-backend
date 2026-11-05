@@ -37,7 +37,7 @@ class FallRiskAssessmentController(
     @RequiresPermission("FALL_RISK_INDICATOR_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "fallRiskAssessmentPatch")
     fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateFallRiskAssessmentRequest) =
-        ApiResponse.ok(IndicatorMapper.toFallRiskAssessmentResponse(update.execute(id, IndicatorMapper.toInput(request))), "Indicador de risco de queda atualizado com sucesso")
+        ApiResponse.ok(IndicatorMapper.toFallRiskAssessmentResponse(update.execute(id, IndicatorMapper.toInput(request), request.baseUpdatedAt)), "Indicador de risco de queda atualizado com sucesso")
 
     /** Lançamentos cujos níveis de risco não somam 100%; a tela só avisa. */
     @GetMapping("/sum-check")

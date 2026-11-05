@@ -86,6 +86,17 @@ class NotificationsUseCaseTest {
         assertNull(r.periodId); verify { repository.lockSector(sector.id) }
         verify(exactly = 0) { organization.resolvePeriodForLaunch(any()) }
     }
+    @Test fun `patch com base antiga da 409 RECORD_CHANGED sem escrever e base igual ou ausente passa`() {
+        setup(); val old = NotificationRecords.create(NotificationKind.TOTAL, period.id, sector.id, null, input.values, author, now.minusSeconds(60))
+        every { repository.findById(NotificationKind.TOTAL, old.id) } returns old
+        val useCase = UpdateNotificationUseCase(repository, validate, organization, clock, audit, text)
+        val error = assertFailsWith<ConflictException> { useCase.execute(NotificationKind.TOTAL, old.id, mapOf("totalQuantity" to 7), old.updatedAt!!.minusSeconds(60)) }
+        assertEquals("RECORD_CHANGED", error.code)
+        verify(exactly = 0) { repository.update(any(), any()); audit.execute(any()) }
+        useCase.execute(NotificationKind.TOTAL, old.id, mapOf("totalQuantity" to 7), old.updatedAt)
+        useCase.execute(NotificationKind.TOTAL, old.id, mapOf("totalQuantity" to 8))
+        verify(exactly = 2) { repository.update(NotificationKind.TOTAL, any()) }
+    }
     @Test fun `patch conflito de chave nao escreve e delete ausente nao audita`() {
         setup(); val a = NotificationRecords.create(NotificationKind.DESCRIPTION, period.id, sector.id, null, mapOf("description" to "Evento A", "descriptionQuantity" to 1), author, now)
         val b = NotificationRecords.create(NotificationKind.DESCRIPTION, period.id, sector.id, null, mapOf("description" to "Evento B", "descriptionQuantity" to 2), author, now)

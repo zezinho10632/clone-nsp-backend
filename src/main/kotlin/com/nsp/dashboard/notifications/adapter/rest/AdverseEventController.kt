@@ -33,7 +33,7 @@ class AdverseEventController(private val create: CreateNotificationUseCase, priv
     @PatchMapping("/{id}")
     @RequiresPermission("ADVERSE_EVENT_UPDATE")
     @io.swagger.v3.oas.annotations.Operation(operationId = "adverseEventPatch")
-    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateAdverseEventRequest) = ApiResponse.ok(mapper.toAdverseEventResponse(update.execute(NotificationKind.ADVERSE, id, mapper.toInput(request))), "Evento adverso atualizado com sucesso")
+    fun patch(@PathVariable id: UUID, @Valid @RequestBody request: UpdateAdverseEventRequest) = ApiResponse.ok(mapper.toAdverseEventResponse(update.execute(NotificationKind.ADVERSE, id, mapper.toInput(request), request.baseUpdatedAt)), "Evento adverso atualizado com sucesso")
     @GetMapping
     @RequiresPermission("ADVERSE_EVENT_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "adverseEventList")
