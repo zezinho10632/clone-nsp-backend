@@ -147,27 +147,32 @@ class MonitoringIndicatorChoiceTest {
         assertEquals(90.0, byQuestion["fallRiskAssessment"])
         assertEquals(100.0, byQuestion["pressureInjuryRiskAssessment"])
         assertEquals(base.filterKeys { it != "fallRiskAssessment" && it != "pressureInjuryRiskAssessment" }, byQuestion.filterKeys { it != "fallRiskAssessment" && it != "pressureInjuryRiskAssessment" })
-        val admission = MonitoringCalculations.calculate(data, fields, mapOf("06" to "escala_adm", "07" to "risco_adm")).result.complianceIndicator
-        assertEquals(80.0, admission["fallRiskAssessment"])
-        assertEquals(50.0, admission["pressureInjuryRiskAssessment"])
         // Escolha sem resposta válida volta à diária.
         assertEquals(60.0, MonitoringCalculations.calculate(data, fields, mapOf("06" to "mews_dia")).result.complianceIndicator["fallRiskAssessment"])
-        // Linha de admissão sem nenhuma resposta no mês: também volta à diária.
-        val onlyDaily = (1..4).map { F.patient(mapOf("06" to mapOf("diaria" to if (it <= 3) "SIM" else "NÃO"))) }
-        assertEquals(75.0, MonitoringCalculations.calculate(onlyDaily, fields, mapOf("06" to "escala_adm")).result.complianceIndicator["fallRiskAssessment"])
+    }
+
+    @Test fun `escolha antiga escala_adm ou risco_adm gravada e ignorada e vale a diaria`() {
+        val data = risk06()
+        val old = MonitoringCalculations.calculate(data, fields, mapOf("06" to "escala_adm", "07" to "risco_adm")).result.complianceIndicator
+        assertEquals(60.0, old["fallRiskAssessment"])
+        assertEquals(40.0, old["pressureInjuryRiskAssessment"])
+        assertEquals(old, MonitoringCalculations.calculate(data, fields).result.complianceIndicator)
+        assertEquals(80.0, old["fallRiskAssessmentAdmission"])
     }
 
     @Test fun `unidade escolhe e desfaz nas metas 06 e 07 com auditoria`() {
         val data = risk06()
         every { repository.entries(any()) } answers { data.map { MonitoringEntry(UUID.randomUUID(), period.id, it, F.user, F.at, F.user, F.at, fieldsVersion = 1) } }
-        val first = choose.execute("2026-10", F.sectorId, "06", "escala_adm")
-        assertEquals(80.0, first.result.complianceIndicator["fallRiskAssessment"])
-        assertEquals("orientacao", choose.execute("2026-10", F.sectorId, "06", "orientacao").choices.getValue("06").questionKey)
-        assertEquals(50.0, choose.execute("2026-10", F.sectorId, "07", "risco_adm").result.complianceIndicator["pressureInjuryRiskAssessment"])
+        assertEquals(90.0, choose.execute("2026-10", F.sectorId, "06", "orientacao").result.complianceIndicator["fallRiskAssessment"])
+        assertEquals(100.0, choose.execute("2026-10", F.sectorId, "07", "cartilha").result.complianceIndicator["pressureInjuryRiskAssessment"])
         val undone = choose.execute("2026-10", F.sectorId, "07", null)
         assertEquals(40.0, undone.result.complianceIndicator["pressureInjuryRiskAssessment"])
         assertEquals(setOf("06"), undone.choices.keys)
-        verify { audit.execute(match { it.details.contains("Meta 06") && it.details.contains("Escala de risco de queda na admissão") }) }
+        verify { audit.execute(match { it.details.contains("Meta 06") }) }
+        // A avaliação na admissão já vai sozinha: escolhê-la é recusado, em qualquer uma das duas metas.
+        val e06 = assertFailsWith<ValidationException> { choose.execute("2026-10", F.sectorId, "06", "escala_adm") }
+        assertTrue(e06.message.contains("já vai direto para o Dashboard"))
+        assertFailsWith<ValidationException> { choose.execute("2026-10", F.sectorId, "07", "risco_adm") }
     }
 
     @Test fun `meta 05 marca o percentual geral de adesao e o valor do Dashboard nao muda`() {

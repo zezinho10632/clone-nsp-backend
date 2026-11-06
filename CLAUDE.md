@@ -195,6 +195,12 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   Meta 05: a única opção é `adesao` (o % geral de adesão, `hygieneChoice`); categoria profissional e momento são recusados (400). A Meta 05 JÁ ia
   ao Dashboard (`handHygieneAdherence` = adesão geral, desde sempre), então marcar NÃO muda número nenhum: só registra a marca explícita (quem,
   quando, auditoria) e a mantém. Testes novos em `MonitoringIndicatorChoiceTest` (05, 06, 07; dados fictícios).
+  CORREÇÃO 2 (06/11/2026, Douglas; sem migration, sem apagar dado): a linha de admissão (`escala_adm`/`risco_adm`) NÃO é mais escolhível nas Metas 06 e 07,
+  porque o % de avaliação na admissão já vai sozinho ao campo de admissão do Dashboard (`*RiskAssessmentAdmission`). `PUT /monitoring/indicator-choice` com essas
+  chaves → 400 `BAD_REQUEST` ("A avaliação na admissão da Meta 06 já vai direto para o Dashboard e não pode ser escolhida no lugar da escala diária").
+  No cálculo (`MonitoringCalculations.riskIndicator`), uma escolha antiga já gravada com essas chaves é IGNORADA: vale como sem escolha (a `diaria`).
+  A linha antiga continua na tabela `monitoring_indicator_choices` (e em `indicatorChoices` da resposta) sem efeito; desfazer/trocar a escolha a substitui.
+  O que a frase "Escolhida por …" do card mostra é tarefa do frontend (ignora a escolha antiga). Metas 01, 02, 03 e 05 não mudam.
 
 - 03/11/2026 — Douglas: V22 deixa 25 checklists de set/2026 no Hospital do Homem (21 excluídos ao acaso por md5(id)), só se havia 46
 

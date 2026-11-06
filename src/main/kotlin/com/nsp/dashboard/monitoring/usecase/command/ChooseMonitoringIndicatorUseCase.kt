@@ -47,11 +47,13 @@ class ChooseMonitoringIndicatorUseCase(private val repository: MonitoringReposit
         return ChooseMonitoringIndicatorResult(choices, MonitoringCalculations.calculate(entries, fields, choices.mapValues { it.value.questionKey }).result)
     }
 
-    /** Texto e chave do que pode ser marcado: Meta 05 = % geral de adesão; 06/07 = perguntas do % e a linha de admissão; 01-03 = perguntas do %. */
+    /** Texto e chave do que pode ser marcado: Meta 05 = % geral de adesão; 06/07 = perguntas do % (a admissão vai sozinha e é recusada); 01-03 = perguntas do %. */
     private fun choice(fields: MonitoringFields, meta: String, key: String): ChosenItem {
         if (meta == "05") return if (key == MonitoringMetas.hygieneChoice) ChosenItem(key, "% geral de adesão à higiene das mãos")
             else throw ValidationException("questionKey", "Na Meta 05 só o % geral de adesão pode ser marcado")
-        val question = fields.metas.getValue(meta).find { it.key == key && it.active && (it.percentage || key == MonitoringMetas.admissionQuestion[meta]) }
+        if (key == MonitoringMetas.admissionQuestion[meta])
+            throw ValidationException("questionKey", "A avaliação na admissão da Meta $meta já vai direto para o Dashboard e não pode ser escolhida no lugar da escala diária")
+        val question = fields.metas.getValue(meta).find { it.key == key && it.active && it.percentage }
             ?: throw ValidationException("questionKey", "Esta pergunta não entra no % da Meta $meta")
         return ChosenItem(question.key, question.text)
     }
