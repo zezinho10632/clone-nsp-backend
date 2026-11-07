@@ -24,7 +24,7 @@ data class MonitoringEntryResponse(
 data class MonitoringFixResponse(val id: UUID, val entryId: UUID, val sectorId: UUID, val sector: String, val competence: String, val patient: String, val field: String, val question: String, val before: String?, val after: String?, val reason: String?, val afterSend: Boolean, val userId: UUID, val userName: String, val userEmail: String, val at: Instant)
 data class MonitoringEntriesResponse(val sector: MonitoringSectorResponse, val quotas: Map<String, Int>, val sent: MonitoringSentResponse?, val approved: MonitoringApprovalResponse?, val closed: Boolean, val responsible: MonitoringUserResponse, val users: Map<UUID, String>, val entries: List<MonitoringEntryResponse>, val fixes: List<MonitoringFixResponse>, val progress: MonitoringProgressResponse)
 data class MonitoringQuestionResponse(val key: String, val text: String, val type: String, val percentage: Boolean, val options: List<String>, val active: Boolean, val optional: Boolean, val group: String?, val `when`: List<String>?, val locked: Boolean)
-data class MonitoringFieldsResponse(val version: Long, val metas: Map<String, List<MonitoringQuestionResponse>>, val updatedBy: MonitoringUserResponse?, val updatedAt: Instant?, val changes: List<String>)
+data class MonitoringFieldsResponse(val version: Long, val metas: Map<String, List<MonitoringQuestionResponse>>, val updatedBy: MonitoringUserResponse?, val updatedAt: Instant?, val changes: List<String>, val neonatal: Map<String, List<MonitoringQuestionResponse>>)
 data class MonitoringQuestionResultResponse(val key: String, val text: String, val type: String, val percentage: Boolean, val group: String?, val yes: Int, val no: Int, val notApplicable: Int, val valid: Int, val percent: Double?)
 data class MonitoringMetaResultResponse(val percent: Double?, val questions: List<MonitoringQuestionResultResponse>)
 data class MonitoringOpportunityResponse(val observed: Int, val cleaned: Int, val percent: Double?)
@@ -40,6 +40,8 @@ data class MonitoringRecordResponse(
     val professional: String?, val shift: String?, val metas: Map<String, String>, val done: Boolean?,
     val author: MonitoringUserResponse, val createdAt: Instant, val updatedBy: MonitoringUserResponse, val updatedAt: Instant, val changed: Boolean, val fixes: Int,
 )
-data class MonitoringPanelResponse(val metas: Map<String, MonitoringMetaResultResponse>, val result: MonitoringResultResponse, val hygiene: MonitoringHygieneResponse, val fallRisk: MonitoringRiskResponse, val pressureInjuryRisk: MonitoringRiskResponse, val units: List<MonitoringUnitResponse>, val records: List<MonitoringRecordResponse>, val fixes: List<MonitoringFixResponse>)
+data class MonitoringPanelResponse(val metas: Map<String, MonitoringMetaResultResponse>, val result: MonitoringResultResponse, val hygiene: MonitoringHygieneResponse, val fallRisk: MonitoringRiskResponse, val pressureInjuryRisk: MonitoringRiskResponse, val units: List<MonitoringUnitResponse>, val records: List<MonitoringRecordResponse>, val fixes: List<MonitoringFixResponse>,
+    /** Meta 7.1 (só unidades neonatais): contagens por pergunta, sem % geral; nulo quando nenhuma unidade da visão é neonatal. */
+    val specificCare: MonitoringMetaResultResponse? = null)
 data class MonitoringSendResponse(val sent: MonitoringSentResponse, val progress: MonitoringProgressResponse, val result: MonitoringResultResponse)
 data class MonitoringApproveResponse(val approved: MonitoringApprovalResponse, val result: MonitoringResultResponse)

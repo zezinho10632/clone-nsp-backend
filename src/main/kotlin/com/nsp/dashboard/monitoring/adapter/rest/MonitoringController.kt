@@ -66,7 +66,7 @@ class MonitoringController(
 
     @PutMapping("/fields") @RequiresPermission("MONITORING_FIELDS_MANAGE") @Operation(operationId = "monitoringFieldsSave")
     fun saveFields(@RequestBody request: SaveMonitoringFieldsRequest): ApiResponse<MonitoringFieldsResponse> {
-        val revision = saveFields.execute(request.version, request.metas.mapValues { it.value.map(MonitoringMapper::question) })
+        val revision = saveFields.execute(request.version, request.metas.mapValues { it.value.map(MonitoringMapper::question) }, request.profile)
         return ApiResponse.ok(MonitoringMapper.fields(revision.fields, revision.changes), "Campos das metas salvos")
     }
     @GetMapping("/distribution") @RequiresPermission("MONITORING_DISTRIBUTION_MANAGE") @Operation(operationId = "monitoringDistribution")

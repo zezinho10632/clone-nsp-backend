@@ -27,13 +27,31 @@ data class MonitoringQuestion(
         return check(this)
     }
 }
-data class MonitoringFields(val version: Long, val metas: Map<String, List<MonitoringQuestion>>, val updatedBy: MonitoringUser?, val updatedAt: Instant?) {
+/**
+ * `metas` é o perfil padrão; `neonatal` é o perfil das unidades neonatais (vazio nas versões anteriores à V26).
+ * As duas configurações andam na mesma versão: salvar uma delas gera a próxima versão com a outra intacta.
+ */
+data class MonitoringFields(
+    val version: Long, val metas: Map<String, List<MonitoringQuestion>>, val updatedBy: MonitoringUser?, val updatedAt: Instant?,
+    val neonatal: Map<String, List<MonitoringQuestion>> = emptyMap(),
+) {
+    /** Metas de um perfil. Sem configuração neonatal gravada, o neonatal começa como cópia do padrão (com a Meta 7.1 ainda vazia). */
+    fun profileMetas(profile: String): Map<String, List<MonitoringQuestion>> =
+        if (profile == MonitoringProfiles.neonatal) neonatal.ifEmpty { metas + (MonitoringMetas.careMeta to emptyList()) } else metas
+    /** Visão de um perfil: `metas` passa a ser as perguntas dele. Sem configuração neonatal gravada, o perfil neonatal vê o padrão. */
+    fun forProfile(profile: String): MonitoringFields =
+        if (profile == MonitoringProfiles.neonatal && neonatal.isNotEmpty()) copy(metas = neonatal, neonatal = emptyMap()) else copy(neonatal = emptyMap())
+    fun forSector(sectorName: String) = forProfile(MonitoringProfiles.of(sectorName))
+
     /** Retorna a próxima versão sem alterar respostas antigas. Chaves novas são geradas no servidor. */
-    fun revise(proposed: Map<String, List<MonitoringQuestion>>, user: MonitoringUser, at: Instant): MonitoringFieldsRevision {
+    fun revise(proposed: Map<String, List<MonitoringQuestion>>, user: MonitoringUser, at: Instant, profile: String = MonitoringProfiles.standard): MonitoringFieldsRevision {
         fun invalid(message: String): Nothing = throw ValidationException("metas", message)
-        if (proposed.keys != MonitoringMetas.patient.toSet()) invalid("Informe somente as metas 01, 02, 03, 06 e 07")
+        if (profile !in MonitoringProfiles.all) throw ValidationException("profile", "Perfil inválido")
+        val isNeonatal = profile == MonitoringProfiles.neonatal
+        val current = profileMetas(profile)
+        if (proposed.keys != current.keys) invalid(if (isNeonatal) "Informe somente as metas 01, 02, 03, 06, 07 e 7.1" else "Informe somente as metas 01, 02, 03, 06 e 07")
         val normalized = proposed.mapValues { (meta, questions) ->
-            val existing = metas.getValue(meta).map { it.key }.toSet()
+            val existing = current.getValue(meta).map { it.key }.toSet()
             val used = existing.toMutableSet()
             questions.map { q ->
                 if (q.key in existing) q else {
@@ -44,7 +62,7 @@ data class MonitoringFields(val version: Long, val metas: Map<String, List<Monit
                 }
             }.also { next ->
                 if (next.map { it.key }.distinct().size != next.size) invalid("Chave repetida em M$meta")
-                val previous = metas.getValue(meta)
+                val previous = current.getValue(meta)
                 if (previous.any { old -> next.none { it.key == old.key } }) invalid("Pergunta nunca é apagada; desative-a")
                 next.forEach { q ->
                     val old = previous.find { it.key == q.key }
@@ -70,25 +88,28 @@ data class MonitoringFields(val version: Long, val metas: Map<String, List<Monit
             }
         }
         val changes = normalized.flatMap { (meta, next) ->
-            val old = metas.getValue(meta)
+            val old = current.getValue(meta)
+            val label = (if (isNeonatal) "Neonatal · " else "") + "M${MonitoringMetas.display(meta)}"
             next.mapNotNull { q ->
                 val before = old.find { it.key == q.key }
                 when {
-                    before == null -> "M$meta: nova pergunta \"${q.text}\""
+                    before == null -> "$label: nova pergunta \"${q.text}\""
                     before == q -> null
-                    before.active && !q.active -> "M$meta: desativou \"${q.text}\""
-                    else -> "M$meta: alterou \"${q.text}\""
+                    before.active && !q.active -> "$label: desativou \"${q.text}\""
+                    else -> "$label: alterou \"${q.text}\""
                 }
-            } + if (old.map { it.key } != next.filter { q -> old.any { it.key == q.key } }.map { it.key }) listOf("M$meta: mudou a ordem") else emptyList()
+            } + if (old.map { it.key } != next.filter { q -> old.any { it.key == q.key } }.map { it.key }) listOf("$label: mudou a ordem") else emptyList()
         }
-        return MonitoringFieldsRevision(MonitoringFields(version + 1, normalized, user, at), changes)
+        val revised = if (isNeonatal) copy(version = version + 1, neonatal = normalized, updatedBy = user, updatedAt = at)
+            else copy(version = version + 1, metas = normalized, updatedBy = user, updatedAt = at)
+        return MonitoringFieldsRevision(revised, changes)
     }
     fun questionLabel(field: String): String {
         val parts = field.split('.')
         return when (parts[0]) {
-            "answers" -> "Meta ${parts[1]} · ${metas[parts[1]]?.find { it.key == parts[2] }?.text ?: parts[2]}"
+            "answers" -> "Meta ${MonitoringMetas.display(parts[1])} · ${metas[parts[1]]?.find { it.key == parts[2] }?.text ?: parts[2]}"
             "moments" -> MonitoringMetas.momentLabels[parts[1]] ?: field
-            "notApplicable" -> "Meta ${parts[1]} · Não se aplica a este paciente"
+            "notApplicable" -> "Meta ${MonitoringMetas.display(parts[1])} ·Não se aplica a este paciente"
             "name" -> "Nome do paciente"
             "record" -> "Registro"
             "bed" -> "Leito"

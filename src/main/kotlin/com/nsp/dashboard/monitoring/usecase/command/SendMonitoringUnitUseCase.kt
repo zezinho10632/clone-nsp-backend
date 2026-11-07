@@ -18,10 +18,11 @@ class SendMonitoringUnitUseCase(private val repository: MonitoringRepositoryPort
         access.require("SEND")
         val unit = access.unit(competence, sectorId, lock = true)
         val entries = repository.entries(listOf(unit.periodId)).map { it.data }; val fields = repository.fields()
-        val progress = MonitoringCalculations.progress(entries, fields, unit.quotas, access.period(competence, sectorId).sector.name)
+        val sectorName = access.period(competence, sectorId).sector.name
+        val progress = MonitoringCalculations.progress(entries, fields, unit.quotas, sectorName)
         val user = access.user()
         val sent = MonitoringSent(clock.instant().truncatedTo(ChronoUnit.MICROS), user.id, user.name, progress.done, progress.quota)
         repository.saveDistribution(unit.copy(sent = sent, approved = null))
-        return SendMonitoringUnitResult(sent, progress, MonitoringCalculations.calculate(entries, fields, repository.choices(listOf(unit.periodId))[unit.periodId].orEmpty().mapValues { it.value.questionKey }).result)
+        return SendMonitoringUnitResult(sent, progress, MonitoringCalculations.calculate(entries, fields, repository.choices(listOf(unit.periodId))[unit.periodId].orEmpty().mapValues { it.value.questionKey }, mapOf(sectorId to MonitoringProfiles.of(sectorName))).result)
     }
 }

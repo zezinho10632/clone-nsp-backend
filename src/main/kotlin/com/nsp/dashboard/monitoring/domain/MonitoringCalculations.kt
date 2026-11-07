@@ -1,5 +1,6 @@
 package com.nsp.dashboard.monitoring.domain
 
+import java.util.UUID
 import kotlin.math.floor
 
 object MonitoringCalculations {
@@ -15,16 +16,28 @@ object MonitoringCalculations {
     fun percentage(numerator: Int, denominator: Int): Double? = if (denominator == 0) null else rounded(numerator * 100.0 / denominator)
 
     /** `choices` (meta → chave da pergunta) troca, no indicador do Dashboard, o % da meta inteira pelo % da pergunta escolhida; os `metas` não mudam. */
-    fun calculate(entries: List<MonitoringEntryData>, fields: MonitoringFields, choices: Map<String, String> = emptyMap()): MonitoringCalculation {
+    fun calculate(entries: List<MonitoringEntryData>, fields: MonitoringFields, choices: Map<String, String> = emptyMap(), profiles: Map<UUID, String> = emptyMap()): MonitoringCalculation {
         val patients = entries.filter { it.kind == "patient" }
+        // `profiles` (setor → perfil) diz qual configuração vale para cada unidade; setor fora do mapa usa o padrão. Com unidades dos dois
+        // perfis (Painel do hospital), as perguntas dos dois aparecem e cada lançamento conta pela configuração da sua unidade.
+        fun profileOf(entry: MonitoringEntryData) = profiles[entry.sectorId] ?: MonitoringProfiles.standard
+        val shown = (profiles.values + patients.map(::profileOf)).toSet().ifEmpty { setOf(MonitoringProfiles.standard) }
+        val views = MonitoringProfiles.all.filter { it in shown }.associateWith { fields.forProfile(it) }
+        fun count(meta: String, questions: List<MonitoringQuestion>, only: (MonitoringEntryData) -> Boolean = { true }) = questions.distinctBy { it.key }.map { q ->
+            val responses = patients.filter { entry ->
+                val view = views.getValue(profileOf(entry)).metas[meta].orEmpty()
+                only(entry) && entry.notApplicable[meta] != true && view.find { it.key == q.key }?.visible(entry.answers[meta].orEmpty(), view) == true
+            }.mapNotNull { it.answers[meta]?.get(q.key)?.takeIf(String::isNotBlank) }
+            MonitoringQuestionResult(q.key, q.text, q.type, q.percentage, q.group, responses.count { it == "SIM" }, responses.count { it == "NÃO" }, responses.count { it == "NÃO SE APLICA" })
+        }
         val metas = MonitoringMetas.patient.associateWith { meta ->
-            val questions = fields.metas.getValue(meta).filter { it.active }.map { q ->
-                val responses = patients.filter { it.notApplicable[meta] != true && q.visible(it.answers[meta].orEmpty(), fields.metas.getValue(meta)) }
-                    .mapNotNull { it.answers[meta]?.get(q.key)?.takeIf(String::isNotBlank) }
-                MonitoringQuestionResult(q.key, q.text, q.type, q.percentage, q.group, responses.count { it == "SIM" }, responses.count { it == "NÃO" }, responses.count { it == "NÃO SE APLICA" })
-            }
+            val questions = count(meta, views.values.flatMap { it.metas.getValue(meta).filter { q -> q.active } })
             val percentages = questions.filter { it.percentage && it.valid > 0 }.map { it.yes * 100.0 / it.valid }
             MonitoringMetaResult(if (percentages.isEmpty()) null else rounded(percentages.average()), questions)
+        }
+        // Meta 7.1 (só neonatal): contagem por pergunta, sem % geral e fora de todo o resto (Dashboard, aprovação, Boletim, progresso).
+        val care = views[MonitoringProfiles.neonatal]?.metas?.get(MonitoringMetas.careMeta)?.filter { it.active }?.takeIf { it.isNotEmpty() }?.let { questions ->
+            MonitoringMetaResult(null, count(MonitoringMetas.careMeta, questions) { profileOf(it) == MonitoringProfiles.neonatal })
         }
         val hygiene = entries.filter { it.kind == "hygiene" }
         fun opportunities(values: List<String>) = MonitoringOpportunityResult(values.size, values.count { it != "NÃO HIGIENIZOU" })
@@ -61,7 +74,7 @@ object MonitoringCalculations {
             mapOf("assessedOnAdmission" to fall.assessedOnAdmission, "highRisk" to fall.levels["ALTO"], "mediumRisk" to fall.levels["MÉDIO"], "lowRisk" to fall.levels["BAIXO"]),
             mapOf("assessedOnAdmission" to pressure.assessedOnAdmission, "veryHigh" to pressure.levels["MUITO ALTO"], "highRisk" to pressure.levels["ALTO"], "moderateRisk" to pressure.levels["MODERADO"], "lowRisk" to pressure.levels["BAIXO"], "notAssessed" to pressure.levels["SEM RISCO"], "mediumRisk" to null),
         )
-        return MonitoringCalculation(MonitoringMetas.all.associateWith { if (it == "05") MonitoringMetaResult(hygieneResult.total.percent, emptyList()) else metas.getValue(it) }, hygieneResult, fall, pressure, result)
+        return MonitoringCalculation(MonitoringMetas.all.associateWith { if (it == "05") MonitoringMetaResult(hygieneResult.total.percent, emptyList()) else metas.getValue(it) }, hygieneResult, fall, pressure, result, care)
     }
     fun progress(entries: List<MonitoringEntryData>, fields: MonitoringFields, quotas: Map<String, Int>, sectorName: String): MonitoringProgress {
         val metas = MonitoringMetas.all.associateWith { meta ->
@@ -79,6 +92,8 @@ data class MonitoringOpportunityResult(val observed: Int, val cleaned: Int) { va
 data class MonitoringHygieneResult(val total: MonitoringOpportunityResult, val byProfessional: Map<String, MonitoringOpportunityResult>, val byMoment: Map<String, MonitoringOpportunityResult>, val correctTechnique: Double?, val adornmentCount: Int, val adornmentPercent: Double?)
 data class MonitoringRiskResult(val responses: Int, val assessed: Int, val assessedOnAdmission: Double?, val levels: Map<String, Double?>, val levelCounts: Map<String, Int>)
 data class MonitoringIndicatorResult(val complianceIndicator: Map<String, Double?>, val fallRisk: Map<String, Double?>, val pressureInjuryRisk: Map<String, Double?>)
-data class MonitoringCalculation(val metas: Map<String, MonitoringMetaResult>, val hygiene: MonitoringHygieneResult, val fallRisk: MonitoringRiskResult, val pressureInjuryRisk: MonitoringRiskResult, val result: MonitoringIndicatorResult)
+data class MonitoringCalculation(val metas: Map<String, MonitoringMetaResult>, val hygiene: MonitoringHygieneResult, val fallRisk: MonitoringRiskResult, val pressureInjuryRisk: MonitoringRiskResult, val result: MonitoringIndicatorResult,
+    /** Meta 7.1 (cuidados específicos, só neonatal): só contagens por pergunta; nada daqui vai ao Dashboard. */
+    val specificCare: MonitoringMetaResult? = null)
 data class MonitoringMetaProgress(val done: Int, val quota: Int)
 data class MonitoringProgress(val metas: Map<String, MonitoringMetaProgress>, val done: Int, val quota: Int)

@@ -20,7 +20,7 @@ class ReadMonitoringSnapshotQuery(private val repository: MonitoringRepositoryPo
         val units = distributions.map { unit ->
             val period = access.period(competence, unit.sectorId)
             val unitChoices = choices[unit.periodId].orEmpty()
-            MonitoringUnitView(unit, period.sector, period.status.name == "CLOSED", MonitoringCalculations.progress(entries.filter { it.periodId == unit.periodId }.map { it.data }, fields, unit.quotas, period.sector.name), fixes.count { it.sectorId == unit.sectorId }, MonitoringCalculations.calculate(entries.filter { it.periodId == unit.periodId }.map { it.data }, fields, unitChoices.mapValues { it.value.questionKey }), unitChoices)
+            MonitoringUnitView(unit, period.sector, period.status.name == "CLOSED", MonitoringCalculations.progress(entries.filter { it.periodId == unit.periodId }.map { it.data }, fields, unit.quotas, period.sector.name), fixes.count { it.sectorId == unit.sectorId }, MonitoringCalculations.calculate(entries.filter { it.periodId == unit.periodId }.map { it.data }, fields, unitChoices.mapValues { it.value.questionKey }, mapOf(unit.sectorId to MonitoringProfiles.of(period.sector.name))), unitChoices)
         }
         return MonitoringSnapshot(units, entries, fixes, fields)
     }

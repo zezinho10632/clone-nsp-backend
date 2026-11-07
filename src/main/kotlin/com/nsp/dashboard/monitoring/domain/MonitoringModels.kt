@@ -63,7 +63,8 @@ data class MonitoringEntryData(
             if (name.isNullOrBlank() || name.length > 160) invalid("name")
             if (record.isNullOrBlank() || record.length > 120) invalid("record")
             if ((bed?.length ?: 0) > 120) invalid("bed")
-            if (answers.keys.any { it !in MonitoringMetas.patient } || notApplicable.keys.any { it !in MonitoringMetas.patient }) invalid("answers")
+            // `config` é a visão do perfil da unidade (MonitoringFields.forSector): a Meta 7.1 só existe no perfil neonatal.
+            if (answers.keys.any { it !in config.metas.keys } || notApplicable.keys.any { it !in config.metas.keys }) invalid("answers")
             answers.forEach { (meta, values) -> values.forEach { (key, value) ->
                 val question = config.metas.getValue(meta).find { it.key == key } ?: invalid("answers.$meta.$key")
                 if (value.isNotEmpty() && previous?.answers?.get(meta)?.get(key) != value && !question.accepts(value)) invalid("answers.$meta.$key")
@@ -92,7 +93,7 @@ data class MonitoringEntryData(
         "name" to name, "record" to record, "bed" to bed, "admissionDate" to admissionDate?.toString(), "monitoringDate" to monitoringDate?.toString(),
         "professional" to professional, "shift" to shift, "adornment" to adornment, "technique" to technique,
     ) + answers.flatMap { (meta, values) -> values.map { (key, value) -> "answers.$meta.$key" to value.takeIf { it.isNotEmpty() } } }.toMap() +
-        MonitoringMetas.patient.associate { "notApplicable.$it" to (notApplicable[it] == true).toString() } +
+        (MonitoringMetas.patient + MonitoringMetas.careMeta).associate { "notApplicable.$it" to (notApplicable[it] == true).toString() } +
         moments.mapKeys { "moments.${it.key}" }
 }
 

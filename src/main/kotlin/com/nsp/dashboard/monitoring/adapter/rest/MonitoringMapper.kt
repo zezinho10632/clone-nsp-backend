@@ -28,7 +28,8 @@ object MonitoringMapper {
         val u = unit(e.unit)
         return MonitoringEntriesResponse(u.sector, u.quotas, u.sent, u.approved, u.closed, u.responsible, e.users, e.entries.map(::entry), e.fixes.map(::fix), u.progress)
     }
-    fun fields(f: MonitoringFields, changes: List<String> = emptyList()) = MonitoringFieldsResponse(f.version, f.metas.mapValues { (_, questions) -> questions.map { MonitoringQuestionResponse(it.key, it.text, it.type, it.percentage, it.options, it.active, it.optional, it.group, it.`when`, it.locked) } }, f.updatedBy?.let(::user), f.updatedAt, changes)
+    private fun questions(metas: Map<String, List<MonitoringQuestion>>) = metas.mapValues { (_, questions) -> questions.map { MonitoringQuestionResponse(it.key, it.text, it.type, it.percentage, it.options, it.active, it.optional, it.group, it.`when`, it.locked) } }
+    fun fields(f: MonitoringFields, changes: List<String> = emptyList()) = MonitoringFieldsResponse(f.version, questions(f.metas), f.updatedBy?.let(::user), f.updatedAt, changes, questions(f.profileMetas(MonitoringProfiles.neonatal)))
     fun result(r: MonitoringIndicatorResult): MonitoringResultResponse {
         val c = r.complianceIndicator; val f = r.fallRisk; val p = r.pressureInjuryRisk
         return MonitoringResultResponse(
@@ -45,8 +46,9 @@ object MonitoringMapper {
     }
     fun panel(p: MonitoringPanel): MonitoringPanelResponse {
         val c = p.calculation; val h = c.hygiene
-        val metas = c.metas.mapValues { (_, meta) -> MonitoringMetaResultResponse(meta.percent, meta.questions.map { MonitoringQuestionResultResponse(it.key, it.text, it.type, it.percentage, it.group, it.yes, it.no, it.notApplicable, it.valid, it.percent) }) }
-        return MonitoringPanelResponse(metas, result(c.result), MonitoringHygieneResponse(opportunity(h.total), h.byProfessional.mapValues { opportunity(it.value) }, h.byMoment.mapValues { opportunity(it.value) }, h.correctTechnique, h.adornmentCount, h.adornmentPercent), risk(c.fallRisk), risk(c.pressureInjuryRisk), p.snapshot.units.map(::unit), p.records.map(::record), p.snapshot.fixes.map(::fix))
+        fun metaResult(meta: MonitoringMetaResult) = MonitoringMetaResultResponse(meta.percent, meta.questions.map { MonitoringQuestionResultResponse(it.key, it.text, it.type, it.percentage, it.group, it.yes, it.no, it.notApplicable, it.valid, it.percent) })
+        val metas = c.metas.mapValues { (_, meta) -> metaResult(meta) }
+        return MonitoringPanelResponse(metas, result(c.result), MonitoringHygieneResponse(opportunity(h.total), h.byProfessional.mapValues { opportunity(it.value) }, h.byMoment.mapValues { opportunity(it.value) }, h.correctTechnique, h.adornmentCount, h.adornmentPercent), risk(c.fallRisk), risk(c.pressureInjuryRisk), p.snapshot.units.map(::unit), p.records.map(::record), p.snapshot.fixes.map(::fix), c.specificCare?.let(::metaResult))
     }
     fun send(r: SendMonitoringUnitResult) = MonitoringSendResponse(sent(r.sent), progress(r.progress), result(r.result))
     fun approve(r: ApproveMonitoringUnitResult) = MonitoringApproveResponse(approval(r.approved), result(r.result))

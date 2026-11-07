@@ -236,3 +236,28 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   gravada ou editada na tela, "não se aplica", leito/datas); resposta diferente continua "muda" (a da planilha vence, com histórico de correção). O lançamento só é
   regravado se algo mudou. O ensaio e a gravação passam a devolver `filled` (por unidade e total) = lançamentos que ganham respostas que estavam em branco
   (também aparece na auditoria da carga). Lançamento excluído continua não recriado. Contrato: `filled` em `MonitoringImportResultResponse` e `…UnitCountResponse`.
+
+- 07/11/2026 — Douglas (perguntas próprias das unidades neonatais; V26 autorizada, opção "A"): **perfil de perguntas**. A regra de qual setor usa qual perfil está num
+  só lugar, `MonitoringProfiles.of(nome do setor)` (`domain/MonitoringSectors.kt`): UTI NEONATAL, UCINCO e UCINCA (nome sem acento, caixa e espaços; o frontend tem a
+  mesma regra em `profileOfSector`, testada com a mesma tabela de nomes) usam `neonatal`; todos os demais, `standard` (nada muda neles: perguntas, %, Dashboard, Boletim,
+  Painel). A configuração continua UMA só, versionada: `MonitoringFields` ganhou `neonatal` (`Map<meta, perguntas>`, vazio nas versões ≤ 25) ao lado de `metas` (padrão);
+  salvar um perfil gera a versão+1 com o outro intacto (`revise(..., profile)`; `PUT /monitoring/fields` aceita `profile` = `standard` (padrão) | `neonatal`, mesmas regras de hoje:
+  nunca apagar, travadas só texto; a mensagem de auditoria leva o prefixo "Neonatal · "). `GET /monitoring/fields` devolve `neonatal` sempre preenchido (sem perfil gravado,
+  `profileMetas` devolve o padrão + Meta 7.1 vazia). `forProfile`/`forSector` entregam a "visão" (`metas` = o perfil), usada por lançamento (`SaveMonitoringEntryUseCase`, planilha),
+  validação e escolha do Dashboard. Lançamentos antigos continuam válidos; chaves antigas nunca são apagadas (as perguntas que saem do perfil ficam desativadas).
+  **V26** (idempotente: se a última versão já tem `neonatal`, nada muda; auditoria `UPDATE MonitoringFields` do usuário "Sistema", UUID zero, como a V24): copia o padrão da última
+  versão e (1) Meta 02 = só 8 perguntas yn no % (`apresentam` reaproveitada, `testes`, `amamentacao_ordenha`, `vacinas`, `licencas_beneficios`, `cuidados_seguros_rn`, `uso_sog_sng`,
+  `preparo_alta`), as demais (boletim, bioimagem, mudança e qualquer outra da gestão) desativadas depois delas; (2) Meta 06: textos "Escala de PEWS na admissão/diária" (chaves
+  `mews_adm`/`mews_dia` e respostas iguais); (3) Meta 7.1 (`71`): 6 perguntas yn sem %. O padrão da V8/V24 não muda.
+  **Meta 7.1** (`MonitoringMetas.careMeta = "71"`) é só para noção: fica fora de `MonitoringMetas.all/patient/choosable`, logo fora do Dashboard (`result`), da aprovação/publicação,
+  do Boletim, de "Usar no Dashboard" (400), do progresso/quantidade exigida (`quotas` seguem as 6 metas) e de `records[].metas` (não vira pendência). `MonitoringCalculation.specificCare`
+  traz só as contagens SIM/NÃO/N-A por pergunta (sem % geral), exposto em `/monitoring/panel` como `specificCare` (nulo sem unidade neonatal). `calculate(..., profiles: Map<setor, perfil>)`:
+  no Painel com unidades dos dois perfis aparecem as perguntas dos dois (união por chave; o texto é o do primeiro perfil) e cada lançamento conta pela configuração da sua unidade.
+  `MonitoringEntryData.validate` recebe a visão do perfil; resposta/"não se aplica" da 7.1 em unidade padrão → 400. **Planilha** (`MonitoringWorkbookImport`): cada linha usa o perfil da
+  sua unidade (nome da unidade na planilha; linha sem unidade usa a do paciente nas outras abas); títulos extras só para neonatal em `neonatalHeaders` (Meta 02 nova, "ESCALA DE PEWS NA
+  ADMISSÃO/DIÁRIA" → `mews_adm`/`mews_dia`); a aba "AVALIAÇÃO DE CUIDADOS ESPECIFIC…" (reconhecida pelo começo do nome, sem número) é a Meta 7.1: casa por registro/nome como as outras,
+  usa a unidade do mesmo registro nas outras abas e, sem achar, "Paciente sem unidade; não entrou". DECISÕES: coluna neonatal numa linha de unidade padrão é ignorada (sem aviso, a
+  planilha é uma só); resposta da 7.1 de unidade padrão vira aviso e não entra; o nome da unidade da planilha é quem escolhe o perfil na leitura (apelido não reconhecido cai no padrão),
+  e a carga ainda descarta, com um aviso agregado, resposta de pergunta que o setor cadastrado não tem. Resto igual (ensaio, iniciais LGPD, branco não apaga, recarga com id estável).
+  Exportação do mês: cada lançamento é rotulado pela configuração da sua unidade; a Meta 7.1 NÃO tem aba na exportação (pedido não pediu). Testes: `MonitoringNeonatalProfileTest`
+  (domínio, sem Docker), `MonitoringNeonatalMigrationTest` (V26, Testcontainers).

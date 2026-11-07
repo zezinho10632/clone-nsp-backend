@@ -59,7 +59,20 @@ object MonitoringWorkbookImport {
         "07" to mapOf("menos24h" to listOf("MENO DE 24H"), "risco_adm" to listOf("ADMISSAO"), "escala" to listOf("ESCALA DE LPP", "ESCALA LP"),
             "diaria" to listOf("DIARIA"), "orientacao" to listOf("RECEBEU ORIENTACAO"), "cartilha" to listOf("CONHECE A CARTILHA")),
     ).mapValues { (_, byQuestion) -> byQuestion.mapValues { (_, titles) -> titles.map(SameName::key) } }
-    private val momentHeaders = mapOf("antes_contato" to "ANTES DO CONTATO", "antes_asseptico" to "ANTES DE REALIZACAO", "apos_fluidos" to "APO RISCO",
+    /** Títulos extras só para as unidades neonatais (planilha de 07/11/2026): Meta 02 nova, PEWS no lugar de MEWS e a aba da Meta 7.1. */
+    private val neonatalHeaders: Map<String, Map<String, List<String>>> = mapOf(
+        "02" to mapOf("apresentam" to listOf("PROFISSIONAIS APRESENTAM SE AO PACIENTE ACOMPANHANTE"),
+            "testes" to listOf("TESTES OLHINHO CORACAOZINHO LINGUINHA PEZINHO ORELHINHA", "TESTES"), "amamentacao_ordenha" to listOf("AMAMENTACAO ORDENHA"),
+            "vacinas" to listOf("VACINAS"), "licencas_beneficios" to listOf("LICENCAS BENEFICIOS CERTIDAO NASCIMENTO", "LICENCAS BENEFICIOS CERTIDAO DE NASCIMENTO"),
+            "cuidados_seguros_rn" to listOf("CUIDADOS SEGUROS COM RN"), "uso_sog_sng" to listOf("EM USO DE SOG SNG"), "preparo_alta" to listOf("PREPARO PARA ALTA HOSPITALAR")),
+        "06" to mapOf("mews_adm" to listOf("ESCALA DE PEWS NA ADMISSAO", "ESCALA DE PEWS ADMISSAO"), "mews_dia" to listOf("ESCALA DE PEWS DIARIA", "ESCALA DE PEWS DIARIO")),
+        "71" to mapOf("lesao_mamas" to listOf("PRESENCA DE LESAO EM MAMAS"), "mamas_turgidas" to listOf("MAMAS TURGIDAS"), "edemas" to listOf("EDEMAS"),
+            "fototerapia" to listOf("RN EM USO DE FOTOTERAPIA"), "ferida_operatoria" to listOf("FERIDA OPERATORIA SE COMPLICACOES"),
+            "orientacao_amamentacao" to listOf("RECEBEU ORIENTACAO REFERENTE A AMAMAMENTACAO PARA MITIGAR PROVAVEIS LESOES", "RECEBEU ORIENTACAO REFERENTE A AMAMENTACAO PARA MITIGAR PROVAVEIS LESOES")),
+    ).mapValues { (_, byQuestion) -> byQuestion.mapValues { (_, titles) -> titles.map(SameName::key) } }
+    /** Nome da aba da Meta 7.1 (cuidados específicos): não tem número, é reconhecida pelo começo do nome. */
+    private val careSheetPrefix = SameName.key("AVALIAÇÃO DE CUIDADOS ESPECIFIC")
+    private val momentHeaders =mapOf("antes_contato" to "ANTES DO CONTATO", "antes_asseptico" to "ANTES DE REALIZACAO", "apos_fluidos" to "APO RISCO",
         "apos_contato" to "APO O CONTATO", "apos_areas" to "APO CONTATO COM AREA").mapValues { SameName.key(it.value) }
 
     /**
@@ -86,9 +99,13 @@ object MonitoringWorkbookImport {
         val hygiene = mutableListOf<ImportedHygiene>()
         var metaSheets = 0
         for (sheet in sheets) {
-            val meta = Regex("(\\d+)").find(sheet.name)?.groupValues?.get(1)?.padStart(2, '0') ?: continue
-            if (meta !in MonitoringMetas.all) continue
+            val care = SameName.key(sheet.name).startsWith(careSheetPrefix)
+            val meta = if (care) MonitoringMetas.careMeta else Regex("(\\d+)").find(sheet.name)?.groupValues?.get(1)?.padStart(2, '0') ?: continue
+            if (!care && meta !in MonitoringMetas.all) continue
             metaSheets++
+            if (care && fields.profileMetas(MonitoringProfiles.neonatal)[meta].isNullOrEmpty()) {
+                issues += ImportIssue(sheet.name, null, null, null, "Aba da Meta 7.1 sem perguntas configuradas no sistema; não foi lida", true); continue
+            }
             val headerIndex = sheet.rows.indexOfFirst { row -> row.cells.any { SameName.key(it?.text.orEmpty()) == "UNIDADE" } }
             if (headerIndex < 0) { issues += ImportIssue(sheet.name, null, null, null, "Aba sem a coluna UNIDADE; não foi lida", true); continue }
             val columns = mainColumns(sheet.rows[headerIndex])
@@ -123,6 +140,11 @@ object MonitoringWorkbookImport {
             val unit = unit ?: run { issues += ImportIssue(sources.first().first, sources.first().second, null, label, "Paciente sem unidade; não entrou", true); return null }
             if (admission != null && monitoring != null && admission!! > monitoring!!)
                 issues += ImportIssue(null, null, unit, label, "Data de admissão (${br(admission!!)}) depois da data do monitoramento (${br(monitoring!!)}); confira na planilha")
+            // A Meta 7.1 só existe nas unidades neonatais; em outra unidade a aba não vale e vira aviso.
+            if (answers.containsKey(MonitoringMetas.careMeta) && MonitoringProfiles.of(unit) != MonitoringProfiles.neonatal) {
+                answers.remove(MonitoringMetas.careMeta)
+                issues += ImportIssue(sources.first().first, sources.first().second, unit, label, "Meta 7.1 é só das unidades neonatais; as respostas de $unit não entraram")
+            }
             answers["03"]?.let { meta3 -> inferInfusion(meta3, fields) }
             // readPatients já converteu o nome antes de comparar as abas.
             return ImportedPatient(unit, record, name.orEmpty(), bed, admission, monitoring, answers.mapValues { it.value.toMap() })
@@ -155,10 +177,14 @@ object MonitoringWorkbookImport {
         }
         val monitoringColumn = starting("DATA DO MONITORAMENTO")
         val responsibleColumn = starting("RESPONSAVEL")
-        val questions = fields.metas.getValue(meta)
-        val mapped = mapQuestions(meta, columns, questions, setOfNotNull(unitColumn, recordColumn, nameColumn, bedColumn, admissionColumn, monitoringColumn, responsibleColumn))
+        // Cada perfil lê as colunas com as suas perguntas; a linha usa o perfil da sua unidade (a 7.1 é sempre neonatal).
+        val used = setOfNotNull(unitColumn, recordColumn, nameColumn, bedColumn, admissionColumn, monitoringColumn, responsibleColumn)
+        val mappedByProfile = (if (meta == MonitoringMetas.careMeta) listOf(MonitoringProfiles.neonatal) else MonitoringProfiles.all).associateWith { profile ->
+            mapQuestions(meta, columns, fields.forProfile(profile).metas[meta].orEmpty(), used, if (profile == MonitoringProfiles.neonatal) neonatalHeaders[meta].orEmpty() else emptyMap())
+        }
+        val mappedColumns = mappedByProfile.values.flatMap { list -> list.map { it.first } }.toSet()
         // Título dentro da área de perguntas (antes de RESPONSÁVEL; as colunas de resumo à direita não contam) que não virou pergunta.
-        val unknown = columns.filter { (col, key) -> (responsibleColumn == null || col < responsibleColumn) && mapped.none { it.first == col } &&
+        val unknown = columns.filter { (col, key) -> (responsibleColumn == null || col < responsibleColumn) && col !in mappedColumns &&
             col !in setOfNotNull(unitColumn, recordColumn, nameColumn, bedColumn, admissionColumn, monitoringColumn) &&
             !key.startsWith("DATA DE ADMISSAO") && !key.startsWith("DATA DO MONITORAMENTO") }
             .map { (col, _) -> header.at(col)?.text.orEmpty().trim().replace(Regex("\\s+"), " ") }
@@ -169,7 +195,7 @@ object MonitoringWorkbookImport {
             val unit = row.at(unitColumn)?.text?.trim().orEmpty().takeUnless { it == "0" }.orEmpty()
             val rawRecord = row.at(recordColumn)?.text?.trim().orEmpty().takeUnless { it.trimStart('0').isEmpty() }.orEmpty()
             val name = row.at(nameColumn)?.text?.let(com.nsp.dashboard.shared.domain.PatientInitials::of)?.takeIf { it.isNotEmpty() && it != "0" && row.at(nameColumn)?.date == null }
-            val answered = mapped.any { (col, _) -> row.at(col)?.text?.isNotBlank() == true }
+            val answered = mappedColumns.any { col -> row.at(col)?.text?.isNotBlank() == true }
             // Linha só com unidade e responsável já preenchidos é linha reservada que ninguém usou.
             if (rawRecord.isEmpty() && name == null && !answered) continue
             // Sem registro nesta aba: só recupera o registro se as iniciais na mesma unidade identificam uma única ficha.
@@ -197,7 +223,8 @@ object MonitoringWorkbookImport {
             date(admissionColumn, "Data de admissão")?.let { if (draft.admission == null) draft.admission = it }
             date(monitoringColumn, "Data do monitoramento")?.let { if (draft.monitoring == null) { draft.monitoring = it; monitored += it } }
             val values = draft.answers.getOrPut(meta) { linkedMapOf() }
-            for ((col, question) in mapped) {
+            val profile = if (meta == MonitoringMetas.careMeta) MonitoringProfiles.neonatal else MonitoringProfiles.of(draft.unit ?: unit)
+            for ((col, question) in mappedByProfile.getValue(profile)) {
                 val raw = row.at(col)?.text?.trim().orEmpty()
                 if (raw.isEmpty()) continue
                 val value = normalize(raw, question)
@@ -208,10 +235,11 @@ object MonitoringWorkbookImport {
     }
 
     /** Liga cada coluna a uma pergunta. Na Meta 03 a segunda NOME/REGISTRO/DATA é do rótulo da infusão. */
-    private fun mapQuestions(meta: String, columns: List<Pair<Int, String>>, questions: List<MonitoringQuestion>, used: Set<Int>): List<Pair<Int, MonitoringQuestion>> {
+    private fun mapQuestions(meta: String, columns: List<Pair<Int, String>>, questions: List<MonitoringQuestion>, used: Set<Int>, extraAliases: Map<String, List<String>> = emptyMap()): List<Pair<Int, MonitoringQuestion>> {
         val result = mutableListOf<Pair<Int, MonitoringQuestion>>()
         val taken = mutableSetOf<String>()
-        val aliases = headers[meta].orEmpty()
+        val base = headers[meta].orEmpty()
+        val aliases = base + extraAliases.mapValues { (key, titles) -> base[key].orEmpty() + titles }
         for ((col, key) in columns) {
             if (col in used) continue
             if (meta == "03" && key == "DATA") { questions.find { it.key == "r_data" }?.let { result += col to it; taken += it.key }; continue }

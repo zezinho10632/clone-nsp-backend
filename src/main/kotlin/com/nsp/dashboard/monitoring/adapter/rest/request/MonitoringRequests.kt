@@ -28,5 +28,5 @@ data class MonitoringQuestionRequest(
     val options: List<String> = emptyList(), val active: Boolean = true, val optional: Boolean = false,
     val group: String? = null, val `when`: List<String>? = null, val locked: Boolean = false,
 )
-@JsonIgnoreProperties(value = ["updatedBy", "updatedAt", "changes"])
-data class SaveMonitoringFieldsRequest(val version: Long, val metas: Map<String, List<MonitoringQuestionRequest>>)
+@JsonIgnoreProperties(value = ["updatedBy", "updatedAt", "changes", "neonatal"])
+data class SaveMonitoringFieldsRequest(val version: Long, val metas: Map<String, List<MonitoringQuestionRequest>>, /** `standard` (padrão) ou `neonatal`: qual perfil `metas` substitui. */ val profile: String = "standard")

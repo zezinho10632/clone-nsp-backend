@@ -30,7 +30,7 @@ class ExportMonitoringWorkbookQuery(
             if (source.entries.none { it.deleted && it.periodId == unit.distribution.periodId }) unit else {
                 val active = entries.filter { it.periodId == unit.distribution.periodId }.map { it.data }
                 unit.copy(progress = MonitoringCalculations.progress(active, source.fields, unit.distribution.quotas, unit.sector.name),
-                    calculation = MonitoringCalculations.calculate(active, source.fields))
+                    calculation = MonitoringCalculations.calculate(active, source.fields, profiles = mapOf(unit.sector.id to MonitoringProfiles.of(unit.sector.name))))
             }
         })
         val panel = monitoringPanel(data)
@@ -39,14 +39,17 @@ class ExportMonitoringWorkbookQuery(
         val author = access.user().name
         val patients = panel.records.filter { it.entry.data.kind == "patient" }
         val hygiene = panel.records.filter { it.entry.data.kind == "hygiene" }
-        val patientCalculations = patients.associate { it.entry.id to MonitoringCalculations.calculate(listOf(it.entry.data), data.fields) }
+        val patientCalculations = patients.associate { it.entry.id to MonitoringCalculations.calculate(listOf(it.entry.data), data.fields, profiles = mapOf(it.unit.sector.id to MonitoringProfiles.of(it.unit.sector.name))) }
+        // Cada lançamento é rotulado pela configuração do perfil da sua unidade (as unidades neonatais têm perguntas próprias).
+        val sectorNames = data.units.associate { it.distribution.periodId to it.sector.name }
+        fun configFor(entry: MonitoringEntry) = (versions[entry.fieldsVersion] ?: data.fields).forSector(sectorNames[entry.periodId].orEmpty())
         val sheets = mutableListOf(summary(panel, generatedAt.format(dateTime), author, month.format(monthTitle)))
         MonitoringMetas.patient.forEach { meta ->
             // Uma chave renomeada pode ter mais de um rótulo no mês. Cada resposta
             // ocupa a coluna do rótulo da sua versão, sem perder o texto histórico.
             fun label(entry: MonitoringEntry, key: String): String =
-                (versions[entry.fieldsVersion] ?: data.fields).metas[meta]?.find { it.key == key }?.text
-                    ?: data.fields.metas[meta]?.find { it.key == key }?.text ?: key
+                configFor(entry).metas[meta]?.find { it.key == key }?.text
+                    ?: data.fields.forSector(sectorNames[entry.periodId].orEmpty()).metas[meta]?.find { it.key == key }?.text ?: key
             val questions = (data.fields.metas.getValue(meta).map { it.key to it.text } +
                 patients.flatMap { record -> record.entry.data.answers[meta].orEmpty().keys.map { it to label(record.entry, it) } }).distinct()
             val columns = patientColumns + MonitoringWorkbookColumn("Não se aplica à meta") + questions.map { (key, text) ->
@@ -119,13 +122,13 @@ class ExportMonitoringWorkbookQuery(
         internal fun fixScope(field: String): String {
             val meta = Regex("^(?:answers|notApplicable)\\.(\\d{2})").find(field)?.groupValues?.get(1)
             return when {
-                meta != null -> "Meta $meta · ${metaNames[meta] ?: ""}".trimEnd(' ', '·')
+                meta != null -> "Meta ${MonitoringMetas.display(meta)} · ${metaNames[meta] ?: ""}".trimEnd(' ', '·')
                 field == "deleted" -> "Lançamento"
                 field.startsWith("moments.") || field in setOf("professional", "shift", "adornment", "technique") -> "Meta 05 · Higiene das mãos"
                 else -> "Dados do paciente"
             }
         }
-        private val metaNames = mapOf("01" to "Identificação", "02" to "Comunicação", "03" to "Medicação", "06" to "Queda", "07" to "Lesão por pressão")
+        private val metaNames = mapOf("01" to "Identificação", "02" to "Comunicação", "03" to "Medicação", "06" to "Queda", "07" to "Lesão por pressão", "71" to "Cuidados específicos")
         private val patientColumns = listOf("Unidade", "Responsável", "Paciente", "Registro", "Leito").map { MonitoringWorkbookColumn(it) } +
             listOf(MonitoringWorkbookColumn("Data de admissão", MonitoringWorkbookFormat.DATE), MonitoringWorkbookColumn("Data do monitoramento", MonitoringWorkbookFormat.DATE))
         private val authorshipColumns = listOf(MonitoringWorkbookColumn("Lançado por"), MonitoringWorkbookColumn("Lançado em", MonitoringWorkbookFormat.DATE_TIME),

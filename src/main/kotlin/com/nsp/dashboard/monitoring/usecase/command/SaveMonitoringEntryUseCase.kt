@@ -33,7 +33,10 @@ class SaveMonitoringEntryUseCase(
         if (old != null && (old.periodId != unit.periodId || old.data.kind != entry.kind)) throw ConflictException("Lançamento pertence a outra unidade, competência ou tipo")
         old?.let(access::requireAuthor)
         val fields = repository.fields()
-        entry.validate(fields, old?.data)
+        val sectorName = access.period(unit.competence, unit.sectorId).sector.name
+        // O lançamento é validado e rotulado pela configuração do perfil da unidade (neonatal ou padrão).
+        val profileFields = fields.forSector(sectorName)
+        entry.validate(profileFields, old?.data)
         if (old?.deleted == true) throw ConflictException("Lançamento excluído não pode ser recriado")
         // Repetição de PUT já aplicado é um no-op: conserva autoria, horários e histórico.
         if (old != null && old.data == entry) return old
@@ -44,8 +47,8 @@ class SaveMonitoringEntryUseCase(
         val saved = MonitoringEntry(input.id, unit.periodId, entry, old?.createdBy ?: author, old?.createdAt ?: now, author, now, fieldsVersion = fields.version)
         repository.saveEntry(saved)
         if (old != null) MonitoringCorrections.diff(old.data, saved.data).forEach { change ->
-            repository.appendFix(MonitoringFix(UUID.randomUUID(), saved.id, unit.sectorId, access.period(unit.competence, unit.sectorId).sector.name,
-                unit.competence, saved.data.label(), change.field, fields.questionLabel(change.field), change.before, change.after,
+            repository.appendFix(MonitoringFix(UUID.randomUUID(), saved.id, unit.sectorId, sectorName,
+                unit.competence, saved.data.label(), change.field, profileFields.questionLabel(change.field), change.before, change.after,
                 input.reason, unit.sent != null, author.id, author.name, author.email, now), unit.periodId)
         }
         val month = MonitoringCompetence.parse(unit.competence)

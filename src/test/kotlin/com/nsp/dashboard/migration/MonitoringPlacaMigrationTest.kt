@@ -35,7 +35,7 @@ class MonitoringPlacaMigrationTest {
     @Test fun `acrescenta a placa apos a pulseira de alergia numa nova versao e nao repete`() {
         val (source, jdbc) = databaseAt23("placa_nova")
         val before = jdbc.queryForObject("SELECT payload::text FROM monitoring_field_versions WHERE version = 1", String::class.java)
-        Flyway.configure().dataSource(source).load().migrate()
+        Flyway.configure().dataSource(source).target("24").load().migrate()
 
         assertEquals(2, jdbc.queryForObject("SELECT max(version) FROM monitoring_field_versions", Int::class.java))
         assertEquals(before, jdbc.queryForObject("SELECT payload::text FROM monitoring_field_versions WHERE version = 1", String::class.java), "a versão antiga não muda")
@@ -59,15 +59,15 @@ class MonitoringPlacaMigrationTest {
         jdbc.update("""INSERT INTO monitoring_field_versions SELECT 2, jsonb_set(jsonb_set(payload, '{version}', '2'),
             '{metas,01}', (payload->'metas'->'01') || '[{"key":"extra_ficticia","text":"Pergunta fictícia","type":"yn","percentage":true,"options":[],"active":true,"optional":false,"group":null,"when":null,"locked":false}]'::jsonb)
             FROM monitoring_field_versions WHERE version = 1""")
-        Flyway.configure().dataSource(source).load().migrate()
-        assertEquals(3, jdbc.queryForObject("SELECT max(version) FROM monitoring_field_versions", Int::class.java))
+        Flyway.configure().dataSource(source).target("24").load().migrate()
+        assertEquals(3,jdbc.queryForObject("SELECT max(version) FROM monitoring_field_versions", Int::class.java))
         assertEquals(listOf("pulseira", "pulseira_correta", "pulseira_queda", "pulseira_alergia", "placa_identificacao", "tipo", "obs", "extra_ficticia"), keys(jdbc, 3))
 
         val (source2, jdbc2) = databaseAt23("placa_ja_existe")
         jdbc2.update("""INSERT INTO monitoring_field_versions SELECT 2, jsonb_set(jsonb_set(payload, '{version}', '2'),
             '{metas,01}', (payload->'metas'->'01') || '[{"key":"placa_identificacao","text":"Placa (texto da gestão)","type":"yn","percentage":false,"options":[],"active":false,"optional":false,"group":null,"when":null,"locked":false}]'::jsonb)
             FROM monitoring_field_versions WHERE version = 1""")
-        Flyway.configure().dataSource(source2).load().migrate()
+        Flyway.configure().dataSource(source2).target("24").load().migrate()
         assertEquals(2, jdbc2.queryForObject("SELECT max(version) FROM monitoring_field_versions", Int::class.java))
         assertEquals(0, jdbc2.queryForObject(audit, Int::class.java))
     }

@@ -88,14 +88,23 @@ class ImportMonitoringWorkbookUseCase(
                 repository.saveDistribution(unit)
                 if (!SameName.key(source).equals(SameName.key(sector.name))) aliases.save(SameName.key(source), sectorId)
             }
+            // A unidade usa a configuração do seu perfil: resposta de pergunta que ela não tem (a planilha não sabia qual perfil) fica de fora.
+            val view = fields.forSector(sector.name)
+            var dropped = 0
             val drafts = patients.map { patient ->
+                val answers = patient.answers.mapNotNull { (meta, values) ->
+                    val known = view.metas[meta]?.map { it.key }.orEmpty().toSet()
+                    dropped += values.keys.count { it !in known }
+                    values.filterKeys { it in known }.takeIf { meta in view.metas }?.let { meta to it }
+                }.toMap()
                 MonitoringWorkbookImport.patientId(input.competence, sectorId, author.id, patient.record) to MonitoringEntryData("patient", input.competence, sectorId,
                     name = patient.name.take(160), record = patient.record, bed = patient.bed?.take(120), admissionDate = patient.admissionDate,
-                    monitoringDate = patient.monitoringDate, answers = patient.answers)
+                    monitoringDate = patient.monitoringDate, answers = answers)
             } + MonitoringWorkbookImport.hygieneIds(input.competence, sectorId, author.id, hygiene).zip(hygiene) { id, item ->
                 id to MonitoringEntryData("hygiene", input.competence, sectorId, monitoringDate = item.date, professional = item.professional, shift = item.shift,
                     adornment = item.adornment, technique = item.technique, moments = item.moments)
             }
+            if (dropped > 0) issues += ImportIssue(null, null, source, null, "$dropped respostas de perguntas que ${sector.name} não tem não entraram")
             var touched = false
             for ((id, draft) in drafts) {
                 if (!dry) repository.lockEntry(id)
@@ -105,14 +114,14 @@ class ImportMonitoringWorkbookUseCase(
                 val reload = old?.let { MonitoringWorkbookImport.reload(it.data, draft) }
                 if (old != null && reload!!.data == old.data) { unchanged++; continue }
                 val data = reload?.data ?: draft
-                data.validate(fields, old?.data)
+                data.validate(view, old?.data)
                 if (reload != null && reload.filled > 0) filled++
                 if (dry) { if (old == null) created++ else updated++; continue }
                 repository.saveEntry(MonitoringEntry(id, period.id, data, old?.createdBy ?: owner, old?.createdAt ?: now, owner, now, fieldsVersion = fields.version)); touched = true
                 if (old == null) created++ else {
                     updated++
                     MonitoringCorrections.diff(old.data, data).forEach { change ->
-                        repository.appendFix(MonitoringFix(UUID.randomUUID(), id, sectorId, sector.name, input.competence, data.label(), change.field, fields.questionLabel(change.field),
+                        repository.appendFix(MonitoringFix(UUID.randomUUID(), id, sectorId, sector.name, input.competence, data.label(), change.field, view.questionLabel(change.field),
                             change.before, change.after, "Planilha ${input.fileName} carregada de novo", unit.sent != null, importer.id, importer.name, importer.email, now), period.id)
                     }
                 }

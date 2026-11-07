@@ -3,6 +3,9 @@ package com.nsp.dashboard.monitoring.domain
 object MonitoringMetas {
     val patient = listOf("01", "02", "03", "06", "07")
     val all = listOf("01", "02", "03", "05", "06", "07")
+    /** Meta 7.1 (só no perfil neonatal): só para noção; fica fora do Dashboard, da aprovação, do Boletim, do progresso e da escolha. */
+    const val careMeta = "71"
+    fun display(meta: String) = if (meta == careMeta) "7.1" else meta
     /** Todas as metas do Painel permitem marcar o que vai ao Dashboard. */
     val choosable = all
     /** Linha de admissão (nível de risco) das metas 06 e 07: não entra no %, mas pode ser a escolhida (vale o % de avaliados na admissão). */

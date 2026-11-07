@@ -4380,6 +4380,9 @@
                 "$ref" : "#/components/schemas/MonitoringQuestionRequest"
               }
             }
+          },
+          "profile" : {
+            "type" : "string"
           }
         }
       },
@@ -4432,6 +4435,15 @@
             "type" : "array",
             "items" : {
               "type" : "string"
+            }
+          },
+          "neonatal" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "$ref" : "#/components/schemas/MonitoringQuestionResponse"
+              }
             }
           }
         }
@@ -10079,6 +10091,13 @@
             "items" : {
               "$ref" : "#/components/schemas/MonitoringFixResponse"
             }
+          },
+          "specificCare" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringMetaResultResponse"
+            }, {
+              "type" : "null"
+            } ]
           }
         }
       },

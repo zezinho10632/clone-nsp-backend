@@ -94,7 +94,8 @@ class MonitoringIndicatorChoiceTest {
     @Test fun `a escolha da publicacao vem so da propria unidade`() {
         choices[otherPeriodId] = mutableMapOf("02" to MonitoringIndicatorChoice(otherPeriodId, "02", "boletim", F.user.id, F.user.name, F.at))
         choose.execute("2026-10", F.sectorId, "02", "mudanca")
-        val publish = PublishMonitoringIndicatorsUseCase(repository, indicators)
+        every { organization.resolveSector(F.sectorId) } returns period.sector
+        val publish = PublishMonitoringIndicatorsUseCase(repository, indicators, organization)
         publish.execute(unit)
         verify { indicators.execute(match<WriteMonitoringIndicatorsInput> { it.complianceIndicator["patientCommunication"] == 53.8 }) }
         // Sem escolha, a outra unidade segue como antes.
