@@ -77,8 +77,10 @@ object MonitoringCalculations {
         return MonitoringCalculation(MonitoringMetas.all.associateWith { if (it == "05") MonitoringMetaResult(hygieneResult.total.percent, emptyList()) else metas.getValue(it) }, hygieneResult, fall, pressure, result, care)
     }
     fun progress(entries: List<MonitoringEntryData>, fields: MonitoringFields, quotas: Map<String, Int>, sectorName: String): MonitoringProgress {
+        // Perfil da unidade aplicado aqui, para todos os chamadores (envio, painel, exportação); a Meta 7.1 não está em `all`.
+        val profile = fields.forSector(sectorName)
         val metas = MonitoringMetas.all.associateWith { meta ->
-            MonitoringMetaProgress(entries.count { if (meta == "05") it.hygieneDone(sectorName) else it.metaDone(meta, fields) }, quotas.getValue(meta))
+            MonitoringMetaProgress(entries.count { if (meta == "05") it.hygieneDone(sectorName) else it.metaDone(meta, profile) }, quotas.getValue(meta))
         }
         return MonitoringProgress(metas, metas.values.sumOf { minOf(it.done, it.quota) }, metas.values.sumOf { it.quota })
     }

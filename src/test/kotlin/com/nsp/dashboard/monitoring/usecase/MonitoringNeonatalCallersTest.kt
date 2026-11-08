@@ -7,9 +7,11 @@ import com.nsp.dashboard.indicators.usecase.command.WriteMonitoringIndicatorsInp
 import com.nsp.dashboard.indicators.usecase.command.WriteMonitoringIndicatorsUseCase
 import com.nsp.dashboard.monitoring.MonitoringFixtures as F
 import com.nsp.dashboard.monitoring.domain.*
-import com.nsp.dashboard.monitoring.usecase.command.PublishMonitoringIndicatorsUseCase
+import com.nsp.dashboard.monitoring.usecase.authorization.MonitoringAccessPolicy
+import com.nsp.dashboard.monitoring.usecase.command.*
 import com.nsp.dashboard.monitoring.usecase.port.MonitoringRepositoryPort
-import com.nsp.dashboard.monitoring.usecase.query.ReadSentMonitoringComplianceQuery
+import com.nsp.dashboard.monitoring.usecase.query.*
+import com.nsp.dashboard.shared.domain.ValidationException
 import com.nsp.dashboard.organization.domain.PeriodStatus
 import com.nsp.dashboard.organization.usecase.port.OrganizationLookupPort
 import com.nsp.dashboard.organization.usecase.port.PeriodReference
@@ -18,6 +20,7 @@ import io.mockk.*
 import org.junit.jupiter.api.Test
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 /** Quem calcula o indicador (aprovação/publicação e leitura dos enviados) usa as perguntas do perfil da unidade. Dados fictícios. */
 class MonitoringNeonatalCallersTest {
