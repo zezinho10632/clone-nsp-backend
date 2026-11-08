@@ -208,6 +208,10 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   Só age se `birth_checklists` tiver exatamente 25 em `2026-10`; senão avisa (RAISE NOTICE) e não apaga nada. Outras competências e tabelas intactas; nenhuma tabela tem FK
   para `birth_checklists`; `audit_logs` é imutável e fica como está. Teste: `BirthClear202610MigrationTest` (Testcontainers, dados fictícios).
 
+- 08/11/2026 — Douglas (segunda tentativa): a Central mostrava 40 em 2026-10 e a V27 (trava 25) não apagou nada; a V27 já rodou em produção e NÃO é alterada.
+  V28 (`V28__birth_clear_2026_10_40.sql`) é igual à V27, mas com trava de 40: só apaga todos os `birth_checklists` de `2026-10` se a contagem for exatamente 40;
+  outro número → RAISE NOTICE e nada apagado. Nenhuma outra competência ou tabela. Teste: `BirthClear202610x40MigrationTest` (40+3 em set → ficam 3; 39 → nada; V27+V28 com 40).
+
 - 03/11/2026 — Douglas: Meta 05 conta toda observação salva como concluída, exceto em UTIs (nome com UTI), onde segue profissional+turno+adorno+técnica+momento
 
 - 04/11/2026 (Carregar planilha, formato anual "CHECK LIST - CIRURGIA SEGURA 2026 JAN A DEZ"; pedido do Douglas): as mesmas rotas
