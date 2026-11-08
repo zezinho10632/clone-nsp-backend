@@ -204,6 +204,10 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
 
 - 03/11/2026 — Douglas: V22 deixa 25 checklists de set/2026 no Hospital do Homem (21 excluídos ao acaso por md5(id)), só se havia 46
 
+- 08/11/2026 — Douglas (opção "A"): V27 zera o Parto Seguro de 2026-10 (apaga TODOS os checklists da competência, da planilha e da tela) para ele recarregar a planilha.
+  Só age se `birth_checklists` tiver exatamente 25 em `2026-10`; senão avisa (RAISE NOTICE) e não apaga nada. Outras competências e tabelas intactas; nenhuma tabela tem FK
+  para `birth_checklists`; `audit_logs` é imutável e fica como está. Teste: `BirthClear202610MigrationTest` (Testcontainers, dados fictícios).
+
 - 03/11/2026 — Douglas: Meta 05 conta toda observação salva como concluída, exceto em UTIs (nome com UTI), onde segue profissional+turno+adorno+técnica+momento
 
 - 04/11/2026 (Carregar planilha, formato anual "CHECK LIST - CIRURGIA SEGURA 2026 JAN A DEZ"; pedido do Douglas): as mesmas rotas
