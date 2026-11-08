@@ -126,6 +126,16 @@ class ScreenAccessAcceptanceTest {
         call("/surgery/checklists", token = collaborator, expected = 403)
         call("/surgery/checklists", "POST", emptyMap<String, Any>(), collaborator, 403)
     }
+    @Test fun `assistente so com distribuicao carrega planilha do parto mas nao ve o resto do parto`() {
+        for (screen in listOf("meu-monitoramento", "cirurgia-lancamentos", "parto-lancamentos"))
+            call("/access/users/$collaboratorId/screens/$screen", "PUT", mapOf("allowed" to false))
+        call("/access/users/$collaboratorId/screens/distribuicao", "PUT", mapOf("allowed" to true))
+        for (path in listOf("/birth/import/preview", "/birth/import/check", "/birth/import")) assertEquals(400, upload(path, collaborator), path)
+        call("/birth/checklists", token = collaborator, expected = 403)
+    }
+    @Test fun `colaborador sem permissao de planilha recebe 403 no carregar planilha do parto`() {
+        for (path in listOf("/birth/import/preview", "/birth/import/check", "/birth/import")) assertEquals(403, upload(path, collaborator), path)
+    }
     @Test fun `colaborador sem permissao de planilha recebe 403 no carregar planilha`() {
         // Tem a tela da Cirurgia Segura (lançamentos), mas não SURGERY_CENTRAL_VIEW nem MONITORING_DISTRIBUTION_MANAGE.
         for (path in listOf("/surgery/import/preview", "/surgery/import/check", "/surgery/import")) assertEquals(403, upload(path, collaborator), path)

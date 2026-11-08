@@ -61,6 +61,8 @@ class IdentitySecurityConfig {
                     AuthorizationDecision(user != null && (user.role != Role.COLLABORATOR ||
                         user.screens.any { ScreenCatalog.require(it).system == "Cirurgia Segura" }))
                 }
+                // Carregar planilha do Parto Seguro: mesma regra da Cirurgia Segura (decide o @PreAuthorize do controller).
+                it.requestMatchers(HttpMethod.POST, "/birth/import", "/birth/import/preview", "/birth/import/check").authenticated()
                 it.requestMatchers("/birth/**").access { authentication, _ ->
                     val user = authentication.get().principal as? AuthenticatedUser
                     AuthorizationDecision(user != null && (user.role != Role.COLLABORATOR ||

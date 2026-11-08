@@ -277,3 +277,20 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   (ou nome do arquivo) e relê com ela; sem competência descoberta vale o padrão para 3A/3B. Dados já gravados da 3A/3B em 2026-11 ou depois passam a ser lidos pelo perfil neonatal (perguntas
   desativadas no perfil e a Meta 7.1 aparecem conforme a configuração); nada é regravado. Testes: `MonitoringNeonatalProfileTest` (3A 2026-10 padrão, 2026-11 neonatal, UCINCO 2026-10 neonatal,
   outra unidade 2026-11 padrão, planilha da 3B nos dois meses).
+
+- 08/11/2026 (Carregar planilha do Parto Seguro, Google Forms mensal; pedido do Douglas, opção "A"; sem migration): `POST /birth/import/{preview,check}` (ensaio) e
+  `POST /birth/import` (grava), multipart `file`, mesma resposta do `/surgery/import` sem `sectors` (`months` criados/mudam/iguais/pulados por competência, `issues` linha+mensagem).
+  Permissão `BIRTH_CENTRAL_VIEW` ou `MONITORING_DISTRIBUTION_MANAGE` (`BirthAccessPolicy.requireImport`); em `IdentitySecurityConfig` um matcher só para esses 3 POST, antes de
+  `/birth/**`, como na Cirurgia Segura. Primeira aba (qualquer nome), cabeçalho na linha 1, dados da linha 2 (`PoiBirthWorkbookReader`). Colunas mapeadas pelo TEXTO do cabeçalho
+  (sem acento/caixa/pontuação, sem "de/para/p/foi/em…" e sem o S do plural; rótulos do `BirthCatalog` + "CATEGORIAIS PROFISSIONAIS…" + "QUANTIFICAÇÃO DE PERDA SANGUÍNEA ML/IC"),
+  com a LETRA (`column` do catálogo; AI=ML, AJ=IC) só de reserva: texto não reconhecido usa a posição e vira UM aviso agregado na linha 1; coluna sem alvo vira outro aviso agregado
+  e não é incorporada; menos de 3 perguntas reconhecidas pelo texto recusa o arquivo ("não parece ser a do Parto Seguro"). DECISÕES: competência = mês de "DATA DO PARTO" (sem data
+  válida: aviso e a linha não entra); nome só como iniciais (`PatientInitials`), o nome não é gravado nem aparece em aviso; registro só dígitos. Respostas: SIM (inclui "SIM, QUAL?",
+  "SIM, TEMPO", "SIM. QUANTIDADE"; o detalhe NÃO é gravado, `details` fica vazio), NÃO; "NÃO PREENCHIDO"/"NÃO INFORMOU/INFORMADO" = NÃO com um aviso por linha listando as colunas
+  (decisão do Douglas de 03/11, igual à Cirurgia Segura); célula vazia = em branco; outro texto = "Resposta não reconhecida na coluna X" e fica em branco. Risco HPP: BAIXO/MÉDIO/ALTO
+  RISCO. Listas (categorias, assinaturas) separadas por vírgula fora de parênteses ("CONDUTOR (TÉCNICO DE ENFERMAGEM), ENFERMEIRA…"); "OBSTÉTRA"=OBSTETRA, "TÉCNICO DE ENFERMAGEM"=
+  "TÉCNICA DE ENFERMAGEM"; item desconhecido avisa e os demais ficam. Perda sanguínea (ML 0–10000, IC 0–10) inválida avisa e fica vazia. Id estável = `P` + SHA-256(carimbo|registro|data
+  do parto) (38 hex); origin = "planilha"; responsável e `userName` = quem carregou (na recarga o `userName`/`userId`/`createdAt` originais ficam). Recarga não duplica; só atualiza
+  checklist de origem planilha (id igual, ou registro+data do parto+iniciais únicos); checklist de outra origem (lançado na tela, migração) nunca é sobrescrito: aviso "Checklist lançado
+  na tela preservado". Mês fechado não entra: o Parto Seguro não tem período próprio, então vale o fechamento do mês do setor "CENTRO OBSTÉTRICO" (`BirthImportPeriodAdapter`); sem esse
+  setor cadastrado nada é considerado fechado. Testes: `BirthWorkbookImportTest` (dados fictícios), `ScreenAccessAcceptanceTest` (portão do assistente).
