@@ -18,7 +18,12 @@ import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** Progresso com o perfil da unidade em todos os chamadores, e escolha de pergunta por perfil. Dados fictícios. */
+/**
+ * Progresso com o perfil da unidade em todos os chamadores, e escolha de pergunta por perfil. Dados fictícios.
+ * Os três primeiros testes verificam que a Meta 02 neonatal fecha no envio, no painel e na exportação; eles passam mesmo sem `forSector`,
+ * porque pela regra de 03/11 paciente gravado já conclui a meta (as respostas não importam). Quem prova que `progress` lê o perfil da unidade
+ * é o teste "progresso segue o perfil da unidade - meta ausente no neonatal nao conta".
+ */
 class MonitoringNeonatalProgressTest {
     private val fields = F.fieldsWithNeonatal()
     private val clock = Clock.fixed(F.at, ZoneOffset.UTC)
@@ -69,6 +74,17 @@ class MonitoringNeonatalProgressTest {
         val export = ExportMonitoringWorkbookQuery(snapshot, repository, access, clock)
         // Coluna 6 do Resumo: "Meta 02 · Lançados / exigidos".
         assertEquals("3 / ${unit.quotas.getValue("02")}", export.execute("2026-10").sheets.first().rows.first()[6])
+    }
+
+    @Test fun `progresso segue o perfil da unidade - meta ausente no neonatal nao conta`() {
+        // Única diferença observável do perfil em `progress` (metaDone: meta in config.metas). Falha se o progresso ignorar `forSector`.
+        val withoutMeta03 = fields.copy(neonatal = fields.neonatal - "03")
+        val data = entries.map { it.data }
+        val neonatal = MonitoringCalculations.progress(data, withoutMeta03, unit.quotas, sector.name)
+        val standard = MonitoringCalculations.progress(data, withoutMeta03, unit.quotas, standardSector.name)
+        assertEquals(0, neonatal.metas.getValue("03").done)
+        assertEquals(3, neonatal.metas.getValue("02").done)
+        assertEquals(3, standard.metas.getValue("03").done)
     }
 
     @Test fun `escolha da pergunta vacinas vale na unidade neonatal e e recusada na padrao`() {

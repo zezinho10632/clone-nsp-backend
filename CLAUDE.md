@@ -261,3 +261,8 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   e a carga ainda descarta, com um aviso agregado, resposta de pergunta que o setor cadastrado não tem. Resto igual (ensaio, iniciais LGPD, branco não apaga, recarga com id estável).
   Exportação do mês: cada lançamento é rotulado pela configuração da sua unidade; a Meta 7.1 NÃO tem aba na exportação (pedido não pediu). Testes: `MonitoringNeonatalProfileTest`
   (domínio, sem Docker), `MonitoringNeonatalMigrationTest` (V26, Testcontainers).
+  **Progresso e perfil** (08/11/2026, revisão, só testes): `MonitoringCalculations.progress` usa `fields.forSector(setor)`, mas pela regra de 03/11 (paciente gravado conclui a meta,
+  respostas não importam) o perfil NÃO altera o progresso de uma configuração normal: a Meta 02 neonatal fecha no envio, no painel e na exportação do mesmo jeito que no padrão
+  (os 3 primeiros testes de `MonitoringNeonatalProgressTest` só provam isso e passam mesmo sem `forSector`). A única diferença observável é meta ausente no perfil
+  (`metaDone`: `meta in config.metas`); isso não acontece na prática (`revise` exige as mesmas metas e a V26 copia todas), e fica coberto por um teste com `neonatal` sem a Meta 03,
+  conferido falhando ao trocar `forSector` pela configuração inteira. Meta inativa ou pergunta desativada no perfil também não muda o progresso.
