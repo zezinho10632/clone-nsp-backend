@@ -26,7 +26,7 @@ class ExportMonitoringWorkbookQueryTest {
     private fun unit(id: UUID = period, sent: MonitoringSent? = null) = MonitoringUnitView(
         MonitoringDistribution(id, "2026-10", F.sectorId, F.user, sent = sent),
         SectorReference(F.sectorId, "Unidade Fictícia $id", true), false,
-        MonitoringCalculations.progress(emptyList(), fields, MonitoringMetas.defaultQuotas, "Unidade Fictícia $id"), 0,
+        MonitoringCalculations.progress(emptyList(), fields, MonitoringMetas.defaultQuotas, "Unidade Fictícia $id", "2026-10"), 0,
         MonitoringCalculations.calculate(emptyList(), fields),
     )
     private fun prepare(entries: List<MonitoringEntry>, units: List<MonitoringUnitView> = listOf(unit()),
@@ -36,7 +36,7 @@ class ExportMonitoringWorkbookQueryTest {
         every { repository.fieldVersions(any()) } returns versions
         val projected = units.map { unit ->
             val active = entries.filter { it.periodId == unit.distribution.periodId && !it.deleted }.map { it.data }
-            unit.copy(progress = MonitoringCalculations.progress(active, current, unit.distribution.quotas, unit.sector.name),
+            unit.copy(progress = MonitoringCalculations.progress(active, current, unit.distribution.quotas, unit.sector.name, "2026-10"),
                 calculation = MonitoringCalculations.calculate(active, current))
         }
         every { snapshot.execute("2026-10", null) } returns MonitoringSnapshot(projected, entries, fixes, current)

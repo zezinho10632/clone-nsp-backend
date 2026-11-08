@@ -15,5 +15,5 @@ internal fun monitoringPanel(data: MonitoringSnapshot): MonitoringPanel {
             MonitoringRecordView(entry, unit, metas,
                 if (entry.data.kind == "hygiene") entry.data.hygieneDone(unit.sector.name) else null, data.fixes.count { it.entryId == entry.id })
         }
-        return MonitoringPanel(data, MonitoringCalculations.calculate(data.entries.map { it.data }, data.fields, profiles = data.units.associate { it.sector.id to MonitoringProfiles.of(it.sector.name) }), records)
+        return MonitoringPanel(data, MonitoringCalculations.calculate(data.entries.map { it.data }, data.fields, profiles = data.units.associate { it.sector.id to MonitoringProfiles.of(it.sector.name, it.distribution.competence) }), records)
 }

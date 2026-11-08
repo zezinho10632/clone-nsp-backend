@@ -30,7 +30,7 @@ class ChooseMonitoringIndicatorUseCase(private val repository: MonitoringReposit
         if (unit.approved != null) throw MonitoringUnitApprovedException()
         val fields = repository.fields()
         val sectorName = access.period(competence, sectorId).sector.name
-        val question = questionKey?.let { key -> choice(fields.forSector(sectorName), meta, key) }
+        val question = questionKey?.let { key -> choice(fields.forSector(sectorName, competence), meta, key) }
         val current = repository.choices(listOf(unit.periodId))[unit.periodId].orEmpty()[meta]
         if (current?.questionKey != questionKey) {
             val user = access.user(); val period = access.period(competence, sectorId)
@@ -45,7 +45,7 @@ class ChooseMonitoringIndicatorUseCase(private val repository: MonitoringReposit
         }
         val choices = repository.choices(listOf(unit.periodId))[unit.periodId].orEmpty()
         val entries = repository.entries(listOf(unit.periodId)).map { it.data }
-        return ChooseMonitoringIndicatorResult(choices, MonitoringCalculations.calculate(entries, fields, choices.mapValues { it.value.questionKey }, mapOf(sectorId to MonitoringProfiles.of(sectorName))).result)
+        return ChooseMonitoringIndicatorResult(choices, MonitoringCalculations.calculate(entries, fields, choices.mapValues { it.value.questionKey }, mapOf(sectorId to MonitoringProfiles.of(sectorName, competence))).result)
     }
 
     /** Texto e chave do que pode ser marcado: Meta 05 = % geral de adesão; 06/07 = perguntas do % (a admissão vai sozinha e é recusada); 01-03 = perguntas do %. */

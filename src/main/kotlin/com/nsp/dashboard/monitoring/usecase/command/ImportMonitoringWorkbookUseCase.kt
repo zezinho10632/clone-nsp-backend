@@ -47,7 +47,7 @@ class ImportMonitoringWorkbookUseCase(
         val owner = MonitoringUser(author.id, author.name, author.email)
         val collaborator = input.collaboratorId?.let(users::execute)
         val fields = repository.fields()
-        val reading = MonitoringWorkbookImport.read(reader.read(input.bytes), fields, input.fileName)
+        val reading = MonitoringWorkbookImport.read(reader.read(input.bytes), fields, input.fileName, input.competence)
         val issues = reading.issues.toMutableList()
         if (reading.units.none { it in input.units }) throw ValidationException("units", "Escolha ao menos uma unidade para carregar")
         val importer = access.user()
@@ -89,7 +89,7 @@ class ImportMonitoringWorkbookUseCase(
                 if (!SameName.key(source).equals(SameName.key(sector.name))) aliases.save(SameName.key(source), sectorId)
             }
             // A unidade usa a configuração do seu perfil: resposta de pergunta que ela não tem (a planilha não sabia qual perfil) fica de fora.
-            val view = fields.forSector(sector.name)
+            val view = fields.forSector(sector.name, input.competence)
             var dropped = 0
             val drafts = patients.map { patient ->
                 val answers = patient.answers.mapNotNull { (meta, values) ->

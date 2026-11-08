@@ -22,11 +22,15 @@ class ReadSentMonitoringComplianceQuery(private val repository: MonitoringReposi
         if (!current.require().has("XRAY_MANAGE") && !current.require().has("AUDIT_LOG_VIEW")) throw AccessDeniedException()
         val periodList = organization.listPeriods(listOf(year)).filter { it.active && it.sector.active }
         val periods = periodList.map { it.id }.toSet()
-        val profiles = periodList.associate { it.sector.id to MonitoringProfiles.of(it.sector.name) }
         val sent = (1..12).flatMap { repository.distributions("$year-${it.toString().padStart(2, '0')}") }.filter { it.approved != null && it.periodId in periods }
         if (sent.isEmpty()) return emptyList()
         val entries = repository.entries(sent.map { it.periodId }).groupBy { it.periodId }; val fields = repository.fields()
         val choices = repository.choices(sent.map { it.periodId })
-        return sent.map { u -> SentMonitoringCompliance(u.competence, u.sectorId, MonitoringCalculations.calculate(entries[u.periodId].orEmpty().map { it.data }, fields, choices[u.periodId].orEmpty().mapValues { it.value.questionKey }, profiles).result.complianceIndicator) }
+        // O ano inteiro mistura competências: o perfil de cada unidade vale pela competência dela (3A/3B mudam em 2026-11).
+        val sectorNames = periodList.associate { it.sector.id to it.sector.name }
+        return sent.map { u ->
+            val profiles = mapOf(u.sectorId to MonitoringProfiles.of(sectorNames.getValue(u.sectorId), u.competence))
+            SentMonitoringCompliance(u.competence, u.sectorId, MonitoringCalculations.calculate(entries[u.periodId].orEmpty().map { it.data }, fields, choices[u.periodId].orEmpty().mapValues { it.value.questionKey }, profiles).result.complianceIndicator)
+        }
     }
 }

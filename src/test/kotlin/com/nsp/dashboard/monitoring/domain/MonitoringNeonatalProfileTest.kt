@@ -19,15 +19,42 @@ class MonitoringNeonatalProfileTest {
 
     @Test fun `regra de perfil por nome do setor ignora acento, caixa e espacos`() {
         listOf("UTI NEONATAL", "uti neonatal", " UTI  Neonatal ", "UTINEONATAL", "UCINCO", "ucinco", "UCINCA", "Ucinca ", "UTI NEONATÁL").forEach {
-            assertEquals(MonitoringProfiles.neonatal, MonitoringProfiles.of(it), it)
+            // UTI NEONATAL, UCINCO e UCINCA: neonatal em qualquer competência.
+            listOf("2026-10", "2026-11", "2025-01").forEach { month -> assertEquals(MonitoringProfiles.neonatal, MonitoringProfiles.of(it, month), "$it $month") }
         }
         listOf("UTI PEDIÁTRICA", "UTI GERAL 1", "UTI", "NEONATAL", "UCINCO 2", "2A - GASTRO", "").forEach {
-            assertEquals(MonitoringProfiles.standard, MonitoringProfiles.of(it), it)
+            listOf("2026-10", "2026-11", "2027-01").forEach { month -> assertEquals(MonitoringProfiles.standard, MonitoringProfiles.of(it, month), "$it $month") }
         }
     }
 
+    @Test fun `3A e 3B sao neonatais so a partir de 2026-11 e padrao antes`() {
+        listOf("3A", "3B", "3a", " 3 B ", "3Á").forEach {
+            listOf("2026-10", "2026-01", "2025-12").forEach { month -> assertEquals(MonitoringProfiles.standard, MonitoringProfiles.of(it, month), "$it $month") }
+            listOf("2026-11", "2026-12", "2027-01").forEach { month -> assertEquals(MonitoringProfiles.neonatal, MonitoringProfiles.of(it, month), "$it $month") }
+        }
+        listOf("3C", "3A - ALA", "13A").forEach { assertEquals(MonitoringProfiles.standard, MonitoringProfiles.of(it, "2026-11"), it) }
+    }
+
+    @Test fun `visao e progresso da 3A seguem a competencia`() {
+        val october = fields.forSector("3A", "2026-10")
+        assertEquals(fields.metas, october.metas)
+        assertFalse("71" in october.metas)
+        assertEquals(listOf("apresentam", "boletim", "bioimagem", "mudanca"), october.metas.getValue("02").map { it.key })
+        assertEquals("Escala de MEWS na admissão", october.metas.getValue("06").single { it.key == "mews_adm" }.text)
+        val november = fields.forSector("3A", "2026-11")
+        assertEquals(fields.neonatal, november.metas)
+        assertTrue("71" in november.metas)
+        assertEquals("Escala de PEWS na admissão", november.metas.getValue("06").single { it.key == "mews_adm" }.text)
+        assertEquals(fields.metas, fields.forSector("UTI GERAL 1", "2026-11").metas)
+        assertEquals(fields.neonatal, fields.forSector("UCINCO", "2026-10").metas)
+        // O progresso usa a visão da competência.
+        val quotas = MonitoringMetas.defaultQuotas
+        assertEquals(MonitoringCalculations.progress(listOf(neonatal(emptyMap())), fields, quotas, "UCINCO", "2026-10"),
+            MonitoringCalculations.progress(listOf(neonatal(emptyMap())), fields, quotas, "3A", "2026-11"))
+    }
+
     @Test fun `perfil neonatal tem a Meta 02 com 8 perguntas yn no percentual, PEWS e a Meta 7_1`() {
-        val view = fields.forSector("UTI NEONATAL")
+        val view = fields.forSector("UTI NEONATAL", "2026-10")
         val active02 = view.metas.getValue("02").filter { it.active }
         assertEquals(listOf("apresentam", "testes", "amamentacao_ordenha", "vacinas", "licencas_beneficios", "cuidados_seguros_rn", "uso_sog_sng", "preparo_alta"), active02.map { it.key })
         assertTrue(active02.all { it.type == "yn" && it.percentage })
@@ -45,7 +72,7 @@ class MonitoringNeonatalProfileTest {
     }
 
     @Test fun `outras unidades nao mudam`() {
-        val view = fields.forSector("UTI PEDIÁTRICA")
+        val view = fields.forSector("UTI PEDIÁTRICA", "2026-11")
         assertEquals(F.fieldsWithPlaca().metas, view.metas)
         assertFalse("71" in view.metas)
         assertEquals(listOf("apresentam", "boletim", "bioimagem", "mudanca"), view.metas.getValue("02").map { it.key })
@@ -92,10 +119,10 @@ class MonitoringNeonatalProfileTest {
         assertEquals(6, care.questions.size)
         // Progresso: só as seis metas de sempre; a 7.1 em branco, respondida ou "não se aplica" não muda nada.
         val quotas = MonitoringMetas.defaultQuotas
-        val progress = MonitoringCalculations.progress(listOf(withCare), fields, quotas, "UTI NEONATAL")
+        val progress = MonitoringCalculations.progress(listOf(withCare), fields, quotas, "UTI NEONATAL", "2026-10")
         assertEquals(MonitoringMetas.all, progress.metas.keys.toList())
-        assertEquals(progress, MonitoringCalculations.progress(listOf(withoutCare), fields, quotas, "UTI NEONATAL"))
-        assertEquals(progress, MonitoringCalculations.progress(listOf(withCare.copy(notApplicable = mapOf("71" to true))), fields, quotas, "UTI NEONATAL"))
+        assertEquals(progress, MonitoringCalculations.progress(listOf(withoutCare), fields, quotas, "UTI NEONATAL", "2026-10"))
+        assertEquals(progress, MonitoringCalculations.progress(listOf(withCare.copy(notApplicable = mapOf("71" to true))), fields, quotas, "UTI NEONATAL", "2026-10"))
         assertEquals(quotas.values.sum(), progress.quota)
         assertFalse("71" in MonitoringMetas.choosable)
         // Painel só com unidade padrão: nenhum card da 7.1.
@@ -120,11 +147,14 @@ class MonitoringNeonatalProfileTest {
 
     @Test fun `lancamento valida pela configuracao do perfil da unidade`() {
         val care = neonatal(mapOf("71" to mapOf("edemas" to "SIM"), "02" to mapOf("vacinas" to "NÃO SE APLICA")))
-        care.validate(fields.forSector("UCINCO"))
-        assertFailsWith<ValidationException> { care.validate(fields.forSector("UTI GERAL 1")) }
-        assertFailsWith<ValidationException> { neonatal(mapOf("02" to mapOf("vacinas" to "TALVEZ"))).validate(fields.forSector("UCINCA")) }
-        assertFailsWith<ValidationException> { neonatal(emptyMap(), mapOf("71" to true)).validate(fields.forSector("UTI GERAL 1")) }
-        neonatal(emptyMap(), mapOf("71" to true)).validate(fields.forSector("UCINCA"))
+        care.validate(fields.forSector("UCINCO", "2026-10"))
+        assertFailsWith<ValidationException> { care.validate(fields.forSector("UTI GERAL 1", "2026-11")) }
+        assertFailsWith<ValidationException> { neonatal(mapOf("02" to mapOf("vacinas" to "TALVEZ"))).validate(fields.forSector("UCINCA", "2026-10")) }
+        assertFailsWith<ValidationException> { neonatal(emptyMap(), mapOf("71" to true)).validate(fields.forSector("UTI GERAL 1", "2026-11")) }
+        neonatal(emptyMap(), mapOf("71" to true)).validate(fields.forSector("UCINCA", "2026-10"))
+        // 3A: a Meta 7.1 só vale a partir de 2026-11.
+        care.validate(fields.forSector("3A", "2026-11"))
+        assertFailsWith<ValidationException> { care.validate(fields.forSector("3A", "2026-10")) }
     }
 
     @Test fun `editar um perfil gera a proxima versao sem mexer no outro e mantem as regras de hoje`() {
@@ -155,7 +185,7 @@ class MonitoringNeonatalProfileTest {
 
     @Test fun `configuracao antiga sem perfil neonatal continua valendo para todas as unidades`() {
         val old = F.fieldsWithPlaca()
-        assertEquals(old.metas, old.forSector("UTI NEONATAL").metas)
+        assertEquals(old.metas, old.forSector("UTI NEONATAL", "2026-10").metas)
         val calculation = MonitoringCalculations.calculate(listOf(neonatal(mapOf("02" to mapOf("boletim" to "SIM")))), old, profiles = profiles)
         assertEquals(100.0, calculation.result.complianceIndicator["patientCommunication"])
         assertNull(calculation.specificCare)
@@ -181,12 +211,32 @@ class MonitoringNeonatalProfileTest {
         assertEquals(mapOf("mews_adm" to "PONTUAÇÃO 1"), answers["06"])
         assertTrue(reading.issues.none { it.message.startsWith("Colunas não reconhecidas") }, reading.issues.toString())
         // As respostas importadas passam na validação do perfil neonatal.
-        MonitoringEntryData("patient", "2026-10", neonatalSector, "PF", "12345", answers = answers).validate(fields.forSector("UTI NEONATAL"))
+        MonitoringEntryData("patient", "2026-10", neonatalSector, "PF", "12345", answers = answers).validate(fields.forSector("UTI NEONATAL", "2026-10"))
         // Na unidade padrão, as colunas novas não valem: nada é gravado delas (nada muda nas demais unidades).
         val standard = MonitoringWorkbookImport.read(listOf(sheet("02", "UTI PEDIÁTRICA", titles02.take(2), listOf("sim", "SIM"))), fields)
         assertEquals(mapOf("apresentam" to "SIM"), standard.patients.single().answers["02"])
         val pews = MonitoringWorkbookImport.read(listOf(sheet("06", "UTI PEDIÁTRICA", listOf("ESCALA DE PEWS NA ADMISSÃO"), listOf("PONTUAÇÃO 1"))), fields)
         assertTrue(pews.patients.single().answers["06"].orEmpty().isEmpty())
+    }
+
+    @Test fun `planilha da 3B usa o perfil padrao em 2026-10 e o neonatal em 2026-11`() {
+        val titles02 = listOf("PROFISSIONAIS APRESENTAM-SE AO PACIENTE / ACOMPANHANTE?", "VACINAS")
+        val meta02 = ImportSheet("META 02", listOf(
+            row(1, "UNIDADE", "REGISTRO", "NOME", *titles02.toTypedArray(), "RESPONSÁVEL PELO LANÇAMENTO", "", "TOTAL"),
+            row(2, "3B", "12345", "Pessoa Ficticia", "sim", "SIM", "Colaboradora Ficticia"),
+        ))
+        val care = ImportSheet("AVALIAÇÃO DE CUIDADOS ESPECIFICOS", listOf(
+            row(1, "NOME", "DATA DE ADMISSÃO", "UNIDADE", "REGISTRO", "EDEMAS"),
+            row(2, "Pessoa Ficticia", "", "3B", "12345", "sim"),
+        ))
+        val october = MonitoringWorkbookImport.read(listOf(meta02, care), fields, profileCompetence = "2026-10")
+        assertEquals(mapOf("apresentam" to "SIM"), october.patients.single().answers["02"])
+        assertNull(october.patients.single().answers["71"])
+        assertTrue(october.issues.any { it.message.startsWith("Meta 7.1 é só das unidades neonatais") })
+        val november = MonitoringWorkbookImport.read(listOf(meta02, care), fields, profileCompetence = "2026-11")
+        assertEquals(mapOf("apresentam" to "SIM", "vacinas" to "SIM"), november.patients.single().answers["02"])
+        assertEquals(mapOf("edemas" to "SIM"), november.patients.single().answers["71"])
+        assertTrue(november.issues.none { it.message.startsWith("Meta 7.1 é só das unidades neonatais") })
     }
 
     @Test fun `aba de cuidados especificos casa pelo registro, usa a unidade das outras abas e avisa quando nao acha`() {

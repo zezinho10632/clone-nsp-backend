@@ -91,7 +91,8 @@ object MonitoringWorkbookImport {
         return "Esta planilha não é a do monitoramento das metas: ela não tem as abas META 01 a META 07.$guess"
     }
 
-    fun read(sheets: List<ImportSheet>, fields: MonitoringFields, fileName: String = ""): MonitoringImportReading {
+    /** `profileCompetence` = competência em que a carga vale (escolhe o perfil de 3A/3B); sem ela vale o perfil padrão desses setores. */
+    fun read(sheets: List<ImportSheet>, fields: MonitoringFields, fileName: String = "", profileCompetence: String = ""): MonitoringImportReading {
         val issues = mutableListOf<ImportIssue>()
         val people = mutableListOf<String>()
         val monitored = mutableListOf<LocalDate>()
@@ -111,9 +112,9 @@ object MonitoringWorkbookImport {
             val columns = mainColumns(sheet.rows[headerIndex])
             val body = sheet.rows.drop(headerIndex + 1)
             if (meta == "05") hygiene += readHygiene(sheet.name, columns, body, issues, people, monitored)
-            else readPatients(meta, sheet.name, columns, sheet.rows[headerIndex], body, fields, issues, people, monitored, patients)
+            else readPatients(meta, sheet.name, columns, sheet.rows[headerIndex], body, fields, issues, people, monitored, patients, profileCompetence)
         }
-        val imported = patients.values.mapNotNull { it.finish(fields, issues) }
+        val imported = patients.values.mapNotNull { it.finish(fields, issues, profileCompetence) }
         val person = people.groupingBy { SameName.key(it) }.eachCount().maxByOrNull { it.value }?.key
             ?.let { key -> people.first { SameName.key(it) == key } }
         return MonitoringImportReading(person?.uppercase(), competence(monitored, fileName), imported, hygiene, issues, metaSheets)
@@ -135,13 +136,13 @@ object MonitoringWorkbookImport {
         var admission: LocalDate? = null; var monitoring: LocalDate? = null
         val answers = linkedMapOf<String, MutableMap<String, String>>()
         val sources = mutableListOf<Pair<String, Int>>()
-        fun finish(fields: MonitoringFields, issues: MutableList<ImportIssue>): ImportedPatient? {
+        fun finish(fields: MonitoringFields, issues: MutableList<ImportIssue>, competence: String): ImportedPatient? {
             val label = name ?: "Registro $record"
             val unit = unit ?: run { issues += ImportIssue(sources.first().first, sources.first().second, null, label, "Paciente sem unidade; não entrou", true); return null }
             if (admission != null && monitoring != null && admission!! > monitoring!!)
                 issues += ImportIssue(null, null, unit, label, "Data de admissão (${br(admission!!)}) depois da data do monitoramento (${br(monitoring!!)}); confira na planilha")
             // A Meta 7.1 só existe nas unidades neonatais; em outra unidade a aba não vale e vira aviso.
-            if (answers.containsKey(MonitoringMetas.careMeta) && MonitoringProfiles.of(unit) != MonitoringProfiles.neonatal) {
+            if (answers.containsKey(MonitoringMetas.careMeta) && MonitoringProfiles.of(unit, competence) != MonitoringProfiles.neonatal) {
                 answers.remove(MonitoringMetas.careMeta)
                 issues += ImportIssue(sources.first().first, sources.first().second, unit, label, "Meta 7.1 é só das unidades neonatais; as respostas de $unit não entraram")
             }
@@ -164,6 +165,7 @@ object MonitoringWorkbookImport {
     private fun readPatients(
         meta: String, sheet: String, columns: List<Pair<Int, String>>, header: ImportRow, body: List<ImportRow>, fields: MonitoringFields,
         issues: MutableList<ImportIssue>, people: MutableList<String>, monitored: MutableList<LocalDate>, patients: MutableMap<String, PatientDraft>,
+        competence: String,
     ) {
         fun first(vararg keys: String) = columns.firstOrNull { (_, key) -> keys.any { key == it } }?.first
         fun starting(prefix: String) = columns.firstOrNull { it.second.startsWith(prefix) }?.first
@@ -223,7 +225,7 @@ object MonitoringWorkbookImport {
             date(admissionColumn, "Data de admissão")?.let { if (draft.admission == null) draft.admission = it }
             date(monitoringColumn, "Data do monitoramento")?.let { if (draft.monitoring == null) { draft.monitoring = it; monitored += it } }
             val values = draft.answers.getOrPut(meta) { linkedMapOf() }
-            val profile = if (meta == MonitoringMetas.careMeta) MonitoringProfiles.neonatal else MonitoringProfiles.of(draft.unit ?: unit)
+            val profile = if (meta == MonitoringMetas.careMeta) MonitoringProfiles.neonatal else MonitoringProfiles.of(draft.unit ?: unit, competence)
             for ((col, question) in mappedByProfile.getValue(profile)) {
                 val raw = row.at(col)?.text?.trim().orEmpty()
                 if (raw.isEmpty()) continue

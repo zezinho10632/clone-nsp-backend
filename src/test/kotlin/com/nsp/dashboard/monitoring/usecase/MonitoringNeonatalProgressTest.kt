@@ -67,7 +67,7 @@ class MonitoringNeonatalProgressTest {
     }
 
     @Test fun `exportacao conta a Meta 02 neonatal como completa ao recalcular sem os excluidos`() {
-        val stale = MonitoringUnitView(unit, sector, false, MonitoringCalculations.progress(emptyList(), fields, unit.quotas, sector.name), 0, MonitoringCalculations.calculate(emptyList(), fields))
+        val stale = MonitoringUnitView(unit, sector, false, MonitoringCalculations.progress(emptyList(), fields, unit.quotas, sector.name, "2026-10"), 0, MonitoringCalculations.calculate(emptyList(), fields))
         val snapshot = mockk<ReadMonitoringSnapshotQuery>()
         every { snapshot.execute("2026-10", null) } returns MonitoringSnapshot(listOf(stale), entries + record(deleted = true), emptyList(), fields)
         every { repository.fieldVersions(any()) } returns emptyMap()
@@ -80,8 +80,8 @@ class MonitoringNeonatalProgressTest {
         // Única diferença observável do perfil em `progress` (metaDone: meta in config.metas). Falha se o progresso ignorar `forSector`.
         val withoutMeta03 = fields.copy(neonatal = fields.neonatal - "03")
         val data = entries.map { it.data }
-        val neonatal = MonitoringCalculations.progress(data, withoutMeta03, unit.quotas, sector.name)
-        val standard = MonitoringCalculations.progress(data, withoutMeta03, unit.quotas, standardSector.name)
+        val neonatal = MonitoringCalculations.progress(data, withoutMeta03, unit.quotas, sector.name, "2026-10")
+        val standard = MonitoringCalculations.progress(data, withoutMeta03, unit.quotas, standardSector.name, "2026-10")
         assertEquals(0, neonatal.metas.getValue("03").done)
         assertEquals(3, neonatal.metas.getValue("02").done)
         assertEquals(3, standard.metas.getValue("03").done)

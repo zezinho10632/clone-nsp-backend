@@ -29,8 +29,8 @@ class ExportMonitoringWorkbookQuery(
         val data = source.copy(entries = entries, units = source.units.map { unit ->
             if (source.entries.none { it.deleted && it.periodId == unit.distribution.periodId }) unit else {
                 val active = entries.filter { it.periodId == unit.distribution.periodId }.map { it.data }
-                unit.copy(progress = MonitoringCalculations.progress(active, source.fields, unit.distribution.quotas, unit.sector.name),
-                    calculation = MonitoringCalculations.calculate(active, source.fields, profiles = mapOf(unit.sector.id to MonitoringProfiles.of(unit.sector.name))))
+                unit.copy(progress = MonitoringCalculations.progress(active, source.fields, unit.distribution.quotas, unit.sector.name, competence),
+                    calculation = MonitoringCalculations.calculate(active, source.fields, profiles = mapOf(unit.sector.id to MonitoringProfiles.of(unit.sector.name, competence))))
             }
         })
         val panel = monitoringPanel(data)
@@ -39,17 +39,17 @@ class ExportMonitoringWorkbookQuery(
         val author = access.user().name
         val patients = panel.records.filter { it.entry.data.kind == "patient" }
         val hygiene = panel.records.filter { it.entry.data.kind == "hygiene" }
-        val patientCalculations = patients.associate { it.entry.id to MonitoringCalculations.calculate(listOf(it.entry.data), data.fields, profiles = mapOf(it.unit.sector.id to MonitoringProfiles.of(it.unit.sector.name))) }
+        val patientCalculations = patients.associate { it.entry.id to MonitoringCalculations.calculate(listOf(it.entry.data), data.fields, profiles = mapOf(it.unit.sector.id to MonitoringProfiles.of(it.unit.sector.name, competence))) }
         // Cada lançamento é rotulado pela configuração do perfil da sua unidade (as unidades neonatais têm perguntas próprias).
         val sectorNames = data.units.associate { it.distribution.periodId to it.sector.name }
-        fun configFor(entry: MonitoringEntry) = (versions[entry.fieldsVersion] ?: data.fields).forSector(sectorNames[entry.periodId].orEmpty())
+        fun configFor(entry: MonitoringEntry) = (versions[entry.fieldsVersion] ?: data.fields).forSector(sectorNames[entry.periodId].orEmpty(), competence)
         val sheets = mutableListOf(summary(panel, generatedAt.format(dateTime), author, month.format(monthTitle)))
         MonitoringMetas.patient.forEach { meta ->
             // Uma chave renomeada pode ter mais de um rótulo no mês. Cada resposta
             // ocupa a coluna do rótulo da sua versão, sem perder o texto histórico.
             fun label(entry: MonitoringEntry, key: String): String =
                 configFor(entry).metas[meta]?.find { it.key == key }?.text
-                    ?: data.fields.forSector(sectorNames[entry.periodId].orEmpty()).metas[meta]?.find { it.key == key }?.text ?: key
+                    ?: data.fields.forSector(sectorNames[entry.periodId].orEmpty(), competence).metas[meta]?.find { it.key == key }?.text ?: key
             val questions = (data.fields.metas.getValue(meta).map { it.key to it.text } +
                 patients.flatMap { record -> record.entry.data.answers[meta].orEmpty().keys.map { it to label(record.entry, it) } }).distinct()
             val columns = patientColumns + MonitoringWorkbookColumn("Não se aplica à meta") + questions.map { (key, text) ->
@@ -76,7 +76,7 @@ class ExportMonitoringWorkbookQuery(
                 val observation = entry.data
                 listOf(record.unit.sector.name, record.unit.distribution.responsible.name, observation.professional, observation.shift, observation.adornment, observation.technique) +
                     MonitoringMetas.moments.map { observation.moments[it] } +
-                    listOf(fraction(MonitoringCalculations.calculate(listOf(observation), data.fields, profiles = mapOf(record.unit.sector.id to MonitoringProfiles.of(record.unit.sector.name))).hygiene.total.percent), entry.createdBy.name, local(entry.createdAt))
+                    listOf(fraction(MonitoringCalculations.calculate(listOf(observation), data.fields, profiles = mapOf(record.unit.sector.id to MonitoringProfiles.of(record.unit.sector.name, competence))).hygiene.total.percent), entry.createdBy.name, local(entry.createdAt))
             })
         sheets += MonitoringWorkbookSheet("Correções",
             listOf("Unidade", "Paciente", "Meta", "Pergunta", "Antes", "Depois", "Motivo", "Depois do envio", "Quem", "E-mail").map { MonitoringWorkbookColumn(it, width = 36) } +
