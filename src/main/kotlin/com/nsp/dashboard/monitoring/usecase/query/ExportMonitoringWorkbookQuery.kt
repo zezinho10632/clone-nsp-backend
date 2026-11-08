@@ -76,7 +76,7 @@ class ExportMonitoringWorkbookQuery(
                 val observation = entry.data
                 listOf(record.unit.sector.name, record.unit.distribution.responsible.name, observation.professional, observation.shift, observation.adornment, observation.technique) +
                     MonitoringMetas.moments.map { observation.moments[it] } +
-                    listOf(fraction(MonitoringCalculations.calculate(listOf(observation), data.fields).hygiene.total.percent), entry.createdBy.name, local(entry.createdAt))
+                    listOf(fraction(MonitoringCalculations.calculate(listOf(observation), data.fields, profiles = mapOf(record.unit.sector.id to MonitoringProfiles.of(record.unit.sector.name))).hygiene.total.percent), entry.createdBy.name, local(entry.createdAt))
             })
         sheets += MonitoringWorkbookSheet("Correções",
             listOf("Unidade", "Paciente", "Meta", "Pergunta", "Antes", "Depois", "Motivo", "Depois do envio", "Quem", "E-mail").map { MonitoringWorkbookColumn(it, width = 36) } +

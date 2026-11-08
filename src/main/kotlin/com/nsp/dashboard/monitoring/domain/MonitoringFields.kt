@@ -109,7 +109,7 @@ data class MonitoringFields(
         return when (parts[0]) {
             "answers" -> "Meta ${MonitoringMetas.display(parts[1])} · ${metas[parts[1]]?.find { it.key == parts[2] }?.text ?: parts[2]}"
             "moments" -> MonitoringMetas.momentLabels[parts[1]] ?: field
-            "notApplicable" -> "Meta ${MonitoringMetas.display(parts[1])} ·Não se aplica a este paciente"
+            "notApplicable" -> "Meta ${MonitoringMetas.display(parts[1])} · Não se aplica a este paciente"
             "name" -> "Nome do paciente"
             "record" -> "Registro"
             "bed" -> "Leito"
