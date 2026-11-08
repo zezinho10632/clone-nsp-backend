@@ -6,7 +6,6 @@ import com.nsp.dashboard.birth.domain.BirthCatalog
 import com.nsp.dashboard.birth.domain.BirthChecklist
 import com.nsp.dashboard.birth.usecase.authorization.BirthAccessPolicy
 import com.nsp.dashboard.birth.usecase.command.ImportBirthWorkbookUseCase
-import com.nsp.dashboard.birth.usecase.port.BirthImportPeriodPort
 import com.nsp.dashboard.birth.usecase.port.BirthRepositoryPort
 import com.nsp.dashboard.identity.domain.Role
 import com.nsp.dashboard.identity.usecase.authorization.AuthenticatedUser
@@ -32,10 +31,8 @@ class BirthWorkbookImportTest {
         override fun get(id: String) = store[id]
         override fun save(checklist: BirthChecklist) { store[checklist.id] = checklist }
     }
-    private val closedMonths = mutableSetOf<String>()
-    private val periods = object: BirthImportPeriodPort { override fun closed(competence: String, lock: Boolean) = competence in closedMonths }
     private val audit = mockk<RegisterAuditEntryUseCase>(relaxed = true)
-    private val importer = ImportBirthWorkbookUseCase(PoiBirthWorkbookReader(),repository,BirthAccessPolicy(current),periods,audit,
+    private val importer = ImportBirthWorkbookUseCase(PoiBirthWorkbookReader(),repository,BirthAccessPolicy(current),audit,
         Clock.fixed(Instant.parse("2026-11-08T12:00:00Z"),ZoneOffset.UTC))
 
     private fun col(letters: String) = letters.fold(0) { acc,c -> acc * 26 + (c - 'A' + 1) } - 1
@@ -151,12 +148,21 @@ class BirthWorkbookImportTest {
         assertTrue(result.issues.any { it.row == 2 && it.message.contains("lançado na tela preservado") })
         assertEquals(listOf(1,1),listOf(result.months.single().created,result.months.single().skipped))
     }
-    @Test fun `mes fechado nao entra e vira aviso com a linha`() {
-        closedMonths += "2026-10"
-        val result = importer.execute(workbook(a,line("03/11/2026 08:00:00","ANA SOUZA","111","03/11/2026")),"fake.xlsx",false)
-        assertEquals(listOf("2026-11"),store.values.map { it.competence })
-        assertEquals(1,result.months.first { it.competence == "2026-10" }.skipped)
-        assertTrue(result.issues.any { it.row == 2 && it.message.contains("Mês fechado") })
+    @Test fun `iniciais da tela com pontos ainda protegem o checklist`() {
+        val screen = BirthChecklist("Ptela1","2026-10","sistema",birthDate = "2026-10-05",initials = "M.S.S.",record = "123456",
+            answers = mapOf("pulseira" to "NÃO"),userId = UUID.randomUUID(),userName = "Outra Pessoa Fictícia")
+        store[screen.id] = screen
+        val result = importer.execute(workbook(a),"fake.xlsx",false)
+        assertEquals(screen,store["Ptela1"]); assertEquals(1,store.size)
+        assertTrue(result.issues.any { it.row == 2 && it.message.contains("lançado na tela preservado") })
+    }
+    @Test fun `mes fechado nao e conferido, igual ao lancamento pela tela, e ensaio e carga concordam`() {
+        val rows = arrayOf(a,line("03/11/2026 08:00:00","ANA SOUZA","111","03/11/2026"))
+        val dry = importer.execute(workbook(*rows),"fake.xlsx",true)
+        assertTrue(store.isEmpty())
+        val real = importer.execute(workbook(*rows),"fake.xlsx",false)
+        assertEquals(dry,real); assertEquals(listOf("2026-10","2026-11"),store.values.map { it.competence })
+        assertTrue(real.issues.none { it.message.contains("fechado") })
     }
     @Test fun `sem data do parto valida a linha nao entra`() {
         val result = importer.execute(workbook(line("05/10/2026 09:00:00","ANA SOUZA","111","31/02/2026"),line("05/10/2026 09:05:00","ANA SOUZA","112",""),b),"fake.xlsx",false)

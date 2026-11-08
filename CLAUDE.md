@@ -292,5 +292,7 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   "TÉCNICA DE ENFERMAGEM"; item desconhecido avisa e os demais ficam. Perda sanguínea (ML 0–10000, IC 0–10) inválida avisa e fica vazia. Id estável = `P` + SHA-256(carimbo|registro|data
   do parto) (38 hex); origin = "planilha"; responsável e `userName` = quem carregou (na recarga o `userName`/`userId`/`createdAt` originais ficam). Recarga não duplica; só atualiza
   checklist de origem planilha (id igual, ou registro+data do parto+iniciais únicos); checklist de outra origem (lançado na tela, migração) nunca é sobrescrito: aviso "Checklist lançado
-  na tela preservado". Mês fechado não entra: o Parto Seguro não tem período próprio, então vale o fechamento do mês do setor "CENTRO OBSTÉTRICO" (`BirthImportPeriodAdapter`); sem esse
-  setor cadastrado nada é considerado fechado. Testes: `BirthWorkbookImportTest` (dados fictícios), `ScreenAccessAcceptanceTest` (portão do assistente).
+  na tela preservado". Mês fechado: CORREÇÃO 1 — o lançamento pela tela (`SaveBirthChecklistUseCase`) NÃO confere mês fechado (o Parto Seguro não tem período próprio), então a carga
+  também não confere: removidos `BirthImportPeriodPort`/`BirthImportPeriodAdapter`; ensaio e gravação dão a mesma resposta e não tocam em setor/período (nada é criado, aberto ou travado).
+  Se um dia a tela passar a conferir, a carga deve usar a mesma regra. Proteção do checklist da tela compara iniciais sem pontos/espaços/caixa (E.T.E = ETE). `PatientInitials.of("E.T.E")`
+  = "ETE", e é o que a tela grava (`BirthRules.validate`), igual ao que a planilha gera. `origin`, `row`/`submittedAt` já existem em `BirthChecklist` e na persistência (sem migration). Testes: `BirthWorkbookImportTest` (dados fictícios), `ScreenAccessAcceptanceTest` (portão do assistente).
