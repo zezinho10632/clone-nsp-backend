@@ -47,7 +47,9 @@ class ImportMonitoringWorkbookUseCase(
         val owner = MonitoringUser(author.id, author.name, author.email)
         val collaborator = input.collaboratorId?.let(users::execute)
         val fields = repository.fields()
-        val reading = MonitoringWorkbookImport.read(reader.read(input.bytes), fields, input.fileName, input.competence)
+        val reading = MonitoringWorkbookImport.read(reader.read(input.bytes), fields, input.fileName, input.competence) { source ->
+            input.units[source]?.let { organization.resolveSector(it).name }
+        }
         val issues = reading.issues.toMutableList()
         if (reading.units.none { it in input.units }) throw ValidationException("units", "Escolha ao menos uma unidade para carregar")
         val importer = access.user()

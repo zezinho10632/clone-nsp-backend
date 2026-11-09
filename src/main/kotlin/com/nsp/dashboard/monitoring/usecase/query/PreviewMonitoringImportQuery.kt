@@ -28,12 +28,16 @@ class PreviewMonitoringImportQuery(
         access.require("DISTRIBUTION_MANAGE")
         val sheets = reader.read(bytes)
         val fields = repository.fields()
-        // A competência vem das datas da planilha; com ela já conhecida, relê com o perfil que a unidade tem nesse mês (regra em MonitoringProfiles).
-        val first = MonitoringWorkbookImport.read(sheets, fields, fileName)
-        val reading = first.competence?.let { MonitoringWorkbookImport.read(sheets, fields, fileName, it) } ?: first
-        MonitoringWorkbookImport.unusable(reading, sheets, fileName)?.let { throw ValidationException("file", it) }
         val sectors = organization.listSectors().filter { it.active }.map { it.id to it.name }
         val known = aliases.aliases()
+        val sectorName: (String) -> String? = { source ->
+            val match = SectorNameMatcher.match(source, sectors, known)
+            sectors.find { it.first == match.sectorId }?.second
+        }
+        // A competência vem das datas da planilha; com ela já conhecida, relê com o perfil que a unidade tem nesse mês (regra em MonitoringProfiles).
+        val first = MonitoringWorkbookImport.read(sheets, fields, fileName, sectorName = sectorName)
+        val reading = first.competence?.let { MonitoringWorkbookImport.read(sheets, fields, fileName, it, sectorName) } ?: first
+        MonitoringWorkbookImport.unusable(reading, sheets, fileName)?.let { throw ValidationException("file", it) }
         val distributions = reading.competence?.let(repository::distributions).orEmpty()
         val units = reading.units.map { source ->
             val match = SectorNameMatcher.match(source, sectors, known)

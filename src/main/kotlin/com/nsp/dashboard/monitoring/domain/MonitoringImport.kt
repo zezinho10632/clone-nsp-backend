@@ -61,13 +61,16 @@ object MonitoringWorkbookImport {
     ).mapValues { (_, byQuestion) -> byQuestion.mapValues { (_, titles) -> titles.map(SameName::key) } }
     /** Títulos extras só para as unidades neonatais (planilha de 07/11/2026): Meta 02 nova, PEWS no lugar de MEWS e a aba da Meta 7.1. */
     private val neonatalHeaders: Map<String, Map<String, List<String>>> = mapOf(
+        "01" to mapOf("pulseira" to listOf("Parturiente , Puérpera e/ou RN (paciente) com pulseira em punho e tornozelo."),
+            "pulseira_queda" to listOf("Pulseira de risco queda (genitora)"), "pulseira_alergia" to listOf("Pulseira de risco alergia"),
+            "placa_identificacao" to listOf("Placa de identificação está preenchida corretamente?")),
         "02" to mapOf("apresentam" to listOf("PROFISSIONAIS APRESENTAM SE AO PACIENTE ACOMPANHANTE"),
             "testes" to listOf("TESTES OLHINHO CORACAOZINHO LINGUINHA PEZINHO ORELHINHA", "TESTES"), "amamentacao_ordenha" to listOf("AMAMENTACAO ORDENHA"),
             "vacinas" to listOf("VACINAS"), "licencas_beneficios" to listOf("LICENCAS BENEFICIOS CERTIDAO NASCIMENTO", "LICENCAS BENEFICIOS CERTIDAO DE NASCIMENTO"),
             "cuidados_seguros_rn" to listOf("CUIDADOS SEGUROS COM RN"), "uso_sog_sng" to listOf("EM USO DE SOG SNG"), "preparo_alta" to listOf("PREPARO PARA ALTA HOSPITALAR")),
-        "06" to mapOf("mews_adm" to listOf("ESCALA DE PEWS NA ADMISSAO", "ESCALA DE PEWS ADMISSAO"), "mews_dia" to listOf("ESCALA DE PEWS DIARIA", "ESCALA DE PEWS DIARIO")),
+        "06" to mapOf("mews_adm" to listOf("ESCALA DE PEWS NA ADMISSAO", "ESCALA DE PEWS ADMISSAO", "ESCALA ADMISSÃO MEOWS"), "mews_dia" to listOf("ESCALA DE PEWS DIARIA", "ESCALA DE PEWS DIARIO", "ESCALA DIARIA MEOWS")),
         "71" to mapOf("lesao_mamas" to listOf("PRESENCA DE LESAO EM MAMAS"), "mamas_turgidas" to listOf("MAMAS TURGIDAS"), "edemas" to listOf("EDEMAS"),
-            "fototerapia" to listOf("RN EM USO DE FOTOTERAPIA"), "ferida_operatoria" to listOf("FERIDA OPERATORIA SE COMPLICACOES"),
+            "fototerapia" to listOf("RN EM USO DE FOTOTERAPIA"), "ferida_operatoria" to listOf("FERIDA OPERATORIA SE COMPLICACOES", "FERIDA OPERATÓRIA (MÃE ACOMPANHANTE)"),
             "orientacao_amamentacao" to listOf("RECEBEU ORIENTACAO REFERENTE A AMAMAMENTACAO PARA MITIGAR PROVAVEIS LESOES", "RECEBEU ORIENTACAO REFERENTE A AMAMENTACAO PARA MITIGAR PROVAVEIS LESOES")),
     ).mapValues { (_, byQuestion) -> byQuestion.mapValues { (_, titles) -> titles.map(SameName::key) } }
     /** Nome da aba da Meta 7.1 (cuidados específicos): não tem número, é reconhecida pelo começo do nome. */
@@ -91,8 +94,11 @@ object MonitoringWorkbookImport {
         return "Esta planilha não é a do monitoramento das metas: ela não tem as abas META 01 a META 07.$guess"
     }
 
-    /** `profileCompetence` = competência em que a carga vale (escolhe o perfil de 3A/3B); sem ela vale o perfil padrão desses setores. */
-    fun read(sheets: List<ImportSheet>, fields: MonitoringFields, fileName: String = "", profileCompetence: String = ""): MonitoringImportReading {
+    /**
+     * `profileCompetence` = competência da carga; `sectorName` resolve a unidade da planilha para o nome cadastrado.
+     * Sem competência, 3A/3B usam padrão. Chamadores sem cadastro (testes de domínio) usam nomes já canônicos.
+     */
+    fun read(sheets: List<ImportSheet>, fields: MonitoringFields, fileName: String = "", profileCompetence: String = "", sectorName: (String) -> String? = { it }): MonitoringImportReading {
         val issues = mutableListOf<ImportIssue>()
         val people = mutableListOf<String>()
         val monitored = mutableListOf<LocalDate>()
@@ -112,9 +118,9 @@ object MonitoringWorkbookImport {
             val columns = mainColumns(sheet.rows[headerIndex])
             val body = sheet.rows.drop(headerIndex + 1)
             if (meta == "05") hygiene += readHygiene(sheet.name, columns, body, issues, people, monitored)
-            else readPatients(meta, sheet.name, columns, sheet.rows[headerIndex], body, fields, issues, people, monitored, patients, profileCompetence)
+            else readPatients(meta, sheet.name, columns, sheet.rows[headerIndex], body, fields, issues, people, monitored, patients, profileCompetence, sectorName)
         }
-        val imported = patients.values.mapNotNull { it.finish(fields, issues, profileCompetence) }
+        val imported = patients.values.mapNotNull { it.finish(fields, issues, profileCompetence, sectorName) }
         val person = people.groupingBy { SameName.key(it) }.eachCount().maxByOrNull { it.value }?.key
             ?.let { key -> people.first { SameName.key(it) == key } }
         return MonitoringImportReading(person?.uppercase(), competence(monitored, fileName), imported, hygiene, issues, metaSheets)
@@ -125,7 +131,7 @@ object MonitoringWorkbookImport {
         val result = mutableListOf<Pair<Int, String>>()
         for ((index, cell) in header.cells.withIndex()) {
             val key = SameName.key(cell?.text.orEmpty())
-            if (key.isEmpty() || key == "TOTAL") break
+            if (key.isEmpty() || key == "TOTAL" || key.startsWith("TOTAL SETOR MONITORADO")) break
             result += index to key
         }
         return result
@@ -136,13 +142,13 @@ object MonitoringWorkbookImport {
         var admission: LocalDate? = null; var monitoring: LocalDate? = null
         val answers = linkedMapOf<String, MutableMap<String, String>>()
         val sources = mutableListOf<Pair<String, Int>>()
-        fun finish(fields: MonitoringFields, issues: MutableList<ImportIssue>, competence: String): ImportedPatient? {
+        fun finish(fields: MonitoringFields, issues: MutableList<ImportIssue>, competence: String, sectorName: (String) -> String?): ImportedPatient? {
             val label = name ?: "Registro $record"
             val unit = unit ?: run { issues += ImportIssue(sources.first().first, sources.first().second, null, label, "Paciente sem unidade; não entrou", true); return null }
             if (admission != null && monitoring != null && admission!! > monitoring!!)
                 issues += ImportIssue(null, null, unit, label, "Data de admissão (${br(admission!!)}) depois da data do monitoramento (${br(monitoring!!)}); confira na planilha")
             // A Meta 7.1 só existe nas unidades neonatais; em outra unidade a aba não vale e vira aviso.
-            if (answers.containsKey(MonitoringMetas.careMeta) && MonitoringProfiles.of(unit, competence) != MonitoringProfiles.neonatal) {
+            if (answers.containsKey(MonitoringMetas.careMeta) && MonitoringProfiles.of(sectorName(unit).orEmpty(), competence) != MonitoringProfiles.neonatal) {
                 answers.remove(MonitoringMetas.careMeta)
                 issues += ImportIssue(sources.first().first, sources.first().second, unit, label, "Meta 7.1 é só das unidades neonatais; as respostas de $unit não entraram")
             }
@@ -165,13 +171,13 @@ object MonitoringWorkbookImport {
     private fun readPatients(
         meta: String, sheet: String, columns: List<Pair<Int, String>>, header: ImportRow, body: List<ImportRow>, fields: MonitoringFields,
         issues: MutableList<ImportIssue>, people: MutableList<String>, monitored: MutableList<LocalDate>, patients: MutableMap<String, PatientDraft>,
-        competence: String,
+        competence: String, sectorName: (String) -> String?,
     ) {
         fun first(vararg keys: String) = columns.firstOrNull { (_, key) -> keys.any { key == it } }?.first
         fun starting(prefix: String) = columns.firstOrNull { it.second.startsWith(prefix) }?.first
         val unitColumn = first("UNIDADE")!!
         val recordColumn = first("REGISTRO")
-        val nameColumn = first("NOME")
+        val nameColumn = first("NOME", SameName.key("GENITORA (para 3 A E 3 B) / RN (PACIENTE DA UCINCA)"))
         val bedColumn = first("LEITO")
         val admissionColumn = starting("DATA DE ADMISSAO")?.let { index ->
             // Numa aba a coluna de nomes ficou com o título "DATA DE ADMISSÃO"; a de datas é a seguinte com o mesmo título.
@@ -179,7 +185,7 @@ object MonitoringWorkbookImport {
         }
         val monitoringColumn = starting("DATA DO MONITORAMENTO")
         val responsibleColumn = starting("RESPONSAVEL")
-        // Cada perfil lê as colunas com as suas perguntas; a linha usa o perfil da sua unidade (a 7.1 é sempre neonatal).
+        // Cada perfil lê suas perguntas; a linha usa o setor resolvido e a competência (a 7.1 é conferida ao finalizar).
         val used = setOfNotNull(unitColumn, recordColumn, nameColumn, bedColumn, admissionColumn, monitoringColumn, responsibleColumn)
         val mappedByProfile = (if (meta == MonitoringMetas.careMeta) listOf(MonitoringProfiles.neonatal) else MonitoringProfiles.all).associateWith { profile ->
             mapQuestions(meta, columns, fields.forProfile(profile).metas[meta].orEmpty(), used, if (profile == MonitoringProfiles.neonatal) neonatalHeaders[meta].orEmpty() else emptyMap())
@@ -192,6 +198,7 @@ object MonitoringWorkbookImport {
             .map { (col, _) -> header.at(col)?.text.orEmpty().trim().replace(Regex("\\s+"), " ") }
         if (unknown.isNotEmpty()) issues += ImportIssue(sheet, 0, null, null, "Colunas não reconhecidas: ${unknown.joinToString(", ")}")
         val seen = mutableSetOf<String>()
+        var notApplicable = 0
         for (row in body) {
             // Linhas-modelo puxadas por fórmula chegam com 0 em unidade e registro: são linhas vazias.
             val unit = row.at(unitColumn)?.text?.trim().orEmpty().takeUnless { it == "0" }.orEmpty()
@@ -205,7 +212,7 @@ object MonitoringWorkbookImport {
                 name?.let { n -> patients.values.filter { it.name != null && SameName.key(it.name!!) == SameName.key(n) && (unit.isEmpty() || SameName.key(it.unit.orEmpty()) == SameName.key(unit)) }
                     .singleOrNull()?.record }.orEmpty()
             }
-            if (record.isEmpty()) { issues += ImportIssue(sheet, row.number, unit.ifEmpty { null }, name, "Linha sem número de registro do paciente; não entrou", true); continue }
+            if (record.isEmpty()) { issues += ImportIssue(sheet, row.number, unit.ifEmpty { null }, name, "Linha sem número de registro do paciente; não entrou"); continue }
             if (!seen.add(record)) { issues += ImportIssue(sheet, row.number, unit, name, "Registro $record repetido nesta aba; a segunda linha não entrou", true); continue }
             row.at(responsibleColumn)?.text?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("#") }?.let(people::add)
             val draft = patients.getOrPut(record) { PatientDraft(record) }
@@ -225,15 +232,18 @@ object MonitoringWorkbookImport {
             date(admissionColumn, "Data de admissão")?.let { if (draft.admission == null) draft.admission = it }
             date(monitoringColumn, "Data do monitoramento")?.let { if (draft.monitoring == null) { draft.monitoring = it; monitored += it } }
             val values = draft.answers.getOrPut(meta) { linkedMapOf() }
-            val profile = if (meta == MonitoringMetas.careMeta) MonitoringProfiles.neonatal else MonitoringProfiles.of(draft.unit ?: unit, competence)
+            val profile = if (meta == MonitoringMetas.careMeta) MonitoringProfiles.neonatal else MonitoringProfiles.of(sectorName(draft.unit ?: unit).orEmpty(), competence)
             for ((col, question) in mappedByProfile.getValue(profile)) {
                 val raw = row.at(col)?.text?.trim().orEmpty()
                 if (raw.isEmpty()) continue
+                if (question.type == "sn" && SameName.key(raw) in setOf("NAO SE APLICA", "N A", "NA")) { notApplicable++; continue }
                 val value = normalize(raw, question)
                 if (value == null) issues += ImportIssue(sheet, row.number, unit, draft.name, "\"$raw\" não é resposta válida para \"${question.text}\"${hint(question)}; ficou em branco")
                 else values[question.key] = value
             }
         }
+        if (notApplicable > 0) issues += ImportIssue(sheet, 0, null, null,
+            "$notApplicable respostas NÃO SE APLICA em perguntas só SIM/NÃO ficaram em branco")
     }
 
     /** Liga cada coluna a uma pergunta. Na Meta 03 a segunda NOME/REGISTRO/DATA é do rótulo da infusão. */

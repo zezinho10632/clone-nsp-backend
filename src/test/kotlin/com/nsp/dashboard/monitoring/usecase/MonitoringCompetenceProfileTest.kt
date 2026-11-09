@@ -93,14 +93,33 @@ class MonitoringCompetenceProfileTest {
         }
     }
 
-    @Test fun `carga e ensaio da carga da 3A em outubro preservam respostas neonatais`() {
+    @Test fun `carga e ensaio da carga da 3A em outubro preservam respostas neonatais`() = load3A("3A")
+
+    @Test fun `carga e ensaio resolvem ENFERMARIA 3A antes de escolher perfil`() = load3A("ENFERMARIA 3A")
+
+    @Test fun `previa resolve ENFERMARIA 3A pelo cadastro inclusive sem alias salvo`() {
+        for ((date, fileName) in listOf(LocalDate.of(2026, 10, 20) to "planilha.xlsx", null to "OUTUBRO 2026.xlsx")) {
+            val result = preview(workbook(date, "ENFERMARIA 3A"), fileName, "3A")
+            assertEquals(sector.id, result.units.single().sectorId)
+            assertTrue(result.issues.isEmpty(), result.issues.toString())
+        }
+        val before = preview(workbook(LocalDate.of(2026, 9, 20), "ENFERMARIA 3A"), sectorName = "3A")
+        assertTrue(before.issues.any { it.message.startsWith(careOnlyNeonatal) })
+    }
+
+    private fun load3A(source: String) {
         val sector3A = sector.copy(name = "3A")
         val period = PeriodReference(UUID.randomUUID(), sector3A, 10, 2026, PeriodStatus.OPEN, true)
         val reader = mockk<MonitoringWorkbookReaderPort>()
         val access = mockk<MonitoringAccessPolicy>(relaxed = true)
         val repo = mockk<MonitoringRepositoryPort>(relaxed = true)
         val users = mockk<GetUserReferenceQuery>()
-        every { reader.read(any()) } returns workbook(LocalDate.of(2026, 10, 20), "3A")
+        val extra = if (source == "ENFERMARIA 3A") listOf(ImportSheet("META 06", listOf(
+            row(1, *text("UNIDADE", "REGISTRO", "NOME", "ESCALA ADMISSÃO MEOWS", "ESCALA DIARIA MEOWS", "Recebeu o folder de orientação de queda?")),
+            row(2, *text(source, "12345", "Pessoa Ficticia", "PONTUAÇÃO 2", "SIM", "NÃO SE APLICA")),
+            row(3, *text(source, "#ERRO", "", "", "SIM")),
+        ))) else emptyList()
+        every { reader.read(any()) } returns workbook(LocalDate.of(2026, 10, 20), source) + extra
         every { repo.fields() } returns fields
         every { repo.entry(any()) } returns null
         every { repo.distribution(period.id) } returns MonitoringDistribution(period.id, "2026-10", sector3A.id, F.user)
@@ -111,17 +130,24 @@ class MonitoringCompetenceProfileTest {
         every { users.execute(F.user.id) } returns UserReference(F.user.id, F.user.name, F.user.email, Role.COLLABORATOR, true)
         val importer = ImportMonitoringWorkbookUseCase(access, reader, repo, mockk(relaxed = true), organization, users,
             mockk(relaxed = true), mockk(relaxed = true), Clock.fixed(F.at, java.time.ZoneOffset.UTC))
-        val input = ImportMonitoringWorkbookInput(ByteArray(0), "planilha.xlsx", "2026-10", F.user.id, mapOf("3A" to sector3A.id), null)
+        val input = ImportMonitoringWorkbookInput(ByteArray(0), "planilha.xlsx", "2026-10", F.user.id, mapOf(source to sector3A.id), null)
         val dry = importer.execute(input.copy(dryRun = true))
         assertEquals(1, dry.created)
-        assertTrue(dry.issues.isEmpty(), dry.issues.toString())
+        if (extra.isEmpty()) assertTrue(dry.issues.isEmpty(), dry.issues.toString())
+        else {
+            assertEquals(2, dry.issues.size)
+            assertTrue(dry.issues.none { it.blocking })
+            assertTrue(dry.issues.any { it.message == "Linha sem número de registro do paciente; não entrou" })
+            assertTrue(dry.issues.any { it.message == "1 respostas NÃO SE APLICA em perguntas só SIM/NÃO ficaram em branco" })
+        }
         verify(exactly = 0) { repo.saveEntry(any()) }
         val saved = importer.execute(input)
         assertEquals(dry, saved)
         verify(exactly = 1) { repo.saveEntry(match {
             it.data.competence == "2026-10" && it.data.sectorId == sector3A.id &&
                 it.data.answers["02"] == mapOf("apresentam" to "SIM", "vacinas" to "SIM") &&
-                it.data.answers["71"] == mapOf("edemas" to "SIM")
+                it.data.answers["71"] == mapOf("edemas" to "SIM") &&
+                (extra.isEmpty() || it.data.answers["06"] == mapOf("mews_adm" to "PONTUAÇÃO 2", "mews_dia" to "SIM"))
         }) }
     }
 

@@ -321,3 +321,26 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   seis condicionais só quando a mãe é exatamente SIM. NÃO/NÃO SE APLICA preenchem; conformidade e colaboradores não decidem completude.
   Lock na tabela mantém a trava estável até excluir os ids completos classificados. Outras competências, setores, tabelas e audit_logs intactos. V27/V28 não alteradas.
   Teste: `SurgeryCcSep2026MigrationTest` (Testcontainers, dados fictícios; 24+25, perguntas vazias/ausentes e condicionais, controles, 48, 23+26, 25+24, zero e reaplicação).
+
+- 09/11/2026 — Douglas (opção "A", planilha da 3A de outubro/2026; sem migration): a leitura da importação recebe a resolução
+  unidade da planilha → **nome cadastrado do setor**. A prévia usa o mesmo `SectorNameMatcher`/aliases que apresenta na escolha;
+  ensaio da carga e gravação usam o mapa de setores escolhido pelo usuário. Meta 02, Meta 06 e a autorização da 7.1 usam esse nome
+  e a competência, assim como o descarte final de perguntas; `ENFERMARIA 3A` resolvida para `3A` conserva as respostas neonatais em outubro.
+  Fronteiras de `MonitoringProfiles.of` intactas (3A até setembro padrão; 3B até outubro padrão). Títulos extras neonatais por `SameName.key`:
+  Meta 01 Parturiente/Puérpera/RN → pulseira, risco queda (genitora) → pulseira_queda, risco alergia → pulseira_alergia, placa preenchida
+  corretamente → placa_identificacao; Meta 06 ESCALA ADMISSÃO MEOWS/ESCALA DIARIA MEOWS → mews_adm/mews_dia (PEWS no sistema, mesmas opções).
+  GENITORA (para 3 A E 3 B) / RN (PACIENTE DA UCINCA) é nome, convertido por PatientInitials. PAPEL/PERMANENTE e A pulseira está correta
+  já normalizavam corretamente. Diagnóstico da Meta 01: não há deslocamento posicional no leitor; os aliases faltantes deixam perguntas
+  sem resposta e a busca antiga por prefixo genérico PULSEIRA pode capturar risco queda se a pulseira anterior não foi reconhecida.
+  Os aliases explícitos corrigem essa captura. O sintoma específico SIM como tipo de pulseira não foi reproduzido com os títulos informados;
+  teste XLSX com respostas distintas garante placa=SIM e tipo=PERMANENTE, sem trocar valores entre colunas.
+  Meta 7.1 reconhece também FERIDA OPERATÓRIA (MÃE ACOMPANHANTE), somente se a pergunta existir na configuração; serviço social/preparo
+  para alta continuam como colunas desconhecidas. TOTAL SETOR MONITORADOS em diante encerra a área de dados, mesmo sem separador vazio.
+  Na importação, NÃO SE APLICA (inclui N/A/NA) em qualquer pergunta `sn` fica em branco, com um aviso por aba:
+  "N respostas NÃO SE APLICA em perguntas só SIM/NÃO ficaram em branco". Tipos/configuração/validação da tela não mudam; branco continua
+  sem apagar respostas existentes. Linha sem registro continua fora, agora com aviso não bloqueante para permitir carregar as demais.
+  Testes fictícios: Monitoring3AWorkbookTest (inclui POI/XLSX, títulos, iniciais, resumo, opções MEOWS, N/A agregado, recarga e fronteiras),
+  MonitoringCompetenceProfileTest (prévia por datas/nome, resolução ENFERMARIA 3A, ensaio e gravação com respostas neonatais e linha #ERRO),
+  MonitoringImportAcceptanceTest (aviso sem registro não bloqueante e N/A agregado; contagem/persistência das demais linhas continuam exigidas).
+  Validação desta alteração: `./gradlew test --offline --console=plain` passou com **680 testes, 0 falhas, 0 erros, 0 pulados**,
+  incluindo integração/Testcontainers; sem alteração de contrato OpenAPI nem frontend.

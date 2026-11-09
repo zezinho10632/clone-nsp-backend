@@ -88,7 +88,8 @@ class MonitoringImportAcceptanceTest {
         @Suppress("UNCHECKED_CAST") val unit = (body["units"] as List<Map<String, Any?>>).single()
         assertEquals(sector.toString(), unit["sectorId"]); assertEquals(true, unit["sure"])
         @Suppress("UNCHECKED_CAST") val issues = (body["issues"] as List<Map<String, Any?>>).map { it["message"] as String to it["blocking"] }
-        assertTrue(issues.any { it.first.contains("sem número de registro") && it.second == true }, issues.toString())
+        assertTrue(issues.any { it.first.contains("sem número de registro") && it.second == false }, issues.toString())
+        assertEquals(1, issues.count { it.first == "1 respostas NÃO SE APLICA em perguntas só SIM/NÃO ficaram em branco" && it.second == false })
         assertTrue(issues.any { it.first.contains("\"TALVEZ\"") && it.second == false }, issues.toString())
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java))
 
