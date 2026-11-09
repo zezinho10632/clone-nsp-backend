@@ -89,6 +89,48 @@ class SurgeryWorkbookImportTest {
         assertEquals(1,changed.months.sumOf { it.updated }); assertEquals(1,changed.months.sumOf { it.unchanged })
         assertEquals(2,store.size)
     }
+    private fun repeatedPatientWorkbook() = workbook(a,a.toMutableList().also { it[0] = "03/08/2026 11:00:00"; it[11] = "SIM" })
+
+    @Test fun `Forms com carimbos diferentes cria duas cirurgias do mesmo paciente e recarga iguala`() {
+        val book = repeatedPatientWorkbook()
+        val preview = importer.execute(book,"fake.xlsx",true)
+        assertTrue(store.isEmpty())
+        assertEquals(listOf(2,0,0,0),preview.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
+        assertEquals(preview,importer.execute(book,"fake.xlsx",false))
+        assertEquals(listOf("NÃO","SIM"),store.values.map { it.answers["alergia"] })
+        val saved = store.toMap()
+        val again = importer.execute(book,"fake.xlsx",true)
+        assertEquals(listOf(0,0,2,0),again.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
+        assertEquals(again,importer.execute(book,"fake.xlsx",false))
+        assertEquals(saved,store)
+    }
+    @Test fun `Forms nao reutiliza historico atualizado ou igualado por outra linha e recarga preserva ambos`() {
+        for (allergy in listOf("NÃO","SIM")) {
+            store.clear()
+            importer.execute(workbook(a),"fake.xlsx",false)
+            val old = store.values.single().copy(id = "HISTORICO",answers = store.values.single().answers + ("alergia" to allergy))
+            store.clear(); store[old.id] = old
+            val book = repeatedPatientWorkbook()
+            val preview = importer.execute(book,"fake.xlsx",true)
+            assertEquals(1,preview.months.single().created)
+            assertEquals(1,preview.months.single().let { it.updated + it.unchanged })
+            assertEquals(preview,importer.execute(book,"fake.xlsx",false))
+            assertEquals("NÃO",store.getValue(old.id).answers["alergia"])
+            assertEquals(2,store.size)
+            val again = importer.execute(book,"fake.xlsx",false)
+            assertEquals(listOf(0,0,2,0),again.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
+        }
+    }
+    @Test fun `Forms preserva ambiguidade entre historicos gravados`() {
+        importer.execute(workbook(a),"fake.xlsx",false)
+        val row = store.values.single()
+        store.clear(); store["H1"] = row.copy(id = "H1"); store["H2"] = row.copy(id = "H2")
+        val saved = store.toMap()
+        val result = importer.execute(workbook(a),"fake.xlsx",false)
+        assertEquals(1,result.months.single().skipped)
+        assertTrue(result.issues.any { it.message.contains("Mais de um checklist histórico") })
+        assertEquals(saved,store)
+    }
     @Test fun `paciente fica so com iniciais e colaboradores mantem o nome`() {
         importer.execute(workbook(a),"fake.xlsx",false)
         val saved = store.values.single()
@@ -237,7 +279,8 @@ class SurgeryWorkbookImportTest {
         importer.execute(workbook(a),"fake.xlsx",false)
         val imported = store.values.single()
         store.clear(); store["TELA1"] = imported.copy(id = "TELA1",origin = "sistema",answers = mapOf("alergia" to "SIM"))
-        val result = importer.execute(workbook(a),"fake.xlsx",false)
+        val result = importer.execute(repeatedPatientWorkbook(),"fake.xlsx",false)
+        assertEquals(2,result.months.single().skipped)
         assertEquals(1,store.size); assertEquals("SIM",store.getValue("TELA1").answers["alergia"])
         assertTrue(result.issues.any { it.message.contains("lançado na tela") })
     }

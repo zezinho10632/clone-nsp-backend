@@ -30,7 +30,10 @@ class ImportSurgeryWorkbookUseCase(private val reader: SurgeryWorkbookReaderPort
         // Filtro de setor: as linhas de outro setor são puladas, com um aviso só por setor.
         val others = sectors.filter { only != null && it.sector != only }
         others.forEach { issues += SurgeryImportIssue(0,"${it.rows} ${if (it.rows == 1) "linha" else "linhas"} de ${it.label.uppercase()} ${if (it.rows == 1) "pulada" else "puladas"}") }
-        val existing = repository.list().toMutableList()
+        // Só o estado anterior à carga participa da reconciliação, tanto no ensaio quanto na gravação.
+        val existing = repository.list()
+        val reconciled = mutableSetOf<String>()
+        val rowIds = reading.rows.map { it.id }.toSet()
         val seen = mutableSetOf<String>()
         val months = reading.rows.filter { only == null || it.sector == only }.groupBy { it.competence }.toSortedMap().map { (month, rows) ->
             var created = 0; var updated = 0; var unchanged = 0; var skipped = 0
@@ -42,17 +45,19 @@ class ImportSurgeryWorkbookUseCase(private val reader: SurgeryWorkbookReaderPort
                 // Planilha anual (id "A…"): as iniciais podem diferir das do Forms; vale setor+registro+data do procedimento.
                 val annual = row.id.startsWith("A")
                 val matches = existing.filter { !row.record.isNullOrEmpty() && it.sector == row.sector && it.record == row.record && it.procedureDate == row.procedureDate && (annual || it.initials == row.initials) }
-                val exact = existing.firstOrNull { it.id == row.id }
+                val exact = existing.firstOrNull { it.id == row.id && it.id !in reconciled }
+                // Reserva ids exatos para suas próprias linhas, inclusive quando um histórico tem id arbitrário.
+                val available = matches.filter { it.id !in reconciled && (it.id == row.id || it.id !in rowIds) }
                 if (matches.any { it.origin != "planilha" }) { skipped++; warn("Checklist lançado na tela preservado; linha não carregada"); continue }
-                if (exact == null && matches.size > 1) { skipped++; warn("Mais de um checklist histórico correspondente; conferir antes de carregar"); continue }
-                val old = exact ?: matches.singleOrNull()
+                if (exact == null && available.size > 1) { skipped++; warn("Mais de um checklist histórico correspondente; conferir antes de carregar"); continue }
+                val old = exact ?: available.singleOrNull()
+                if (old != null) reconciled += old.id
                 val candidate = row.copy(id = old?.id ?: row.id)
                 fun content(r: SurgeryChecklist) = listOf(r.competence,r.sector,r.unit,r.procedureDate,r.admissionDate,r.collectionDate,r.initials,r.record,r.answers,r.invalidDates,r.collaborators)
                 if (old != null && content(old) == content(candidate)) { unchanged++; continue }
                 if (old == null) created++ else updated++
                 val saved = candidate.copy(userId = old?.userId ?: user.id, userName = old?.userName,
                     createdAt = old?.createdAt ?: clock.instant(), updatedAt = clock.instant(), updatedBy = user.name)
-                existing.removeAll { it.id == saved.id }; existing += saved
                 if (!dryRun) repository.save(saved)
             }
             SurgeryImportMonth(month,created,updated,unchanged,skipped)

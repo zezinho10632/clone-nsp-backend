@@ -49,6 +49,7 @@ internal class PoiSurgeryAnnualSheetReader {
                 if (spec != null && spec.second in headers[i]) keyOf[i] = spec.first
                 else issues += SurgeryImportIssue(2,"$tab: coluna ${i+1} sem item correspondente no catálogo; não incorporada")
             } }
+            val occurrences = mutableMapOf<String,Int>()
             for (r in 2..sheet.lastRowNum) {
                 val row = sheet.getRow(r) ?: continue
                 fun get(name: String) = value(row,index(name))
@@ -86,7 +87,12 @@ internal class PoiSurgeryAnnualSheetReader {
                         else -> issues += SurgeryImportIssue(r+1,"$tab: resposta não reconhecida na coluna ${i+1}; não incorporada")
                     }
                 }
-                val hash = MessageDigest.getInstance("SHA-256").digest("$sectorCode|$record|${procedure.orEmpty()}|$tab".toByteArray())
+                val key = "$sectorCode|$record|${procedure.orEmpty()}|$tab"
+                val occurrence = occurrences.getOrDefault(key,0) + 1
+                occurrences[key] = occurrence
+                // A primeira ocorrência conserva o id já gravado; até linhas idênticas são cirurgias distintas.
+                val identity = if (occurrence == 1) key else "$key|$occurrence"
+                val hash = MessageDigest.getInstance("SHA-256").digest(identity.toByteArray())
                     .joinToString("") { "%02x".format(it) }.take(38)
                 rows += SurgeryChecklist("A$hash",competence,"planilha",sectorCode,unit,procedure,date("ADMISSAO"),date("DATA DA COLETA"),
                     initialsOf(get("INICIAIS DO PACIENTE"),get("NOME DO PACIENTE")),record.ifEmpty { null },answers,

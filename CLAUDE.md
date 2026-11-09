@@ -77,6 +77,16 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
 
 ## Decisões
 
+- 09/11/2026 — Douglas (opção "B", sem migration): cada linha da Cirurgia Segura no mesmo arquivo é um checklist distinto,
+  inclusive linhas anuais idênticas em todas as células. Substitui "Linha repetida no arquivo; não carregada" para essas ocorrências anuais.
+  `PoiSurgeryAnnualSheetReader`: id = `A` + SHA-256(setor|registro|data procedimento|aba), como antes para a 1ª ocorrência;
+  da 2ª em diante acrescenta `|2`, `|3` etc. à entrada do hash, na ordem das linhas da aba (mantém os 38 hex).
+  Forms conserva o id por carimbo. Em ambos, a reconciliação usa apenas os checklists anteriores à carga, cada um no máximo uma vez
+  (também quando igual); ids exatos de outras linhas ficam reservados para elas, antes de buscar pela chave clínica.
+  Mantém chaves de 03/11 e 04/11, ambiguidade entre históricos disponíveis, proteção dos checklists da tela e mês fechado.
+  Ensaio e carga usam a mesma regra; recarregar o mesmo arquivo iguala todas as linhas sem criar novamente, inclusive quando a primeira
+  reconciliou com id histórico arbitrário. Testes fictícios: `SurgeryAnnualWorkbookImportTest` e `SurgeryWorkbookImportTest`.
+
 - 09/11/2026 — Douglas (migration autorizada): V30 zera TODOS os checklists da Cirurgia Segura em `2026-10`, da planilha e da tela,
   por setor independentemente: HH somente com exatamente 33; CC somente com exatamente 35. Divergência → RAISE NOTICE e preserva aquele setor,
   sem impedir a limpeza do outro. Contagem igual à Central (`SurgeryPersistenceAdapter.list` → `SurgeryFilter.matches` → `SurgeryStatisticsCalculator`):

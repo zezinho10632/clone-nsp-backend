@@ -16,6 +16,7 @@ import io.mockk.every
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import org.junit.jupiter.api.Test
 import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
@@ -155,6 +156,63 @@ class SurgeryAnnualWorkbookImportTest {
         val changed = importer.execute(workbook(sheet("SET 2026",line("1",sep,overrides = mapOf(14 to "NÃO")),line("2",sep))),"anual.xlsx",true)
         assertEquals(listOf(1,1),listOf(changed.months.sumOf { it.updated },changed.months.sumOf { it.unchanged }))
     }
+    @Test fun `mesmo paciente e data gera um checklist por linha inclusive identicas e recarga iguala`() {
+        for (secondAnswer in listOf("SIM","NÃO")) {
+            store.clear()
+            val book = workbook(sheet("OUT 2026",line("123",oct),line("123",oct,answer = secondAnswer)))
+            val preview = importer.execute(book,"anual.xlsx",true,"CC")
+            assertTrue(store.isEmpty())
+            assertEquals(listOf(2,0,0,0),preview.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
+            assertEquals(preview,importer.execute(book,"anual.xlsx",false,"CC"))
+            assertTrue(preview.issues.none { it.message.contains("Linha repetida") })
+            fun id(key: String) = "A" + MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }.take(38)
+            val oldId = id("CC|123|2026-10-05|OUT 2026")
+            val secondId = id("CC|123|2026-10-05|OUT 2026|2")
+            assertEquals(setOf(oldId,secondId),store.keys)
+            assertEquals(secondAnswer,store.getValue(secondId).answers["termo_cir"])
+            val again = importer.execute(book,"anual.xlsx",true,"CC")
+            assertEquals(listOf(0,0,2,0),again.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
+            val saved = store.toMap()
+            assertEquals(again,importer.execute(book,"anual.xlsx",false,"CC"))
+            assertEquals(saved,store)
+        }
+    }
+    @Test fun `segunda ocorrencia nao reconcilia com a primeira ja gravada mesmo quando igual`() {
+        importer.execute(workbook(sheet("OUT 2026",line("123",oct))),"anual.xlsx",false)
+        val first = store.values.single()
+        val book = workbook(sheet("OUT 2026",line("123",oct),line("123",oct,answer = "NÃO")))
+        val preview = importer.execute(book,"anual.xlsx",true)
+        assertEquals(listOf(1,0,1,0),preview.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
+        assertEquals(preview,importer.execute(book,"anual.xlsx",false))
+        assertEquals(first,store[first.id])
+        assertEquals(2,store.size)
+    }
+    @Test fun `historico reconciliado uma unica vez reserva o id da segunda ocorrencia na recarga`() {
+        for (answer in listOf("SIM","NÃO")) {
+            store.clear()
+            importer.execute(workbook(sheet("OUT 2026",line("123",oct,answer = answer))),"anual.xlsx",false)
+            val old = store.values.single().copy(id = "HISTORICO")
+            store.clear(); store[old.id] = old
+            val book = workbook(sheet("OUT 2026",line("123",oct),line("123",oct,answer = "NÃO")))
+            val preview = importer.execute(book,"anual.xlsx",true)
+            assertEquals(1,preview.months.single().created)
+            assertEquals(1,preview.months.single().let { it.updated + it.unchanged })
+            assertEquals(preview,importer.execute(book,"anual.xlsx",false))
+            assertEquals("SIM",store.getValue(old.id).answers["termo_cir"])
+            val again = importer.execute(book,"anual.xlsx",false)
+            assertEquals(listOf(0,0,2,0),again.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
+        }
+    }
+    @Test fun `mais de um historico anual correspondente continua ambiguo`() {
+        importer.execute(workbook(sheet("OUT 2026",line("123",oct))),"anual.xlsx",false)
+        val row = store.values.single()
+        store.clear(); store["H1"] = row.copy(id = "H1"); store["H2"] = row.copy(id = "H2")
+        val saved = store.toMap()
+        val result = importer.execute(workbook(sheet("OUT 2026",line("123",oct))),"anual.xlsx",false)
+        assertEquals(1,result.months.single().skipped)
+        assertTrue(result.issues.any { it.message.contains("Mais de um checklist histórico") })
+        assertEquals(saved,store)
+    }
     @Test fun `checklist do Forms ja gravado conta como igual ou muda, nunca como novo, e o lancado na tela e preservado`() {
         val row = line("555",sep,initials = "OUTRAS")
         importer.execute(workbook(sheet("SET 2026",row)),"anual.xlsx",false)
@@ -164,7 +222,8 @@ class SurgeryAnnualWorkbookImportTest {
         assertEquals(listOf(0,1,1),listOf(result.months.sumOf { it.created },result.months.sumOf { it.updated }+result.months.sumOf { it.unchanged }, store.size))
         assertEquals("P-FORMS",store.keys.single())
         store.clear(); store["TELA1"] = annual.copy(id = "TELA1",origin = "sistema",answers = mapOf("alergia" to "SIM"))
-        val kept = importer.execute(workbook(sheet("SET 2026",row)),"anual.xlsx",false)
+        val kept = importer.execute(workbook(sheet("SET 2026",row,row)),"anual.xlsx",false)
+        assertEquals(2,kept.months.single().skipped)
         assertEquals("SIM",store.getValue("TELA1").answers["alergia"]); assertEquals(1,store.size)
         assertTrue(kept.issues.any { it.message.contains("lançado na tela") })
     }
