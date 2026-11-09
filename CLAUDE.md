@@ -304,3 +304,12 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   também não confere: removidos `BirthImportPeriodPort`/`BirthImportPeriodAdapter`; ensaio e gravação dão a mesma resposta e não tocam em setor/período (nada é criado, aberto ou travado).
   Se um dia a tela passar a conferir, a carga deve usar a mesma regra. Proteção do checklist da tela compara iniciais sem pontos/espaços/caixa (E.T.E = ETE). `PatientInitials.of("E.T.E")`
   = "ETE", e é o que a tela grava (`BirthRules.validate`), igual ao que a planilha gera. `origin`, `row`/`submittedAt` já existem em `BirthChecklist` e na persistência (sem migration). Testes: `BirthWorkbookImportTest` (dados fictícios), `ScreenAccessAcceptanceTest` (portão do assistente).
+
+- 09/11/2026 — Douglas (opção "A", confirmada; mesma autorização do Zezinho): V29 corrige a Central da Cirurgia Segura em CC/2026-09.
+  Ficam os 25 EM ANDAMENTO; exclusão física somente dos 24 COMPLETOS (como V22), com trava exata 49/24/25; qualquer divergência → RAISE NOTICE e nada apagado.
+  Importadores normalizam "CENTRO CIRÚRGICO" → "CENTRO CIRURGICO" → `CC`; V11 restringe `surgery_checklists.sector` a HH/CC (não usa setor/unidade de origem).
+  Regra da Central: `SurgeryStatisticsCalculator` usa `SurgeryRules.isComplete` e em andamento = total − completos; `SurgeryChecklist.complete` usa a mesma regra.
+  SQL reproduz o catálogo atual: todos os quatro momentos completos, todas as perguntas aplicáveis com resposta não nula/não vazia (sem trim), inclusive info e assinaturas;
+  seis condicionais só quando a mãe é exatamente SIM. NÃO/NÃO SE APLICA preenchem; conformidade e colaboradores não decidem completude.
+  Lock na tabela mantém a trava estável até excluir os ids completos classificados. Outras competências, setores, tabelas e audit_logs intactos. V27/V28 não alteradas.
+  Teste: `SurgeryCcSep2026MigrationTest` (Testcontainers, dados fictícios; 24+25, perguntas vazias/ausentes e condicionais, controles, 48, 23+26, 25+24, zero e reaplicação).
