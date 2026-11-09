@@ -28,7 +28,7 @@ class PreviewMonitoringImportQuery(
         access.require("DISTRIBUTION_MANAGE")
         val sheets = reader.read(bytes)
         val fields = repository.fields()
-        // A competência vem das datas da planilha; com ela já conhecida, relê com o perfil que a unidade tem nesse mês (3A/3B mudam em 2026-11).
+        // A competência vem das datas da planilha; com ela já conhecida, relê com o perfil que a unidade tem nesse mês (regra em MonitoringProfiles).
         val first = MonitoringWorkbookImport.read(sheets, fields, fileName)
         val reading = first.competence?.let { MonitoringWorkbookImport.read(sheets, fields, fileName, it) } ?: first
         MonitoringWorkbookImport.unusable(reading, sheets, fileName)?.let { throw ValidationException("file", it) }

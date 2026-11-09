@@ -27,24 +27,37 @@ class MonitoringNeonatalProfileTest {
         }
     }
 
-    @Test fun `3A e 3B sao neonatais so a partir de 2026-11 e padrao antes`() {
+    @Test fun `3A neonatal desde outubro e 3B desde novembro de 2026`() {
         listOf("3A", "3B", "3a", " 3 B ", "3Á").forEach {
-            listOf("2026-10", "2026-01", "2025-12").forEach { month -> assertEquals(MonitoringProfiles.standard, MonitoringProfiles.of(it, month), "$it $month") }
+            listOf("2026-09", "2026-01", "2025-12").forEach { month -> assertEquals(MonitoringProfiles.standard, MonitoringProfiles.of(it, month), "$it $month") }
             listOf("2026-11", "2026-12", "2027-01").forEach { month -> assertEquals(MonitoringProfiles.neonatal, MonitoringProfiles.of(it, month), "$it $month") }
         }
+        // Douglas, 09/11/2026: substitui outubro padrão só para a 3A; a 3B continua igual.
+        listOf("3A", "3a", " 3 A ", "3Á").forEach { assertEquals(MonitoringProfiles.neonatal, MonitoringProfiles.of(it, "2026-10"), it) }
+        listOf("3B", " 3 B ").forEach { assertEquals(MonitoringProfiles.standard, MonitoringProfiles.of(it, "2026-10"), it) }
         listOf("3C", "3A - ALA", "13A").forEach { assertEquals(MonitoringProfiles.standard, MonitoringProfiles.of(it, "2026-11"), it) }
     }
 
+    @Test fun `tabela de competencias igual ao frontend`() {
+        listOf(
+            Triple("3A", "2026-09", "standard"), Triple("3A", "2026-10", "neonatal"),
+            Triple("3B", "2026-10", "standard"), Triple("3B", "2026-11", "neonatal"),
+            Triple("UCINCO", "2026-10", "neonatal"), Triple("UTI GERAL 1", "2026-10", "standard"),
+        ).forEach { (name, month, profile) -> assertEquals(profile, MonitoringProfiles.of(name, month), "$name $month") }
+    }
+
     @Test fun `visao e progresso da 3A seguem a competencia`() {
+        // Douglas, 09/11/2026: a fronteira da 3A passa de novembro para outubro.
+        val september = fields.forSector("3A", "2026-09")
+        assertEquals(fields.metas, september.metas)
+        assertFalse("71" in september.metas)
+        assertEquals(listOf("apresentam", "boletim", "bioimagem", "mudanca"), september.metas.getValue("02").map { it.key })
+        assertEquals("Escala de MEWS na admissão", september.metas.getValue("06").single { it.key == "mews_adm" }.text)
         val october = fields.forSector("3A", "2026-10")
-        assertEquals(fields.metas, october.metas)
-        assertFalse("71" in october.metas)
-        assertEquals(listOf("apresentam", "boletim", "bioimagem", "mudanca"), october.metas.getValue("02").map { it.key })
-        assertEquals("Escala de MEWS na admissão", october.metas.getValue("06").single { it.key == "mews_adm" }.text)
-        val november = fields.forSector("3A", "2026-11")
-        assertEquals(fields.neonatal, november.metas)
-        assertTrue("71" in november.metas)
-        assertEquals("Escala de PEWS na admissão", november.metas.getValue("06").single { it.key == "mews_adm" }.text)
+        assertEquals(fields.neonatal, october.metas)
+        assertEquals(october.metas, fields.forSector("3A", "2026-11").metas)
+        assertTrue("71" in october.metas)
+        assertEquals("Escala de PEWS na admissão", october.metas.getValue("06").single { it.key == "mews_adm" }.text)
         assertEquals(fields.metas, fields.forSector("UTI GERAL 1", "2026-11").metas)
         assertEquals(fields.neonatal, fields.forSector("UCINCO", "2026-10").metas)
         // O progresso usa a visão da competência.
@@ -152,9 +165,10 @@ class MonitoringNeonatalProfileTest {
         assertFailsWith<ValidationException> { neonatal(mapOf("02" to mapOf("vacinas" to "TALVEZ"))).validate(fields.forSector("UCINCA", "2026-10")) }
         assertFailsWith<ValidationException> { neonatal(emptyMap(), mapOf("71" to true)).validate(fields.forSector("UTI GERAL 1", "2026-11")) }
         neonatal(emptyMap(), mapOf("71" to true)).validate(fields.forSector("UCINCA", "2026-10"))
-        // 3A: a Meta 7.1 só vale a partir de 2026-11.
+        // Douglas, 09/11/2026: 3A aceita a Meta 7.1 desde outubro; setembro continua padrão.
+        care.validate(fields.forSector("3A", "2026-10"))
         care.validate(fields.forSector("3A", "2026-11"))
-        assertFailsWith<ValidationException> { care.validate(fields.forSector("3A", "2026-10")) }
+        assertFailsWith<ValidationException> { care.validate(fields.forSector("3A", "2026-09")) }
     }
 
     @Test fun `editar um perfil gera a proxima versao sem mexer no outro e mantem as regras de hoje`() {

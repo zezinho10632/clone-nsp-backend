@@ -275,16 +275,15 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   (`metaDone`: `meta in config.metas`); isso não acontece na prática (`revise` exige as mesmas metas e a V26 copia todas), e fica coberto por um teste com `neonatal` sem a Meta 03,
   conferido falhando ao trocar `forSector` pela configuração inteira. Meta inativa ou pergunta desativada no perfil também não muda o progresso.
 
-- 07/11/2026 — Douglas (perfil Neonatal também para 3A e 3B, só a partir da competência 2026-11; sem migration, nada apagado): a regra passou a ser
-  `MonitoringProfiles.of(nome do setor, competência)` (`forSector(nome, competência)`, `progress(..., nome, competência)`). UTI NEONATAL, UCINCO e UCINCA continuam `neonatal` em todas
-  as competências; 3A e 3B (nome sem acento, caixa e espaços, como hoje) são `neonatal` quando `competência >= "2026-11"` (`threeABNeonatalFrom`, comparação de texto "AAAA-MM") e
-  `standard` antes; as demais unidades, `standard`. Outubro/2026 e anteriores da 3A/3B ficam exatamente como eram (perguntas, %, Dashboard, Boletim, exportação). A competência é
-  passada em todos os chamadores: envio, escolha "Usar no Dashboard", aprovação/publicação, lançamento (`SaveMonitoringEntryUseCase`), snapshot/painel/exportação (a do próprio pedido),
-  `ReadSentMonitoringComplianceQuery` (o ano mistura meses: o perfil é resolvido por competência da distribuição) e a planilha. Planilha: `MonitoringWorkbookImport.read(..., profileCompetence)`;
-  a carga usa a competência escolhida (`input.competence`); o ensaio (`PreviewMonitoringImportQuery`) não recebe competência, então lê a planilha uma vez, descobre a competência pelas datas
-  (ou nome do arquivo) e relê com ela; sem competência descoberta vale o padrão para 3A/3B. Dados já gravados da 3A/3B em 2026-11 ou depois passam a ser lidos pelo perfil neonatal (perguntas
-  desativadas no perfil e a Meta 7.1 aparecem conforme a configuração); nada é regravado. Testes: `MonitoringNeonatalProfileTest` (3A 2026-10 padrão, 2026-11 neonatal, UCINCO 2026-10 neonatal,
-  outra unidade 2026-11 padrão, planilha da 3B nos dois meses).
+- 09/11/2026 — Douglas (opção "A", "preciso que você modifique os dados de outubro"): substitui a decisão de 07/11 só para a 3A.
+  3A usa `neonatal` desde **2026-10**; 3B continua desde **2026-11**; antes dessas datas, `standard`. UTI NEONATAL, UCINCO e UCINCA continuam neonatais sempre;
+  demais unidades não mudam. Regra única em `MonitoringProfiles.of(nome, competência)` (`domain/MonitoringSectors.kt`), mapa `neonatalFrom`, nomes normalizados sem acento/caixa/espaços,
+  comparação de texto "AAAA-MM"; frontend igual. `forSector` e todos os chamadores continuam usando a competência (envio, escolha, aprovação/publicação, lançamento, painel/exportação,
+  leitura dos enviados e planilha). Na carga, `MonitoringWorkbookImport.read` usa a competência escolhida; o ensaio descobre pelas datas ou nome do arquivo e relê com ela.
+  Sem competência descoberta, 3A/3B usam padrão. **Sem migration, exclusão ou regravação**: dados de outubro da 3A passam a ser lidos pelo perfil neonatal; Douglas recarrega a planilha
+  de outubro da 3A para preencher o restante (branco não apaga, ids estáveis). Setembro e anteriores da 3A e outubro e anteriores da 3B conservam o perfil padrão.
+  Testes fictícios: `MonitoringNeonatalProfileTest` (mesma tabela do frontend, visão/validação e planilha da 3B), `MonitoringCompetenceProfileTest`
+  (ensaio da 3A de outubro por datas/nome, ensaio da carga e gravação com Meta 02 neonatal e 7.1, leitura dos enviados por competência; mantém fronteira da 3B).
 
 - 08/11/2026 (Carregar planilha do Parto Seguro, Google Forms mensal; pedido do Douglas, opção "A"; sem migration): `POST /birth/import/{preview,check}` (ensaio) e
   `POST /birth/import` (grava), multipart `file`, mesma resposta do `/surgery/import` sem `sectors` (`months` criados/mudam/iguais/pulados por competência, `issues` linha+mensagem).
