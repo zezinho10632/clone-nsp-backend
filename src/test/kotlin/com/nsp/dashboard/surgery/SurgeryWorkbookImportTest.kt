@@ -60,7 +60,6 @@ class SurgeryWorkbookImportTest {
         cells[0] = stamp; cells[1] = name; cells[2] = record; cells[3] = "01/01/1980"; cells[4] = procedure; cells[5] = sector
         for (i in 6..35) cells[i] = "SIM"
         cells[10] = "Esquerdo"; cells[11] = allergy; cells[24] = ""
-        for (i in 36..39) cells[i] = "Enfermeira Fictícia"
         cells[40] = "Enfermeira Fictícia"; cells[41] = collection; cells[43] = unit
         cells[44] = collection; cells[46] = "AGOSTO"; cells[47] = record; cells[48] = procedure
         overrides.forEach { (i,v) -> cells[i] = v }
@@ -132,12 +131,87 @@ class SurgeryWorkbookImportTest {
         assertEquals(saved,store)
     }
     @Test fun `paciente fica so com iniciais e colaboradores mantem o nome`() {
-        importer.execute(workbook(a),"fake.xlsx",false)
+        importer.execute(workbook(a.toMutableList().also { it[36] = "Enfermeira Fictícia" }),"fake.xlsx",false)
         val saved = store.values.single()
         assertEquals("MSS",saved.initials)
         assertFalse(saved.toString().contains("SILVA",true)); assertFalse(saved.toString().contains("1980"))
         assertEquals("Enfermeira Fictícia",saved.collaborators["RESPONSAVEL PELA COLETA"])
         assertEquals("Enfermeira Fictícia",saved.collaborators["ASSINATURA 1"])
+    }
+    private val signatureKeys = setOf("ass_condutor","ass_enfermeira","ass_anestesista","ass_cirurgiao")
+    private fun signed(vararg roles: String) = a.toMutableList().also { cells ->
+        (36..39).forEach { cells[it] = roles.getOrElse(it-36) { "" } }
+    }
+    private fun signatures() = store.values.single().answers.filterKeys { it in signatureKeys }
+
+    @Test fun `quatro funcoes preenchem SIM independente da posicao e conservam colaboradores`() {
+        val roles = listOf("CONDUTOR DA LISTA","ENFERMEIRA","ANESTESISTA","CIRURGIÃO")
+        for (offset in 0..3) {
+            store.clear()
+            val rotated = roles.drop(offset) + roles.take(offset)
+            val result = importer.execute(workbook(signed(*rotated.toTypedArray())),"fake.xlsx",false)
+            assertEquals(signatureKeys.associateWith { "SIM" },signatures())
+            assertTrue(result.issues.none { it.message.contains("Assinatura") })
+            rotated.forEachIndexed { i,role -> assertEquals(role,store.values.single().collaborators["ASSINATURA ${i+1}"]) }
+        }
+    }
+    @Test fun `assinaturas aceitam acento caixa espacos genero e plural`() {
+        val variants = listOf(
+            listOf(" condutor ","enfermeiro","anestesiologista","cirurgiao"),
+            listOf(" condutora   da lista "," Enfermeira ","anestesistas","CIRURGIÃ"),
+            listOf("CONDUTORES DA LISTA","ENFERMEIROS","ANESTESIOLOGISTAS","CIRURGIÕES"),
+            listOf("CONDUTORAS","ENFERMEIRAS","ANESTESISTA","CIRURGIÃS"))
+        variants.forEach { roles ->
+            store.clear()
+            val result = importer.execute(workbook(signed(*roles.toTypedArray())),"fake.xlsx",false)
+            assertEquals(signatureKeys.associateWith { "SIM" },signatures())
+            assertTrue(result.issues.none { it.message.contains("Assinatura") },result.issues.toString())
+        }
+    }
+    @Test fun `NAO PREENCHIDO ou ausencia do condutor vira NAO e demais funcoes ficam SIM`() {
+        for (missing in listOf("NÃO PREENCHIDO","Nao informou","NÃO INFORMADO","")) {
+            store.clear()
+            val result = importer.execute(workbook(signed(missing,"ENFERMEIRO","ANESTESISTA","CIRURGIÃO")),"fake.xlsx",false)
+            assertEquals(signatureKeys.associateWith { if (it == "ass_condutor") "NÃO" else "SIM" },signatures())
+            assertTrue(result.issues.none { it.message.contains("Assinatura não reconhecida") })
+        }
+        store.clear()
+        importer.execute(workbook(signed("NÃO PREENCHIDO")),"fake.xlsx",false)
+        assertEquals(signatureKeys.associateWith { "NÃO" },signatures())
+    }
+    @Test fun `quatro assinaturas vazias ficam em branco mesmo com responsavel pela coleta`() {
+        importer.execute(workbook(signed(" ","","  ","")),"fake.xlsx",false)
+        assertTrue(signatures().isEmpty())
+        assertEquals("Enfermeira Fictícia",store.values.single().collaborators["RESPONSAVEL PELA COLETA"])
+    }
+    @Test fun `assinatura desconhecida avisa por linha e nao deduz funcao de tecnico ou nome`() {
+        val roles = arrayOf("TÉCNICO DE ENFERMAGEM","TÉCNICA DE ENFERMAGEM","Enfermeira Fictícia","VALOR ESTRANHO")
+        val result = importer.execute(workbook(signed(*roles)),"fake.xlsx",false)
+        assertEquals(roles.map { "Assinatura não reconhecida: $it" },result.issues.filter { it.row == 2 }.map { it.message })
+        assertEquals(signatureKeys.associateWith { "NÃO" },signatures())
+        store.clear()
+        importer.execute(workbook(signed("ENFERMEIRA","ENFERMEIRA","VALOR ESTRANHO")),"fake.xlsx",false)
+        assertEquals(signatureKeys.associateWith { if (it == "ass_enfermeira") "SIM" else "NÃO" },signatures())
+    }
+    @Test fun `recarga preenche assinaturas antigas em branco com mesmo id e preserva checklist da tela`() {
+        val bytes = workbook(signed("CONDUTOR","ENFERMEIRA","ANESTESISTA","CIRURGIÃO"))
+        importer.execute(bytes,"fake.xlsx",false)
+        val saved = store.values.single()
+        val legacy = saved.copy(answers = saved.answers - signatureKeys)
+        store[saved.id] = legacy
+        val preview = importer.execute(bytes,"fake.xlsx",true)
+        assertEquals(1,preview.months.single().updated)
+        assertEquals(legacy,store.getValue(saved.id))
+        assertEquals(preview,importer.execute(bytes,"fake.xlsx",false))
+        assertEquals(setOf(saved.id),store.keys)
+        assertEquals(signatureKeys.associateWith { "SIM" },signatures())
+        assertEquals(1,importer.execute(bytes,"fake.xlsx",false).months.single().unchanged)
+        val screen = legacy.copy(origin = "sistema")
+        store[saved.id] = screen
+        val preserved = importer.execute(bytes,"fake.xlsx",false)
+        assertEquals(1,preserved.months.single().skipped)
+        assertTrue(preserved.issues.any { it.message.contains("lançado na tela preservado") })
+        assertEquals(screen,store.getValue(saved.id))
     }
     @Test fun `mes fechado nao entra e vira aviso com a linha`() {
         closedMonths += "2026-08"

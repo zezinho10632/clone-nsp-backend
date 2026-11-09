@@ -77,6 +77,17 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
 
 ## Decisões
 
+- 09/11/2026 — Douglas (opção "A", assinaturas do Forms no Boletim; sem migration): `PoiSurgeryWorkbookReader` mantém
+  `collaborators` e também preenche `ass_condutor`, `ass_enfermeira`, `ass_anestesista` e `ass_cirurgiao` pelo TEXTO de
+  qualquer coluna ASSINATURA 1..4, nunca pela posição. Comparação sem acento/caixa/espaços extras; aceita masculino/feminino,
+  plural simples, CONDUTOR DA LISTA e ANESTESIOLOGISTA. Técnico/técnica de enfermagem sozinho NÃO significa condutor.
+  Função presente → SIM; ausente → NÃO se alguma das quatro células estiver preenchida (inclui NÃO PREENCHIDO e variantes
+  de 03/11); todas vazias → quatro respostas em branco. Valor desconhecido não marca SIM e gera aviso por linha
+  "Assinatura não reconhecida: X". Responsável pela coleta não decide assinaturas. Recarga do mesmo arquivo preenche respostas
+  antigas em branco com ids estáveis e preserva checklists da tela pela reconciliação existente. Leitor anual, catálogo,
+  conformidade das outras perguntas, contrato e frontend inalterados. Testes fictícios em `SurgeryWorkbookImportTest`.
+  Validação: `./gradlew test --offline --console=plain` passou com 693 testes, 0 falhas, 0 erros e 0 pulados, incluindo integração/Testcontainers.
+
 - 09/11/2026 — Douglas (opção "B", sem migration): cada linha da Cirurgia Segura no mesmo arquivo é um checklist distinto,
   inclusive linhas anuais idênticas em todas as células. Substitui "Linha repetida no arquivo; não carregada" para essas ocorrências anuais.
   `PoiSurgeryAnnualSheetReader`: id = `A` + SHA-256(setor|registro|data procedimento|aba), como antes para a 1ª ocorrência;

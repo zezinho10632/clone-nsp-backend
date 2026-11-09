@@ -12,7 +12,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
 
-/** Boundary translation only; unrecognised headers/answers are reported without exposing cell contents. */
+/** Boundary translation only; unrecognised signatures are reported with their original text. */
 @Component
 class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
     override fun read(bytes: ByteArray, fileName: String): SurgeryWorkbook = try {
@@ -100,6 +100,15 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
                 val defaulted = unfilled.filter { (_,keys) -> keys.any { it !in answers } }
                 defaulted.values.forEach { keys -> keys.forEach { answers.putIfAbsent(it,"NÃO") } }
                 if (defaulted.isNotEmpty()) issues += SurgeryImportIssue(r+1,"Pergunta ${defaulted.keys.joinToString(", ")} veio NÃO PREENCHIDO na planilha; gravada como NÃO")
+                val signatures = (1..4).map { get("ASSINATURA $it") }.filter { it.isNotEmpty() }
+                if (signatures.isNotEmpty()) {
+                    SIGNATURES.values.toSet().forEach { answers[it] = "NÃO" }
+                    signatures.forEach { raw ->
+                        val key = SIGNATURES[norm(raw)]
+                        if (key != null) answers[key] = "SIM"
+                        else if (norm(raw) !in UNFILLED) issues += SurgeryImportIssue(r+1,"Assinatura não reconhecida: $raw")
+                    }
+                }
                 val hash = MessageDigest.getInstance("SHA-256").digest("$stamp|$record|${procedure.orEmpty()}".toByteArray()).joinToString("") { "%02x".format(it) }.take(38)
                 rows += SurgeryChecklist("P$hash",competence,"planilha",sector,unit,procedure,
                     date("DATA DA INTERNACAO"),collection,PatientInitials.of(get("NOME COMPLETO DO PACIENTE")).take(12),record.ifEmpty { null },answers,
@@ -114,6 +123,14 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
     private fun number(h: String) = Regex("^(\\d+(?:[.]\\d+)?)(?:[.]|\\s)").find(h)?.groupValues?.get(1)
 
     private companion object {
+        val SIGNATURES = buildMap {
+            for (role in listOf("CONDUTOR", "CONDUTORA", "CONDUTORES", "CONDUTORAS")) {
+                put(role,"ass_condutor"); put("$role DA LISTA","ass_condutor")
+            }
+            listOf("ENFERMEIRO", "ENFERMEIRA", "ENFERMEIROS", "ENFERMEIRAS").forEach { put(it,"ass_enfermeira") }
+            listOf("ANESTESISTA", "ANESTESISTAS", "ANESTESIOLOGISTA", "ANESTESIOLOGISTAS").forEach { put(it,"ass_anestesista") }
+            listOf("CIRURGIAO", "CIRURGIA", "CIRURGIOES", "CIRURGIAS").forEach { put(it,"ass_cirurgiao") }
+        }
         val MONTHS = listOf("JANEIRO","FEVEREIRO","MARCO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO")
             .withIndex().associate { (i,m) -> m to i+1 }
         val UNFILLED = setOf("NAO PREENCHIDO", "NAO INFORMOU", "NAO INFORMADO")
