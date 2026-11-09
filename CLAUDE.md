@@ -77,6 +77,15 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
 
 ## Decisões
 
+- 09/11/2026 — Douglas (migration autorizada): V30 zera TODOS os checklists da Cirurgia Segura em `2026-10`, da planilha e da tela,
+  por setor independentemente: HH somente com exatamente 33; CC somente com exatamente 35. Divergência → RAISE NOTICE e preserva aquele setor,
+  sem impedir a limpeza do outro. Contagem igual à Central (`SurgeryPersistenceAdapter.list` → `SurgeryFilter.matches` → `SurgeryStatisticsCalculator`):
+  competência gravada, todas as linhas, sem filtro de origem/completude ou exclusão lógica. Nomes normalizados sem acento/caixa pelos importadores
+  (`HOSPITAL DO HOMEM`/`CENTRO CIRURGICO`) correspondem aos códigos HH/CC restritos pela V11; não usa `unit` nem IDs de setores.
+  Exclusão física como V22/V29; respostas e colaboradores pertencem à linha, sem FKs dependentes. Lock como V29 estabiliza contagem e exclusão.
+  Outras competências, setores e tabelas intactos; `audit_logs` imutável. V1–V29 inalteradas. Teste: `SurgeryClear202610MigrationTest`
+  (Testcontainers, dados fictícios; 33/35, 32/35, 33/36, 32/36, controles de competência/setor/origem, datas diferentes, auditoria e reaplicação).
+
 - 03/11/2026: V19 inclui as contas Assistente (bot do grupo), colaborador com
   acesso somente à Distribuição, e Zezinho (admin), por migration autorizada
   pelo Zezinho. Sem senha em texto no código: apenas os hashes BCrypt fornecidos.
