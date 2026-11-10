@@ -11,10 +11,10 @@ import java.util.UUID
 @Component
 class ReadMonitoringSnapshotQuery(private val repository: MonitoringRepositoryPort, private val access: MonitoringAccessPolicy) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun execute(competence: String, sectorId: UUID? = null): MonitoringSnapshot {
+    fun execute(competence: String, sectorId: UUID? = null, panel: Boolean = false): MonitoringSnapshot {
         access.requireEntryRead(); MonitoringCompetence.parse(competence)
-        sectorId?.let { access.unit(competence, it) }
-        val distributions = repository.distributions(competence).filter { access.visible(it) && (sectorId == null || it.sectorId == sectorId) }
+        sectorId?.let { if (panel) access.panelUnit(competence, it) else access.unit(competence, it) }
+        val distributions = repository.distributions(competence).filter { (if (panel) access.visibleInPanel(it) else access.visible(it)) && (sectorId == null || it.sectorId == sectorId) }
         val ids = distributions.map { it.periodId }
         val choices = repository.choices(ids); val entries = repository.entries(ids); val fixes = repository.fixes(ids); val fields = repository.fields()
         val units = distributions.map { unit ->

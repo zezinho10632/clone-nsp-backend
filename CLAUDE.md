@@ -121,6 +121,16 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   `/reports/self-notifications` e `/reports/indicators/*` aceita REPORT_VIEW + (permissão da tela OU DASHBOARD_VIEW). Escritas
   inalteradas. Fora do pedido: GETs próprios de CRUD (`/notifications/*/{id}`, `sum-check`) seguem exigindo a tela de origem.
 
+- 10/11/2026 — Douglas (opção "B", migration autorizada, mesmo nível do Zezinho): Assistente lê o Painel do Monitoramento, só consulta. V31 liga à conta (mesmo e-mail da V19;
+  idempotente; sem a conta, nada é inserido) a NOVA tela `monitoramento-painel-leitura` (`ScreenCatalog`, sistema Monitoramento, pacote só `MONITORING_PANEL_VIEW`). A tela
+  `monitoramento-painel` NÃO é concedida: traz criar/editar/excluir lançamento. O portão de `IdentitySecurityConfig` não muda (`/monitoring/**` já é só autenticado; Monitoramento
+  está em `OWN_GATE_SYSTEMS`, então a tela nova não abre o resto da API). Escopo: colaborador só enxerga as unidades distribuídas a ele; para o Painel (`GET /monitoring/panel`,
+  todas as unidades e por unidade, com Meta 05 por categoria) quem tem a tela de leitura vê todas, via `MonitoringAccessPolicy.visibleInPanel/panelUnit` e `panel = true` em
+  `ReadMonitoringSnapshotQuery` (só `GetMonitoringPanelQuery` usa). `visible`/`unit` NÃO mudaram, então lançar, corrigir, excluir, enviar, aprovar, "Usar no Dashboard" e Campos das
+  metas seguem iguais (403 fora da distribuição ou sem a permissão). Outras contas inalteradas. Fora do pedido: a Distribuição que o Assistente já tinha (V19) dá
+  `MONITORING_DISTRIBUTION_MANAGE`; se um dia ele for responsável/extra de uma unidade, aprovar e escolher "Usar no Dashboard" nela voltam a valer (regra antiga, não alterada).
+  Teste: `AssistantMonitoringPanelAccessTest` (Testcontainers, dados fictícios; 200 no Painel, 403 em PUT entries, POST send/approve, PUT indicator-choice/fields).
+
 - 03/11/2026 (LGPD, correção rodada 2): nomes de pacientes são gravados/exibidos
   apenas como iniciais por PatientInitials, inclusive importação e PUT offline.
   Cada parte contribui com a primeira letra sem acento; ignora de/da/do/das/dos/e,

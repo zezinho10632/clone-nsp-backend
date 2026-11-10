@@ -63,7 +63,7 @@ class AssistantReadOnlyAccessTest {
 
     @Test fun `assistente tem so as telas de leitura mais a distribuicao`() {
         val screens = jdbc.queryForList("""SELECT screen FROM user_screen_access WHERE allowed AND user_id = (SELECT id FROM users WHERE email = 'assistente.bot@nsp.local')""", String::class.java)
-        assertEquals(setOf("distribuicao", "dashboard", "serie-historica"), screens.toSet())
+        assertEquals(setOf("distribuicao", "dashboard", "serie-historica", "monitoramento-painel-leitura"), screens.toSet())
     }
 
     @Test fun `assistente le setores dashboard e relatorios`() {

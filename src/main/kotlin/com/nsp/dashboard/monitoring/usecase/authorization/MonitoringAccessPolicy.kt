@@ -38,6 +38,14 @@ class MonitoringAccessPolicy(
         val user = current.require()
         return user.role != Role.COLLABORATOR || distribution.responsible.id == user.id || user.id in distribution.extra
     }
+    /** Tela só de leitura do Painel (Assistente): vê todas as unidades no Painel, sem ganhar escopo para lançar, enviar ou aprovar. */
+    private fun readsWholePanel() = PANEL_READ_SCREEN in current.require().screens
+    fun visibleInPanel(distribution: MonitoringDistribution) = visible(distribution) || readsWholePanel()
+    fun panelUnit(competence: String, sectorId: UUID): MonitoringDistribution {
+        if (!readsWholePanel()) return unit(competence, sectorId)
+        requireRead()
+        return repository.distribution(period(competence, sectorId).id) ?: throw NotFoundException("MonitoringDistribution", sectorId)
+    }
     fun period(competence: String, sectorId: UUID, lock: Boolean = false): com.nsp.dashboard.organization.usecase.port.PeriodReference {
         val month = MonitoringCompetence.parse(competence)
         val period = organization.listPeriods(sectorId, month.year).find { it.month == month.monthValue } ?: throw NotFoundException("Period", competence)
@@ -56,4 +64,6 @@ class MonitoringAccessPolicy(
     fun requireAuthor(entry: MonitoringEntry) {
         if (current.require().role == Role.COLLABORATOR && entry.createdBy.id != current.require().id) throw AccessDeniedException()
     }
+
+    private companion object { const val PANEL_READ_SCREEN = "monitoramento-painel-leitura" }
 }
