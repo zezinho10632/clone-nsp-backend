@@ -101,7 +101,11 @@ data class MonitoringEntry(
     val id: UUID, val periodId: UUID, val data: MonitoringEntryData,
     val createdBy: MonitoringUser, val createdAt: Instant, val updatedBy: MonitoringUser, val updatedAt: Instant,
     val deleted: Boolean = false, val fieldsVersion: Long,
+    /** Do ÚLTIMO envio: veio da fila do aparelho (feito sem internet) e o horário em que foi feito no aparelho. */
+    val offline: Boolean = false, val deviceAt: Instant? = null,
 )
+/** Uma linha da leitura de uso do modo offline: lançamentos não excluídos de uma pessoa numa unidade. */
+data class MonitoringOfflineUsageRow(val sectorId: UUID, val sectorName: String, val userId: UUID, val userName: String, val total: Int, val offline: Int)
 data class MonitoringFix(
     val id: UUID, val entryId: UUID, val sectorId: UUID, val sector: String, val competence: String,
     val patient: String, val field: String, val question: String, val before: String?, val after: String?,

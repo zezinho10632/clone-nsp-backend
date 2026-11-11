@@ -16,6 +16,7 @@ interface MonitoringRepositoryPort {
     fun entry(id: UUID): MonitoringEntry?
     fun entries(periodIds: List<UUID>): List<MonitoringEntry>
     fun saveEntry(entry: MonitoringEntry)
+    fun offlineUsage(competence: String): List<MonitoringOfflineUsageRow>
     fun fixes(periodIds: List<UUID>): List<MonitoringFix>
     fun appendFix(fix: MonitoringFix, periodId: UUID)
     fun fields(lock: Boolean = false): MonitoringFields

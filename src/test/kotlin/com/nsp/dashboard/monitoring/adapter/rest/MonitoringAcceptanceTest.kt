@@ -86,6 +86,36 @@ class MonitoringAcceptanceTest {
     private fun fixes() = data(unit())["fixes"] as List<*>
     private fun close() { status(call("PATCH", "/periods/${period().id}", admin, mapOf("status" to "CLOSED")), 200) }
 
+    private fun usage(token: String = admin) = data(call("GET", "/monitoring/offline-usage?competence=$competence", token))
+    @Test fun `uso offline conta por unidade e pessoa o ultimo envio e nao traz paciente`() {
+        val offlineId = UUID.randomUUID(); val directId = UUID.randomUUID(); val fixedId = UUID.randomUUID()
+        status(save(offlineId, patient() + mapOf("offline" to true, "deviceAt" to "2026-10-17T08:00:00Z")), 200)
+        status(save(directId, patient() + mapOf("offline" to false)), 200)
+        status(save(fixedId), 200)
+        assertEquals(true, jdbc.queryForObject("SELECT offline FROM monitoring_entries WHERE id = ?", Boolean::class.java, offlineId))
+        assertNotNull(jdbc.queryForObject("SELECT device_at FROM monitoring_entries WHERE id = ?", java.sql.Timestamp::class.java, offlineId))
+        assertEquals(listOf(false, false), listOf(directId, fixedId).map { jdbc.queryForObject("SELECT offline FROM monitoring_entries WHERE id = ?", Boolean::class.java, it) })
+        // A correção enviada pela fila marca; a seguinte, direta, desmarca (vale o último envio).
+        status(save(fixedId, patient() + mapOf("bed" to "FIC-1", "offline" to true)), 200)
+        var result = usage()
+        assertEquals(3, result["total"]); assertEquals(2, result["offline"])
+        val unit = (result["units"] as List<*>).single() as Map<*, *>
+        assertEquals("Unidade Fictícia Alfa", unit["sectorName"]); assertEquals(3, unit["total"]); assertEquals(2, unit["offline"])
+        val person = (unit["people"] as List<*>).single() as Map<*, *>
+        assertEquals("Pessoa Fictícia COLLABORATOR", person["name"]); assertEquals(3, person["total"]); assertEquals(2, person["offline"])
+        assertFalse(call("GET", "/monitoring/offline-usage?competence=$competence", admin).response.contentAsString.contains("FIC-17017"))
+        status(save(fixedId, patient() + mapOf("bed" to "FIC-2")), 200)
+        result = usage(); assertEquals(1, result["offline"])
+        status(call("DELETE", "/monitoring/entries/$offlineId", collaborator), 200)
+        result = usage(); assertEquals(2, result["total"]); assertEquals(0, result["offline"])
+    }
+    @Test fun `uso offline exige a permissao do Painel e respeita o escopo`() {
+        status(save(UUID.randomUUID(), patient() + mapOf("offline" to true)), 200)
+        status(call("GET", "/monitoring/offline-usage?competence=$competence", collaborator), 403)
+        status(call("GET", "/monitoring/offline-usage?competence=$competence", manager), 200)
+        status(call("GET", "/monitoring/offline-usage?competence=2026-13", admin), 400)
+        assertEquals(1, (usage(manager)["units"] as List<*>).size)
+    }
     @Test fun `LGPD gestor exporta xlsx completo com iniciais total e auditoria`() {
         val saved = save(UUID.randomUUID()); status(saved, 200)
         assertEquals("PFA", data(saved)["name"], "LGPD: PUT retorna iniciais")

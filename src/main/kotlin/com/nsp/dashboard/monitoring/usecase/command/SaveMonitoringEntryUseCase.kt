@@ -14,7 +14,7 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 
-data class SaveMonitoringEntryInput(val id: UUID, val entry: MonitoringEntryData, val reason: String?, val baseUpdatedAt: Instant? = null)
+data class SaveMonitoringEntryInput(val id: UUID, val entry: MonitoringEntryData, val reason: String?, val baseUpdatedAt: Instant? = null, val offline: Boolean = false, val deviceAt: Instant? = null)
 
 @Component
 class SaveMonitoringEntryUseCase(
@@ -44,7 +44,7 @@ class SaveMonitoringEntryUseCase(
         old?.let { RecordVersion.requireBase(input.baseUpdatedAt, it.updatedAt) }
         val author = access.user(); val now = clock.instant().truncatedTo(ChronoUnit.MICROS)
         MonitoringCorrections.requireReason(MonitoringCorrections.needsReason(author.id, unit.sent != null, old), input.reason)
-        val saved = MonitoringEntry(input.id, unit.periodId, entry, old?.createdBy ?: author, old?.createdAt ?: now, author, now, fieldsVersion = fields.version)
+        val saved = MonitoringEntry(input.id, unit.periodId, entry, old?.createdBy ?: author, old?.createdAt ?: now, author, now, fieldsVersion = fields.version, offline = input.offline, deviceAt = input.deviceAt)
         repository.saveEntry(saved)
         if (old != null) MonitoringCorrections.diff(old.data, saved.data).forEach { change ->
             repository.appendFix(MonitoringFix(UUID.randomUUID(), saved.id, unit.sectorId, sectorName,
@@ -52,7 +52,7 @@ class SaveMonitoringEntryUseCase(
                 input.reason, unit.sent != null, author.id, author.name, author.email, now), unit.periodId)
         }
         val month = MonitoringCompetence.parse(unit.competence)
-        audit.execute(RegisterAuditEntryInput(if (old == null) AuditAction.CREATE else AuditAction.UPDATE, "MonitoringEntry", "${if (old == null) "Criou" else "Alterou"} lançamento de monitoramento ${saved.id}", month.monthValue, month.year, access.period(unit.competence, unit.sectorId).sector.name))
+        audit.execute(RegisterAuditEntryInput(if (old == null) AuditAction.CREATE else AuditAction.UPDATE, "MonitoringEntry", "${if (old == null) "Criou" else "Alterou"} lançamento de monitoramento ${saved.id}${if (input.offline) " (enviado pelo modo offline${input.deviceAt?.let { "; feito no aparelho em $it" }.orEmpty()})" else ""}", month.monthValue, month.year, access.period(unit.competence, unit.sectorId).sector.name))
         // Corrigir o que já foi aprovado devolve a unidade para aprovação; o Dashboard fica com o aprovado até lá.
         if (unit.approved != null) repository.saveDistribution(unit.copy(approved = null))
         return saved

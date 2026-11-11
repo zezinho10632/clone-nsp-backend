@@ -25,7 +25,7 @@ class MonitoringController(
     private val deleteEntry: DeleteMonitoringEntryUseCase, private val send: SendMonitoringUnitUseCase,
     private val saveFields: SaveMonitoringFieldsUseCase, private val saveDistribution: SaveMonitoringDistributionUseCase,
     private val deleteDistribution: DeleteMonitoringDistributionUseCase, private val copyDistribution: CopyMonitoringDistributionUseCase,
-    private val approve: ApproveMonitoringUnitUseCase, private val chooseIndicator: ChooseMonitoringIndicatorUseCase,
+    private val offlineUsage: GetMonitoringOfflineUsageQuery, private val approve: ApproveMonitoringUnitUseCase, private val chooseIndicator: ChooseMonitoringIndicatorUseCase,
 ) {
     @GetMapping("/export") @RequiresPermission("MONITORING_PANEL_VIEW") @Operation(operationId = "monitoringExport")
     fun export(@RequestParam competence: String): ResponseEntity<ByteArray> {
@@ -60,6 +60,9 @@ class MonitoringController(
 
     @GetMapping("/panel") @RequiresPermission("MONITORING_PANEL_VIEW") @Operation(operationId = "monitoringPanel")
     fun panel(@RequestParam competence: String, @RequestParam(required = false) sectorId: UUID?): ApiResponse<MonitoringPanelResponse> = ApiResponse.ok(MonitoringMapper.panel(panel.execute(competence, sectorId)))
+
+    @GetMapping("/offline-usage") @RequiresPermission("MONITORING_PANEL_VIEW") @Operation(operationId = "monitoringOfflineUsage")
+    fun offlineUsage(@RequestParam competence: String): ApiResponse<MonitoringOfflineUsageResponse> = ApiResponse.ok(MonitoringMapper.offlineUsage(offlineUsage.execute(competence)))
 
     @GetMapping("/fields") @Operation(operationId = "monitoringFields")
     fun fields(): ApiResponse<MonitoringFieldsResponse> = ApiResponse.ok(MonitoringMapper.fields(fields.execute()))

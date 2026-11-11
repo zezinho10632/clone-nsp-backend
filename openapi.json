@@ -4241,6 +4241,32 @@
         }
       }
     },
+    "/monitoring/offline-usage" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringOfflineUsage",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringOfflineUsageResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/monitoring/me" : {
       "get" : {
         "tags" : [ "monitoring" ],
@@ -5229,6 +5255,13 @@
             "type" : [ "string", "null" ]
           },
           "baseUpdatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "offline" : {
+            "type" : [ "boolean", "null" ]
+          },
+          "deviceAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
           }
@@ -11744,6 +11777,92 @@
             "type" : "object",
             "additionalProperties" : {
               "$ref" : "#/components/schemas/MonitoringIndicatorChoiceResponse"
+            }
+          }
+        }
+      },
+      "ApiResponseMonitoringOfflineUsageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringOfflineUsageResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringOfflineUsagePersonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "offline" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "MonitoringOfflineUsageResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "offline" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringOfflineUsageUnitResponse"
+            }
+          }
+        }
+      },
+      "MonitoringOfflineUsageUnitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sectorId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "sectorName" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "offline" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "people" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringOfflineUsagePersonResponse"
             }
           }
         }

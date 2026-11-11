@@ -315,6 +315,16 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   (`metaDone`: `meta in config.metas`); isso não acontece na prática (`revise` exige as mesmas metas e a V26 copia todas), e fica coberto por um teste com `neonatal` sem a Meta 03,
   conferido falhando ao trocar `forSector` pela configuração inteira. Meta inativa ou pergunta desativada no perfil também não muda o progresso.
 
+- 10/11/2026 — Douglas (opção "A", migration autorizada, mesmo nível do Zezinho): quem usa o modo offline no Monitoramento. V32 só acrescenta a `monitoring_entries`
+  `offline boolean NOT NULL DEFAULT false` e `device_at timestamptz NULL` (lançamentos antigos ficam false/sem horário; nada mais muda). `PUT /monitoring/entries/{id}` aceita `offline`
+  (opcional; omitido = false = envio direto) e `deviceAt` (horário feito no aparelho; só vale com `offline`). Vale o ÚLTIMO envio que muda o lançamento: `SaveMonitoringEntryUseCase`
+  regrava os dois (`MonitoringEntry.offline/deviceAt`, também no payload) e uma correção direta desmarca. Repetir um envio já aplicado continua no-op (não altera a marca, como o resto).
+  A auditoria `CREATE/UPDATE MonitoringEntry` ganha o sufixo "(enviado pelo modo offline; feito no aparelho em …)" só quando offline; o histórico de correções (`monitoring_fixes`) não muda.
+  Exclusão e importação por planilha não mexem na regra (importação grava como envio direto). `GET /monitoring/offline-usage?competence=AAAA-MM` (`GetMonitoringOfflineUsageQuery`,
+  `MONITORING_PANEL_VIEW`, só leitura): por unidade e por pessoa (quem enviou por último, `updatedBy`), `offline` e `total` de lançamentos não excluídos, com totais; mesmo escopo do Painel
+  (`visibleInPanel`); ordem do maior `offline` para o menor; sem nome de paciente nem lançamento individual. Resposta dos lançamentos, Painel, cálculos, Boletim e telas não mudam.
+  Testes: `MonitoringEntryUseCaseTest` (marca, horário, auditoria, último envio) e `MonitoringAcceptanceTest` (colunas, contagens, permissão, escopo; dados fictícios).
+
 - 09/11/2026 — Douglas (opção "A", "preciso que você modifique os dados de outubro"): substitui a decisão de 07/11 só para a 3A.
   3A usa `neonatal` desde **2026-10**; 3B continua desde **2026-11**; antes dessas datas, `standard`. UTI NEONATAL, UCINCO e UCINCA continuam neonatais sempre;
   demais unidades não mudam. Regra única em `MonitoringProfiles.of(nome, competência)` (`domain/MonitoringSectors.kt`), mapa `neonatalFrom`, nomes normalizados sem acento/caixa/espaços,

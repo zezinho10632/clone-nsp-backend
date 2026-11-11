@@ -17,6 +17,10 @@ data class SaveMonitoringEntryRequest(
     val moments: Map<String, String> = emptyMap(), val technique: String? = null, val reason: String? = null,
     /** `updatedAt` do registro quando o aparelho o copiou; diferente do atual dá 409 RECORD_CHANGED. Omitido: sem conferência. */
     val baseUpdatedAt: Instant? = null,
+    /** `true` quando o envio saiu da fila do aparelho (feito sem internet); omitido/false = envio direto. */
+    val offline: Boolean? = null,
+    /** Horário em que o lançamento foi feito no aparelho (só vale com `offline`). */
+    val deviceAt: Instant? = null,
 )
 data class SendMonitoringUnitRequest(val competence: String, val sectorId: UUID)
 data class SaveMonitoringDistributionRequest(val competence: String, val sectorId: UUID, val collaboratorId: UUID, @field:JsonDeserialize(contentUsing = MonitoringQuotaDeserializer::class) val quotas: Map<String, Int>? = null, val extra: Set<UUID> = emptySet(), val replaceExisting: Boolean = false)

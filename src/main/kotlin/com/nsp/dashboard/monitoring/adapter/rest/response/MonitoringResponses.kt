@@ -5,6 +5,9 @@ import java.time.LocalDate
 import java.util.UUID
 
 data class MonitoringUserResponse(val id: UUID, val name: String, val email: String)
+data class MonitoringOfflineUsagePersonResponse(val userId: UUID, val name: String, val total: Int, val offline: Int)
+data class MonitoringOfflineUsageUnitResponse(val sectorId: UUID, val sectorName: String, val total: Int, val offline: Int, val people: List<MonitoringOfflineUsagePersonResponse>)
+data class MonitoringOfflineUsageResponse(val competence: String, val total: Int, val offline: Int, val units: List<MonitoringOfflineUsageUnitResponse>)
 data class MonitoringSectorResponse(val id: UUID, val name: String)
 data class MonitoringSentResponse(val at: Instant, val by: UUID, val byName: String, val done: Int, val quota: Int)
 data class MonitoringApprovalResponse(val at: Instant, val by: UUID, val byName: String)

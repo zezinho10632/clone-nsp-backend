@@ -69,6 +69,7 @@ import kotlin.test.*
     com.nsp.dashboard.monitoring.usecase.query.GetMyMonitoringQuery::class,
     com.nsp.dashboard.monitoring.usecase.query.GetMonitoringEntriesQuery::class,
     com.nsp.dashboard.monitoring.usecase.query.GetMonitoringPanelQuery::class,
+    com.nsp.dashboard.monitoring.usecase.query.GetMonitoringOfflineUsageQuery::class,
     com.nsp.dashboard.monitoring.usecase.query.GetMonitoringFieldsQuery::class,
     com.nsp.dashboard.monitoring.usecase.query.GetMonitoringDistributionQuery::class,
 

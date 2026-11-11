@@ -27,7 +27,19 @@ class MonitoringPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate,
     override fun entry(id: UUID) = jdbc.query("SELECT payload FROM monitoring_entries WHERE id = :id", mapOf("id" to id)) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringEntry::class.java) }.singleOrNull()
     override fun entries(periodIds: List<UUID>): List<MonitoringEntry> = if (periodIds.isEmpty()) emptyList() else jdbc.query("SELECT payload FROM monitoring_entries WHERE period_id IN (:ids) ORDER BY id", mapOf("ids" to periodIds)) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringEntry::class.java) }.filterNot { it.deleted }
     override fun saveEntry(entry: MonitoringEntry) {
-        jdbc.update("INSERT INTO monitoring_entries(id, period_id, payload) VALUES (:id, :period, CAST(:payload AS jsonb)) ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload", mapOf("id" to entry.id, "period" to entry.periodId, "payload" to mapper.writeValueAsString(entry)))
+        jdbc.update("INSERT INTO monitoring_entries(id, period_id, payload, offline, device_at) VALUES (:id, :period, CAST(:payload AS jsonb), :offline, :deviceAt) ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, offline = EXCLUDED.offline, device_at = EXCLUDED.device_at",
+            mapOf("id" to entry.id, "period" to entry.periodId, "payload" to mapper.writeValueAsString(entry), "offline" to entry.offline, "deviceAt" to entry.deviceAt?.let(java.sql.Timestamp::from)))
+    }
+    /** Só contagens por unidade e pessoa (quem enviou por último); nenhum dado de paciente. */
+    override fun offlineUsage(competence: String): List<MonitoringOfflineUsageRow> {
+        val month = MonitoringCompetence.parse(competence)
+        return jdbc.query("""SELECT s.id, s.name, e.payload #>> '{updatedBy,id}', e.payload #>> '{updatedBy,name}', count(*), count(*) FILTER (WHERE e.offline)
+            FROM monitoring_entries e JOIN periods p ON p.id = e.period_id JOIN sectors s ON s.id = p.sector_id
+            WHERE p.month = :month AND p.year = :year AND e.payload->>'deleted' = 'false'
+            GROUP BY s.id, s.name, e.payload #>> '{updatedBy,id}', e.payload #>> '{updatedBy,name}'
+            ORDER BY s.name, 4""", mapOf("month" to month.monthValue, "year" to month.year)) { rs, _ ->
+            MonitoringOfflineUsageRow(rs.getObject(1, UUID::class.java), rs.getString(2), UUID.fromString(rs.getString(3)), rs.getString(4), rs.getInt(5), rs.getInt(6))
+        }
     }
     override fun fixes(periodIds: List<UUID>): List<MonitoringFix> = if (periodIds.isEmpty()) emptyList() else jdbc.query("SELECT payload FROM monitoring_fixes WHERE period_id IN (:ids) ORDER BY payload->>'at' DESC, id", mapOf("ids" to periodIds)) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringFix::class.java) }
     override fun appendFix(fix: MonitoringFix, periodId: UUID) {

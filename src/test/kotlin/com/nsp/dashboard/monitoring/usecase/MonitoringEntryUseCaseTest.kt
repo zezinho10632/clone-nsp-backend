@@ -116,6 +116,27 @@ class MonitoringEntryUseCaseTest {
         val first = save()
         assertEquals("FIC-D", save(first.id, first.data.copy(bed = "FIC-D")).data.bed)
     }
+    private fun saveOffline(id: UUID, data: MonitoringEntryData, offline: Boolean, deviceAt: java.time.Instant? = null) = save.execute(SaveMonitoringEntryInput(id, data, null, null, offline, deviceAt))
+    @Test fun `envio da fila marca offline com o horario do aparelho e registra na auditoria`() {
+        val id = UUID.randomUUID(); val madeAt = F.at.minusSeconds(3600)
+        val saved = saveOffline(id, F.patient(), true, madeAt)
+        assertTrue(saved.offline); assertEquals(madeAt, saved.deviceAt)
+        val details = mutableListOf<String>(); verify { audit.execute(match { details.add(it.details); true }) }
+        assertTrue(details.single().contains("modo offline") && details.single().contains(madeAt.toString()))
+    }
+    @Test fun `envio direto e envio sem o campo nao marcam offline`() {
+        val direct = save(); assertFalse(direct.offline); assertNull(direct.deviceAt)
+        val details = mutableListOf<String>(); verify { audit.execute(match { details.add(it.details); true }) }
+        assertFalse(details.single().contains("offline"))
+    }
+    @Test fun `vale o ultimo envio da correcao`() {
+        val id = UUID.randomUUID()
+        val first = saveOffline(id, F.patient(), true, F.at)
+        val direct = saveOffline(id, first.data.copy(bed = "FIC-X"), false)
+        assertFalse(direct.offline); assertNull(direct.deviceAt)
+        val again = saveOffline(id, direct.data.copy(bed = "FIC-Y"), true, F.at)
+        assertTrue(again.offline); assertTrue(entries.getValue(id).offline)
+    }
     @Test fun `gestor cria e edita proprio antes do envio e nao envia`() {
         manager(); val first = save(); assertEquals(actor.id, first.createdBy.id)
         save(first.id, first.data.copy(bed = "FIC-A")); assertEquals(1, fixes.size); assertFalse(fixes.single().afterSend)

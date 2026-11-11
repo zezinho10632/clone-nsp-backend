@@ -8,7 +8,7 @@ import com.nsp.dashboard.monitoring.adapter.rest.response.*
 import java.util.UUID
 
 object MonitoringMapper {
-    fun input(id: UUID, r: SaveMonitoringEntryRequest) = SaveMonitoringEntryInput(id, MonitoringEntryData(r.kind, r.competence, r.sectorId, r.name, r.record, r.bed, r.admissionDate, r.monitoringDate, r.answers, r.notApplicable, r.professional, r.shift, r.adornment, r.moments, r.technique), r.reason, r.baseUpdatedAt)
+    fun input(id: UUID, r: SaveMonitoringEntryRequest) = SaveMonitoringEntryInput(id, MonitoringEntryData(r.kind, r.competence, r.sectorId, r.name, r.record, r.bed, r.admissionDate, r.monitoringDate, r.answers, r.notApplicable, r.professional, r.shift, r.adornment, r.moments, r.technique), r.reason, r.baseUpdatedAt, r.offline == true, if (r.offline == true) r.deviceAt else null)
     fun input(r: SaveMonitoringDistributionRequest) = SaveMonitoringDistributionInput(r.competence, r.sectorId, r.collaboratorId, r.quotas ?: MonitoringMetas.defaultQuotas, r.extra, r.replaceExisting)
     fun question(r: MonitoringQuestionRequest) = MonitoringQuestion(r.key, r.text, r.type, r.percentage, r.options, r.active, r.optional, r.group, r.`when`, r.locked)
     fun user(u: MonitoringUser) = MonitoringUserResponse(u.id, u.name, u.email)
@@ -19,6 +19,9 @@ object MonitoringMapper {
     fun unit(u: MonitoringUnitView) = MonitoringUnitResponse(MonitoringSectorResponse(u.sector.id, u.sector.name), u.distribution.competence, u.distribution.quotas, user(u.distribution.responsible), u.distribution.sent?.let(::sent), u.distribution.approved?.let(::approval), u.closed, progress(u.progress), u.changes, result(u.calculation.result), choices(u.choices))
     fun choices(c: Map<String, MonitoringIndicatorChoice>) = c.mapValues { MonitoringIndicatorChoiceResponse(it.value.questionKey, it.value.by, it.value.byName, it.value.at) }
     fun choice(r: ChooseMonitoringIndicatorResult) = MonitoringIndicatorChoiceResultResponse(choices(r.choices), result(r.result))
+    fun offlineUsage(u: MonitoringOfflineUsage) = MonitoringOfflineUsageResponse(u.competence, u.total, u.offline, u.units.map { unit ->
+        MonitoringOfflineUsageUnitResponse(unit.sectorId, unit.sectorName, unit.total, unit.offline, unit.people.map { MonitoringOfflineUsagePersonResponse(it.userId, it.userName, it.total, it.offline) })
+    })
     fun entry(e: MonitoringEntry): MonitoringEntryResponse {
         val d = e.data
         return MonitoringEntryResponse(e.id, d.kind, d.competence, d.sectorId, d.name, d.record, d.bed, d.admissionDate, d.monitoringDate, d.answers, d.notApplicable, d.professional, d.shift, d.adornment, d.moments, d.technique, user(e.createdBy), e.createdAt, user(e.updatedBy), e.updatedAt, e.deleted, e.fieldsVersion)
