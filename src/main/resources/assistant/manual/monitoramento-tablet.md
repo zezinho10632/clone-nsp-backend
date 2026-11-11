@@ -37,7 +37,7 @@ Ao clicar em **Abrir unidade** (em Meu monitoramento) ou numa linha do Painel, a
 
 Há duas abas: **Pacientes (N)** e **Higiene das mãos (N)**. Cada paciente mostra nome, registro, leito, admissão, data do monitoramento, quem lançou e quando, e as fichas das metas: **completa**, **falta responder** ou **não se aplica**. Cada observação mostra turno, data e "Higienizou em X de Y momentos". O selo **No tablet** indica que o lançamento ainda não foi enviado ao sistema.
 
-Marque **Só incompletos** para ver só o que falta completar. Clique num lançamento para abrir a ficha. O botão de voltar leva a "Meu monitoramento" ou ao "Painel do monitoramento", conforme de onde você veio.
+Marque **Só incompletos** para ver só o que falta completar (paciente salvo já conta em todas as metas que se aplicam; aqui aparecem, por exemplo, observações de higiene incompletas em UTI). Clique num lançamento para abrir a ficha. O botão de voltar leva a "Meu monitoramento" ou ao "Painel do monitoramento", conforme de onde você veio.
 
 ## Como lançar um novo paciente no monitoramento
 Tela: /monitoring/patient
@@ -56,17 +56,16 @@ Na ficha do paciente (Monitoramento → unidade → paciente), cada meta tem uma
 - Algumas perguntas só aparecem conforme outra resposta. Exemplo: na Meta 03, o grupo "Conferência do rótulo" só aparece quando "Paciente com medicação em infusão?" é SIM.
 - Marque **Não se aplica a este paciente** para tirar o paciente só daquela meta. Ele continua contando nas outras metas.
 
-Uma meta está **completa** para o paciente quando não está marcada "não se aplica" e todas as perguntas visíveis e não opcionais foram respondidas.
+Desde 03/11/2026, **todo paciente salvo conta em todas as metas que se aplicam a ele**, mesmo com perguntas em branco. Só não conta na meta marcada "Não se aplica a este paciente". As respostas em branco não entram no percentual de SIM e NÃO. Enquanto a ficha ainda não foi salva, ela mostra o que falta responder.
 
 ## O que significam os avisos ao salvar um paciente
 Ao salvar na ficha do paciente (Monitoramento → unidade → paciente):
-- "Paciente salvo com todas as metas completas.": tudo certo.
-- "Paciente salvo, mas falta(m) a(s) meta(s) …. Ele só conta no progresso das metas completas.": o paciente foi salvo, mas as metas citadas têm perguntas sem resposta. Abra de novo e complete quando puder.
+- "Paciente salvo com todas as metas completas.": o paciente foi gravado e conta em todas as metas que se aplicam a ele.
 - Quando o tablet está sem internet, a palavra muda para "guardado no tablet".
 - "Nada foi alterado": você clicou em salvar sem mudar nada.
 - "Não foi possível salvar. Tente de novo.": erro ao gravar.
 
-Salvar com metas incompletas é permitido. O paciente só conta no progresso da meta quando ela está completa.
+Salvar com perguntas em branco é permitido: o paciente salvo conta no progresso de todas as metas que se aplicam. Abra de novo quando puder para completar as respostas, porque só as respostas dadas entram nos percentuais.
 
 ## O que fazer quando aparece Paciente já lançado hoje
 Na ficha do paciente (Monitoramento → unidade → paciente), ao salvar um paciente novo cujo **registro** já foi lançado **na mesma unidade com a mesma data de monitoramento**, abre a janela **Paciente já lançado hoje**. Ela mostra o nome e o leito do lançamento existente.
@@ -86,7 +85,7 @@ Na tela da unidade, aba **Higiene das mãos**, toque em **Nova observação de h
 - os 5 momentos: Antes do contato com o paciente; Antes de procedimento asséptico; Após risco de exposição a fluidos corporais; Após o contato com o paciente; Após contato com áreas próximas ao paciente. Em cada um marque **Água e sabão**, **Álcool gel** ou **Não higienizou**. Momento não observado fica vazio (toque de novo para desmarcar);
 - **Técnica**: Correta, Incorreta ou Não se aplica.
 
-A ficha mostra "Higienizou em X de Y". A observação só conta quando tem categoria, turno, adorno, técnica e pelo menos um momento; senão aparece "salva, mas incompleta".
+A ficha mostra "Higienizou em X de Y". Desde 03/11/2026, a observação salva conta como concluída, mesmo com campos em branco. A exceção são as UTIs: nelas a observação só conta quando tem categoria, turno, adorno, técnica e pelo menos um momento; senão aparece "salva, mas incompleta".
 
 ## Como navegar entre pacientes e sair da ficha sem perder dados
 Na ficha do paciente ou da observação (Monitoramento → unidade):
@@ -144,7 +143,7 @@ Os lançamentos guardados ficam ligados à conta de quem lançou. Envie tudo ant
 ## Como fechar e enviar o monitoramento da unidade
 Na tela da unidade (Monitoramento → Meu monitoramento → Abrir unidade), no rodapé, clique em **Fechar e enviar monitoramento**. A janela mostra o progresso de cada meta e avisa:
 - "Há metas abaixo da quantidade exigida. Você pode enviar e complementar depois.";
-- a lista de lançamentos incompletos, que não contam no progresso (toque no nome para abrir e completar).
+- a lista de lançamentos incompletos, quando houver (por exemplo, observação de higiene incompleta em UTI), que não contam no progresso (toque no nome para abrir e completar).
 
 Clique em **Confirmar envio** (ou **Continuar lançando** para voltar). Aparece "Monitoramento enviado. Os números vão para o Dashboard quando a administração aprovar." e a situação muda para **Enviado com X de Y · aguardando aprovação**. Depois que o administrador aprova, a situação vira **Aprovado**.
 

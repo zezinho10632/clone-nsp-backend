@@ -41,8 +41,8 @@ No Painel, o quadro "O que entra na Conformidade e na Série Histórica" mostra 
 
 ## Como é contado o progresso X de Y no monitoramento
 O progresso compara os lançamentos **completos** com a quantidade exigida na Distribuição:
-- Metas 01, 02, 03, 06 e 07: um paciente conta para a meta quando ela está completa (não marcada "não se aplica" e todas as perguntas visíveis e não opcionais respondidas).
-- Meta 05: conta a observação completa (categoria, turno, adorno, técnica e pelo menos um momento).
+- Metas 01, 02, 03, 06 e 07: desde 03/11/2026, todo paciente salvo conta em cada meta que se aplica a ele, mesmo com perguntas em branco. Só não conta na meta marcada "não se aplica".
+- Meta 05: a observação salva conta; nas UTIs, só a observação com categoria, turno, adorno, técnica e pelo menos um momento.
 
 Exemplo: "Meta 01: 12 de 15". O **total da unidade** soma, para cada meta, o menor valor entre lançados e exigidos; ou seja, lançar mais que o exigido numa meta não compensa outra. As quantidades padrão são 15 por meta e 20 na Meta 05.
 
