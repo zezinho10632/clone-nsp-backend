@@ -43,6 +43,66 @@
         }
       }
     },
+    "/surgery/checklists/{id}" : {
+      "get" : {
+        "tags" : [ "surgery-controller" ],
+        "operationId" : "get",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseChecklistDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "surgery-controller" ],
+        "operationId" : "update",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveSurgeryChecklistRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseChecklistDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/roles/{role}/permissions/{permissionId}" : {
       "put" : {
         "tags" : [ "roles" ],
@@ -315,6 +375,65 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseBoolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/birth/checklists/{id}" : {
+      "get" : {
+        "tags" : [ "birth-controller" ],
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBirthDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put" : {
+        "tags" : [ "birth-controller" ],
+        "operationId" : "update_1",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveBirthChecklistRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBirthDetailResponse"
                 }
               }
             }
@@ -782,6 +901,72 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseSurgeryImportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surgery/checklists" : {
+      "get" : {
+        "tags" : [ "surgery-controller" ],
+        "operationId" : "list",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sector",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListChecklistSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "surgery-controller" ],
+        "operationId" : "create",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveSurgeryChecklistRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseChecklistDetailResponse"
                 }
               }
             }
@@ -2306,6 +2491,64 @@
         }
       }
     },
+    "/birth/checklists" : {
+      "get" : {
+        "tags" : [ "birth-controller" ],
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListBirthSummaryResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "birth-controller" ],
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SaveBirthChecklistRequest"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBirthDetailResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/refresh" : {
       "post" : {
         "tags" : [ "auth" ],
@@ -3365,6 +3608,98 @@
         }
       }
     },
+    "/surgery/stats" : {
+      "get" : {
+        "tags" : [ "surgery-controller" ],
+        "operationId" : "stats",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sector",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "unit",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSurgeryStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surgery/export" : {
+      "get" : {
+        "tags" : [ "surgery-controller" ],
+        "operationId" : "surgeryExport",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surgery/catalog" : {
+      "get" : {
+        "tags" : [ "surgery-controller" ],
+        "operationId" : "catalog",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSurgeryCatalogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/roles" : {
       "get" : {
         "tags" : [ "roles" ],
@@ -4029,6 +4364,91 @@
         }
       }
     },
+    "/birth/stats" : {
+      "get" : {
+        "tags" : [ "birth-controller" ],
+        "operationId" : "stats_1",
+        "parameters" : [ {
+          "name" : "from",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "responsible",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBirthStatsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/birth/export" : {
+      "get" : {
+        "tags" : [ "birth-controller" ],
+        "operationId" : "birthExport",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string",
+                  "format" : "byte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/birth/catalog" : {
+      "get" : {
+        "tags" : [ "birth-controller" ],
+        "operationId" : "catalog_1",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBirthCatalogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/audit-logs" : {
       "get" : {
         "tags" : [ "audit-log-controller" ],
@@ -4249,6 +4669,142 @@
             "type" : "string",
             "maxLength" : 128,
             "minLength" : 8
+          }
+        }
+      },
+      "SaveSurgeryChecklistRequest" : {
+        "type" : "object",
+        "properties" : {
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "unit" : {
+            "type" : [ "string", "null" ]
+          },
+          "procedureDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "admissionDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "collectionDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "initials" : {
+            "type" : [ "string", "null" ]
+          },
+          "record" : {
+            "type" : [ "string", "null" ]
+          },
+          "answers" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "ApiResponseChecklistDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ChecklistDetailResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ChecklistDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "competence" : {
+            "type" : "string"
+          },
+          "origin" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "unit" : {
+            "type" : [ "string", "null" ]
+          },
+          "procedureDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "admissionDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "collectionDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "initials" : {
+            "type" : [ "string", "null" ]
+          },
+          "record" : {
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "userName" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "updatedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "invalidDates" : {
+            "type" : "null"
+          },
+          "sheet" : {
+            "type" : [ "string", "null" ]
+          },
+          "row" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "moments" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "complete" : {
+            "type" : "boolean"
+          },
+          "compliance" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "failures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "answers" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
           }
         }
       },
@@ -4919,6 +5475,166 @@
           "quota" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "SaveBirthChecklistRequest" : {
+        "type" : "object",
+        "properties" : {
+          "birthDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "collectionDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "initials" : {
+            "type" : [ "string", "null" ]
+          },
+          "record" : {
+            "type" : [ "string", "null" ]
+          },
+          "answers" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "details" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "multi" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "bloodLossMl" : {
+            "type" : "null"
+          },
+          "bloodLossIc" : {
+            "type" : "null"
+          }
+        }
+      },
+      "ApiResponseBirthDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BirthDetailResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BirthDetailResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "competence" : {
+            "type" : "string"
+          },
+          "origin" : {
+            "type" : "string"
+          },
+          "birthDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "collectionDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "initials" : {
+            "type" : [ "string", "null" ]
+          },
+          "record" : {
+            "type" : [ "string", "null" ]
+          },
+          "row" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "responsible" : {
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : [ "string", "null" ]
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ]
+          },
+          "updatedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "moments" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "fill" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "filled" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "compliance" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "failures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "risk" : {
+            "type" : [ "string", "null" ]
+          },
+          "answers" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "details" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "multi" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "array",
+              "items" : {
+                "type" : "string"
+              }
+            }
+          },
+          "bloodLossMl" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "bloodLossIc" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
           }
         }
       },
@@ -9579,6 +10295,556 @@
           }
         }
       },
+      "ApiResponseSurgeryStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SurgeryStatsResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SurgeryComplianceResponse" : {
+        "type" : "object",
+        "properties" : {
+          "overall" : {
+            "$ref" : "#/components/schemas/SurgeryScoreResponse"
+          },
+          "hh" : {
+            "$ref" : "#/components/schemas/SurgeryScoreResponse"
+          },
+          "cc" : {
+            "$ref" : "#/components/schemas/SurgeryScoreResponse"
+          }
+        }
+      },
+      "SurgeryConditionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "string"
+          }
+        }
+      },
+      "SurgeryCountResponse" : {
+        "type" : "object",
+        "properties" : {
+          "yes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "no" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "na" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "empty" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "base" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "SurgeryMomentStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "acronym" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "overall" : {
+            "$ref" : "#/components/schemas/SurgeryScoreResponse"
+          },
+          "hh" : {
+            "$ref" : "#/components/schemas/SurgeryScoreResponse"
+          },
+          "cc" : {
+            "$ref" : "#/components/schemas/SurgeryScoreResponse"
+          },
+          "monthly" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          }
+        }
+      },
+      "SurgeryMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hh" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cc" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "compliance" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "SurgeryPerfectResponse" : {
+        "type" : "object",
+        "properties" : {
+          "n" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "hh" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "cc" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "SurgeryQualityResponse" : {
+        "type" : "object",
+        "properties" : {
+          "invalidDates" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "withoutSector" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "withoutUnit" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SurgeryQuestionStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "column" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "moment" : {
+            "type" : "string"
+          },
+          "when" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SurgeryConditionResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "overall" : {
+            "$ref" : "#/components/schemas/SurgeryCountResponse"
+          },
+          "hh" : {
+            "$ref" : "#/components/schemas/SurgeryCountResponse"
+          },
+          "cc" : {
+            "$ref" : "#/components/schemas/SurgeryCountResponse"
+          },
+          "monthly" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          }
+        }
+      },
+      "SurgeryScoreResponse" : {
+        "type" : "object",
+        "properties" : {
+          "yes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "base" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "SurgeryStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competences" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hh" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cc" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "withoutSector" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "byMonth" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryMonthResponse"
+            }
+          },
+          "compliance" : {
+            "$ref" : "#/components/schemas/SurgeryComplianceResponse"
+          },
+          "complete" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inProgress" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "perfect" : {
+            "$ref" : "#/components/schemas/SurgeryPerfectResponse"
+          },
+          "moments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryMomentStatsResponse"
+            }
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryQuestionStatsResponse"
+            }
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryUnitResponse"
+            }
+          },
+          "worst" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryWorstResponse"
+            }
+          },
+          "quality" : {
+            "$ref" : "#/components/schemas/SurgeryQualityResponse"
+          },
+          "last" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        }
+      },
+      "SurgeryUnitResponse" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "n" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "compliance" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "SurgeryWorstResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "moment" : {
+            "type" : "string"
+          },
+          "pct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "no" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "base" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ApiResponseListChecklistSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/ChecklistSummaryResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ChecklistSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "competence" : {
+            "type" : "string"
+          },
+          "origin" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "unit" : {
+            "type" : [ "string", "null" ]
+          },
+          "procedureDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "admissionDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "collectionDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "initials" : {
+            "type" : [ "string", "null" ]
+          },
+          "record" : {
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "userName" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "updatedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "invalidDates" : {
+            "type" : "null"
+          },
+          "sheet" : {
+            "type" : [ "string", "null" ]
+          },
+          "row" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "moments" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "complete" : {
+            "type" : "boolean"
+          },
+          "compliance" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "failures" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ApiResponseSurgeryCatalogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SurgeryCatalogResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SurgeryCatalogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "meta" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sectors" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgerySectorResponse"
+            }
+          },
+          "units" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "answers" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "moments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryMomentResponse"
+            }
+          }
+        }
+      },
+      "SurgeryMomentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "acronym" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "short" : {
+            "type" : "string"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryQuestionResponse"
+            }
+          }
+        }
+      },
+      "SurgeryQuestionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "column" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "when" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SurgeryConditionResponse"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        }
+      },
+      "SurgerySectorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
       "ApiResponsePageResponseSectorResponse" : {
         "type" : "object",
         "properties" : {
@@ -10670,6 +11936,607 @@
           },
           "last" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseBirthStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BirthStatsResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BirthBloodLossResponse" : {
+        "type" : "object",
+        "properties" : {
+          "n" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "mean" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "max" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "BirthFillResponse" : {
+        "type" : "object",
+        "properties" : {
+          "done" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "BirthFilterResponse" : {
+        "type" : "object",
+        "properties" : {
+          "from" : {
+            "type" : [ "string", "null" ]
+          },
+          "to" : {
+            "type" : [ "string", "null" ]
+          },
+          "responsible" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "BirthLeastFilledResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "moment" : {
+            "type" : "string"
+          },
+          "pct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "missing" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "BirthMomentStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "acronym" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "fill" : {
+            "$ref" : "#/components/schemas/BirthFillResponse"
+          },
+          "compliance" : {
+            "$ref" : "#/components/schemas/BirthScoreResponse"
+          },
+          "monthlyFill" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          },
+          "monthlyCompliance" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          }
+        }
+      },
+      "BirthMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fill" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "compliance" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "complete" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "blank" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "BirthOptionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string"
+          },
+          "n" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "BirthQuestionStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "column" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "moment" : {
+            "type" : "string"
+          },
+          "filled" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fill" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "monthlyFill" : {
+            "type" : "array",
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          },
+          "yes" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "no" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "yesPct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "compliance" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "monthlyCompliance" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "number",
+              "format" : "double"
+            }
+          },
+          "options" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/BirthOptionResponse"
+            }
+          },
+          "all" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        }
+      },
+      "BirthRangeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "n" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "BirthResponsibleResponse" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "n" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fill" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "compliance" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "BirthScoreResponse" : {
+        "type" : "object",
+        "properties" : {
+          "yes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "base" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "pct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          }
+        }
+      },
+      "BirthStatsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "filters" : {
+            "$ref" : "#/components/schemas/BirthFilterResponse"
+          },
+          "competences" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "items" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fill" : {
+            "$ref" : "#/components/schemas/BirthFillResponse"
+          },
+          "compliance" : {
+            "$ref" : "#/components/schemas/BirthScoreResponse"
+          },
+          "complete" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "completePct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "blank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "partial" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "ranges" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthRangeResponse"
+            }
+          },
+          "byMonth" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthMonthResponse"
+            }
+          },
+          "moments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthMomentStatsResponse"
+            }
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthQuestionStatsResponse"
+            }
+          },
+          "responsibles" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthResponsibleResponse"
+            }
+          },
+          "worst" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthWorstResponse"
+            }
+          },
+          "leastFilled" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthLeastFilledResponse"
+            }
+          },
+          "bloodLoss" : {
+            "$ref" : "#/components/schemas/BirthBloodLossResponse"
+          }
+        }
+      },
+      "BirthWorstResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "moment" : {
+            "type" : "string"
+          },
+          "pct" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "no" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "base" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ApiResponseListBirthSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/BirthSummaryResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BirthSummaryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "competence" : {
+            "type" : "string"
+          },
+          "origin" : {
+            "type" : "string"
+          },
+          "birthDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "collectionDate" : {
+            "type" : [ "string", "null" ]
+          },
+          "initials" : {
+            "type" : [ "string", "null" ]
+          },
+          "record" : {
+            "type" : [ "string", "null" ]
+          },
+          "row" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "responsible" : {
+            "type" : [ "string", "null" ]
+          },
+          "userId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "createdAt" : {
+            "type" : [ "string", "null" ]
+          },
+          "updatedAt" : {
+            "type" : [ "string", "null" ]
+          },
+          "updatedBy" : {
+            "type" : [ "string", "null" ]
+          },
+          "moments" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "fill" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "filled" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "compliance" : {
+            "type" : [ "number", "null" ],
+            "format" : "double"
+          },
+          "failures" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "risk" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "ApiResponseBirthCatalogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BirthCatalogResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BirthCatalogResponse" : {
+        "type" : "object",
+        "properties" : {
+          "meta" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "risks" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "categories" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "signatures" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "signatureLabels" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "string"
+            }
+          },
+          "moments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthMomentResponse"
+            }
+          }
+        }
+      },
+      "BirthMomentResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "acronym" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "short" : {
+            "type" : "string"
+          },
+          "questions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthQuestionResponse"
+            }
+          }
+        }
+      },
+      "BirthQuestionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "column" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "options" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "detail" : {
+            "type" : [ "string", "null" ]
+          },
+          "detailLabel" : {
+            "type" : [ "string", "null" ]
           }
         }
       },
