@@ -31,6 +31,14 @@ class AuditUseCaseTest {
         assertEquals("Atualizou usuário: Alvo ([email])", result.details)
         verify(exactly = 1) { entries.append(result) }
     }
+    @Test fun `evento detectado pelo sistema fica em nome da conta informada sem exigir autenticacao`() {
+        every { current.require() } throws AuthenticationFailedException()
+        every { entries.append(any()) } answers { firstArg() }
+        val affected = AuditSubject(UUID.randomUUID(), "afetada@exemplo.test", "Conta Afetada")
+        val result = register.execute(RegisterAuditEntryInput(AuditAction.SESSION_REVOKE, "Session", "Sessão encerrada pelo sistema", onBehalfOf = affected))
+        assertEquals(affected.id, result.userId); assertEquals(affected.email, result.userEmail); assertEquals(affected.name, result.userName)
+        verify(exactly = 0) { current.require() }
+    }
     @Test fun `sem autor nao grava`() {
         every { current.require() } throws AuthenticationFailedException()
         assertFailsWith<AuthenticationFailedException> { register.execute(RegisterAuditEntryInput(AuditAction.LOG, "Sector", "Registro fictício")) }

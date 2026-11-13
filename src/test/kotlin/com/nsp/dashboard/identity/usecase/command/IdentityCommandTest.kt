@@ -31,6 +31,7 @@ class IdentityCommandTest {
     private val tokens = mockk<TokenProviderPort>()
     private val current = mockk<CurrentUserProvider>()
     private val issuer = mockk<SessionTokenIssuer>()
+    private val reuse = mockk<RefreshReuseDetector>(relaxed = true)
     private val permissions = mockk<PermissionRepositoryPort>()
     private val pair = TokenPair("access-test", "refresh-test")
     private fun user(role: Role = Role.MANAGER) = User.create("Nome", "user@exemplo.test", "hash", role, null, now)
@@ -272,14 +273,16 @@ class IdentityCommandTest {
         every { refresh.save(stored) } returns stored
         every { users.save(target) } returns target
         every { issuer.renew(target, open, device) } returns pair
-        assertEquals(pair, RefreshTokenUseCase(tokens, refresh, users, sessions, issuer, clock).execute(RefreshSessionInput("refresh-test", device)))
+        assertEquals(pair, RefreshTokenUseCase(tokens, refresh, users, sessions, issuer, reuse, clock).execute(RefreshSessionInput("refresh-test", device)))
         assertTrue(stored.revoked)
+        assertEquals(now, stored.rotatedAt)
         verifyOrder { refresh.save(stored); issuer.renew(target, open, device) }
+        verify(exactly = 0) { reuse.inspect(any(), any()) }
     }
 
     @Test fun `RefreshTokenUseCase recusa invalido ausente revogado expirado usuario inativo e sessao encerrada`() {
-        val usecase = RefreshTokenUseCase(tokens, refresh, users, sessions, issuer, clock)
-        fun attempt(value: String) = assertFailsWith<AuthenticationFailedException> { usecase.execute(RefreshSessionInput(value)) }
+        val usecase = RefreshTokenUseCase(tokens, refresh, users, sessions, issuer, reuse, clock)
+        fun attempt(value: String) = assertFailsWith<AuthenticationFailedException> { usecase.execute(RefreshSessionInput(value, device)) }
         every { tokens.parse(any(), TokenType.REFRESH) } returns null
         assertEquals("TOKEN_INVALID", attempt("invalid").code)
         val target = user()
@@ -288,11 +291,16 @@ class IdentityCommandTest {
         every { tokens.parse(any(), TokenType.REFRESH) } returns TokenClaims(target.email, TokenType.REFRESH, stored.jti, open.id)
         every { refresh.findByJti(stored.jti) } returns null
         attempt("missing")
+        // Ausente não tem o que inspecionar; o que existe mas não vale mais passa pela detecção de reuso antes da recusa.
+        verify(exactly = 0) { reuse.inspect(any(), any()) }
         every { refresh.findByJti(stored.jti) } returns stored
-        stored.revoke()
-        attempt("revoked")
-        every { refresh.findByJti(stored.jti) } returns RefreshToken(stored.jti, target.id, now, createdAt = now, sessionId = open.id)
+        stored.rotate(now)
+        assertEquals("TOKEN_INVALID", attempt("revoked").code)
+        verify(exactly = 1) { reuse.inspect(stored, device) }
+        val expired = RefreshToken(stored.jti, target.id, now, createdAt = now, sessionId = open.id)
+        every { refresh.findByJti(stored.jti) } returns expired
         attempt("expired")
+        verify(exactly = 1) { reuse.inspect(expired, device) }
         stored.revoked = false
         every { refresh.findByJti(stored.jti) } returns stored
         every { users.findById(target.id) } returns null
@@ -312,6 +320,8 @@ class IdentityCommandTest {
         every { refresh.findByJti(stored.jti) } returns RefreshToken(stored.jti, target.id, now.plusSeconds(60), createdAt = now)
         attempt("token-without-session")
         verify(exactly = 0) { issuer.renew(any(), any(), any()); refresh.save(any()) }
+        // Refresh em vigor recusado por outro motivo (usuário, sessão) não é reuso.
+        verify(exactly = 2) { reuse.inspect(any(), any()) }
     }
 
     @Test fun `GrantRolePermissionUseCase confere existencia antes de conceder`() {

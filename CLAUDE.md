@@ -77,6 +77,20 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
 
 ## Decisões
 
+- 13/11/2026 — Zezinho (pedido "faz a detecção de reuso de token"; migration V34 autorizada): **reuso de refresh encerra a sessão**. O refresh é de uso único; quando um
+  **já trocado** reaparece, há duas cópias da sessão e não dá para saber qual é a legítima. `RefreshTokenUseCase` chama `RefreshReuseDetector.inspect`
+  antes de responder `TOKEN_INVALID` (a resposta ao cliente não muda): passada a tolerância (`RefreshReusePolicy`, `refresh-reuse-grace-seconds`,
+  `NSP_REFRESH_REUSE_GRACE_SECONDS`, padrão **30 s**), se a sessão ainda está ativa ela é encerrada pelo `SessionCloser` com motivo `TOKEN_REUSE`
+  (`revoked_by` nulo) — o access e o refresh novos caem na requisição seguinte; os outros aparelhos da conta e a senha não mudam. Dentro da tolerância
+  só recusa, como antes: cobre duas abas renovando juntas e a rede repetindo o pedido (o motivo que tinha deixado isto fora do escopo). O detector roda
+  em transação própria (`REQUIRES_NEW`), porque a renovação lança e desfaz a dela. V34: `refresh_tokens.rotated_at` (hora da troca; `RefreshToken.rotate`
+  no lugar de `revoke`), preenchido para os já trocados com a emissão do refresh seguinte da mesma sessão; nulo = em vigor ou invalidado junto com a
+  sessão, e nesses casos nunca é reuso. Auditoria: `SESSION_REVOKE` em nome da **conta afetada** (`RegisterAuditEntryInput.onBehalfOf`, novo: ninguém
+  está autenticado numa renovação), com o aparelho da sessão e o navegador/IP de quem reapresentou. `POST /auth/logout` com refresh trocado segue sem
+  efeito. Limite conhecido: se quem copiou renovar primeiro e a pessoa reapresentar o antigo dentro dos 30 s seguintes, só há recusa (a pessoa faz login
+  de novo e a cópia segue até a próxima detecção ou até alguém encerrar pela tela). Sem mudança de rota nem de contrato; frontend não muda.
+  Testes fictícios: `IdentityDomainTest` (política), `SessionUseCasesTest` (detector), `IdentityCommandTest`, `AuditUseCaseTest`,
+  `IdentityAcceptanceTest` ("criterio reuso …"), `RefreshTokenReuseMigrationTest`. Manual do assistente: `usuarios-acessos.md`.
 - 13/11/2026 — Zezinho (plano aprovado; migration V33 autorizada): **dispositivos conectados**. Motivo: a conta admin do Douglas ficou aberta em
   aparelhos onde não devia e não havia como saber onde nem encerrar um aparelho. Cada login abre uma `UserSession` (`user_sessions`): aparelho
   (`device_id` = id aleatório do navegador, `user_agent`, `ip`), `created_at`, `last_seen_at`, `idle_expires_at` (validade do refresh em vigor),
@@ -94,7 +108,7 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
   por outra pessoa, desativação e `active=false` derrubam todos. Auditoria: ação nova `SESSION_REVOKE` (recurso `Session`), só quando encerra sessão de
   outro aparelho/pessoa. `DeviceLabel` lê navegador e sistema do User-Agent só para exibição; IP vem de `CF-Connecting-IP`, depois `X-Forwarded-For`
   (`ClientDeviceResolver`) — dado informado pelo cliente, nunca usado para autorizar. `login`/`refresh` aceitam `deviceId` opcional; as respostas não mudam.
-  Fora do escopo: limpeza de sessões antigas e detecção de reuso de refresh (derrubaria duas abas renovando juntas).
+  Fora do escopo: limpeza de sessões antigas. (A detecção de reuso de refresh, que tinha ficado de fora, entrou no mesmo dia: entrada acima.)
   Testes fictícios: `IdentityDomainTest`, `IdentityCommandTest`, `SessionUseCasesTest`, `JwtTokenProviderTest`, `IdentityAcceptanceTest` ("criterio sessoes …"),
   `UserSessionsMigrationTest`. Manual do assistente: `usuarios-acessos.md` e `00-visao-geral.md`.
 

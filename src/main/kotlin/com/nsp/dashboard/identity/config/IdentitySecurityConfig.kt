@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpMethod
 import org.springframework.security.authorization.AuthorizationDecision
+import com.nsp.dashboard.identity.domain.RefreshReusePolicy
 import com.nsp.dashboard.identity.domain.Role
 import com.nsp.dashboard.identity.domain.ScreenCatalog
 import com.nsp.dashboard.identity.domain.SessionLifetime
@@ -102,6 +103,9 @@ class IdentitySecurityConfig {
 
     @Bean
     fun sessionLifetime(properties: IdentitySecurityProperties) = SessionLifetime(Duration.ofDays(properties.sessionMaxDays))
+
+    @Bean
+    fun refreshReusePolicy(properties: IdentitySecurityProperties) = RefreshReusePolicy(Duration.ofSeconds(properties.refreshReuseGraceSeconds))
 
     @Bean
     fun corsConfigurationSource(properties: IdentitySecurityProperties): CorsConfigurationSource {

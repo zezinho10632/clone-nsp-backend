@@ -21,6 +21,9 @@ enum class SessionRevokeReason {
     REVOKED_BY_ADMIN,
     PASSWORD_CHANGE,
     ACCOUNT_DEACTIVATED,
+
+    /** O sistema encerrou: um refresh já trocado desta sessão foi reapresentado ([RefreshReusePolicy]). */
+    TOKEN_REUSE,
 }
 
 /**

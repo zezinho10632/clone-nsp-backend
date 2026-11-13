@@ -1,9 +1,11 @@
 package com.nsp.dashboard.identity.usecase
 
 import com.nsp.dashboard.audit.domain.AuditAction
+import com.nsp.dashboard.audit.usecase.command.AuditSubject
 import com.nsp.dashboard.audit.usecase.command.RegisterAuditEntryInput
 import com.nsp.dashboard.audit.usecase.command.RegisterAuditEntryUseCase
 import com.nsp.dashboard.identity.domain.ClientDevice
+import com.nsp.dashboard.identity.domain.RefreshReusePolicy
 import com.nsp.dashboard.identity.domain.RefreshToken
 import com.nsp.dashboard.identity.domain.Role
 import com.nsp.dashboard.identity.domain.SessionRevokeReason
@@ -11,6 +13,7 @@ import com.nsp.dashboard.identity.domain.User
 import com.nsp.dashboard.identity.domain.UserSession
 import com.nsp.dashboard.identity.usecase.authorization.AuthenticatedUser
 import com.nsp.dashboard.identity.usecase.authorization.CurrentUserProvider
+import com.nsp.dashboard.identity.usecase.command.RefreshReuseDetector
 import com.nsp.dashboard.identity.usecase.command.RevokeOtherOwnSessionsUseCase
 import com.nsp.dashboard.identity.usecase.command.RevokeOwnSessionUseCase
 import com.nsp.dashboard.identity.usecase.command.RevokeSessionUseCase
@@ -68,7 +71,7 @@ class SessionUseCasesTest {
         verify(exactly = 1) { closer.close(here, person.id, SessionRevokeReason.SIGN_OUT) }
         // Nada disto é erro para quem está saindo, e nada disto encerra sessão.
         usecase.execute("invalido")
-        stored.revoke()
+        stored.rotate(now)
         usecase.execute("em-vigor")
         every { refresh.findByJti(stored.jti) } returns RefreshToken(stored.jti, person.id, now.plusSeconds(60), createdAt = now)
         usecase.execute("em-vigor")
@@ -181,5 +184,46 @@ class SessionUseCasesTest {
         assertEquals(listOf(false, true), mine.map { it.current })
         assertTrue(mine.all { it.user === person })
         verify(exactly = 0) { sessions.findActive(any()) }
+    }
+
+    private val detector = RefreshReuseDetector(sessions, users, closer, RefreshReusePolicy(java.time.Duration.ofSeconds(30)), audit, clock)
+    private val stranger = ClientDevice(null, "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/141.0.0.0 Safari/537.36", "198.51.100.44")
+    private fun rotated(owner: User, session: UserSession?, secondsAgo: Long) =
+        RefreshToken(UUID.randomUUID(), owner.id, now.plusSeconds(600), createdAt = now.minusSeconds(900), sessionId = session?.id).apply { rotate(now.minusSeconds(secondsAgo)) }
+
+    @Test fun `RefreshReuseDetector encerra a sessao e audita em nome da conta quando um refresh trocado reaparece`() {
+        val person = user(Role.ADMIN, "Pessoa Afetada"); val here = session(person)
+        every { closer.close(here, null, SessionRevokeReason.TOKEN_REUSE) } just Runs
+        detector.inspect(rotated(person, here, secondsAgo = 31), stranger)
+        verify(exactly = 1) { closer.close(here, null, SessionRevokeReason.TOKEN_REUSE) }
+        val entry = slot<RegisterAuditEntryInput>()
+        verify(exactly = 1) { audit.execute(capture(entry)) }
+        assertEquals(AuditAction.SESSION_REVOKE, entry.captured.action); assertEquals("Session", entry.captured.resource)
+        // Ninguém está autenticado numa renovação: a entrada fica na conta afetada, e diz de onde veio o pedido.
+        assertEquals(AuditSubject(person.id, person.email, person.name), entry.captured.onBehalfOf)
+        assertEquals(
+            "Sessão de Pessoa Afetada em Chrome · tablet Android encerrada pelo sistema: um token de renovação já trocado foi reapresentado " +
+                "(pedido veio de Chrome · Windows, IP 198.51.100.44). Pode ser cópia da sessão.",
+            entry.captured.details,
+        )
+    }
+
+    @Test fun `RefreshReuseDetector nao encerra na tolerancia nem sem troca nem sem sessao ativa`() {
+        val person = user(Role.COLLABORATOR); val here = session(person)
+        // Repetição inocente: chegou dentro da tolerância.
+        detector.inspect(rotated(person, here, secondsAgo = 30), stranger)
+        detector.inspect(rotated(person, here, secondsAgo = 0), stranger)
+        // Nunca trocado: vencido, ou invalidado junto com a sessão.
+        detector.inspect(RefreshToken(UUID.randomUUID(), person.id, now.minusSeconds(1), createdAt = now.minusSeconds(900), sessionId = here.id), stranger)
+        detector.inspect(RefreshToken(UUID.randomUUID(), person.id, now.plusSeconds(600), revoked = true, createdAt = now.minusSeconds(900), sessionId = here.id), stranger)
+        // Trocado há muito, mas não há sessão a proteger: sem sessão, sessão ausente, encerrada ou vencida.
+        detector.inspect(rotated(person, null, secondsAgo = 3600), stranger)
+        val gone = UUID.randomUUID(); every { sessions.findById(gone) } returns null
+        detector.inspect(RefreshToken(UUID.randomUUID(), person.id, now.plusSeconds(600), createdAt = now, sessionId = gone).apply { rotate(now.minusSeconds(3600)) }, stranger)
+        val closed = session(person).apply { revoke(now.minusSeconds(60), person.id, SessionRevokeReason.SIGN_OUT) }
+        detector.inspect(rotated(person, closed, secondsAgo = 3600), stranger)
+        val expired = UserSession.open(UUID.randomUUID(), person.id, tablet, now.minusSeconds(9000), now.minusSeconds(1), now.plusSeconds(6000)).also { every { sessions.findById(it.id) } returns it }
+        detector.inspect(rotated(person, expired, secondsAgo = 3600), stranger)
+        verify(exactly = 0) { closer.close(any(), any(), any()); audit.execute(any()) }
     }
 }

@@ -108,6 +108,13 @@ O aparelho sai do sistema na próxima ação que alguém fizer nele e mostra "Se
 
 Um tablet sem internet só percebe que a sessão foi encerrada quando voltar a ter conexão; o que foi preenchido nele sem internet continua guardado no aparelho. As sessões de um administrador só podem ser encerradas por outro administrador. Cada encerramento fica registrado na Auditoria com a ação SESSION_REVOKE.
 
+## O que acontece quando alguém copia a sessão de um aparelho (sessão encerrada pelo sistema)
+Cada aparelho conectado guarda um token de renovação, que o sistema troca a cada uso. Se um token **que já foi trocado** aparecer de novo mais tarde, existem duas cópias da mesma sessão (por exemplo, alguém copiou os dados do navegador) e o sistema não tem como saber qual é a verdadeira. Por segurança ele **encerra aquela sessão sozinho**: o aparelho mostra "Sessão expirada. Faça login novamente." e a cópia para de funcionar junto. Os outros aparelhos da mesma conta continuam conectados e a senha **não muda**.
+
+O fato fica na tela **Auditoria**, com a ação de sessão encerrada, em nome da conta afetada: "Sessão de (nome) em (aparelho) encerrada pelo sistema: um token de renovação já trocado foi reapresentado", com o navegador e o IP de onde veio o pedido. Se isso aparecer para uma conta, vale definir uma **senha nova** para ela e conferir a aba **Dispositivos conectados**.
+
+Repetições que chegam em até 30 segundos depois da troca (duas abas do navegador renovando ao mesmo tempo, ou a internet repetindo o pedido) não contam: são apenas recusadas e a sessão continua.
+
 ## Quanto tempo a sessão dura sem pedir login
 A sessão de um aparelho cai sozinha depois de **7 dias sem uso**. Cada uso com internet renova esse prazo. Mesmo em uso contínuo, o aparelho pede login de novo a cada **30 dias**. A regra é a mesma para todos os cargos. Clicar em **Sair** encerra a sessão daquele aparelho na hora, e ele some da lista de dispositivos conectados.
 

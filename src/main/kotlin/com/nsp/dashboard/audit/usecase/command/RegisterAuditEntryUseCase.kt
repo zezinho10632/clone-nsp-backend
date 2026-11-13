@@ -19,7 +19,14 @@ data class RegisterAuditEntryInput(
     val periodMonth: Int? = null,
     val periodYear: Int? = null,
     val sectorName: String? = null,
+    /**
+     * Em nome de quem fica a entrada quando ninguém está autenticado: um evento que o próprio sistema detecta
+     * (ex.: reuso de refresh) é registrado na conta afetada. Nulo = o usuário autenticado, que é a regra.
+     */
+    val onBehalfOf: AuditSubject? = null,
 )
+
+data class AuditSubject(val id: UUID, val email: String, val name: String)
 
 @Component
 class RegisterAuditEntryUseCase(
@@ -30,7 +37,7 @@ class RegisterAuditEntryUseCase(
     /** Falha se o caller não abriu transação: escrita e auditoria devem ser atômicas. */
     @Transactional(propagation = Propagation.MANDATORY)
     fun execute(input: RegisterAuditEntryInput): AuditLog {
-        val author = currentUser.require()
+        val author = input.onBehalfOf ?: currentUser.require().let { AuditSubject(it.id, it.email, it.name) }
         return entries.append(AuditLog(
             UUID.randomUUID(), author.id, author.email, author.name,
             input.periodMonth, input.periodYear, input.sectorName, input.action, input.resource,

@@ -528,6 +528,49 @@ class IdentityAcceptanceTest {
         failure(call("GET", "/users/me", forged(otherSessionId)), 401, "UNAUTHORIZED")
     }
 
+    @Test fun `criterio reuso refresh reapresentado logo apos a troca e so recusado e a sessao segue`() {
+        val account = user(Role.COLLABORATOR)
+        val first = loginOn(account, tablet)
+        val renewed = data(call("POST", "/auth/refresh", body = mapOf("refreshToken" to first["refreshToken"]), headers = tablet))
+        // Duas abas renovando juntas, ou a rede repetindo o pedido: a segunda chega dentro da tolerância.
+        failure(call("POST", "/auth/refresh", body = mapOf("refreshToken" to first["refreshToken"]), headers = tablet), 401, "TOKEN_INVALID")
+        status(call("GET", "/users/me", renewed["token"] as String), 200)
+        status(refresh(renewed["refreshToken"] as String), 200)
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE user_id = ? AND action = 'SESSION_REVOKE'", Int::class.java, account.id))
+    }
+
+    @Test fun `criterio reuso refresh trocado reapresentado depois da tolerancia encerra a sessao e fica na auditoria`() {
+        val account = user(Role.COLLABORATOR)
+        val copied = loginOn(account, tablet)
+        val otherDevice = loginOn(account, desktop, "pc-ficticio-0001")
+        val sessionId = sessions("/users/me/sessions", copied["token"] as String).single { it["current"] == true }["id"] as String
+        // A pessoa segue usando o tablet: o refresh dela é trocado. Quem copiou o antigo aparece mais tarde, de outro lugar.
+        val renewed = data(call("POST", "/auth/refresh", body = mapOf("refreshToken" to copied["refreshToken"]), headers = tablet))
+        status(call("GET", "/users/me", renewed["token"] as String), 200)
+        assertEquals(1, jdbc.update("UPDATE refresh_tokens SET rotated_at = now() - interval '31 seconds' WHERE user_id = ? AND rotated_at IS NOT NULL", account.id))
+        failure(call("POST", "/auth/refresh", body = mapOf("refreshToken" to copied["refreshToken"]), headers = desktop), 401, "TOKEN_INVALID")
+
+        // A sessão inteira cai: o access e o refresh novos deixam de valer na hora, e o aparelho some da lista.
+        failure(call("GET", "/users/me", renewed["token"] as String), 401, "UNAUTHORIZED")
+        failure(refresh(renewed["refreshToken"] as String), 401, "TOKEN_INVALID")
+        val row = jdbc.queryForMap("SELECT revoked_at, revoked_by, revoke_reason FROM user_sessions WHERE id = ?::uuid", sessionId)
+        assertNotNull(row["revoked_at"]); assertNull(row["revoked_by"]); assertEquals("TOKEN_REUSE", row["revoke_reason"])
+        // Só aquela sessão: o outro aparelho da conta continua dentro, e a senha é a mesma.
+        assertEquals(listOf("pc-ficticio-0001"), sessions("/users/me/sessions", otherDevice["token"] as String).map { it["deviceId"] })
+        status(login(account), 200)
+
+        val entry = jdbc.queryForList("SELECT user_email, user_name, resource, details FROM audit_logs WHERE user_id = ? AND action = 'SESSION_REVOKE'", account.id).single()
+        assertEquals(account.email, entry["user_email"]); assertEquals("Session", entry["resource"])
+        assertEquals(
+            "Sessão de ${account.name} em Chrome · tablet Android encerrada pelo sistema: um token de renovação já trocado foi reapresentado " +
+                "(pedido veio de Chrome · Windows, IP 198.51.100.9). Pode ser cópia da sessão.",
+            entry["details"],
+        )
+        // Reapresentar de novo não acha sessão ativa: recusa sem outra entrada na auditoria.
+        failure(refresh(copied["refreshToken"] as String), 401, "TOKEN_INVALID")
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE user_id = ? AND action = 'SESSION_REVOKE'", Int::class.java, account.id))
+    }
+
     @Test fun `criterio MANAGER nao pode se promover ADMIN`() {
         val manager = user(Role.MANAGER)
         failure(call("PATCH", "/users/${manager.id}", token(manager), mapOf("role" to "ADMIN")), 403, "ACCESS_DENIED")

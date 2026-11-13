@@ -11,6 +11,9 @@ data class IdentitySecurityProperties(
     val refreshTokenTtlDays: Long = 7,
     /** Teto da sessão: mesmo em uso, depois deste tempo o aparelho pede login de novo. */
     val sessionMaxDays: Long = 30,
+
+    /** Um refresh já trocado que reaparece depois deste tempo encerra a sessão (reuso). Antes disso, só é recusado. */
+    val refreshReuseGraceSeconds: Long = 30,
     /** Origens autorizadas a chamar a API pelo navegador (CORS). Vazio = nenhuma. */
     val allowedOrigins: List<String> = emptyList(),
     /** Contas garantidas na subida — o primeiro ADMIN em produção, os usuários de teste em `dev`. */

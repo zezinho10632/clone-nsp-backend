@@ -55,14 +55,31 @@ class IdentityDomainTest {
         assertEquals(now, user.createdAt)
     }
 
-    @Test fun `RefreshToken expira inclusive no limite e revogacao e idempotente`() {
+    @Test fun `RefreshToken expira inclusive no limite e a troca o consome guardando a hora`() {
         val token = RefreshToken(UUID.randomUUID(), UUID.randomUUID(), now.plusSeconds(10), createdAt = now)
         assertTrue(token.isUsableAt(now))
         assertFalse(token.isUsableAt(now.plusSeconds(10)))
         assertFalse(token.isUsableAt(now.plusSeconds(11)))
-        token.revoke()
-        token.revoke()
+        assertNull(token.rotatedAt)
+        token.rotate(now.plusSeconds(3))
         assertFalse(token.isUsableAt(now))
+        assertEquals(now.plusSeconds(3), token.rotatedAt)
+    }
+
+    @Test fun `RefreshReusePolicy so acusa reuso de refresh trocado ha mais que a tolerancia`() {
+        val policy = RefreshReusePolicy(java.time.Duration.ofSeconds(30))
+        fun token() = RefreshToken(UUID.randomUUID(), UUID.randomUUID(), now.plusSeconds(600), createdAt = now)
+        val rotated = token().apply { rotate(now) }
+        // Dentro da tolerância (inclusive no limite) é repetição inocente: duas abas, rede repetindo o pedido.
+        assertFalse(policy.isReuse(rotated, now))
+        assertFalse(policy.isReuse(rotated, now.plusSeconds(30)))
+        assertTrue(policy.isReuse(rotated, now.plusSeconds(31)))
+        // Nunca trocado: em vigor, vencido, ou invalidado junto com a sessão (sem hora de troca).
+        assertFalse(policy.isReuse(token(), now.plusSeconds(3600)))
+        assertFalse(policy.isReuse(token().apply { revoked = true }, now.plusSeconds(3600)))
+        // Tolerância zero: qualquer reapresentação posterior conta.
+        assertTrue(RefreshReusePolicy(java.time.Duration.ZERO).isReuse(rotated, now.plusMillis(1)))
+        assertFailsWith<IllegalArgumentException> { RefreshReusePolicy(java.time.Duration.ofSeconds(-1)) }
     }
 
     private val device = ClientDevice("aparelho-ficticio-1", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36", "203.0.113.7")

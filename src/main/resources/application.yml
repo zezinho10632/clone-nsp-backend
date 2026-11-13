@@ -82,6 +82,8 @@ nsp:
     refresh-token-ttl-days: ${NSP_REFRESH_TOKEN_TTL_DAYS:7}
     # ...e, mesmo em uso, pede login de novo depois do teto.
     session-max-days: ${NSP_SESSION_MAX_DAYS:30}
+    # Refresh já trocado que reaparece depois desta tolerância encerra a sessão (detecção de reuso).
+    refresh-reuse-grace-seconds: ${NSP_REFRESH_REUSE_GRACE_SECONDS:30}
     # Origens do frontend autorizadas (CORS). Ex.: NSP_ALLOWED_ORIGINS=https://painel.exemplo.org
     allowed-origins: ${NSP_ALLOWED_ORIGINS:}
     # Contas garantidas na subida (só cria as que faltam). Em produção, o
