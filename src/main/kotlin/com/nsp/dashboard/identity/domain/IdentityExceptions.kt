@@ -31,4 +31,6 @@ object IdentityErrors {
     fun userNotFound(id: UUID) = NotFoundException(resource = "User", identifier = id)
 
     fun permissionNotFound(id: UUID) = NotFoundException(resource = "Permission", identifier = id)
+
+    fun sessionNotFound(id: UUID) = NotFoundException(resource = "Session", identifier = id)
 }

@@ -5,10 +5,10 @@ import com.nsp.dashboard.audit.usecase.command.RegisterAuditEntryInput
 import com.nsp.dashboard.audit.usecase.command.RegisterAuditEntryUseCase
 import com.nsp.dashboard.identity.domain.IdentityErrors
 import com.nsp.dashboard.identity.domain.Role
+import com.nsp.dashboard.identity.domain.SessionRevokeReason
 import com.nsp.dashboard.identity.domain.User
 import com.nsp.dashboard.identity.domain.policy.UserManagementPolicy
 import com.nsp.dashboard.identity.usecase.authorization.CurrentUserProvider
-import com.nsp.dashboard.identity.usecase.port.RefreshTokenRepositoryPort
 import com.nsp.dashboard.identity.usecase.port.UserRepositoryPort
 import com.nsp.dashboard.shared.domain.AccessDeniedException
 import org.springframework.stereotype.Component
@@ -27,7 +27,7 @@ data class UpdateUserInput(
 @Component
 class UpdateUserUseCase(
     private val users: UserRepositoryPort,
-    private val refreshTokens: RefreshTokenRepositoryPort,
+    private val sessionCloser: SessionCloser,
     private val currentUser: CurrentUserProvider,
     private val clock: Clock,
     private val audit: RegisterAuditEntryUseCase,
@@ -39,6 +39,7 @@ class UpdateUserUseCase(
         val oldName = user.name
         val oldRole = user.role
         val now = clock.instant()
+        var deactivated = false
 
         if (!UserManagementPolicy.canManage(actor.role, user.role)) throw AccessDeniedException()
 
@@ -50,9 +51,10 @@ class UpdateUserUseCase(
         input.active?.takeIf { it != user.active }?.let {
             if (!UserManagementPolicy.canChangeActive(actor.role)) throw AccessDeniedException()
             user.changeActive(it, now)
-            if (!it) refreshTokens.revokeAllOfUser(user.id)
+            if (!it) deactivated = true
         }
         val saved = users.save(user)
+        if (deactivated) sessionCloser.closeAllOfUser(saved.id, actor.id, SessionRevokeReason.ACCOUNT_DEACTIVATED)
         audit.execute(RegisterAuditEntryInput(AuditAction.UPDATE, "User", "Atualizou usuário: ${saved.name} ([email]) - nome: ${oldName} → ${saved.name}, função: ${oldRole} → ${saved.role}"))
         return saved
     }

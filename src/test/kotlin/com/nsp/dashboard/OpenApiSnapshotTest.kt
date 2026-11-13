@@ -86,6 +86,13 @@ import kotlin.test.*
     com.nsp.dashboard.identity.usecase.command.DeactivateUserUseCase::class,
     com.nsp.dashboard.identity.usecase.command.GrantRolePermissionUseCase::class,
     com.nsp.dashboard.identity.usecase.command.RefreshTokenUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.SignOutUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.RevokeOwnSessionUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.RevokeOtherOwnSessionsUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.RevokeSessionUseCase::class,
+    com.nsp.dashboard.identity.usecase.command.RevokeUserSessionsUseCase::class,
+    com.nsp.dashboard.identity.usecase.query.ListMySessionsQuery::class,
+    com.nsp.dashboard.identity.usecase.query.ListSessionsQuery::class,
     com.nsp.dashboard.identity.usecase.command.RevokeRolePermissionUseCase::class,
     com.nsp.dashboard.identity.usecase.command.UpdateUserUseCase::class,
     com.nsp.dashboard.identity.usecase.query.GetCurrentUserQuery::class,
@@ -164,6 +171,9 @@ class OpenApiSnapshotTest {
         assertTrue(facts["additionalProperties"].asBoolean())
         val request=document["components"]["schemas"]["SpreadsheetUploadRequest"]
         assertEquals("binary",request["properties"]["file"]["format"].asString())
+        assertEquals("sessionList", document["paths"]["/sessions"]["get"]["operationId"].asString())
+        assertEquals("authLogout", document["paths"]["/auth/logout"]["post"]["operationId"].asString())
+        assertNotNull(document["components"]["schemas"]["SessionResponse"]["properties"]["current"])
         assertEquals("xrayCreateRun",document["paths"]["/xray/runs"]["post"]["operationId"].asString())
         assertEquals("xrayWriteReading",document["paths"]["/xray/runs/{id}/reading"]["post"]["operationId"].asString())
         assertNotNull(document["components"]["schemas"]["XrayRunResponse"])
@@ -203,6 +213,7 @@ class OpenApiSnapshotTest {
     com.nsp.dashboard.identity.adapter.rest.PermissionController::class,
     com.nsp.dashboard.identity.adapter.rest.UserController::class,
     com.nsp.dashboard.identity.adapter.rest.AuthController::class,
+    com.nsp.dashboard.identity.adapter.rest.SessionController::class,
     com.nsp.dashboard.identity.adapter.rest.RoleController::class,
     com.nsp.dashboard.reporting.adapter.rest.ReportingController::class,
     com.nsp.dashboard.indicators.adapter.rest.ComplianceIndicatorController::class,

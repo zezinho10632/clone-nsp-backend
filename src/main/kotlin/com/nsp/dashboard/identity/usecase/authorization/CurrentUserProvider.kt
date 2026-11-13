@@ -11,6 +11,8 @@ data class AuthenticatedUser(
     val role: Role,
     val permissions: Set<String>,
     val screens: Set<String> = emptySet(),
+    /** Sessão (login num aparelho) que autenticou a requisição. Nulo só fora de uma requisição HTTP autenticada. */
+    val sessionId: UUID? = null,
 ) {
     fun has(permission: String): Boolean = permission in permissions
 }

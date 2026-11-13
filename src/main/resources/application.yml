@@ -78,7 +78,10 @@ nsp:
     # Somente para desenvolvimento local. Em produção, defina NSP_JWT_SECRET.
     jwt-secret: ${NSP_JWT_SECRET:dev-only-secret-nao-use-em-producao-comprido-o-suficiente-para-hs512}
     access-token-ttl-minutes: 30
-    refresh-token-ttl-days: 7
+    # Sessão: cai após este tempo sem uso (cada renovação conta de novo)...
+    refresh-token-ttl-days: ${NSP_REFRESH_TOKEN_TTL_DAYS:7}
+    # ...e, mesmo em uso, pede login de novo depois do teto.
+    session-max-days: ${NSP_SESSION_MAX_DAYS:30}
     # Origens do frontend autorizadas (CORS). Ex.: NSP_ALLOWED_ORIGINS=https://painel.exemplo.org
     allowed-origins: ${NSP_ALLOWED_ORIGINS:}
     # Contas garantidas na subida (só cria as que faltam). Em produção, o

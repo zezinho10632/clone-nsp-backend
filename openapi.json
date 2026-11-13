@@ -2578,6 +2578,28 @@
         "security" : [ ]
       }
     },
+    "/auth/logout" : {
+      "post" : {
+        "tags" : [ "auth" ],
+        "operationId" : "authLogout",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LogoutRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ ]
+      }
+    },
     "/auth/login" : {
       "post" : {
         "tags" : [ "auth" ],
@@ -3608,6 +3630,33 @@
         }
       }
     },
+    "/users/me/sessions" : {
+      "get" : {
+        "tags" : [ "sessions" ],
+        "operationId" : "sessionListMine",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSessionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete" : {
+        "tags" : [ "sessions" ],
+        "operationId" : "sessionRevokeMyOthers",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/surgery/stats" : {
       "get" : {
         "tags" : [ "surgery-controller" ],
@@ -3693,6 +3742,33 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseSurgeryCatalogResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions" : {
+      "get" : {
+        "tags" : [ "sessions" ],
+        "operationId" : "sessionList",
+        "parameters" : [ {
+          "name" : "userId",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSessionResponse"
                 }
               }
             }
@@ -4681,6 +4757,66 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/users/{id}/sessions" : {
+      "delete" : {
+        "tags" : [ "sessions" ],
+        "operationId" : "sessionRevokeAllOfUser",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/users/me/sessions/{id}" : {
+      "delete" : {
+        "tags" : [ "sessions" ],
+        "operationId" : "sessionRevokeMine",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/sessions/{id}" : {
+      "delete" : {
+        "tags" : [ "sessions" ],
+        "operationId" : "sessionRevoke",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
           }
         }
       }
@@ -9045,6 +9181,9 @@
         "properties" : {
           "refreshToken" : {
             "type" : "string"
+          },
+          "deviceId" : {
+            "type" : [ "string", "null" ]
           }
         }
       },
@@ -9080,6 +9219,14 @@
           }
         }
       },
+      "LogoutRequest" : {
+        "type" : "object",
+        "properties" : {
+          "refreshToken" : {
+            "type" : "string"
+          }
+        }
+      },
       "LoginRequest" : {
         "type" : "object",
         "properties" : {
@@ -9088,6 +9235,9 @@
           },
           "password" : {
             "type" : "string"
+          },
+          "deviceId" : {
+            "type" : [ "string", "null" ]
           }
         }
       },
@@ -10325,6 +10475,73 @@
           "lastAccessAt" : {
             "type" : [ "string", "null" ],
             "format" : "date-time"
+          }
+        }
+      },
+      "ApiResponseListSessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/SessionResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SessionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "userId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "userName" : {
+            "type" : "string"
+          },
+          "userEmail" : {
+            "type" : "string"
+          },
+          "userRole" : {
+            "type" : "string",
+            "enum" : [ "ADMIN", "MANAGER", "COLLABORATOR" ]
+          },
+          "device" : {
+            "type" : "string"
+          },
+          "deviceId" : {
+            "type" : [ "string", "null" ]
+          },
+          "userAgent" : {
+            "type" : [ "string", "null" ]
+          },
+          "ip" : {
+            "type" : [ "string", "null" ]
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastSeenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "expiresAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "current" : {
+            "type" : "boolean"
           }
         }
       },

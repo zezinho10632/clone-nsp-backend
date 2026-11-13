@@ -1,5 +1,6 @@
 package com.nsp.dashboard.identity.usecase.command
 
+import com.nsp.dashboard.identity.domain.ClientDevice
 import com.nsp.dashboard.identity.domain.EmailAddress
 import com.nsp.dashboard.identity.domain.IdentityErrors
 import com.nsp.dashboard.identity.domain.User
@@ -11,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional
 data class AuthenticateUserInput(
     val email: String,
     val password: String,
+    /** O aparelho que está entrando, para a lista de dispositivos conectados. */
+    val client: ClientDevice = ClientDevice.UNKNOWN,
 )
 
 data class AuthenticatedSession(
@@ -37,6 +40,6 @@ class AuthenticateUserUseCase(
         if (user == null || !passwordMatches || !user.active) throw IdentityErrors.invalidCredentials()
 
         user.lastAccessAt = clock.instant()
-        return AuthenticatedSession(users.save(user), sessionTokenIssuer.issueFor(user))
+        return AuthenticatedSession(users.save(user), sessionTokenIssuer.open(user, input.client))
     }
 }

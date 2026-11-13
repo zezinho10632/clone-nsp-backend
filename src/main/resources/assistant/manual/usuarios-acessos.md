@@ -35,6 +35,8 @@ O e-mail não pode ser alterado ("O e-mail não pode ser alterado."). Clique em 
 
 Use esta opção quando alguém esqueceu a senha: defina uma senha nova aqui e passe para a pessoa, que depois pode trocá-la em Editar perfil, no rodapé do menu.
 
+Definir uma senha nova para outra pessoa tira a conta dela de **todos os aparelhos** na hora: em cada um aparece "Sessão expirada. Faça login novamente." e só entra quem tiver a senha nova. É o caminho quando a senha pode ter vazado.
+
 ## Como desativar ou reativar um usuário
 Na tela Usuários (menu Dashboard → Usuários):
 - Para **desativar**, clique no ícone de pessoa riscada (Desativar usuário) e confirme em **Desativar**. A pessoa deixa de conseguir entrar no sistema. A conta continua na lista, com o selo **Inativo**, e pode ser reativada.
@@ -87,3 +89,25 @@ Se o quadro diz "Nenhum ajuste diferente do cargo.", a pessoa já segue o cargo 
 
 ## Como saber se a pessoa entrou no sistema (último acesso)
 Na tela **Usuários**, embaixo do e-mail de cada pessoa aparece "Último acesso há X (data às hora)". O sistema grava o horário quando a pessoa entra e enquanto ela fica com a tela aberta (a sessão se renova sozinha). O registro começou em 27/10/2026: quem não entrou desde então aparece com "Sem acesso registrado desde 27/10/2026". Para o monitoramento, a tela **Aprovar monitoramento** também mostra, em cada unidade, em quantos dias houve lançamento e quando foi o último.
+
+## Como ver em quais aparelhos uma conta está conectada (dispositivos conectados)
+Na tela **Usuários** (menu Dashboard → Usuários), abra a aba **Dispositivos conectados**. Cada linha é uma conta aberta num aparelho, com o navegador e o tipo de aparelho (por exemplo "Chrome · tablet Android"), o IP, quando a conta entrou ali, o último uso e em quanto tempo a sessão cai se ninguém usar.
+- **Por conta**: mostra cada pessoa com os aparelhos em que ela está conectada. Contas de administrador aparecem primeiro.
+- **Por aparelho**: mostra cada aparelho com as contas que entraram nele. Serve para descobrir, por exemplo, que a conta de um administrador ficou aberta num tablet de uso comum.
+
+A busca e o filtro de Cargo do topo da tela também valem para essa aba (a busca aceita nome, e-mail, aparelho ou IP). Na aba Usuários, embaixo do último acesso, aparece "N aparelhos conectados": clicar ali abre os dispositivos daquela pessoa. O selo **Este aparelho** marca o navegador que você está usando. O botão **Atualizar** recarrega a lista.
+
+O aparelho só entra na lista com navegador e IP depois do primeiro uso a partir de 13/11/2026; quem já estava conectado antes aparece como "Aparelho não identificado" até usar o sistema de novo. O gestor não vê os aparelhos das contas de administrador.
+
+## Como tirar uma conta de um aparelho ou de todos os aparelhos
+Na tela **Usuários**, aba **Dispositivos conectados**:
+- **Encerrar**, na linha do aparelho: tira a conta só daquele aparelho. Confirme em **Encerrar**.
+- **Encerrar todas**, ao lado do nome da pessoa (agrupado Por conta): tira a conta de todos os aparelhos de uma vez. Confirme em **Encerrar todas**.
+
+O aparelho sai do sistema na próxima ação que alguém fizer nele e mostra "Sessão expirada. Faça login novamente.". A senha **não muda**: quem souber a senha entra de novo. Se a pessoa que estava usando não deveria ter a senha, defina também uma senha nova (lápis Editar → "Nova senha (opcional)"), o que já tira a conta de todos os aparelhos.
+
+Um tablet sem internet só percebe que a sessão foi encerrada quando voltar a ter conexão; o que foi preenchido nele sem internet continua guardado no aparelho. As sessões de um administrador só podem ser encerradas por outro administrador. Cada encerramento fica registrado na Auditoria com a ação SESSION_REVOKE.
+
+## Quanto tempo a sessão dura sem pedir login
+A sessão de um aparelho cai sozinha depois de **7 dias sem uso**. Cada uso com internet renova esse prazo. Mesmo em uso contínuo, o aparelho pede login de novo a cada **30 dias**. A regra é a mesma para todos os cargos. Clicar em **Sair** encerra a sessão daquele aparelho na hora, e ele some da lista de dispositivos conectados.
+

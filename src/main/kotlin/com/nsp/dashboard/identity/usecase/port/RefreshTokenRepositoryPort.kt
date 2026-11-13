@@ -8,6 +8,9 @@ interface RefreshTokenRepositoryPort {
 
     fun save(token: RefreshToken): RefreshToken
 
-    /** Encerra todas as sessões do usuário (desativação, troca de senha). */
-    fun revokeAllOfUser(userId: UUID)
+    /** Invalida os refresh de uma sessão encerrada. */
+    fun revokeAllOfSession(sessionId: UUID)
+
+    /** Invalida todos os refresh do usuário, menos os da sessão [exceptSessionId] quando informada. */
+    fun revokeAllOfUser(userId: UUID, exceptSessionId: UUID? = null)
 }

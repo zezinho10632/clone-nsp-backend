@@ -4,7 +4,8 @@ import com.nsp.dashboard.audit.domain.AuditAction
 import com.nsp.dashboard.audit.usecase.command.RegisterAuditEntryInput
 import com.nsp.dashboard.audit.usecase.command.RegisterAuditEntryUseCase
 import com.nsp.dashboard.identity.domain.IdentityErrors
-import com.nsp.dashboard.identity.usecase.port.RefreshTokenRepositoryPort
+import com.nsp.dashboard.identity.domain.SessionRevokeReason
+import com.nsp.dashboard.identity.usecase.authorization.CurrentUserProvider
 import com.nsp.dashboard.identity.usecase.port.UserRepositoryPort
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
@@ -18,7 +19,8 @@ import java.util.UUID
 @Component
 class DeactivateUserUseCase(
     private val users: UserRepositoryPort,
-    private val refreshTokens: RefreshTokenRepositoryPort,
+    private val sessionCloser: SessionCloser,
+    private val currentUser: CurrentUserProvider,
     private val clock: Clock,
     private val audit: RegisterAuditEntryUseCase,
 ) {
@@ -27,7 +29,7 @@ class DeactivateUserUseCase(
         val user = users.findById(id) ?: throw IdentityErrors.userNotFound(id)
         user.deactivate(clock.instant())
         users.save(user)
-        refreshTokens.revokeAllOfUser(user.id)
+        sessionCloser.closeAllOfUser(user.id, currentUser.find()?.id, SessionRevokeReason.ACCOUNT_DEACTIVATED)
         audit.execute(RegisterAuditEntryInput(AuditAction.DELETE, "User", "Removeu usuário: ${user.name} ([email])"))
     }
 }

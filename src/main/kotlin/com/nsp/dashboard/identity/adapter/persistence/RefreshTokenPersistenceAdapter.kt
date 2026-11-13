@@ -15,6 +15,17 @@ interface RefreshTokenJpaRepository : JpaRepository<RefreshToken, UUID> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update RefreshToken t set t.revoked = true where t.userId = :userId and t.revoked = false")
     fun revokeAllOfUser(@Param("userId") userId: UUID): Int
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(
+        "update RefreshToken t set t.revoked = true where t.userId = :userId and t.revoked = false " +
+            "and (t.sessionId is null or t.sessionId <> :sessionId)",
+    )
+    fun revokeAllOfUserExcept(@Param("userId") userId: UUID, @Param("sessionId") sessionId: UUID): Int
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update RefreshToken t set t.revoked = true where t.sessionId = :sessionId and t.revoked = false")
+    fun revokeAllOfSession(@Param("sessionId") sessionId: UUID): Int
 }
 
 @Component
@@ -26,7 +37,11 @@ class RefreshTokenPersistenceAdapter(
 
     override fun save(token: RefreshToken): RefreshToken = repository.save(token)
 
-    override fun revokeAllOfUser(userId: UUID) {
-        repository.revokeAllOfUser(userId)
+    override fun revokeAllOfSession(sessionId: UUID) {
+        repository.revokeAllOfSession(sessionId)
+    }
+
+    override fun revokeAllOfUser(userId: UUID, exceptSessionId: UUID?) {
+        if (exceptSessionId == null) repository.revokeAllOfUser(userId) else repository.revokeAllOfUserExcept(userId, exceptSessionId)
     }
 }

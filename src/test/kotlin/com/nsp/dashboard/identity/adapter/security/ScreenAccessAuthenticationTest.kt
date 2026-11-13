@@ -18,10 +18,12 @@ class ScreenAccessAuthenticationTest {
     @Test fun `mesmo token ganha e perde autoridades e telas na proxima requisicao`() {
         val user = User.create("Pessoa Fictícia", "pessoa@exemplo.test", "hash", Role.MANAGER, null, Instant.now())
         val users = mockk<UserRepositoryPort> { every { findByEmail(user.email) } returns user }
-        val tokens = mockk<TokenProviderPort> { every { parse("ficticio", TokenType.ACCESS) } returns TokenClaims(user.email, TokenType.ACCESS, UUID.randomUUID()) }
+        val session = UserSession.open(UUID.randomUUID(), user.id, ClientDevice.UNKNOWN, Instant.now(), Instant.now().plusSeconds(600), Instant.now().plusSeconds(6000))
+        val sessions = mockk<UserSessionRepositoryPort> { every { findById(session.id) } returns session }
+        val tokens = mockk<TokenProviderPort> { every { parse("ficticio", TokenType.ACCESS) } returns TokenClaims(user.email, TokenType.ACCESS, UUID.randomUUID(), session.id) }
         val permissions = mockk<PermissionRepositoryPort> { every { findNamesByRole(Role.MANAGER) } returns setOf("CUSTOM") }
         val access = FakeScreenAccess()
-        val filter = JwtAuthenticationFilter(tokens, users, ResolveScreenAccessQuery(access, permissions))
+        val filter = JwtAuthenticationFilter(tokens, users, ResolveScreenAccessQuery(access, permissions), sessions, java.time.Clock.systemUTC())
         fun request(): AuthenticatedUser {
             SecurityContextHolder.clearContext()
             val request = MockHttpServletRequest().also { it.addHeader("Authorization", "Bearer ficticio") }

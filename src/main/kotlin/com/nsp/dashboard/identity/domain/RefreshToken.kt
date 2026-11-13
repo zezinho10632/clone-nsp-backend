@@ -9,7 +9,8 @@ import java.util.UUID
 
 /**
  * Registro de um refresh token emitido, identificado pelo `jti`. O refresh é
- * de uso único: a cada `POST /auth/refresh` o atual é revogado e outro emitido.
+ * de uso único: a cada `POST /auth/refresh` o atual é revogado e outro emitido,
+ * na mesma [UserSession].
  */
 @Entity
 @Table(name = "refresh_tokens")
@@ -28,6 +29,10 @@ class RefreshToken(
 
     @Column(name = "created_at", nullable = false)
     val createdAt: Instant,
+
+    /** Nulo só nos registros anteriores à V33 que já não valiam quando ela rodou. */
+    @Column(name = "session_id")
+    val sessionId: UUID? = null,
 ) {
     fun isUsableAt(now: Instant): Boolean = !revoked && now.isBefore(expiresAt)
 

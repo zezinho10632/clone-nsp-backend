@@ -44,6 +44,7 @@ class IdentityAcceptanceTest {
     private val adminOnly = setOf("USER_CREATE", "USER_DELETE", "SECTOR_DELETE", "AUDIT_LOG_VIEW", "PERMISSION_VIEW", "ROLE_VIEW", "ROLE_PERMISSION_VIEW", "ROLE_PERMISSION_UPDATE", "ROLE_PERMISSION_DELETE")
 
     @Autowired lateinit var jdbc: org.springframework.jdbc.core.JdbcTemplate
+    @org.springframework.beans.factory.annotation.Value("\${nsp.security.jwt-secret}") lateinit var jwtSecret: String
 
     @BeforeEach fun cleanUsers() {
         // O contexto Spring é compartilhado; remove também referências de monitoramento de outros testes.
@@ -58,9 +59,10 @@ class IdentityAcceptanceTest {
         return users.save(user)
     }
 
-    private fun call(method: String, path: String, token: String? = null, body: Any? = null): MvcResult {
+    private fun call(method: String, path: String, token: String? = null, body: Any? = null, headers: Map<String, String> = emptyMap()): MvcResult {
         val builder = request(HttpMethod.valueOf(method), "/api/v1$path").contextPath("/api/v1")
         token?.let { builder.header("Authorization", "Bearer $it") }
+        headers.forEach { (name, value) -> builder.header(name, value) }
         body?.let { builder.contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsString(it)) }
         return mvc.perform(builder).andReturn()
     }
@@ -221,8 +223,10 @@ class IdentityAcceptanceTest {
         }
     }
 
-    @Test fun `criterio PUT password retorna 204 e nova senha autentica e revoga refresh`() {
+    // Regra nossa (13/11/2026): quem troca a própria senha continua no aparelho em que trocou; os outros caem na hora.
+    @Test fun `criterio PUT password propria retorna 204 nova senha autentica mantem este aparelho e derruba os outros`() {
         val account = user(Role.MANAGER)
+        val elsewhere = data(login(account))
         val session = data(login(account))
         val newPassword = "nova-senha-ficticia"
         val result = call("PUT", "/users/${account.id}/password", session["token"] as String, mapOf("newPassword" to newPassword))
@@ -230,7 +234,22 @@ class IdentityAcceptanceTest {
         assertEquals("", result.response.contentAsString)
         status(login(account, secret = newPassword), 200)
         failure(login(account), 401, "INVALID_CREDENTIALS")
-        failure(refresh(session["refreshToken"] as String), 401, "TOKEN_INVALID")
+        failure(call("GET", "/users/me", elsewhere["token"] as String), 401, "UNAUTHORIZED")
+        failure(refresh(elsewhere["refreshToken"] as String), 401, "TOKEN_INVALID")
+        status(call("GET", "/users/me", session["token"] as String), 200)
+        status(refresh(session["refreshToken"] as String), 200)
+    }
+
+    @Test fun `criterio PUT password de outra conta derruba todos os aparelhos dela na hora`() {
+        val admin = token(user())
+        val target = user(Role.MANAGER)
+        val sessions = listOf(data(login(target)), data(login(target)))
+        status(call("PUT", "/users/${target.id}/password", admin, mapOf("newPassword" to "nova-senha-ficticia")), 204)
+        for (session in sessions) {
+            failure(call("GET", "/users/me", session["token"] as String), 401, "UNAUTHORIZED")
+            failure(refresh(session["refreshToken"] as String), 401, "TOKEN_INVALID")
+        }
+        status(call("GET", "/users/me", admin), 200)
     }
 
     @Test fun `criterio colecao roles permissions so aceita GET e POST retorna 405 supportedMethods`() {
@@ -300,6 +319,213 @@ class IdentityAcceptanceTest {
             assertEquals("", granted.response.contentAsString)
             status(call("GET", "/users", manager), 200)
         } finally { permissions.grant(Role.MANAGER, permission.id) }
+    }
+
+    // ---- Dispositivos conectados (13/11/2026): regra nossa, não existe no sistema analisado. ----
+    private val sessionFields = listOf("id", "userId", "userName", "userEmail", "userRole", "device", "deviceId", "userAgent", "ip", "createdAt", "lastSeenAt", "expiresAt", "current")
+    private val tablet = mapOf("User-Agent" to "Mozilla/5.0 (Linux; Android 14; SM-X210) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36", "X-Forwarded-For" to "203.0.113.7, 10.0.0.1")
+    private val desktop = mapOf("User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36", "CF-Connecting-IP" to "198.51.100.9", "X-Forwarded-For" to "10.0.0.2")
+    private fun loginOn(user: User, device: Map<String, String>, deviceId: String? = null): Map<String, Any?> {
+        val result = call("POST", "/auth/login", body = mapOf("email" to user.email, "password" to password, "deviceId" to deviceId), headers = device)
+        status(result, 200)
+        return data(result)
+    }
+    @Suppress("UNCHECKED_CAST")
+    private fun sessions(path: String, token: String): List<Map<String, Any?>> {
+        val result = call("GET", path, token)
+        status(result, 200)
+        return json(result)["data"] as List<Map<String, Any?>>
+    }
+
+    @Test fun `criterio sessoes login registra o aparelho e a propria pessoa ve os seus com o atual marcado`() {
+        val account = user(Role.COLLABORATOR)
+        val onTablet = loginOn(account, tablet, "tablet-ficticio-01")
+        val onDesktop = loginOn(account, desktop, "desktop-ficticio-01")
+        val mine = sessions("/users/me/sessions", onTablet["token"] as String)
+        assertEquals(2, mine.size)
+        assertEquals(sessionFields, mine.first().keys.toList())
+        val here = mine.single { it["current"] == true }
+        assertEquals("Chrome · tablet Android", here["device"]); assertEquals("tablet-ficticio-01", here["deviceId"])
+        // Atrás de proxy: vale o primeiro endereço do X-Forwarded-For; com Cloudflare, o CF-Connecting-IP tem prioridade.
+        assertEquals("203.0.113.7", here["ip"]); assertEquals(tablet["User-Agent"], here["userAgent"])
+        val other = mine.single { it["current"] == false }
+        assertEquals("Chrome · Windows", other["device"]); assertEquals("198.51.100.9", other["ip"]); assertEquals("desktop-ficticio-01", other["deviceId"])
+        assertTrue(mine.all { it["userId"] == account.id.toString() && it["userEmail"] == account.email && it["userRole"] == "COLLABORATOR" })
+        // Cai após 7 dias sem uso (a validade do refresh), dentro do teto de 30.
+        val idle = java.time.Duration.between(Instant.parse(here["createdAt"] as String), Instant.parse(here["expiresAt"] as String))
+        // O banco guarda microssegundos: a diferença para 7 dias exatos fica abaixo de 1 segundo.
+        assertTrue(idle.minus(java.time.Duration.ofDays(7)).abs() < java.time.Duration.ofSeconds(1), "$idle")
+        assertEquals(true, sessions("/users/me/sessions", onDesktop["token"] as String).single { it["deviceId"] == "desktop-ficticio-01" }["current"])
+        // O colaborador não vê os dispositivos dos outros.
+        failure(call("GET", "/sessions", onTablet["token"] as String), 403, "ACCESS_DENIED")
+        failure(call("GET", "/users/me/sessions"), 401, "UNAUTHORIZED")
+    }
+
+    @Test fun `criterio sessoes encerrar um aparelho vale na requisicao seguinte e nao afeta os outros`() {
+        val admin = user()
+        val adminSession = loginOn(admin, desktop)
+        val target = user(Role.COLLABORATOR)
+        val onTablet = loginOn(target, tablet, "tablet-ficticio-01")
+        val onDesktop = loginOn(target, desktop)
+        val listed = sessions("/sessions?userId=${target.id}", adminSession["token"] as String)
+        assertEquals(2, listed.size)
+        assertTrue(listed.none { it["current"] == true })
+        val victim = listed.single { it["deviceId"] == "tablet-ficticio-01" }
+
+        status(call("GET", "/users/me", onTablet["token"] as String), 200)
+        val revoked = call("DELETE", "/sessions/${victim["id"]}", adminSession["token"] as String)
+        status(revoked, 204)
+        assertEquals("", revoked.response.contentAsString)
+        // O token de acesso do aparelho encerrado ainda não venceu, e mesmo assim deixa de valer.
+        failure(call("GET", "/users/me", onTablet["token"] as String), 401, "UNAUTHORIZED")
+        failure(refresh(onTablet["refreshToken"] as String), 401, "TOKEN_INVALID")
+        status(call("GET", "/users/me", onDesktop["token"] as String), 200)
+        status(refresh(onDesktop["refreshToken"] as String), 200)
+        status(call("GET", "/users/me", adminSession["token"] as String), 200)
+        assertEquals(1, sessions("/sessions?userId=${target.id}", adminSession["token"] as String).size)
+        assertEquals(
+            listOf("Encerrou sessão de Usuário Fictício: Chrome · tablet Android"),
+            jdbc.queryForList("SELECT details FROM audit_logs WHERE action = 'SESSION_REVOKE' AND user_id = ?", String::class.java, admin.id),
+        )
+        // Repetir é inofensivo; sessão inexistente é 404.
+        status(call("DELETE", "/sessions/${victim["id"]}", adminSession["token"] as String), 204)
+        failure(call("DELETE", "/sessions/${UUID.randomUUID()}", adminSession["token"] as String), 404, "NOT_FOUND")
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM audit_logs WHERE action = 'SESSION_REVOKE' AND user_id = ?", Int::class.java, admin.id))
+    }
+
+    @Test fun `criterio sessoes tirar a conta de todos os aparelhos e listar todos os conectados`() {
+        val admin = user()
+        val adminSession = loginOn(admin, desktop)
+        val target = user(Role.COLLABORATOR)
+        val open = listOf(loginOn(target, tablet), loginOn(target, desktop))
+        val all = sessions("/sessions", adminSession["token"] as String)
+        assertEquals(3, all.size)
+        assertEquals(setOf(admin.id.toString(), target.id.toString()), all.map { it["userId"] }.toSet())
+        assertEquals(admin.id.toString(), all.single { it["current"] == true }["userId"])
+
+        status(call("DELETE", "/users/${target.id}/sessions", adminSession["token"] as String), 204)
+        for (session in open) {
+            failure(call("GET", "/users/me", session["token"] as String), 401, "UNAUTHORIZED")
+            failure(refresh(session["refreshToken"] as String), 401, "TOKEN_INVALID")
+        }
+        assertEquals(listOf(admin.id.toString()), sessions("/sessions", adminSession["token"] as String).map { it["userId"] })
+        // A senha não mudou: a pessoa entra de novo normalmente.
+        status(login(target), 200)
+        failure(call("DELETE", "/users/${UUID.randomUUID()}/sessions", adminSession["token"] as String), 404, "NOT_FOUND")
+    }
+
+    @Test fun `criterio sessoes gestor nao ve nem encerra aparelho de ADMIN e colaborador nao gere sessoes alheias`() {
+        val admin = user()
+        val adminSession = loginOn(admin, desktop)
+        val manager = loginOn(user(Role.MANAGER), desktop)
+        val collaborator = user(Role.COLLABORATOR)
+        val collaboratorSession = loginOn(collaborator, tablet)
+        val adminSessionId = sessions("/users/me/sessions", adminSession["token"] as String).single()["id"]
+        val collaboratorSessionId = sessions("/users/me/sessions", collaboratorSession["token"] as String).single()["id"]
+
+        val seenByManager = sessions("/sessions", manager["token"] as String)
+        assertEquals(setOf("MANAGER", "COLLABORATOR"), seenByManager.map { it["userRole"] }.toSet())
+        assertTrue(sessions("/sessions?userId=${admin.id}", manager["token"] as String).isEmpty())
+        failure(call("DELETE", "/sessions/$adminSessionId", manager["token"] as String), 403, "ACCESS_DENIED")
+        failure(call("DELETE", "/users/${admin.id}/sessions", manager["token"] as String), 403, "ACCESS_DENIED")
+        status(call("GET", "/users/me", adminSession["token"] as String), 200)
+
+        // Colaborador: sem USER_UPDATE não gere sessões; pela rota própria, a sessão de outra pessoa "não existe".
+        failure(call("DELETE", "/sessions/$adminSessionId", collaboratorSession["token"] as String), 403, "ACCESS_DENIED")
+        failure(call("DELETE", "/users/${admin.id}/sessions", collaboratorSession["token"] as String), 403, "ACCESS_DENIED")
+        failure(call("DELETE", "/users/me/sessions/$adminSessionId", collaboratorSession["token"] as String), 404, "NOT_FOUND")
+        status(call("GET", "/users/me", adminSession["token"] as String), 200)
+
+        // O gestor encerra a sessão de um colaborador.
+        status(call("DELETE", "/sessions/$collaboratorSessionId", manager["token"] as String), 204)
+        failure(call("GET", "/users/me", collaboratorSession["token"] as String), 401, "UNAUTHORIZED")
+    }
+
+    @Test fun `criterio sessoes a propria pessoa encerra outro aparelho sai dos outros e sai deste`() {
+        val account = user(Role.COLLABORATOR)
+        val here = loginOn(account, tablet, "tablet-ficticio-01")
+        val second = loginOn(account, desktop, "desktop-ficticio-01")
+        val third = loginOn(account, desktop, "desktop-ficticio-02")
+        val token = here["token"] as String
+        val secondId = sessions("/users/me/sessions", token).single { it["deviceId"] == "desktop-ficticio-01" }["id"]
+
+        status(call("DELETE", "/users/me/sessions/$secondId", token), 204)
+        failure(call("GET", "/users/me", second["token"] as String), 401, "UNAUTHORIZED")
+        status(call("GET", "/users/me", third["token"] as String), 200)
+
+        status(call("DELETE", "/users/me/sessions", token), 204)
+        failure(call("GET", "/users/me", third["token"] as String), 401, "UNAUTHORIZED")
+        failure(refresh(third["refreshToken"] as String), 401, "TOKEN_INVALID")
+        assertEquals(listOf(true), sessions("/users/me/sessions", token).map { it["current"] })
+        assertEquals(
+            listOf("Encerrou a própria sessão em outro aparelho: Chrome · Windows", "Encerrou as próprias sessões nos outros aparelhos (1)"),
+            jdbc.queryForList("SELECT details FROM audit_logs WHERE action = 'SESSION_REVOKE' AND user_id = ? ORDER BY created_at", String::class.java, account.id),
+        )
+
+        // "Sair": o aparelho apresenta o seu refresh (sem access: pode já ter vencido) e a sessão dele acaba no servidor.
+        val out = call("POST", "/auth/logout", body = mapOf("refreshToken" to here["refreshToken"]))
+        status(out, 204)
+        assertEquals("", out.response.contentAsString)
+        failure(call("GET", "/users/me", token), 401, "UNAUTHORIZED")
+        failure(refresh(here["refreshToken"] as String), 401, "TOKEN_INVALID")
+        // Sair de novo, ou com um refresh qualquer, responde igual e não derruba ninguém.
+        val again = login(account)
+        status(call("POST", "/auth/logout", body = mapOf("refreshToken" to here["refreshToken"])), 204)
+        status(call("POST", "/auth/logout", body = mapOf("refreshToken" to "invalido")), 204)
+        failure(call("POST", "/auth/logout", body = emptyMap<String, String>()), 400, "BAD_REQUEST")
+        status(call("GET", "/users/me", data(again)["token"] as String), 200)
+    }
+
+    @Test fun `criterio sessoes renovacao continua a mesma sessao e atualiza uso e aparelho`() {
+        val account = user(Role.COLLABORATOR)
+        val first = loginOn(account, tablet)
+        val before = sessions("/users/me/sessions", first["token"] as String).single()
+        assertNull(before["deviceId"])
+        val renewed = call("POST", "/auth/refresh", body = mapOf("refreshToken" to first["refreshToken"], "deviceId" to "tablet-ficticio-01"), headers = desktop)
+        status(renewed, 200)
+        assertEquals(listOf("token", "refreshToken", "type"), data(renewed).keys.toList())
+        val after = sessions("/users/me/sessions", data(renewed)["token"] as String).single()
+        assertEquals(before["id"], after["id"]); assertEquals(before["createdAt"], after["createdAt"])
+        assertEquals(true, after["current"])
+        assertEquals("Chrome · Windows", after["device"]); assertEquals("198.51.100.9", after["ip"]); assertEquals("tablet-ficticio-01", after["deviceId"])
+        assertFalse(Instant.parse(after["lastSeenAt"] as String).isBefore(Instant.parse(before["lastSeenAt"] as String)))
+        // O access anterior é da mesma sessão e segue valendo até vencer.
+        status(call("GET", "/users/me", first["token"] as String), 200)
+    }
+
+    @Test fun `criterio sessoes teto de duracao limita o refresh e sessao vencida pede login`() {
+        val account = user(Role.COLLABORATOR)
+        val session = loginOn(account, tablet)
+        val id = sessions("/users/me/sessions", session["token"] as String).single()["id"] as String
+        val created = jdbc.queryForMap("SELECT created_at, absolute_expires_at FROM user_sessions WHERE id = ?::uuid", id)
+        val ceiling = (created["absolute_expires_at"] as java.sql.Timestamp).toInstant()
+        assertEquals(java.time.Duration.ofDays(30), java.time.Duration.between((created["created_at"] as java.sql.Timestamp).toInstant(), ceiling))
+
+        // Faltando 1 hora para o teto, o refresh novo vence no teto, não em 7 dias.
+        jdbc.update("UPDATE user_sessions SET absolute_expires_at = now() + interval '1 hour' WHERE id = ?::uuid", id)
+        val renewed = data(refresh(session["refreshToken"] as String))
+        val expiry = Instant.parse(sessions("/users/me/sessions", renewed["token"] as String).single()["expiresAt"] as String)
+        assertTrue(expiry.isBefore(Instant.now().plusSeconds(3601)) && expiry.isAfter(Instant.now().plusSeconds(3500)), "$expiry")
+
+        // Passado o teto: nem o access nem o refresh valem; a pessoa entra de novo.
+        jdbc.update("UPDATE user_sessions SET absolute_expires_at = now() - interval '1 second' WHERE id = ?::uuid", id)
+        failure(call("GET", "/users/me", renewed["token"] as String), 401, "UNAUTHORIZED")
+        failure(refresh(renewed["refreshToken"] as String), 401, "TOKEN_INVALID")
+        status(login(account), 200)
+    }
+
+    @Test fun `criterio sessoes token de acesso sem sessao e recusado e a sessao de outra conta nao serve`() {
+        val account = user(Role.COLLABORATOR)
+        val other = user(Role.COLLABORATOR)
+        val otherSessionId = UUID.fromString(sessions("/users/me/sessions", loginOn(other, tablet)["token"] as String).single()["id"] as String)
+        // Emitido como antes desta versão (sem `sid`), com o mesmo segredo: assinatura válida, sessão ausente.
+        val key = io.jsonwebtoken.security.Keys.hmacShaKeyFor(jwtSecret.toByteArray())
+        fun forged(sid: UUID?) = io.jsonwebtoken.Jwts.builder().subject(account.email).id(UUID.randomUUID().toString()).claim("typ", "access")
+            .apply { sid?.let { claim("sid", it.toString()) } }
+            .expiration(java.util.Date.from(Instant.now().plusSeconds(600))).signWith(key, io.jsonwebtoken.Jwts.SIG.HS512).compact()
+        failure(call("GET", "/users/me", forged(null)), 401, "UNAUTHORIZED")
+        failure(call("GET", "/users/me", forged(UUID.randomUUID())), 401, "UNAUTHORIZED")
+        failure(call("GET", "/users/me", forged(otherSessionId)), 401, "UNAUTHORIZED")
     }
 
     @Test fun `criterio MANAGER nao pode se promover ADMIN`() {

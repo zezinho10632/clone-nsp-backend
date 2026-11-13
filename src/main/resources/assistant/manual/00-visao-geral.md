@@ -80,6 +80,15 @@ Clique em **Salvar**. Aparece "Perfil atualizado com sucesso". Para não mudar n
 
 O e-mail não pode ser alterado por aqui. Se você esqueceu a senha e não consegue entrar, o administrador pode definir uma nova senha na tela Usuários (lápis de editar → "Nova senha (opcional)").
 
+Ao trocar a sua senha, você continua conectado no aparelho em que trocou; nos outros aparelhos a sua conta sai na hora e pede a senha nova.
+
+## Como ver meus dispositivos e sair dos outros aparelhos
+No rodapé do menu lateral, clique no lápis **Editar perfil**. Embaixo do nome e da senha fica a lista **Meus dispositivos**: os aparelhos em que a sua conta está aberta, com o navegador, o último uso e o IP. O selo **Este aparelho** marca o que você está usando agora.
+- **Encerrar**, na linha de outro aparelho, tira a sua conta só dele.
+- **Sair dos outros aparelhos** mantém só o aparelho atual.
+
+Use isso quando você entrou num computador ou tablet de uso comum e esqueceu de clicar em Sair. Se você não reconhece um aparelho da lista, encerre e troque a sua senha.
+
 ## Como sair do sistema
 Para sair, clique no botão **Sair** no rodapé do menu lateral ou no topo da tela Meus sistemas. O sistema volta para a tela de login.
 

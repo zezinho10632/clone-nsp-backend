@@ -77,6 +77,27 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
 
 ## Decisões
 
+- 13/11/2026 — Zezinho (plano aprovado; migration V33 autorizada): **dispositivos conectados**. Motivo: a conta admin do Douglas ficou aberta em
+  aparelhos onde não devia e não havia como saber onde nem encerrar um aparelho. Cada login abre uma `UserSession` (`user_sessions`): aparelho
+  (`device_id` = id aleatório do navegador, `user_agent`, `ip`), `created_at`, `last_seen_at`, `idle_expires_at` (validade do refresh em vigor),
+  `absolute_expires_at` (teto) e quem/por que encerrou. O refresh continua de uso único e ganha `session_id`; o access carrega a claim `sid`.
+  `JwtAuthenticationFilter` exige `sid` de sessão ativa do mesmo usuário: **encerrar vale na requisição seguinte** (antes o access sobrevivia até 30 min).
+  Access sem `sid` (emitido antes da V33) é recusado e o navegador renova sozinho. A V33 cria uma sessão por refresh vivo (id = md5 do jti, sem aparelho;
+  User-Agent/IP entram na renovação seguinte) — ninguém foi deslogado pela migration.
+  **Duração (decisão "igual para todos"):** 7 dias sem uso (`nsp.security.refresh-token-ttl-days`, `NSP_REFRESH_TOKEN_TTL_DAYS`) e teto de 30 dias
+  (`session-max-days`, `NSP_SESSION_MAX_DAYS`); `TokenProviderPort.issue(..., sessionId, notAfter)` corta a validade no teto. Sem regra por cargo.
+  **Rotas:** `POST /auth/logout` (pública, corpo `{refreshToken}`: a prova é o refresh do aparelho, funciona com access vencido; sempre 204, sem auditoria);
+  `GET /users/me/sessions`, `DELETE /users/me/sessions/{id}`, `DELETE /users/me/sessions` (as outras) — qualquer autenticado, inclusive colaborador
+  (liberadas em `IdentitySecurityConfig`); `GET /sessions[?userId]`, `DELETE /sessions/{id}`, `DELETE /users/{id}/sessions` — `USER_UPDATE` +
+  `UserManagementPolicy.canManage` (gestor não vê nem encerra sessão de ADMIN; mesma regra da troca de senha). Sem permissão nova no catálogo.
+  `SessionCloser` é o único ponto que encerra (sessão + refresh). Troca da **própria** senha mantém o aparelho atual e derruba os outros; senha definida
+  por outra pessoa, desativação e `active=false` derrubam todos. Auditoria: ação nova `SESSION_REVOKE` (recurso `Session`), só quando encerra sessão de
+  outro aparelho/pessoa. `DeviceLabel` lê navegador e sistema do User-Agent só para exibição; IP vem de `CF-Connecting-IP`, depois `X-Forwarded-For`
+  (`ClientDeviceResolver`) — dado informado pelo cliente, nunca usado para autorizar. `login`/`refresh` aceitam `deviceId` opcional; as respostas não mudam.
+  Fora do escopo: limpeza de sessões antigas e detecção de reuso de refresh (derrubaria duas abas renovando juntas).
+  Testes fictícios: `IdentityDomainTest`, `IdentityCommandTest`, `SessionUseCasesTest`, `JwtTokenProviderTest`, `IdentityAcceptanceTest` ("criterio sessoes …"),
+  `UserSessionsMigrationTest`. Manual do assistente: `usuarios-acessos.md` e `00-visao-geral.md`.
+
 - 09/11/2026 — Douglas (opção "A", assinaturas do Forms no Boletim; sem migration): `PoiSurgeryWorkbookReader` mantém
   `collaborators` e também preenche `ass_condutor`, `ass_enfermeira`, `ass_anestesista` e `ass_cirurgiao` pelo TEXTO de
   qualquer coluna ASSINATURA 1..4, nunca pela posição. Comparação sem acento/caixa/espaços extras; aceita masculino/feminino,

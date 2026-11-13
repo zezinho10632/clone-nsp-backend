@@ -5,6 +5,7 @@ import com.nsp.dashboard.identity.adapter.security.JwtTokenProvider
 import com.nsp.dashboard.identity.adapter.security.RestSecurityErrorHandlers
 import com.nsp.dashboard.identity.usecase.port.TokenProviderPort
 import com.nsp.dashboard.identity.usecase.port.UserRepositoryPort
+import com.nsp.dashboard.identity.usecase.port.UserSessionRepositoryPort
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -13,6 +14,7 @@ import org.springframework.http.HttpMethod
 import org.springframework.security.authorization.AuthorizationDecision
 import com.nsp.dashboard.identity.domain.Role
 import com.nsp.dashboard.identity.domain.ScreenCatalog
+import com.nsp.dashboard.identity.domain.SessionLifetime
 import com.nsp.dashboard.identity.usecase.authorization.AuthenticatedUser
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
@@ -38,6 +40,8 @@ class IdentitySecurityConfig {
         users: UserRepositoryPort,
         access: com.nsp.dashboard.identity.usecase.query.ResolveScreenAccessQuery,
         errorHandlers: RestSecurityErrorHandlers,
+        sessions: UserSessionRepositoryPort,
+        clock: Clock,
     ): SecurityFilterChain {
         http
             .csrf { it.disable() } // API stateless com token no cabeçalho: não há cookie de sessão a proteger.
@@ -52,6 +56,8 @@ class IdentitySecurityConfig {
                 // tenha liberado para ele uma tela de outro sistema (aí valem as permissões de cada endpoint).
                 it.requestMatchers("/auth/**", "/monitoring/**", "/assistant/**").authenticated()
                 it.requestMatchers(HttpMethod.GET, "/users/me", "/access/me").authenticated()
+                // "Meus dispositivos": cada pessoa vê e encerra as próprias sessões, inclusive o colaborador.
+                it.requestMatchers("/users/me/sessions", "/users/me/sessions/*").authenticated()
                 // Carregar planilha da Cirurgia Segura: a conta do assistente (só a tela 'distribuicao') passa daqui e quem decide
                 // é o @PreAuthorize do controller (SURGERY_CENTRAL_VIEW ou MONITORING_DISTRIBUTION_MANAGE). Nada mais de /surgery/**.
                 it.requestMatchers(HttpMethod.POST, "/surgery/import", "/surgery/import/preview", "/surgery/import/check").authenticated()
@@ -79,7 +85,7 @@ class IdentitySecurityConfig {
                 it.accessDeniedHandler(errorHandlers)
             }
             .addFilterBefore(
-                JwtAuthenticationFilter(tokenProvider, users, access),
+                JwtAuthenticationFilter(tokenProvider, users, access, sessions, clock),
                 UsernamePasswordAuthenticationFilter::class.java,
             )
         return http.build()
@@ -93,6 +99,9 @@ class IdentitySecurityConfig {
             refreshTokenTtl = Duration.ofDays(properties.refreshTokenTtlDays),
             clock = clock,
         )
+
+    @Bean
+    fun sessionLifetime(properties: IdentitySecurityProperties) = SessionLifetime(Duration.ofDays(properties.sessionMaxDays))
 
     @Bean
     fun corsConfigurationSource(properties: IdentitySecurityProperties): CorsConfigurationSource {
@@ -111,6 +120,7 @@ class IdentitySecurityConfig {
         private val PUBLIC_PATHS = arrayOf(
             "/auth/login",
             "/auth/refresh",
+            "/auth/logout",
             "/v3/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html",

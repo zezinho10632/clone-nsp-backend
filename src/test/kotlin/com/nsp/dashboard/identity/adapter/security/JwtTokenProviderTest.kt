@@ -17,11 +17,14 @@ class JwtTokenProviderTest {
         secret, Duration.ofMinutes(30), Duration.ofDays(7), Clock.fixed(at, ZoneOffset.UTC),
     )
 
-    @Test fun `emite e valida access e refresh com jti e duracao corretos`() {
+    private val sid = UUID.randomUUID()
+
+    @Test fun `emite e valida access e refresh com jti sessao e duracao corretos`() {
         val provider = provider()
         for (type in TokenType.entries) {
-            val token = provider.issue("jwt@exemplo.test", type)
+            val token = provider.issue("jwt@exemplo.test", type, sid)
             val claims = assertNotNull(provider.parse(token.value, type))
+            assertEquals(sid, claims.sessionId)
             assertEquals("jwt@exemplo.test", claims.subject)
             assertEquals(type, claims.type)
             assertEquals(token.jti, claims.jti)
@@ -29,19 +32,38 @@ class JwtTokenProviderTest {
         }
     }
 
+    @Test fun `validade nunca passa do teto da sessao`() {
+        val provider = provider()
+        // Teto antes da validade do tipo: vale o teto. Teto depois: vale a validade do tipo.
+        val near = now.plus(Duration.ofDays(2))
+        assertEquals(near, provider.issue("jwt@exemplo.test", TokenType.REFRESH, sid, near).expiresAt)
+        assertEquals(now.plus(Duration.ofMinutes(30)), provider.issue("jwt@exemplo.test", TokenType.ACCESS, sid, near).expiresAt)
+        assertEquals(now.plus(Duration.ofDays(7)), provider.issue("jwt@exemplo.test", TokenType.REFRESH, sid, now.plus(Duration.ofDays(30))).expiresAt)
+        val capped = provider.issue("jwt@exemplo.test", TokenType.REFRESH, sid, near)
+        assertNotNull(provider(near.minusSeconds(1)).parse(capped.value, TokenType.REFRESH))
+        assertNull(provider(near).parse(capped.value, TokenType.REFRESH))
+    }
+
+    @Test fun `token antigo sem sessao e lido com sessionId nulo`() {
+        val legacy = Jwts.builder().subject("jwt@exemplo.test").id(UUID.randomUUID().toString()).claim("typ", "access")
+            .expiration(java.util.Date.from(now.plusSeconds(60)))
+            .signWith(Keys.hmacShaKeyFor("s".repeat(64).toByteArray()), Jwts.SIG.HS512).compact()
+        assertNull(assertNotNull(provider().parse(legacy, TokenType.ACCESS)).sessionId)
+    }
+
     @Test fun `rejeita tipo trocado nos dois sentidos`() {
         val provider = provider()
-        assertNull(provider.parse(provider.issue("jwt@exemplo.test", TokenType.ACCESS).value, TokenType.REFRESH))
-        assertNull(provider.parse(provider.issue("jwt@exemplo.test", TokenType.REFRESH).value, TokenType.ACCESS))
+        assertNull(provider.parse(provider.issue("jwt@exemplo.test", TokenType.ACCESS, sid).value, TokenType.REFRESH))
+        assertNull(provider.parse(provider.issue("jwt@exemplo.test", TokenType.REFRESH, sid).value, TokenType.ACCESS))
     }
 
     @Test fun `rejeita expirado inclusive na fronteira`() {
-        val token = provider().issue("jwt@exemplo.test", TokenType.ACCESS)
+        val token = provider().issue("jwt@exemplo.test", TokenType.ACCESS, sid)
         assertNull(provider(token.expiresAt).parse(token.value, TokenType.ACCESS))
     }
 
     @Test fun `rejeita adulterado malformado e assinado por outro segredo`() {
-        val token = provider().issue("jwt@exemplo.test", TokenType.ACCESS).value
+        val token = provider().issue("jwt@exemplo.test", TokenType.ACCESS, sid).value
         val parts = token.split('.').toMutableList()
         parts[1] = (if (parts[1][0] == 'A') "B" else "A") + parts[1].drop(1)
         assertNull(provider().parse(parts.joinToString("."), TokenType.ACCESS))

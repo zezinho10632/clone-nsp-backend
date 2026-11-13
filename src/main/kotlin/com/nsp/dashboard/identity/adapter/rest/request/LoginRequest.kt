@@ -7,6 +7,8 @@ package com.nsp.dashboard.identity.adapter.rest.request
 data class LoginRequest(
     val email: String,
     val password: String,
+    /** Id aleatório guardado no navegador, para reconhecer o aparelho na lista de dispositivos. Opcional. */
+    val deviceId: String? = null,
 ) {
     // A senha não pode ir parar em log por um toString() acidental.
     override fun toString(): String = "LoginRequest(email=$email, password=***)"
