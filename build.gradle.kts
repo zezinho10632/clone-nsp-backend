@@ -75,3 +75,18 @@ allOpen {
 tasks.withType<Test> {
 	useJUnitPlatform()
 }
+
+// Opt-in: planilhas fictícias grandes, sem Spring/banco e fora da suíte normal.
+tasks.test {
+    useJUnitPlatform { excludeTags("memory-benchmark") }
+}
+tasks.register<Test>("spreadsheetMemoryBenchmark") {
+    description = "Mede heap, alocação e tempo dos leitores em planilhas fictícias grandes"
+    group = "verification"
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("memory-benchmark") }
+    maxHeapSize = "512m"
+    testLogging.showStandardStreams = true
+    outputs.upToDateWhen { false }
+}

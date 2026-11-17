@@ -1,16 +1,16 @@
 package com.nsp.dashboard.monitoring.adapter.spreadsheet
 
+import com.nsp.dashboard.shared.spreadsheet.CompactWorkbook
 import com.nsp.dashboard.monitoring.domain.*
 import com.nsp.dashboard.monitoring.usecase.port.MonitoringWorkbookReaderPort
 import com.nsp.dashboard.shared.domain.ValidationException
 import org.apache.poi.ss.usermodel.*
-import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import java.math.BigDecimal
 
 /** Lê o .xlsx do tablet como texto visível; células de data viram data e erros de fórmula viram "#ERRO". */
 class PoiMonitoringWorkbookReader : MonitoringWorkbookReaderPort {
     override fun read(bytes: ByteArray): List<ImportSheet> = try {
-        XSSFWorkbook(bytes.inputStream()).use { workbook ->
+        CompactWorkbook.read(bytes) { workbook ->
             val evaluator = workbook.creationHelper.createFormulaEvaluator()
             workbook.map { sheet ->
                 ImportSheet(sheet.sheetName, sheet.map { row ->

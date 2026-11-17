@@ -1,5 +1,6 @@
 package com.nsp.dashboard.birth.adapter.spreadsheet
 
+import com.nsp.dashboard.shared.spreadsheet.CompactWorkbook
 import com.nsp.dashboard.birth.domain.BirthCatalog
 import com.nsp.dashboard.birth.domain.BirthChecklist
 import com.nsp.dashboard.birth.domain.BirthQuestion
@@ -8,7 +9,6 @@ import com.nsp.dashboard.shared.domain.PatientInitials
 import com.nsp.dashboard.shared.domain.ValidationException
 import org.apache.poi.ss.usermodel.*
 import org.springframework.stereotype.Component
-import java.io.ByteArrayInputStream
 import java.security.MessageDigest
 import java.text.Normalizer
 import java.time.LocalDate
@@ -33,7 +33,7 @@ class PoiBirthWorkbookReader: BirthWorkbookReaderPort {
     }
 
     override fun read(bytes: ByteArray, fileName: String): BirthWorkbook = try {
-        WorkbookFactory.create(ByteArrayInputStream(bytes)).use { book ->
+        CompactWorkbook.read(bytes, allowLegacy = true) { book ->
             if (book.numberOfSheets == 0) throw ValidationException("file","Planilha sem abas")
             val sheet = book.getSheetAt(0)
             val formatter = DataFormatter(java.util.Locale.ROOT)

@@ -1,12 +1,12 @@
 package com.nsp.dashboard.surgery.adapter.spreadsheet
 
+import com.nsp.dashboard.shared.spreadsheet.CompactWorkbook
 import com.nsp.dashboard.shared.domain.PatientInitials
 import com.nsp.dashboard.shared.domain.ValidationException
 import com.nsp.dashboard.surgery.domain.*
 import com.nsp.dashboard.surgery.usecase.port.*
 import org.apache.poi.ss.usermodel.*
 import org.springframework.stereotype.Component
-import java.io.ByteArrayInputStream
 import java.security.MessageDigest
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -16,9 +16,9 @@ import java.time.format.ResolverStyle
 @Component
 class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
     override fun read(bytes: ByteArray, fileName: String): SurgeryWorkbook = try {
-        WorkbookFactory.create(ByteArrayInputStream(bytes)).use { book ->
+        CompactWorkbook.read(bytes, allowLegacy = true) { book ->
             // Sem a aba do Forms, tenta a planilha anual do hospital (uma aba "MMM AAAA" por mês).
-            val sheet = book.getSheet("Respostas ao formulário 1") ?: return@use PoiSurgeryAnnualSheetReader().read(book, fileName)
+            val sheet = book.getSheet("Respostas ao formulário 1") ?: return@read PoiSurgeryAnnualSheetReader().read(book, fileName)
             val formatter = DataFormatter(java.util.Locale.ROOT)
             fun value(row: Row, i: Int): String = row.getCell(i)?.let { formatter.formatCellValue(it).trim() }.orEmpty()
             val header = sheet.getRow(0) ?: throw ValidationException("file", "Cabeçalho ausente")

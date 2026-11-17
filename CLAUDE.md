@@ -77,6 +77,13 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
 
 ## Decisões
 
+- 17/11/2026 — Douglas (pedido "site caiu por RAM", sem migration): leitores de Monitoramento, Cirurgia (Forms/anual),
+  Parto e planilha geral passam por `CompactWorkbook`: compactação StAX de células vazias em disco, corte só do fim vazio,
+  POI por arquivo em `use`; fórmulas recalculadas, strings vazias preservadas e `CELL` usa o original para conservar estilos.
+  Tomcat 50/5 threads e Hikari 5/2 conexões, sem lazy initialization. Medição fictícia antes/depois: picos medianos de heap 272,5→76,0 MiB (Monitoramento), 72,6→49,8 MiB (Forms) e 468,2→173,5 MiB (anual), com leitura mais rápida.
+  Método, tempos, alocação, limites (heap local ≠ memória total do contêiner; sem flags JVM por MANIFEST) e testes em `docs/memoria.md`.
+  Contratos, regras de importação, frontend e migrations inalterados.
+
 - 13/11/2026 — Zezinho (pedido "faz a detecção de reuso de token"; migration V34 autorizada): **reuso de refresh encerra a sessão**. O refresh é de uso único; quando um
   **já trocado** reaparece, há duas cópias da sessão e não dá para saber qual é a legítima. `RefreshTokenUseCase` chama `RefreshReuseDetector.inspect`
   antes de responder `TOKEN_INVALID` (a resposta ao cliente não muda): passada a tolerância (`RefreshReusePolicy`, `refresh-reuse-grace-seconds`,

@@ -1,15 +1,15 @@
 package com.nsp.dashboard.files.adapter.spreadsheet
 
+import com.nsp.dashboard.shared.spreadsheet.CompactWorkbook
 import com.nsp.dashboard.files.domain.*
 import com.nsp.dashboard.files.usecase.port.*
 import org.apache.poi.ss.usermodel.CellType
-import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import org.springframework.stereotype.Component
 
 @Component
 class PoiSpreadsheetReader : SpreadsheetReaderPort {
     override fun read(bytes: ByteArray): SpreadsheetCells = try {
-        XSSFWorkbook(bytes.inputStream()).use { workbook ->
+        CompactWorkbook.read(bytes) { workbook ->
             val evaluator = workbook.creationHelper.createFormulaEvaluator()
             val rowNumbers = workbook.associate { sheet -> sheet.sheetName to sheet.map { it.rowNum + 1 } }
             SpreadsheetCells(workbook.associate { sheet -> sheet.sheetName to sheet.map { row ->
