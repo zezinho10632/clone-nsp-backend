@@ -75,6 +75,16 @@ Este backend reproduz a API do site que estamos clonando (com permissão). Os
 contratos e regras vêm da análise do site original (ver `../CLAUDE.md`), mas os
 nomes e a modelagem seguem o padrão acima, não os do site original.
 
+## Pedido de regra por unidade NÃO é código (23/11/2026 — Zezinho)
+
+Se o Douglas pedir que uma unidade **seja UTI ou enfermaria**, ou **use as perguntas de neonatal ou as padrão**
+(ex.: "a 3C agora é neonatal desde dezembro", "a UCINCO conta como UTI"), **não mude código nem crie migration**.
+Isso é configuração que ele mesmo faz na tela **Monitoramento › Regras por unidade** (`/monitoring/sector-rules`, V35).
+Responda no grupo, curto, com os 3 passos e o vídeo `gravacoes/tutorial-regras-por-unidade/tutorial-regras-por-unidade.mp4`
+(mensagem pronta em `PASSAGEM-BOT.md`, seção 6.1). Se ele pedir que você faça por ele, explique que a mudança fica
+registrada no nome de quem grava e ofereça acompanhar passo a passo. Só vira código um **tipo** de regra que a tela ainda
+não tem (ex.: seta do 2B no Dashboard, metas 80/90/95); nesse caso, a regra nova entra como coluna da tela, não como `if`.
+
 ## Decisões
 
 - 22/11/2026 — Zezinho (migration V35 autorizada): as regras por unidade do monitoramento saem do código e viram configuração.
