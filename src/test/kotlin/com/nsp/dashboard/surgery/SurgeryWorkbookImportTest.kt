@@ -35,8 +35,11 @@ class SurgeryWorkbookImportTest {
     private val closedMonths = mutableSetOf<String>()
     private val periods = object: SurgeryImportPeriodPort { override fun closed(sector: String, competence: String, lock: Boolean) = competence in closedMonths }
     private val audit = mockk<RegisterAuditEntryUseCase>(relaxed = true)
+    private val batches = InMemorySurgeryBatches(store)
+    private val aliases = InMemorySurgeryAliases()
     private val importer = ImportSurgeryWorkbookUseCase(PoiSurgeryWorkbookReader(),repository,SurgeryAccessPolicy(current),periods,audit,
-        Clock.fixed(Instant.parse("2026-11-03T12:00:00Z"),ZoneOffset.UTC))
+        Clock.fixed(Instant.parse("2026-11-03T12:00:00Z"),ZoneOffset.UTC),
+        batches,aliases)
 
     /** The 50 real Forms headers (same order, trailing spaces included); only the answers in the rows are fictitious. */
     private val baseHeaders = listOf("Carimbo de data/hora","NOME COMPLETO DO PACIENTE","REGISTRO","DATA DE NASCIMENTO","DATA DO PROCEDIMENTO","UNIDADE CIRURGICA",
@@ -95,12 +98,12 @@ class SurgeryWorkbookImportTest {
         val preview = importer.execute(book,"fake.xlsx",true)
         assertTrue(store.isEmpty())
         assertEquals(listOf(2,0,0,0),preview.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
-        assertEquals(preview,importer.execute(book,"fake.xlsx",false))
+        assertEquals(preview,importer.execute(book,"fake.xlsx",false).copy(batchId = null))
         assertEquals(listOf("NÃO","SIM"),store.values.map { it.answers["alergia"] })
         val saved = store.toMap()
         val again = importer.execute(book,"fake.xlsx",true)
         assertEquals(listOf(0,0,2,0),again.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
-        assertEquals(again,importer.execute(book,"fake.xlsx",false))
+        assertEquals(again,importer.execute(book,"fake.xlsx",false).copy(batchId = null))
         assertEquals(saved,store)
     }
     @Test fun `Forms nao reutiliza historico atualizado ou igualado por outra linha e recarga preserva ambos`() {
@@ -113,7 +116,7 @@ class SurgeryWorkbookImportTest {
             val preview = importer.execute(book,"fake.xlsx",true)
             assertEquals(1,preview.months.single().created)
             assertEquals(1,preview.months.single().let { it.updated + it.unchanged })
-            assertEquals(preview,importer.execute(book,"fake.xlsx",false))
+            assertEquals(preview,importer.execute(book,"fake.xlsx",false).copy(batchId = null))
             assertEquals("NÃO",store.getValue(old.id).answers["alergia"])
             assertEquals(2,store.size)
             val again = importer.execute(book,"fake.xlsx",false)
@@ -202,7 +205,7 @@ class SurgeryWorkbookImportTest {
         val preview = importer.execute(bytes,"fake.xlsx",true)
         assertEquals(1,preview.months.single().updated)
         assertEquals(legacy,store.getValue(saved.id))
-        assertEquals(preview,importer.execute(bytes,"fake.xlsx",false))
+        assertEquals(preview,importer.execute(bytes,"fake.xlsx",false).copy(batchId = null))
         assertEquals(setOf(saved.id),store.keys)
         assertEquals(signatureKeys.associateWith { "SIM" },signatures())
         assertEquals(1,importer.execute(bytes,"fake.xlsx",false).months.single().unchanged)
@@ -223,14 +226,16 @@ class SurgeryWorkbookImportTest {
     @Test fun `coluna desconhecida, segunda coluna 15 e data errada viram avisos`() {
         extraHeaders = listOf("COLUNA INVENTADA")
         val result = importer.execute(workbook(line("05/10/2026 09:00:00","ANA SOUZA","111","31/02/2026","05/10/2026")),"fake.xlsx",true)
-        assertTrue(result.issues.any { it.row == 1 && it.message.contains("Coluna 51") && it.message.contains("sem pergunta") })
-        assertTrue(result.issues.any { it.row == 1 && it.message.contains("Coluna 25") && it.message.contains("pergunta 15") })
+        // A coluna desconhecida vai para a pergunta "Qual pergunta é esta?" (pela letra) e não repete como aviso.
+        assertEquals(listOf("AY" to "COLUNA INVENTADA"),result.columns.unknown.map { it.letter to it.title })
+        assertTrue(result.issues.none { it.message.contains("AY") || it.message.contains("51") })
+        assertTrue(result.issues.any { it.row == 1 && it.message.contains("Coluna Y repete a pergunta 15") })
         assertTrue(result.issues.any { it.row == 2 && it.message.contains("Data digitada errada na planilha") })
         assertEquals(1,result.months.sumOf { it.created })
     }
     @Test fun `cabecalhos reais mapeiam cada pergunta 1 a 26 sem aviso de coluna sem pergunta`() {
         val result = importer.execute(workbook(a),"fake.xlsx",false)
-        assertEquals(listOf("Coluna 25: repete a pergunta 15; só vale quando a primeira coluna da pergunta está em branco"),result.issues.map { it.message })
+        assertEquals(listOf("Coluna Y repete a pergunta 15. O sistema usa a primeira e só olha esta quando a primeira está vazia. Não precisa fazer nada."),result.issues.map { it.message })
         val answers = store.values.single().answers
         val expected = listOf("nome","sitio","procedimento","termo_cir","termo_anest","lateralidade","alergia","materiais","atb_necessidade","monitorizacao",
             "perda_sangue","reserva_sangue","reserva_uti","tev","hipotermia","aquecedor","equipe","to_sitio","to_procedimento","atb_60","esterilizacao",

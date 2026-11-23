@@ -14,6 +14,8 @@ data class SurgeryChecklist(
     val createdAt: Instant? = null, val updatedAt: Instant? = null,
     val invalidDates: Any? = null, val sheet: String? = null, val row: Int? = null,
     val collaborators: Map<String, String> = emptyMap(),
+    /** Veio da planilha e foi corrigido na tela depois (V36): a recarga não o substitui mais. */
+    val screenEditedAt: Instant? = null,
 ) {
     val momentStates: Map<String,String> get() = SurgeryCatalog.moments.associate { it.id to SurgeryRules.momentState(this,it.id).state }
     val complete: Boolean get() = SurgeryRules.isComplete(this)

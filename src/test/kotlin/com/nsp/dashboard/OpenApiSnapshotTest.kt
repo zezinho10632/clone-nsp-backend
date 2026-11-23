@@ -49,6 +49,18 @@ import kotlin.test.*
     com.nsp.dashboard.birth.usecase.command.SaveBirthChecklistUseCase::class,
     com.nsp.dashboard.birth.usecase.query.GetBirthStatsQuery::class,
     com.nsp.dashboard.birth.usecase.command.ImportBirthWorkbookUseCase::class,
+    com.nsp.dashboard.surgery.usecase.query.ListSurgeryImportBatchesQuery::class,
+    com.nsp.dashboard.surgery.usecase.command.UndoSurgeryImportBatchUseCase::class,
+    com.nsp.dashboard.surgery.usecase.query.ListSurgeryColumnAliasesQuery::class,
+    com.nsp.dashboard.surgery.usecase.command.ForgetSurgeryColumnAliasUseCase::class,
+    com.nsp.dashboard.surgery.usecase.query.CheckSurgeryMonthDeletionQuery::class,
+    com.nsp.dashboard.surgery.usecase.command.DeleteSurgeryMonthUseCase::class,
+    com.nsp.dashboard.birth.usecase.query.ListBirthImportBatchesQuery::class,
+    com.nsp.dashboard.birth.usecase.command.UndoBirthImportBatchUseCase::class,
+    com.nsp.dashboard.birth.usecase.query.ListBirthColumnAliasesQuery::class,
+    com.nsp.dashboard.birth.usecase.command.ForgetBirthColumnAliasUseCase::class,
+    com.nsp.dashboard.birth.usecase.query.CheckBirthMonthDeletionQuery::class,
+    com.nsp.dashboard.birth.usecase.command.DeleteBirthMonthUseCase::class,
     com.nsp.dashboard.reporting.usecase.command.ExportLaunchMonthUseCase::class,
     com.nsp.dashboard.xray.usecase.command.RegisterXrayReportUseCase::class,
     com.nsp.dashboard.xray.usecase.query.GetXrayRunQuery::class,
@@ -181,6 +193,17 @@ class OpenApiSnapshotTest {
         assertNotNull(document["components"]["schemas"]["XrayRunResponse"])
         assertNotNull(document["components"]["schemas"]["XrayFindingResponse"]["properties"]["isNew"])
         assertNull(document["components"]["schemas"]["XrayFindingResponse"]["properties"]["new"])
+        for ((path,method,id) in listOf(Triple("/surgery/import/batches","get","surgeryImportBatches"),Triple("/surgery/import/batches/{id}/undo/check","post","surgeryImportUndoCheck"),
+                Triple("/surgery/import/batches/{id}/undo","post","surgeryImportUndo"),Triple("/surgery/import/columns/{key}","delete","surgeryImportColumnForget"),
+                Triple("/surgery/months/{competence}","delete","surgeryMonthDelete"),Triple("/birth/import/batches","get","birthImportBatches"),
+                Triple("/birth/months/{competence}/delete-check","get","birthMonthDeleteCheck")))
+            assertEquals(id,document["paths"][path][method]["operationId"].asString())
+        assertNotNull(document["components"]["schemas"]["SurgeryImportColumnsResponse"]["properties"]["pending"])
+        assertNotNull(document["components"]["schemas"]["BirthImportUndoResponse"]["properties"]["keptChangedLater"])
+        for (schema in listOf("SurgeryImportResponse","BirthImportResponse")) assertNotNull(document["components"]["schemas"][schema]["properties"]["changes"])
+        for (schema in listOf("SurgeryImportUndoResponse","BirthImportUndoResponse")) for (field in listOf("restoredChanges","deletedItems"))
+            assertNotNull(document["components"]["schemas"][schema]["properties"][field])
+        assertNotNull(document["components"]["schemas"]["ImportChangeFieldResponse"]["properties"]["textHidden"])
         val artifact=mapper.writerWithDefaultPrettyPrinter().writeValueAsString(document)+"\n"
         Files.writeString(Path.of("openapi.json"),artifact)
     }
@@ -204,6 +227,8 @@ class OpenApiSnapshotTest {
     com.nsp.dashboard.birth.adapter.rest.BirthController::class,
     com.nsp.dashboard.surgery.adapter.rest.SurgeryImportController::class,
     com.nsp.dashboard.birth.adapter.rest.BirthImportController::class,
+    com.nsp.dashboard.surgery.adapter.rest.SurgeryMonthController::class,
+    com.nsp.dashboard.birth.adapter.rest.BirthMonthController::class,
     com.nsp.dashboard.assistant.adapter.rest.AssistantController::class,
     com.nsp.dashboard.monitoring.adapter.rest.MonitoringExceptionHandler::class,
     com.nsp.dashboard.config.OpenApiConfig::class,

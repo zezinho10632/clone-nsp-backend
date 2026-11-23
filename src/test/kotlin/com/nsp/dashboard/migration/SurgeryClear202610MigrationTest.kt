@@ -59,7 +59,7 @@ class SurgeryClear202610MigrationTest {
     }
 
     private fun snapshot(jdbc: JdbcTemplate, table: String, where: String = "true") = jdbc.queryForObject(
-        "SELECT coalesce(jsonb_object_agg(id,to_jsonb(t)),'{}'::jsonb)::text FROM $table t WHERE $where", String::class.java)
+        "SELECT coalesce(jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at')),'{}'::jsonb)::text FROM $table t WHERE $where", String::class.java)
 
     private fun verify(name: String, hh: Int, cc: Int) {
         val (source, jdbc) = databaseAt29(name, hh, cc)

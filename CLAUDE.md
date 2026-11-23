@@ -87,6 +87,35 @@ não tem (ex.: seta do 2B no Dashboard, metas 80/90/95); nesse caso, a regra nov
 
 ## Decisões
 
+- 23/11/2026 — Zezinho (migration V36 autorizada): cargas de planilha da Cirurgia Segura e do Parto Seguro ganham **desfazer carga**,
+  **recarga que respeita a correção da tela**, **ensinar coluna** e **apagar mês** (substitui as migrations de zerar mês, V22/V27–V30).
+  (1) Toda carga gravada (o ensaio não) cria um lote (`surgery_import_batches`/`birth_import_batches`: arquivo, setor da carga só na Cirurgia, meses em jsonb
+  com as contagens, quem/quando, desfeito por/quando) e um item por checklist criado ou atualizado (`*_import_batch_items`: ação, competência, `previous` =
+  linha inteira `to_jsonb` antes da gravação — só nos atualizados — e `saved_updated_at`). `GET /{surgery|birth}/import/batches`, `POST .../batches/{id}/undo/check`
+  (ensaio) e `POST .../batches/{id}/undo` (uma transação, lote travado com FOR UPDATE): criado → apagado; atualizado → volta por `jsonb_populate_record`;
+  `updated_at` diferente do gravado → fica (mudou depois); Cirurgia: mês fechado (o atual ou o anterior do checklist, `SurgeryImportPeriodPort`) → fica;
+  sumiu → "já não existe". Lote já desfeito → 409 `IMPORT_ALREADY_UNDONE`. Permissão = a da carga (`@PreAuthorize` com as duas autoridades).
+  Auditoria: `SURGERY_UPDATE`/`BIRTH_UPDATE` com lote, arquivo e contagens. (2) `screen_edited_at` em `surgery_checklists`/`birth_checklists`:
+  `Save*ChecklistUseCase` marca quando um checklist de origem planilha é salvo pela tela; a carga o pula com o aviso "Checklist corrigido na tela depois
+  da carga; mantido como está." Correções anteriores à V36 não são detectáveis (ficam sem marca). (3) Colunas ensinadas (`shared/spreadsheet/ImportColumns.kt`,
+  `TaughtColumns.resolve`): o ensaio devolve `columns` (`canTeach`, `unknown` com até 3 exemplos só de respostas conhecidas + `otherValues`, `taught`, `pending`);
+  parâmetro multipart `columns` (JSON título-normalizado → chave ou `ignore`) no preview/check/carga; gravado em `*_column_aliases` na carga e aplicado antes do
+  reconhecimento normal; uma pergunta não recebe duas colunas (400 na escolha explícita; aviso no apelido lembrado). `GET .../import/columns`,
+  `DELETE .../import/columns/{key}` (auditado). Cirurgia: só o leitor do Forms (alvo = 1ª chave do grupo do número; `ass_*` fora); o anual só lista as
+  desconhecidas (`canTeach=false`; escolha → 400), porque lê por posição com títulos repetidos. Parto: alvos = perguntas + carimbo/nome/registro/data
+  do parto/perda sanguínea. (4) Apagar mês: permissões `SURGERY_MONTH_DELETE` e `BIRTH_MONTH_DELETE` (só ADMIN; telas exclusivas de ADMIN
+  `cirurgia-apagar-mes`/`parto-apagar-mes`); `GET /{surgery|birth}/months/{competence}/delete-check[?sector=]` (mesma conta da Central) e
+  `DELETE /{surgery|birth}/months/{competence}?[sector=&]confirm=<competence>`: cópia jsonb em `*_month_deletions` antes de apagar, auditoria `DELETE`.
+  Não confere mês fechado (a V30 também não). Em logs/auditoria só contagens, arquivo, mês e id do lote. Testes fictícios: `SurgeryImportBatchTest`,
+  `BirthImportBatchTest`, `ImportBatchesMigrationTest` (Testcontainers). Manual: `cirurgia-segura.md`, `parto-seguro.md`.
+  **Mesmo dia, depois da crítica de design (sem migration):** (a) confirmar o apagar mês passa a ser o mês por extenso — `MonthConfirmation`
+  (`shared/spreadsheet`): o `delete-check` devolve `confirm` = "outubro de 2026" e o `DELETE` aceita esse texto sem diferenciar maiúsculas, acentos e
+  espaços a mais; "2026-10" continua aceito (`MonthConfirmationTest`). (b) A coluna desconhecida que pode ser ensinada (já vem em `columns.unknown`) não é mais
+  repetida em `issues` no Forms da Cirurgia e no Parto; o aviso fica só para a que não dá para ensinar e na planilha anual (`canTeach=false`). (c) Avisos que
+  citam coluna usam a LETRA (Forms e anual da Cirurgia, como o Parto) e frases simples: "Coluna Y repete a pergunta 15. O sistema usa a primeira e só olha esta
+  quando a primeira está vazia. Não precisa fazer nada.", "… não é de nenhuma pergunta do checklist e fica de fora da carga.", "Resposta não reconhecida na coluna L.
+  Ficou em branco; se precisar, corrija na planilha e carregue de novo."; saíram "catálogo" e "não incorporada" (também em `TaughtColumns`).
+  Adendo (23/11/2026, antes e depois): `/preview`, `/check` e a gravação da carga devolvem `changes` (os **atualizados**, com o que muda em cada um); `undo/check` e `undo` devolvem `restoredChanges` (hoje → como volta a ficar, lido do registro anterior guardado no lote por `ImportBatchPort.previous`) e `deletedItems` (quem será apagado). Tipos em `shared/spreadsheet/ImportChanges.kt` e `shared/web/ImportChangesResponse.kt`; o que muda é calculado por `SurgeryChecklistDiff` e `BirthChecklistDiff` com os mesmos campos que decidem "atualizado". Limite de 50 por lista (`total` + `truncated`). Identificação só por iniciais, data, setor/unidade e linha da planilha. Registro, complementos escritos do Parto, nomes das assinaturas e datas erradas da Cirurgia saem como `textHidden = true`, sem valor. É resposta de tela para quem tem a permissão de carregar: **nunca** ponha essas listas em auditoria ou log (a auditoria continua só com contagens).
 - 22/11/2026 — Zezinho (migration V35 autorizada): as regras por unidade do monitoramento saem do código e viram configuração.
   Tabela `monitoring_sector_rules` (unidade, regra, valor, "vale a partir de", quem e quando); regras `UNIT_TYPE` (UTI ou Enfermaria) e
   `QUESTION_PROFILE` (Padrão ou Neonatal) em `MonitoringSectorRules`/`MonitoringSectorRule`/`MonitoringSectorRuleKind`

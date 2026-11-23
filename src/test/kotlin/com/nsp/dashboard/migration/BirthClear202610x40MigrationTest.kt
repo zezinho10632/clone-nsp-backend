@@ -30,14 +30,14 @@ class BirthClear202610x40MigrationTest {
         return source to jdbc
     }
 
-    private fun snapshot(jdbc: JdbcTemplate) = jdbc.queryForObject("SELECT coalesce(jsonb_object_agg(id,to_jsonb(t)),'{}'::jsonb)::text FROM birth_checklists t", String::class.java)
+    private fun snapshot(jdbc: JdbcTemplate) = jdbc.queryForObject("SELECT coalesce(jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at')),'{}'::jsonb)::text FROM birth_checklists t", String::class.java)
 
     private fun count(jdbc: JdbcTemplate, where: String = "true") =
         jdbc.queryForObject("SELECT count(*) FROM birth_checklists WHERE $where", Int::class.java)
 
     @Test fun `com 40 em out 2026 todos somem e os 3 de set 2026 ficam intactos`() {
         val (source, jdbc) = databaseAt26("parto_40", 40, 3)
-        val september = jdbc.queryForObject("SELECT jsonb_object_agg(id,to_jsonb(t))::text FROM birth_checklists t WHERE competence='2026-09'", String::class.java)
+        val september = jdbc.queryForObject("SELECT jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at'))::text FROM birth_checklists t WHERE competence='2026-09'", String::class.java)
 
         Flyway.configure().dataSource(source).load().migrate()
 

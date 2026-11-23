@@ -36,8 +36,11 @@ class SurgeryAnnualWorkbookImportTest {
     }
     private val closedMonths = mutableSetOf<String>()
     private val periods = object: SurgeryImportPeriodPort { override fun closed(sector: String, competence: String, lock: Boolean) = competence in closedMonths }
+    private val batches = InMemorySurgeryBatches(store)
+    private val aliases = InMemorySurgeryAliases()
     private val importer = ImportSurgeryWorkbookUseCase(PoiSurgeryWorkbookReader(),repository,SurgeryAccessPolicy(current),periods,
-        mockk<RegisterAuditEntryUseCase>(relaxed = true),Clock.fixed(Instant.parse("2026-11-03T12:00:00Z"),ZoneOffset.UTC))
+        mockk<RegisterAuditEntryUseCase>(relaxed = true),Clock.fixed(Instant.parse("2026-11-03T12:00:00Z"),ZoneOffset.UTC),
+        batches,aliases)
 
     private val headers: List<String?> = listOf("ADMISSÃO","Data da coleta","REGISTRO","UNIDADE","SETOR","DATA DO PROCEDIMENTO","INICIAIS DO PACIENTE","NOME DO PACIENTE",
         "PACIENTE IGNORADO","TERMO DE CONSENTIMENTO DA CIRURGIA","TERMO DE CONSENTIMENTO DA ANESTESIA","SÍTIO CIRÚRGICO","PROCEDIMENTO","DEMARCAÇÃO DA LATERALIDADE",
@@ -105,7 +108,7 @@ class SurgeryAnnualWorkbookImportTest {
     }
     @Test fun `resposta desconhecida e coluna fora do catalogo viram aviso`() {
         val result = importer.execute(workbook(sheet("SET 2026",line("1",sep,overrides = mapOf(13 to "TALVEZ")))),"anual.xlsx",true)
-        assertTrue(result.issues.any { it.row == 3 && it.message.contains("resposta não reconhecida na coluna 14") })
+        assertTrue(result.issues.any { it.row == 3 && it.message.contains("resposta não reconhecida na coluna N") })
     }
     @Test fun `competencia vem da aba, id e estavel e setor e unidade vem das colunas`() {
         val result = importer.execute(workbook(sheet("SET 2026",line("123456",sep)),sheet("OUT 2026",line("654321",oct,sector = "HOSPITAL DO HOMEM",unit = "UTI CIRÚRGICA"))),"anual.xlsx",false)
@@ -163,7 +166,7 @@ class SurgeryAnnualWorkbookImportTest {
             val preview = importer.execute(book,"anual.xlsx",true,"CC")
             assertTrue(store.isEmpty())
             assertEquals(listOf(2,0,0,0),preview.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
-            assertEquals(preview,importer.execute(book,"anual.xlsx",false,"CC"))
+            assertEquals(preview,importer.execute(book,"anual.xlsx",false,"CC").copy(batchId = null))
             assertTrue(preview.issues.none { it.message.contains("Linha repetida") })
             fun id(key: String) = "A" + MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }.take(38)
             val oldId = id("CC|123|2026-10-05|OUT 2026")
@@ -173,7 +176,7 @@ class SurgeryAnnualWorkbookImportTest {
             val again = importer.execute(book,"anual.xlsx",true,"CC")
             assertEquals(listOf(0,0,2,0),again.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
             val saved = store.toMap()
-            assertEquals(again,importer.execute(book,"anual.xlsx",false,"CC"))
+            assertEquals(again,importer.execute(book,"anual.xlsx",false,"CC").copy(batchId = null))
             assertEquals(saved,store)
         }
     }
@@ -183,7 +186,7 @@ class SurgeryAnnualWorkbookImportTest {
         val book = workbook(sheet("OUT 2026",line("123",oct),line("123",oct,answer = "NÃO")))
         val preview = importer.execute(book,"anual.xlsx",true)
         assertEquals(listOf(1,0,1,0),preview.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })
-        assertEquals(preview,importer.execute(book,"anual.xlsx",false))
+        assertEquals(preview,importer.execute(book,"anual.xlsx",false).copy(batchId = null))
         assertEquals(first,store[first.id])
         assertEquals(2,store.size)
     }
@@ -197,7 +200,7 @@ class SurgeryAnnualWorkbookImportTest {
             val preview = importer.execute(book,"anual.xlsx",true)
             assertEquals(1,preview.months.single().created)
             assertEquals(1,preview.months.single().let { it.updated + it.unchanged })
-            assertEquals(preview,importer.execute(book,"anual.xlsx",false))
+            assertEquals(preview,importer.execute(book,"anual.xlsx",false).copy(batchId = null))
             assertEquals("SIM",store.getValue(old.id).answers["termo_cir"])
             val again = importer.execute(book,"anual.xlsx",false)
             assertEquals(listOf(0,0,2,0),again.months.single().let { listOf(it.created,it.updated,it.unchanged,it.skipped) })

@@ -10,7 +10,8 @@ import java.sql.Timestamp
 import java.util.UUID
 
 class BirthPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate, private val mapper: ObjectMapper): BirthRepositoryPort {
-    private fun read(rs: ResultSet) = BirthChecklist(
+    /** Também lê o registro anterior guardado no lote de carga (mesmas colunas da tabela). */
+    internal fun read(rs: ResultSet) = BirthChecklist(
         id = rs.getString("id"),
         competence = rs.getString("competence"),
         origin = rs.getString("origin"),
@@ -30,13 +31,16 @@ class BirthPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate, priv
         userName = rs.getString("created_by_name"),
         updatedBy = rs.getString("updated_by_name"),
         createdAt = rs.getTimestamp("created_at")?.toInstant(),
-        updatedAt = rs.getTimestamp("updated_at")?.toInstant())
+        updatedAt = rs.getTimestamp("updated_at")?.toInstant(),
+        screenEditedAt = optionalInstant(rs,"screen_edited_at"))
+    /** A coluna é da V36; os testes de migrations antigas leem a tabela antes dela existir. */
+    private fun optionalInstant(rs: ResultSet, column: String) = runCatching { rs.findColumn(column) }.getOrNull()?.let { rs.getTimestamp(it)?.toInstant() }
     override fun list() = jdbc.query("SELECT * FROM birth_checklists ORDER BY id",emptyMap<String,Any>()) { rs, _ -> read(rs) }
     override fun get(id: String) = jdbc.query("SELECT * FROM birth_checklists WHERE id=:id",mapOf("id" to id)) { rs, _ -> read(rs) }.singleOrNull()
     override fun save(checklist: BirthChecklist) {
         val r = checklist
-        jdbc.update("""INSERT INTO birth_checklists(id,competence,origin,birth_date,collection_date,submitted_at,initials,record,answers,details,multi,blood_loss_ml,blood_loss_ic,responsible,sheet_row,created_by,created_by_name,updated_by_name,created_at,updated_at)
-            VALUES (:id,:competence,:origin,CAST(:birth_date AS date),CAST(:collection_date AS date),:submitted_at,:initials,:record,CAST(:answers AS jsonb),CAST(:details AS jsonb),CAST(:multi AS jsonb),:blood_loss_ml,:blood_loss_ic,:responsible,:sheet_row,:created_by,:created_by_name,:updated_by_name,:created_at,:updated_at)
+        jdbc.update("""INSERT INTO birth_checklists(id,competence,origin,birth_date,collection_date,submitted_at,initials,record,answers,details,multi,blood_loss_ml,blood_loss_ic,responsible,sheet_row,created_by,created_by_name,updated_by_name,created_at,updated_at,screen_edited_at)
+            VALUES (:id,:competence,:origin,CAST(:birth_date AS date),CAST(:collection_date AS date),:submitted_at,:initials,:record,CAST(:answers AS jsonb),CAST(:details AS jsonb),CAST(:multi AS jsonb),:blood_loss_ml,:blood_loss_ic,:responsible,:sheet_row,:created_by,:created_by_name,:updated_by_name,:created_at,:updated_at,:screen_edited_at)
             ON CONFLICT(id) DO UPDATE SET competence=EXCLUDED.competence,
             origin=EXCLUDED.origin,
             birth_date=EXCLUDED.birth_date,
@@ -55,7 +59,8 @@ class BirthPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate, priv
             created_by_name=EXCLUDED.created_by_name,
             updated_by_name=EXCLUDED.updated_by_name,
             created_at=EXCLUDED.created_at,
-            updated_at=EXCLUDED.updated_at""",
+            updated_at=EXCLUDED.updated_at,
+            screen_edited_at=EXCLUDED.screen_edited_at""",
             mapOf(
                 "id" to r.id,
                 "competence" to r.competence,
@@ -76,6 +81,7 @@ class BirthPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate, priv
                 "created_by_name" to r.userName,
                 "updated_by_name" to r.updatedBy,
                 "created_at" to r.createdAt?.let(Timestamp::from),
-                "updated_at" to r.updatedAt?.let(Timestamp::from)))
+                "updated_at" to r.updatedAt?.let(Timestamp::from),
+                "screen_edited_at" to r.screenEditedAt?.let(Timestamp::from)))
     }
 }

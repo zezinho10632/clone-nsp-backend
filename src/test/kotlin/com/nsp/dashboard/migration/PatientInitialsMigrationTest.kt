@@ -28,7 +28,7 @@ class PatientInitialsMigrationTest {
         val countSql = Files.readString(Path.of("scripts/contar-iniciais-paciente.sql"))
         assertEquals(listOf(1L,1L,1L,1L,1L,1L), jdbc.query(countSql) { rs, _ -> rs.getLong(2) })
         val originals = listOf("monitoring_entries", "monitoring_fixes", "surgery_checklists", "birth_checklists", "audit_logs")
-            .associateWith { table -> jdbc.queryForMap("SELECT coalesce(jsonb_object_agg(id, to_jsonb(t)), '{}'::jsonb)::text AS snapshot FROM $table t")["snapshot"] }
+            .associateWith { table -> jdbc.queryForMap("SELECT coalesce(jsonb_object_agg(id, (to_jsonb(t) - 'screen_edited_at')), '{}'::jsonb)::text AS snapshot FROM $table t")["snapshot"] }
         Flyway.configure().dataSource(source).load().migrate()
         run {
             assertEquals("ACE", jdbc.queryForObject("SELECT payload #>> '{data,name}' FROM monitoring_entries WHERE payload #>> '{data,kind}'='patient'", String::class.java))
@@ -41,15 +41,15 @@ class PatientInitialsMigrationTest {
                 assertEquals("Gestora Fictícia", jdbc.queryForObject("SELECT updated_by_name FROM $table", String::class.java))
             }
             assertEquals("Responsável Fictícia", jdbc.queryForObject("SELECT responsible FROM birth_checklists", String::class.java))
-            assertEquals(originals.getValue("audit_logs"), jdbc.queryForMap("SELECT jsonb_object_agg(id,to_jsonb(t))::text AS snapshot FROM audit_logs t WHERE user_email <> 'sistema'")["snapshot"]) // a V24 acrescenta uma entrada do sistema
+            assertEquals(originals.getValue("audit_logs"), jdbc.queryForMap("SELECT jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at'))::text AS snapshot FROM audit_logs t WHERE user_email <> 'sistema'")["snapshot"]) // a V24 acrescenta uma entrada do sistema
             assertEquals("Observação · ENFERMEIRO", jdbc.queryForObject("SELECT payload->>'patient' FROM monitoring_fixes WHERE payload->>'field'='professional'", String::class.java))
             assertEquals("ENFERMEIRO", jdbc.queryForObject("SELECT payload->>'before' FROM monitoring_fixes WHERE payload->>'field'='professional'", String::class.java))
             // O contador mede conversão bruta; iniciais concatenadas também mudariam numa segunda conversão.
             assertEquals(listOf(1L,1L,1L,1L,1L,0L), jdbc.query(countSql) { rs, _ -> rs.getLong(2) })
-            val after = originals.keys.associateWith { table -> jdbc.queryForObject("SELECT jsonb_object_agg(id,to_jsonb(t))::text FROM $table t", String::class.java) }
+            val after = originals.keys.associateWith { table -> jdbc.queryForObject("SELECT jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at'))::text FROM $table t", String::class.java) }
             // Flyway não reaplica a V20: conserva as iniciais já convertidas.
             Flyway.configure().dataSource(source).load().migrate()
-            after.forEach { (table, snapshot) -> assertEquals(snapshot, jdbc.queryForObject("SELECT jsonb_object_agg(id,to_jsonb(t))::text FROM $table t", String::class.java)) }
+            after.forEach { (table, snapshot) -> assertEquals(snapshot, jdbc.queryForObject("SELECT jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at'))::text FROM $table t", String::class.java)) }
         }
         for (name in listOf("JOAO DA SILVA SANTOS", "Ana e Maria Souza", "Ágata, de Çedro-dos Élios", "MARIA", "JOAO", "MR", "M R", "M.R.", "D.E.", "Dora Ester", "de", "", " ... ")) {
             val sql = jdbc.queryForObject("SELECT patient_initials(?)", String::class.java, name)

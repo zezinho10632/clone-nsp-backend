@@ -13,6 +13,8 @@ data class BirthChecklist(
     val multi: Map<String, List<String>> = emptyMap(), val bloodLossMl: Double? = null, val bloodLossIc: Double? = null,
     val responsible: String? = null, val row: Int? = null, val userId: UUID? = null, val userName: String? = null,
     val updatedBy: String? = null, val createdAt: Instant? = null, val updatedAt: Instant? = null,
+    /** Veio da planilha e foi corrigido na tela depois (V36): a recarga não o substitui mais (nem zera `details`). */
+    val screenEditedAt: Instant? = null,
 ) {
     val displayResponsible get() = responsible?.ifEmpty { null } ?: userName?.ifEmpty { null }
 }

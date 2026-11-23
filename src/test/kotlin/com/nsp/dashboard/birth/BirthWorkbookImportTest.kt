@@ -32,8 +32,11 @@ class BirthWorkbookImportTest {
         override fun save(checklist: BirthChecklist) { store[checklist.id] = checklist }
     }
     private val audit = mockk<RegisterAuditEntryUseCase>(relaxed = true)
+    private val batches = InMemoryBirthBatches(store)
+    private val aliases = InMemoryBirthAliases()
     private val importer = ImportBirthWorkbookUseCase(PoiBirthWorkbookReader(),repository,BirthAccessPolicy(current),audit,
-        Clock.fixed(Instant.parse("2026-11-08T12:00:00Z"),ZoneOffset.UTC))
+        Clock.fixed(Instant.parse("2026-11-08T12:00:00Z"),ZoneOffset.UTC),
+        batches,aliases)
 
     private fun col(letters: String) = letters.fold(0) { acc,c -> acc * 26 + (c - 'A' + 1) } - 1
     /** Cabeçalhos do Forms (títulos em caixa alta com pontuação, como no formulário); só as respostas das linhas são fictícias. */
@@ -123,7 +126,9 @@ class BirthWorkbookImportTest {
         val result = importer.execute(workbook(a),"fake.xlsx",false)
         assertEquals("SIM",store.values.single().answers["termos"])
         assertEquals(1,result.issues.count { it.row == 1 && it.message.contains("posição") && it.message.contains("V (") })
-        assertEquals(1,result.issues.count { it.row == 1 && it.message.contains("AO (\"COLUNA INVENTADA\")") })
+        // A coluna extra vai para a pergunta "Qual pergunta é esta?" e não repete como aviso.
+        assertEquals(listOf("AO" to "COLUNA INVENTADA"),result.columns.unknown.map { it.letter to it.title })
+        assertTrue(result.issues.none { it.message.contains("COLUNA INVENTADA") })
     }
     @Test fun `recarregar nao duplica e mudanca vira atualizacao`() {
         assertEquals(2,importer.execute(workbook(a,b),"fake.xlsx",false).months.sumOf { it.created })
@@ -161,7 +166,7 @@ class BirthWorkbookImportTest {
         val dry = importer.execute(workbook(*rows),"fake.xlsx",true)
         assertTrue(store.isEmpty())
         val real = importer.execute(workbook(*rows),"fake.xlsx",false)
-        assertEquals(dry,real); assertEquals(listOf("2026-10","2026-11"),store.values.map { it.competence })
+        assertEquals(dry,real.copy(batchId = null)); assertEquals(listOf("2026-10","2026-11"),store.values.map { it.competence })
         assertTrue(real.issues.none { it.message.contains("fechado") })
     }
     @Test fun `sem data do parto valida a linha nao entra`() {

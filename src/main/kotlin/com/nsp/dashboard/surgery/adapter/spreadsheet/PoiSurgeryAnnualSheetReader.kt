@@ -2,6 +2,7 @@ package com.nsp.dashboard.surgery.adapter.spreadsheet
 
 import com.nsp.dashboard.shared.domain.PatientInitials
 import com.nsp.dashboard.shared.domain.ValidationException
+import com.nsp.dashboard.shared.spreadsheet.*
 import com.nsp.dashboard.surgery.domain.*
 import com.nsp.dashboard.surgery.usecase.port.*
 import org.apache.poi.ss.usermodel.*
@@ -17,9 +18,13 @@ import java.time.format.ResolverStyle
  * (blocos separados por coluna sem cabeçalho) e conferido pelo texto, porque há nomes repetidos (SÍTIO CIRÚRGICO, PROCEDIMENTO…).
  */
 internal class PoiSurgeryAnnualSheetReader {
-    fun read(book: Workbook, fileName: String): SurgeryWorkbook {
+    fun read(book: Workbook, fileName: String, choices: ImportColumnChoices = ImportColumnChoices()): SurgeryWorkbook {
+        // Ensinar coluna não vale aqui: as colunas são lidas pela POSIÇÃO no bloco e há títulos repetidos (SÍTIO CIRÚRGICO, PROCEDIMENTO…),
+        // então um apelido por título poderia cair no momento errado. As colunas desconhecidas só são listadas (V36).
+        if (choices.explicit.isNotEmpty()) throw ValidationException("columns","Ensinar coluna vale só para a planilha do Google Forms; a planilha anual é lida pela posição das colunas")
         val formatter = DataFormatter(java.util.Locale.ROOT)
         val issues = mutableListOf<SurgeryImportIssue>()
+        val unknown = linkedMapOf<Pair<String,String>,Pair<String,ImportColumnSample>>()
         val rows = mutableListOf<SurgeryChecklist>()
         var tabs = 0
         for (sheet in book.sheetIterator().asSequence()) {
@@ -44,11 +49,17 @@ internal class PoiSurgeryAnnualSheetReader {
                 else { if (current == null) { current = mutableListOf(); blocks += current }; current += i }
             }
             val keyOf = mutableMapOf<Int,String>()
+            val strange = mutableListOf<Int>()
             blocks.forEachIndexed { b,columns -> columns.forEachIndexed { p,i ->
                 val spec = LAYOUT.getOrNull(b)?.getOrNull(p)
                 if (spec != null && spec.second in headers[i]) keyOf[i] = spec.first
-                else issues += SurgeryImportIssue(2,"$tab: coluna ${i+1} sem item correspondente no catálogo; não incorporada")
+                else { strange += i; issues += SurgeryImportIssue(2,"$tab: coluna ${columnLetter(i)} não é de nenhuma pergunta do checklist e fica de fora da carga.") }
             } }
+            for (i in strange) {
+                val title = value(header,i)
+                val (_,sample) = unknown.getOrPut(columnLetter(i) to ImportColumnKey.of(title)) { title to ImportColumnSample() }
+                for (r in 2..sheet.lastRowNum) sheet.getRow(r)?.let { sample.add(value(it,i)) }
+            }
             val occurrences = mutableMapOf<String,Int>()
             for (r in 2..sheet.lastRowNum) {
                 val row = sheet.getRow(r) ?: continue
@@ -84,7 +95,7 @@ internal class PoiSurgeryAnnualSheetReader {
                         "NAO" -> answers[key] = "NÃO"
                         // "NÃO SE APLCIA" é erro de digitação recorrente da planilha.
                         "NAO SE APLICA","NAO SE APLCIA","NA" -> answers[key] = "NÃO SE APLICA"
-                        else -> issues += SurgeryImportIssue(r+1,"$tab: resposta não reconhecida na coluna ${i+1}; não incorporada")
+                        else -> issues += SurgeryImportIssue(r+1,"$tab: resposta não reconhecida na coluna ${columnLetter(i)}. Ficou em branco; se precisar, corrija na planilha e carregue de novo.")
                     }
                 }
                 val key = "$sectorCode|$record|${procedure.orEmpty()}|$tab"
@@ -100,7 +111,7 @@ internal class PoiSurgeryAnnualSheetReader {
             }
         }
         if (tabs == 0) throw ValidationException("file","Aba Respostas ao formulário 1 ou abas de mês (ex.: SET 2026) não encontradas")
-        return SurgeryWorkbook(rows,issues)
+        return SurgeryWorkbook(rows,issues,ImportColumnsReading(false,unknown.map { (k,v) -> v.second.result(k.first,v.first,k.second) }))
     }
 
     /**

@@ -60,8 +60,9 @@ class IdentitySecurityConfig {
                 // "Meus dispositivos": cada pessoa vê e encerra as próprias sessões, inclusive o colaborador.
                 it.requestMatchers("/users/me/sessions", "/users/me/sessions/*").authenticated()
                 // Carregar planilha da Cirurgia Segura: a conta do assistente (só a tela 'distribuicao') passa daqui e quem decide
-                // é o @PreAuthorize do controller (SURGERY_CENTRAL_VIEW ou MONITORING_DISTRIBUTION_MANAGE). Nada mais de /surgery/**.
-                it.requestMatchers(HttpMethod.POST, "/surgery/import", "/surgery/import/preview", "/surgery/import/check").authenticated()
+                // é o @PreAuthorize do controller (SURGERY_CENTRAL_VIEW ou MONITORING_DISTRIBUTION_MANAGE). Vale também para desfazer carga
+                // e colunas ensinadas (V36), que ficam sob /surgery/import e usam a mesma permissão. Nada mais de /surgery/**.
+                it.requestMatchers("/surgery/import", "/surgery/import/**").authenticated()
                 // A Cirurgia Segura libera para o colaborador só as rotas dela; as demais seguem exigindo tela do Dashboard.
                 it.requestMatchers("/surgery/**").access { authentication, _ ->
                     val user = authentication.get().principal as? AuthenticatedUser
@@ -69,7 +70,7 @@ class IdentitySecurityConfig {
                         user.screens.any { ScreenCatalog.require(it).system == "Cirurgia Segura" }))
                 }
                 // Carregar planilha do Parto Seguro: mesma regra da Cirurgia Segura (decide o @PreAuthorize do controller).
-                it.requestMatchers(HttpMethod.POST, "/birth/import", "/birth/import/preview", "/birth/import/check").authenticated()
+                it.requestMatchers("/birth/import", "/birth/import/**").authenticated()
                 it.requestMatchers("/birth/**").access { authentication, _ ->
                     val user = authentication.get().principal as? AuthenticatedUser
                     AuthorizationDecision(user != null && (user.role != Role.COLLABORATOR ||

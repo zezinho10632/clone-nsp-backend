@@ -13,6 +13,8 @@ class SurgeryAccessPolicy(private val current: CurrentUserProvider) {
     }
     fun requireChecklist() = require("SURGERY_CHECKLIST")
     fun requireCentral() = require("SURGERY_CENTRAL_VIEW")
+    /** Apagar mês pela tela: só o administrador tem (V36). */
+    fun requireMonthDelete() = require("SURGERY_MONTH_DELETE")
     private fun require(permission: String) = current.require().also { if (!it.has(permission)) throw AccessDeniedException(permission) }
     fun visible(user: AuthenticatedUser, owner: java.util.UUID?) = user.has("SURGERY_CENTRAL_VIEW") || user.id == owner
 }

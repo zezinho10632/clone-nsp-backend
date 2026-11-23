@@ -1,6 +1,7 @@
 package com.nsp.dashboard.birth.adapter.spreadsheet
 
-import com.nsp.dashboard.shared.spreadsheet.CompactWorkbook
+import com.nsp.dashboard.shared.spreadsheet.*
+import com.nsp.dashboard.birth.domain.BirthImportTargets
 import com.nsp.dashboard.birth.domain.BirthCatalog
 import com.nsp.dashboard.birth.domain.BirthChecklist
 import com.nsp.dashboard.birth.domain.BirthQuestion
@@ -32,7 +33,7 @@ class PoiBirthWorkbookReader: BirthWorkbookReaderPort {
         data class Question(val question: BirthQuestion): Target
     }
 
-    override fun read(bytes: ByteArray, fileName: String): BirthWorkbook = try {
+    override fun read(bytes: ByteArray, fileName: String, choices: ImportColumnChoices): BirthWorkbook = try {
         CompactWorkbook.read(bytes, allowLegacy = true) { book ->
             if (book.numberOfSheets == 0) throw ValidationException("file","Planilha sem abas")
             val sheet = book.getSheetAt(0)
@@ -43,22 +44,38 @@ class PoiBirthWorkbookReader: BirthWorkbookReaderPort {
             val issues = mutableListOf<BirthImportIssue>()
             if (book.numberOfSheets > 1) issues += BirthImportIssue(1,"A planilha tem ${book.numberOfSheets} abas; só a primeira foi lida")
 
-            // 1) pelo texto do cabeçalho; 2) pela letra da coluna, quando o texto não é reconhecido.
-            val byText = (0 until width).map { i -> BY_TEXT[tokens(value(header,i))] }
-            val claimed = byText.filterNotNull().toSet()
+            // 0) coluna ensinada pelo título (V36); 1) pelo texto do cabeçalho; 2) pela letra da coluna, quando o texto não é reconhecido.
+            val titles = (0 until width).map { value(header,it) }
+            val byText = (0 until width).map { i -> BY_TEXT[tokens(titles[i])] }
+            // Carimbo, nome, registro e data do parto reconhecidos pelo texto não se ensinam (a carga depende deles).
+            val teachable = (0 until width).filter { titles[it].isNotEmpty() && byText[it] !in FIXED }
+                .map { TaughtColumns.Header(it,titles[it],ImportColumnKey.of(titles[it])) }.filter { it.key.isNotEmpty() }
+            val recognized = byText.withIndex().mapNotNull { (i,t) -> t?.let { i to keyOf(it) } }.toMap()
+            val resolution = TaughtColumns.resolve(teachable,recognized,choices,BirthImportTargets::canonical,BirthImportTargets::label)
+            resolution.warnings.forEach { issues += BirthImportIssue(1,it) }
+            val claimed = resolution.targets.values.toSet()
             val targets = arrayOfNulls<Target>(width)
-            val positional = mutableListOf<String>(); val unknown = mutableListOf<String>()
+            val positional = mutableListOf<String>(); val unknown = mutableListOf<String>(); val unknownIndexes = mutableListOf<Int>()
             for (i in 0 until width) {
-                val text = value(header,i)
-                if (byText[i] != null) { targets[i] = byText[i]; continue }
+                val text = titles[i]
+                val resolved = resolution.targets[i]
+                if (resolved != null) { targets[i] = BY_KEY.getValue(resolved); continue }
+                if (i in resolution.ignored) continue
                 val fallback = BY_LETTER[letter(i)]
-                if (fallback != null && fallback !in claimed) { targets[i] = fallback; positional += if (text.isEmpty()) letter(i) else "${letter(i)} (\"$text\")" }
-                else if (text.isNotEmpty()) unknown += "${letter(i)} (\"$text\")"
+                // Coluna reconhecida pelo texto mas tirada por uma coluna ensinada não cai na posição: fica desconhecida.
+                if (fallback != null && keyOf(fallback) !in claimed && i !in recognized) { targets[i] = fallback; positional += if (text.isEmpty()) letter(i) else "${letter(i)} (\"$text\")" }
+                else if (text.isNotEmpty()) { unknown += "${letter(i)} (\"$text\")"; unknownIndexes += i }
             }
-            if (byText.count { it is Target.Question } < 3)
+            if (resolution.targets.values.count { BY_KEY[it] is Target.Question } < 3)
                 throw ValidationException("file","Esta planilha não parece ser a do Parto Seguro: os cabeçalhos das perguntas não foram reconhecidos")
-            if (positional.isNotEmpty()) issues += BirthImportIssue(1,"Cabeçalhos não reconhecidos pelo texto; usada a posição da coluna: ${positional.joinToString(", ")}")
-            if (unknown.isNotEmpty()) issues += BirthImportIssue(1,"Colunas sem pergunta correspondente; não incorporadas: ${unknown.joinToString(", ")}")
+            if (positional.isNotEmpty()) issues += BirthImportIssue(1,"O título não foi reconhecido, então o sistema usou a posição da coluna: ${positional.joinToString(", ")}. Confira se as colunas da planilha continuam na mesma ordem.")
+            // Coluna desconhecida que a pessoa pode ensinar já aparece em `columns.unknown` (a tela pergunta "Qual pergunta é esta?"):
+            // não repete como aviso. O aviso fica só para a que não dá para ensinar.
+            val asked = teachable.map { it.index }.toSet()
+            val leftOut = unknownIndexes.filter { it !in asked }.map { "${letter(it)} (\"${titles[it]}\")" }
+            if (leftOut.isNotEmpty()) issues += BirthImportIssue(1,
+                if (leftOut.size == 1) "Coluna ${leftOut.single()} não é de nenhuma pergunta do checklist e fica de fora da carga."
+                else "Colunas ${leftOut.joinToString(", ")} não são de nenhuma pergunta do checklist e ficam de fora da carga.")
 
             val rows = mutableListOf<BirthChecklist>()
             for (r in 1..sheet.lastRowNum) {
@@ -83,7 +100,7 @@ class PoiBirthWorkbookReader: BirthWorkbookReaderPort {
                 targets.forEachIndexed { i,target ->
                     val v = value(row,i)
                     if (target == null || v.isEmpty()) return@forEachIndexed
-                    fun bad() { issues += BirthImportIssue(line,"Resposta não reconhecida na coluna ${letter(i)}; não incorporada") }
+                    fun bad() { issues += BirthImportIssue(line,"Resposta não reconhecida na coluna ${letter(i)}. Ficou em branco; se precisar, corrija na planilha e carregue de novo.") }
                     when (target) {
                         is Target.Question -> {
                             val q = target.question
@@ -102,8 +119,8 @@ class PoiBirthWorkbookReader: BirthWorkbookReaderPort {
                                 }
                             }
                         }
-                        Target.BloodMl -> number(v,10000.0).let { n -> if (n == null) issues += BirthImportIssue(line,"Valor inválido na coluna ${letter(i)}; não incorporado") else ml = n }
-                        Target.BloodIc -> number(v,10.0).let { n -> if (n == null) issues += BirthImportIssue(line,"Valor inválido na coluna ${letter(i)}; não incorporado") else ic = n }
+                        Target.BloodMl -> number(v,10000.0).let { n -> if (n == null) issues += BirthImportIssue(line,"Valor inválido na coluna ${letter(i)}. Ficou em branco; se precisar, corrija na planilha e carregue de novo.") else ml = n }
+                        Target.BloodIc -> number(v,10.0).let { n -> if (n == null) issues += BirthImportIssue(line,"Valor inválido na coluna ${letter(i)}. Ficou em branco; se precisar, corrija na planilha e carregue de novo.") else ic = n }
                         else -> {}
                     }
                 }
@@ -114,7 +131,13 @@ class PoiBirthWorkbookReader: BirthWorkbookReaderPort {
                     initials = PatientInitials.of(text(Target.Name)).take(12).ifEmpty { null },record = record.ifEmpty { null },
                     answers = answers,multi = multi,bloodLossMl = ml,bloodLossIc = ic,row = line)
             }
-            BirthWorkbook(rows,issues)
+            val samples = unknownIndexes.associateWith { ImportColumnSample(::extraAnswer) }
+            for (r in 1..sheet.lastRowNum) { val row = sheet.getRow(r) ?: continue; samples.forEach { (i,sample) -> sample.add(value(row,i)) } }
+            val assigned = targets.filterNotNull().map(::keyOf).toSet()
+            BirthWorkbook(rows,issues,ImportColumnsReading(true,
+                unknownIndexes.filter { teachable.any { h -> h.index == it } }.map { samples.getValue(it).result(letter(it),titles[it],ImportColumnKey.of(titles[it])) },
+                resolution.taught,
+                BirthImportTargets.all.filter { it.key !in assigned }.map { PendingImportQuestion(it.key,it.label,null,it.column,true) }))
         }
     } catch (e: ValidationException) { throw e } catch (_: Exception) { throw ValidationException("file","Não foi possível ler a planilha .xlsx") }
 
@@ -165,10 +188,16 @@ class PoiBirthWorkbookReader: BirthWorkbookReaderPort {
         return q.options!!.firstOrNull { norm(it) == t } ?: ALIASES[t]?.takeIf { it in q.options } ?: if (q.key == "assinaturas" && t.startsWith("CONDUTOR")) "CONDUTOR" else null
     }
 
-    private fun letter(index: Int): String {
-        var n = index + 1; val sb = StringBuilder()
-        while (n > 0) { val rem = (n - 1) % 26; sb.insert(0,'A' + rem); n = (n - 1) / 26 }
-        return sb.toString()
+    private fun letter(index: Int) = columnLetter(index)
+    /** "SIM, QUAL?" e afins valem só como SIM (o detalhe pode ser dado do paciente); risco de HPP também é resposta conhecida. */
+    private fun extraAnswer(key: String) = when {
+        key.startsWith("SIM ") -> "SIM"
+        else -> RISKS[key]
+    }
+    private fun keyOf(target: Target): String = when (target) {
+        Target.Stamp -> BirthImportTargets.STAMP; Target.Name -> BirthImportTargets.NAME; Target.Record -> BirthImportTargets.RECORD
+        Target.BirthDate -> BirthImportTargets.BIRTH_DATE; Target.BloodMl -> BirthImportTargets.BLOOD_ML; Target.BloodIc -> BirthImportTargets.BLOOD_IC
+        is Target.Question -> target.question.key
     }
 
     private companion object {
@@ -193,6 +222,12 @@ class PoiBirthWorkbookReader: BirthWorkbookReaderPort {
             put(tokens("QUANTIFICAÇÃO DE PERDA SANGUÍNEA IC"),Target.BloodIc)
             BirthCatalog.questions.forEach { put(tokens(it.label),Target.Question(it)) }
             put(tokens("CATEGORIAIS PROFISSIONAIS PRESENTE EM SALA"),Target.Question(BirthCatalog.questions.first { it.key == "categorias" }))
+        }
+        val FIXED: Set<Target> = setOf(Target.Stamp, Target.Name, Target.Record, Target.BirthDate)
+        val BY_KEY: Map<String, Target> = buildMap {
+            put(BirthImportTargets.STAMP,Target.Stamp); put(BirthImportTargets.NAME,Target.Name); put(BirthImportTargets.RECORD,Target.Record)
+            put(BirthImportTargets.BIRTH_DATE,Target.BirthDate); put(BirthImportTargets.BLOOD_ML,Target.BloodMl); put(BirthImportTargets.BLOOD_IC,Target.BloodIc)
+            BirthCatalog.questions.forEach { put(it.key,Target.Question(it)) }
         }
         val BY_LETTER: Map<String, Target> = buildMap {
             put("A",Target.Stamp); put("B",Target.Name); put("C",Target.Record); put("D",Target.BirthDate)

@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component
 class BirthAccessPolicy(private val current: CurrentUserProvider) {
     fun requireChecklist() = require("BIRTH_CHECKLIST")
     fun requireCentral() = require("BIRTH_CENTRAL_VIEW")
+    /** Apagar mês pela tela: só o administrador tem (V36). */
+    fun requireMonthDelete() = require("BIRTH_MONTH_DELETE")
     fun requireImport() = current.require().also {
         if (!it.has("BIRTH_CENTRAL_VIEW") && !it.has("MONITORING_DISTRIBUTION_MANAGE"))
             throw AccessDeniedException("BIRTH_CENTRAL_VIEW ou MONITORING_DISTRIBUTION_MANAGE")

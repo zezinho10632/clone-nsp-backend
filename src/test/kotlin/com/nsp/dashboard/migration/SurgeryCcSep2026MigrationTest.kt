@@ -47,7 +47,7 @@ class SurgeryCcSep2026MigrationTest {
     }
 
     private fun snapshot(jdbc: JdbcTemplate, table: String, where: String = "true") = jdbc.queryForObject(
-        "SELECT coalesce(jsonb_object_agg(id,to_jsonb(t)),'{}'::jsonb)::text FROM $table t WHERE $where", String::class.java)
+        "SELECT coalesce(jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at')),'{}'::jsonb)::text FROM $table t WHERE $where", String::class.java)
 
     private fun controls() = listOf(
         record("FIC-HH", allYes, "HH"), record("FIC-SEM-SETOR", allYes, null),

@@ -9,8 +9,11 @@ object ScreenCatalog {
     val screens: List<AccessScreen> = listOf(
         AccessScreen("parto-central", "Central", "Parto Seguro", setOf("BIRTH_CENTRAL_VIEW", "BIRTH_CHECKLIST")),
         AccessScreen("parto-lancamentos", "Checklist e lançamentos", "Parto Seguro", setOf("BIRTH_CHECKLIST")),
+        AccessScreen("parto-apagar-mes", "Apagar mês", "Parto Seguro", setOf("BIRTH_MONTH_DELETE"), true),
         AccessScreen("cirurgia-central", "Central", "Cirurgia Segura", setOf("SURGERY_CENTRAL_VIEW", "SURGERY_CHECKLIST")),
         AccessScreen("cirurgia-lancamentos", "Checklist e lançamentos", "Cirurgia Segura", setOf("SURGERY_CHECKLIST")),
+        // Apagar mês pela tela (V36): só o administrador; o botão fica na Central.
+        AccessScreen("cirurgia-apagar-mes", "Apagar mês", "Cirurgia Segura", setOf("SURGERY_MONTH_DELETE"), true),
         AccessScreen("dashboard", "Dashboard e Relatório IA", "Dashboard", setOf("DASHBOARD_VIEW", "NOTIFICATION_GROWTH_RATE_VIEW", "PERIOD_VIEW", "REPORT_VIEW", "SECTOR_VIEW"), false),
         AccessScreen("serie-historica", "Série Histórica", "Dashboard", setOf("HISTORICAL_SERIES_VIEW", "NOTIFICATION_GROWTH_RATE_VIEW", "PERIOD_VIEW", "REPORT_VIEW", "SECTOR_VIEW"), false),
         AccessScreen("cadastros", "Cadastros Gerais", "Dashboard", setOf("CLASSIFICATION_CREATE", "CLASSIFICATION_DELETE", "CLASSIFICATION_UPDATE", "CLASSIFICATION_VIEW", "PERIOD_BATCH", "PERIOD_PATCH", "PERIOD_VIEW", "PROFESSIONAL_CATEGORY_CREATE", "PROFESSIONAL_CATEGORY_DELETE", "PROFESSIONAL_CATEGORY_UPDATE", "PROFESSIONAL_CATEGORY_VIEW", "SECTOR_CREATE", "SECTOR_UPDATE", "SECTOR_VIEW"), false),

@@ -43,7 +43,7 @@ class SurgeryHhSep2026MigrationTest {
         val before = ids(jdbc)
         val hh = (1..46).map { "FIC-HH-SET-$it" }
         val expectedRemoved = hh.sortedWith(compareBy({ md5(it) }, { it })).take(21)
-        val snapshotOthers = jdbc.queryForObject("SELECT jsonb_object_agg(id,to_jsonb(t))::text FROM surgery_checklists t WHERE id NOT IN (${expectedRemoved.joinToString { "'$it'" }})", String::class.java)
+        val snapshotOthers = jdbc.queryForObject("SELECT jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at'))::text FROM surgery_checklists t WHERE id NOT IN (${expectedRemoved.joinToString { "'$it'" }})", String::class.java)
 
         Flyway.configure().dataSource(source).load().migrate()
 
@@ -53,7 +53,7 @@ class SurgeryHhSep2026MigrationTest {
         assertEquals(7, jdbc.queryForObject("SELECT count(*) FROM surgery_checklists WHERE sector='CC' AND competence='2026-09'", Int::class.java))
         assertEquals(5, jdbc.queryForObject("SELECT count(*) FROM surgery_checklists WHERE sector='HH' AND competence='2026-08'", Int::class.java))
         assertEquals(5, jdbc.queryForObject("SELECT count(*) FROM surgery_checklists WHERE sector='HH' AND competence='2026-10'", Int::class.java))
-        assertEquals(snapshotOthers, jdbc.queryForObject("SELECT jsonb_object_agg(id,to_jsonb(t))::text FROM surgery_checklists t", String::class.java))
+        assertEquals(snapshotOthers, jdbc.queryForObject("SELECT jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at'))::text FROM surgery_checklists t", String::class.java))
         // Rodar de novo (já com 25) não exclui nada.
         Flyway.configure().dataSource(source).load().migrate()
         assertEquals(25, jdbc.queryForObject("SELECT count(*) FROM surgery_checklists WHERE sector='HH' AND competence='2026-09'", Int::class.java))
@@ -62,9 +62,9 @@ class SurgeryHhSep2026MigrationTest {
     @Test fun `com contagem diferente de 46 nada muda e a migration nao falha`() {
         for ((name, count) in listOf("cirurgia_45" to 45, "cirurgia_47" to 47, "cirurgia_0" to 0)) {
             val (source, jdbc) = databaseAt21(name, count)
-            val snapshot = jdbc.queryForObject("SELECT coalesce(jsonb_object_agg(id,to_jsonb(t)),'{}'::jsonb)::text FROM surgery_checklists t", String::class.java)
+            val snapshot = jdbc.queryForObject("SELECT coalesce(jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at')),'{}'::jsonb)::text FROM surgery_checklists t", String::class.java)
             Flyway.configure().dataSource(source).load().migrate()
-            assertEquals(snapshot, jdbc.queryForObject("SELECT coalesce(jsonb_object_agg(id,to_jsonb(t)),'{}'::jsonb)::text FROM surgery_checklists t", String::class.java), name)
+            assertEquals(snapshot, jdbc.queryForObject("SELECT coalesce(jsonb_object_agg(id,(to_jsonb(t) - 'screen_edited_at')),'{}'::jsonb)::text FROM surgery_checklists t", String::class.java), name)
         }
     }
 }

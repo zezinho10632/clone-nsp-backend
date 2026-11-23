@@ -31,7 +31,9 @@ class SaveBirthChecklistUseCase(private val repository: BirthRepositoryPort, pri
                 initials = v.initials,record = v.record,answers = v.answers.mapValues { it.value!! },
                 details = v.details.mapValues { it.value as String },multi = v.multi,
                 bloodLossMl = v.bloodLossMl as Double?,bloodLossIc = v.bloodLossIc as Double?,
-                updatedAt = now,updatedBy = if (old != null) user.name else null)
+                updatedAt = now,updatedBy = if (old != null) user.name else null,
+                // Corrigido na tela um checklist que veio da planilha: a recarga passa a mantê-lo como está (V36).
+                screenEditedAt = if (old?.origin == "planilha") now else old?.screenEditedAt)
         repository.save(rec)
         val fill = BirthRules.fillScore(rec)
         val day = rec.birthDate!!.split('-').reversed().joinToString("/")

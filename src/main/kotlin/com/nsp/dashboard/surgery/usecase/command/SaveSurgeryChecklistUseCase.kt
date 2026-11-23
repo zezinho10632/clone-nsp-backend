@@ -28,7 +28,9 @@ class SaveSurgeryChecklistUseCase(private val repository: SurgeryRepositoryPort,
         val rec = (old ?: SurgeryChecklist("C" + now.toEpochMilli().toString(36) + UUID.randomUUID().toString().replace("-", "").take(8), v.procedureDate!!.take(7), "sistema", userId = user.id, userName = user.name, createdAt = now))
             .copy(competence = v.procedureDate!!.take(7), sector = v.sector, unit = v.unit, procedureDate = v.procedureDate,
                 admissionDate = v.admissionDate, collectionDate = v.collectionDate, initials = v.initials, record = v.record,
-                answers = v.answers.mapValues { it.value!! }, updatedAt = now, updatedBy = if (old != null) user.name else null)
+                answers = v.answers.mapValues { it.value!! }, updatedAt = now, updatedBy = if (old != null) user.name else null,
+                // Corrigido na tela um checklist que veio da planilha: a recarga passa a mantê-lo como está (V36).
+                screenEditedAt = if (old?.origin == "planilha") now else old?.screenEditedAt)
         repository.save(rec)
         val states = SurgeryCatalog.moments.joinToString(", ") { "${it.acronym}: ${SurgeryRules.momentState(rec,it.id).state}" }
         val sector = SurgeryCatalog.sectors[rec.sector]

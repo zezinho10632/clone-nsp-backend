@@ -837,6 +837,13 @@
           "schema" : {
             "type" : "string"
           }
+        }, {
+          "name" : "columns",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -874,6 +881,13 @@
         "operationId" : "preview",
         "parameters" : [ {
           "name" : "sector",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "columns",
           "in" : "query",
           "required" : false,
           "schema" : {
@@ -921,6 +935,13 @@
           "schema" : {
             "type" : "string"
           }
+        }, {
+          "name" : "columns",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -945,6 +966,62 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseSurgeryImportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surgery/import/batches/{id}/undo" : {
+      "post" : {
+        "tags" : [ "surgery-import-controller" ],
+        "summary" : "Desfazer uma carga",
+        "operationId" : "surgeryImportUndo",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSurgeryImportUndoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surgery/import/batches/{id}/undo/check" : {
+      "post" : {
+        "tags" : [ "surgery-import-controller" ],
+        "summary" : "Ensaio de desfazer uma carga (não grava)",
+        "operationId" : "surgeryImportUndoCheck",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSurgeryImportUndoResponse"
                 }
               }
             }
@@ -2481,6 +2558,14 @@
       "post" : {
         "tags" : [ "birth-import-controller" ],
         "operationId" : "birthImportLoad",
+        "parameters" : [ {
+          "name" : "columns",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -2515,6 +2600,14 @@
       "post" : {
         "tags" : [ "birth-import-controller" ],
         "operationId" : "birthImportPreview",
+        "parameters" : [ {
+          "name" : "columns",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -2549,6 +2642,14 @@
       "post" : {
         "tags" : [ "birth-import-controller" ],
         "operationId" : "birthImportCheck",
+        "parameters" : [ {
+          "name" : "columns",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -2572,6 +2673,62 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseBirthImportResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/birth/import/batches/{id}/undo" : {
+      "post" : {
+        "tags" : [ "birth-import-controller" ],
+        "summary" : "Desfazer uma carga",
+        "operationId" : "birthImportUndo",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBirthImportUndoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/birth/import/batches/{id}/undo/check" : {
+      "post" : {
+        "tags" : [ "birth-import-controller" ],
+        "summary" : "Ensaio de desfazer uma carga (não grava)",
+        "operationId" : "birthImportUndoCheck",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBirthImportUndoResponse"
                 }
               }
             }
@@ -3792,6 +3949,78 @@
         }
       }
     },
+    "/surgery/months/{competence}/delete-check" : {
+      "get" : {
+        "tags" : [ "surgery-month-controller" ],
+        "summary" : "Quantos checklists o apagar mês levaria (mesma regra da Central)",
+        "operationId" : "surgeryMonthDeleteCheck",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sector",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSurgeryMonthDeleteCheckResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surgery/import/columns" : {
+      "get" : {
+        "tags" : [ "surgery-import-controller" ],
+        "summary" : "Colunas ensinadas",
+        "operationId" : "surgeryImportColumns",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSurgeryColumnAliasResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surgery/import/batches" : {
+      "get" : {
+        "tags" : [ "surgery-import-controller" ],
+        "summary" : "Cargas gravadas, da mais recente para a mais antiga",
+        "operationId" : "surgeryImportBatches",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSurgeryImportBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/surgery/export" : {
       "get" : {
         "tags" : [ "surgery-controller" ],
@@ -4620,6 +4849,71 @@
         }
       }
     },
+    "/birth/months/{competence}/delete-check" : {
+      "get" : {
+        "tags" : [ "birth-month-controller" ],
+        "summary" : "Quantos checklists o apagar mês levaria (mesma regra da Central)",
+        "operationId" : "birthMonthDeleteCheck",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBirthMonthDeleteCheckResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/birth/import/columns" : {
+      "get" : {
+        "tags" : [ "birth-import-controller" ],
+        "summary" : "Colunas ensinadas",
+        "operationId" : "birthImportColumns",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListBirthColumnAliasResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/birth/import/batches" : {
+      "get" : {
+        "tags" : [ "birth-import-controller" ],
+        "summary" : "Cargas gravadas, da mais recente para a mais antiga",
+        "operationId" : "birthImportBatches",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListBirthImportBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/birth/export" : {
       "get" : {
         "tags" : [ "birth-controller" ],
@@ -4915,6 +5209,68 @@
         }
       }
     },
+    "/surgery/months/{competence}" : {
+      "delete" : {
+        "tags" : [ "surgery-month-controller" ],
+        "summary" : "Apagar os checklists do mês",
+        "description" : "`confirm` tem de ser o mês por extenso, como o `delete-check` devolve (\"outubro de 2026\"; sem diferenciar maiúsculas, acentos e espaços a mais). O formato AAAA-MM continua aceito. Guarda uma cópia antes de apagar.",
+        "operationId" : "surgeryMonthDelete",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "sector",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "confirm",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSurgeryMonthDeleteResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/surgery/import/columns/{key}" : {
+      "delete" : {
+        "tags" : [ "surgery-import-controller" ],
+        "summary" : "Esquecer uma coluna ensinada",
+        "operationId" : "surgeryImportColumnForget",
+        "parameters" : [ {
+          "name" : "key",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/sessions/{id}" : {
       "delete" : {
         "tags" : [ "sessions" ],
@@ -4926,6 +5282,61 @@
           "schema" : {
             "type" : "string",
             "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
+    "/birth/months/{competence}" : {
+      "delete" : {
+        "tags" : [ "birth-month-controller" ],
+        "summary" : "Apagar os checklists do mês",
+        "description" : "`confirm` tem de ser o mês por extenso, como o `delete-check` devolve (\"outubro de 2026\"; sem diferenciar maiúsculas, acentos e espaços a mais). O formato AAAA-MM continua aceito. Guarda uma cópia antes de apagar.",
+        "operationId" : "birthMonthDelete",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "confirm",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseBirthMonthDeleteResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/birth/import/columns/{key}" : {
+      "delete" : {
+        "tags" : [ "birth-import-controller" ],
+        "summary" : "Esquecer uma coluna ensinada",
+        "operationId" : "birthImportColumnForget",
+        "parameters" : [ {
+          "name" : "key",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
           }
         } ],
         "responses" : {
@@ -6789,6 +7200,106 @@
           }
         }
       },
+      "ImportChangeFieldResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : [ "string", "null" ]
+          },
+          "group" : {
+            "type" : [ "string", "null" ]
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "before" : {
+            "type" : [ "string", "null" ]
+          },
+          "after" : {
+            "type" : [ "string", "null" ]
+          },
+          "textHidden" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ImportChangedChecklistResponse" : {
+        "type" : "object",
+        "properties" : {
+          "initials" : {
+            "type" : [ "string", "null" ]
+          },
+          "date" : {
+            "type" : [ "string", "null" ]
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "sectorLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "unit" : {
+            "type" : [ "string", "null" ]
+          },
+          "row" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "fields" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportChangeFieldResponse"
+            }
+          }
+        }
+      },
+      "ImportChangesResponse" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "truncated" : {
+            "type" : "boolean"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportChangedChecklistResponse"
+            }
+          }
+        }
+      },
+      "SurgeryImportColumnsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "canTeach" : {
+            "type" : "boolean"
+          },
+          "unknown" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryUnknownColumnResponse"
+            }
+          },
+          "taught" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryTaughtColumnResponse"
+            }
+          },
+          "pending" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryPendingQuestionResponse"
+            }
+          }
+        }
+      },
       "SurgeryImportIssueResponse" : {
         "type" : "object",
         "properties" : {
@@ -6845,6 +7356,16 @@
             "items" : {
               "$ref" : "#/components/schemas/SurgeryImportSectorResponse"
             }
+          },
+          "columns" : {
+            "$ref" : "#/components/schemas/SurgeryImportColumnsResponse"
+          },
+          "batchId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "changes" : {
+            "$ref" : "#/components/schemas/ImportChangesResponse"
           }
         }
       },
@@ -6860,6 +7381,306 @@
           "rows" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "SurgeryPendingQuestionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : [ "string", "null" ]
+          },
+          "column" : {
+            "type" : [ "string", "null" ]
+          },
+          "expected" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SurgeryTaughtColumnResponse" : {
+        "type" : "object",
+        "properties" : {
+          "letter" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "string"
+          },
+          "targetLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "ignored" : {
+            "type" : "boolean"
+          },
+          "explicit" : {
+            "type" : "boolean"
+          },
+          "taughtAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "taughtByName" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "SurgeryUnknownColumnResponse" : {
+        "type" : "object",
+        "properties" : {
+          "letter" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "examples" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "otherValues" : {
+            "type" : "boolean"
+          },
+          "filled" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ApiResponseSurgeryImportUndoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SurgeryImportUndoResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "ImportChecklistRefResponse" : {
+        "type" : "object",
+        "properties" : {
+          "initials" : {
+            "type" : [ "string", "null" ]
+          },
+          "date" : {
+            "type" : [ "string", "null" ]
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "sectorLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "unit" : {
+            "type" : [ "string", "null" ]
+          },
+          "row" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        }
+      },
+      "ImportChecklistRefsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "truncated" : {
+            "type" : "boolean"
+          },
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ImportChecklistRefResponse"
+            }
+          }
+        }
+      },
+      "SurgeryImportBatchMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SurgeryImportBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "sectorLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryImportBatchMonthResponse"
+            }
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "loadedById" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "loadedByName" : {
+            "type" : "string"
+          },
+          "loadedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "undone" : {
+            "type" : "boolean"
+          },
+          "undoneAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "undoneById" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "undoneByName" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "SurgeryImportUndoMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "restored" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kept" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gone" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "SurgeryImportUndoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "batch" : {
+            "$ref" : "#/components/schemas/SurgeryImportBatchResponse"
+          },
+          "executed" : {
+            "type" : "boolean"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "restored" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kept" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "keptChangedLater" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "keptClosedMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gone" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryImportUndoMonthResponse"
+            }
+          },
+          "restoredChanges" : {
+            "$ref" : "#/components/schemas/ImportChangesResponse"
+          },
+          "deletedItems" : {
+            "$ref" : "#/components/schemas/ImportChecklistRefsResponse"
           }
         }
       },
@@ -9298,6 +10119,32 @@
           }
         }
       },
+      "BirthImportColumnsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "canTeach" : {
+            "type" : "boolean"
+          },
+          "unknown" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthUnknownColumnResponse"
+            }
+          },
+          "taught" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthTaughtColumnResponse"
+            }
+          },
+          "pending" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthPendingQuestionResponse"
+            }
+          }
+        }
+      },
       "BirthImportIssueResponse" : {
         "type" : "object",
         "properties" : {
@@ -9348,6 +10195,264 @@
             "items" : {
               "$ref" : "#/components/schemas/BirthImportIssueResponse"
             }
+          },
+          "columns" : {
+            "$ref" : "#/components/schemas/BirthImportColumnsResponse"
+          },
+          "batchId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "changes" : {
+            "$ref" : "#/components/schemas/ImportChangesResponse"
+          }
+        }
+      },
+      "BirthPendingQuestionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : [ "string", "null" ]
+          },
+          "column" : {
+            "type" : [ "string", "null" ]
+          },
+          "expected" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BirthTaughtColumnResponse" : {
+        "type" : "object",
+        "properties" : {
+          "letter" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "string"
+          },
+          "targetLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "ignored" : {
+            "type" : "boolean"
+          },
+          "explicit" : {
+            "type" : "boolean"
+          },
+          "taughtAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "taughtByName" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "BirthUnknownColumnResponse" : {
+        "type" : "object",
+        "properties" : {
+          "letter" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "examples" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "otherValues" : {
+            "type" : "boolean"
+          },
+          "filled" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "ApiResponseBirthImportUndoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BirthImportUndoResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BirthImportBatchMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "BirthImportBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthImportBatchMonthResponse"
+            }
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "loadedById" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "loadedByName" : {
+            "type" : "string"
+          },
+          "loadedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "undone" : {
+            "type" : "boolean"
+          },
+          "undoneAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "undoneById" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "undoneByName" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "BirthImportUndoMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "restored" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kept" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gone" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "BirthImportUndoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "batch" : {
+            "$ref" : "#/components/schemas/BirthImportBatchResponse"
+          },
+          "executed" : {
+            "type" : "boolean"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "restored" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kept" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "keptChangedLater" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gone" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BirthImportUndoMonthResponse"
+            }
+          },
+          "restoredChanges" : {
+            "$ref" : "#/components/schemas/ImportChangesResponse"
+          },
+          "deletedItems" : {
+            "$ref" : "#/components/schemas/ImportChecklistRefsResponse"
           }
         }
       },
@@ -11061,6 +12166,134 @@
           "base" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ApiResponseSurgeryMonthDeleteCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SurgeryMonthDeleteCheckResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SurgeryMonthDeleteCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "sectorLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fromSheet" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fromScreen" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "complete" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "inProgress" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "hh" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "cc" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "confirm" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseListSurgeryColumnAliasResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryColumnAliasResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SurgeryColumnAliasResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "string"
+          },
+          "targetLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "ignored" : {
+            "type" : "boolean"
+          },
+          "taughtById" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "taughtByName" : {
+            "type" : "string"
+          },
+          "taughtAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ApiResponseListSurgeryImportBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/SurgeryImportBatchResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
           }
         }
       },
@@ -12932,6 +14165,124 @@
           }
         }
       },
+      "ApiResponseBirthMonthDeleteCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BirthMonthDeleteCheckResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BirthMonthDeleteCheckResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fromSheet" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fromScreen" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "complete" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "partial" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "blank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "confirm" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseListBirthColumnAliasResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/BirthColumnAliasResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BirthColumnAliasResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "string"
+          },
+          "targetLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "ignored" : {
+            "type" : "boolean"
+          },
+          "taughtById" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "taughtByName" : {
+            "type" : "string"
+          },
+          "taughtAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ApiResponseListBirthImportBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/BirthImportBatchResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseListBirthSummaryResponse" : {
         "type" : "object",
         "properties" : {
@@ -13393,6 +14744,54 @@
           }
         }
       },
+      "ApiResponseSurgeryMonthDeleteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SurgeryMonthDeleteResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SurgeryMonthDeleteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "sectorLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fromSheet" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fromScreen" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "backupId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }
+      },
       "ApiResponseBoolean" : {
         "type" : "object",
         "properties" : {
@@ -13404,6 +14803,48 @@
           },
           "success" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseBirthMonthDeleteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/BirthMonthDeleteResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "BirthMonthDeleteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fromSheet" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "fromScreen" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "backupId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
           }
         }
       }
