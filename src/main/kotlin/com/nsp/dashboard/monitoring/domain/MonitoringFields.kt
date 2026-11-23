@@ -41,7 +41,6 @@ data class MonitoringFields(
     /** Visão de um perfil: `metas` passa a ser as perguntas dele. Sem configuração neonatal gravada, o perfil neonatal vê o padrão. */
     fun forProfile(profile: String): MonitoringFields =
         if (profile == MonitoringProfiles.neonatal && neonatal.isNotEmpty()) copy(metas = neonatal, neonatal = emptyMap()) else copy(neonatal = emptyMap())
-    fun forSector(sectorName: String, competence: String) = forProfile(MonitoringProfiles.of(sectorName, competence))
 
     /** Retorna a próxima versão sem alterar respostas antigas. Chaves novas são geradas no servidor. */
     fun revise(proposed: Map<String, List<MonitoringQuestion>>, user: MonitoringUser, at: Instant, profile: String = MonitoringProfiles.standard): MonitoringFieldsRevision {

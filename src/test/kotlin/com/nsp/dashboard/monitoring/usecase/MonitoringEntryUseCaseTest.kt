@@ -41,6 +41,7 @@ class MonitoringEntryUseCaseTest {
         every { repository.distributions("2026-10") } answers { listOf(unit) }
         every { repository.distribution(period.id) } answers { unit }
         every { repository.fields(any()) } returns fields
+        every { repository.sectorRules() } returns MonitoringSectorRules.none
         every { repository.choices(any()) } returns emptyMap()
         every { repository.fixes(any()) } answers { fixes.toList() }
         every { repository.entry(any()) } answers { entries[firstArg()] }

@@ -55,5 +55,20 @@ class MonitoringPersistenceAdapter(private val jdbc: NamedParameterJdbcTemplate,
             "SELECT payload FROM monitoring_field_versions WHERE version IN (:versions)", mapOf("versions" to versions),
         ) { rs, _ -> mapper.readValue(rs.getString(1), MonitoringFields::class.java) }.associateBy { it.version }
 
+    override fun sectorRules() = MonitoringSectorRules(jdbc.query(
+        "SELECT sector_id, rule, value, valid_from, changed_by, changed_by_name, changed_at FROM monitoring_sector_rules", emptyMap<String, Any>(),
+    ) { rs, _ ->
+        MonitoringSectorRule(rs.getObject(1, UUID::class.java), MonitoringSectorRuleKind.valueOf(rs.getString(2)), rs.getString(3), rs.getString(4),
+            rs.getObject(5, UUID::class.java), rs.getString(6), rs.getTimestamp(7).toInstant())
+    })
+    override fun saveSectorRule(rule: MonitoringSectorRule) {
+        jdbc.update("""INSERT INTO monitoring_sector_rules(id, sector_id, rule, value, valid_from, changed_by, changed_by_name, changed_at)
+            VALUES (:id, :sector, :rule, :value, :from, :by, :name, :at)
+            ON CONFLICT (sector_id, rule, coalesce(valid_from, '')) DO UPDATE SET value = EXCLUDED.value, changed_by = EXCLUDED.changed_by,
+                changed_by_name = EXCLUDED.changed_by_name, changed_at = EXCLUDED.changed_at""",
+            mapOf("id" to UUID.randomUUID(), "sector" to rule.sectorId, "rule" to rule.kind.name, "value" to rule.value, "from" to rule.validFrom,
+                "by" to rule.by, "name" to rule.byName, "at" to java.sql.Timestamp.from(rule.at)))
+    }
+
     override fun saveFields(fields: MonitoringFields) { jdbc.update("INSERT INTO monitoring_field_versions VALUES (:version, CAST(:payload AS jsonb))", mapOf("version" to fields.version, "payload" to mapper.writeValueAsString(fields))) }
 }

@@ -47,6 +47,7 @@ class MonitoringIndicatorChoiceTest {
         every { repository.distributions("2026-10") } answers { listOf(unit) }
         every { repository.distribution(period.id) } answers { unit }
         every { repository.fields(any()) } returns fields
+        every { repository.sectorRules() } returns MonitoringSectorRules.none
         every { repository.entries(any()) } answers { patients.map { MonitoringEntry(UUID.randomUUID(), period.id, it, F.user, F.at, F.user, F.at, fieldsVersion = 1) } }
         every { repository.choices(any()) } answers { firstArg<List<UUID>>().mapNotNull { id -> choices[id]?.let { id to it.toMap() } }.toMap() }
         every { repository.saveChoice(any()) } answers { val c = firstArg<MonitoringIndicatorChoice>(); choices.getOrPut(c.periodId) { mutableMapOf() }[c.meta] = c }

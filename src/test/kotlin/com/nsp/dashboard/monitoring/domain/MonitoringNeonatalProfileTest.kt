@@ -218,7 +218,7 @@ class MonitoringNeonatalProfileTest {
         val reading = MonitoringWorkbookImport.read(listOf(
             sheet("02", "UTI NEONATAL", titles02, listOf("sim", "SIM", "não", "Sim", "n/a", "SIM", "NÃO", "sim")),
             sheet("06", "UTI NEONATAL", listOf("ESCALA DE PEWS NA ADMISSÃO"), listOf("PONTUAÇÃO 1")),
-        ), fields)
+        ), fields, profileOf = legacyProfileOf())
         val answers = reading.patients.single().answers
         assertEquals(mapOf("apresentam" to "SIM", "testes" to "SIM", "amamentacao_ordenha" to "NÃO", "vacinas" to "SIM", "licencas_beneficios" to "NÃO SE APLICA",
             "cuidados_seguros_rn" to "SIM", "uso_sog_sng" to "NÃO", "preparo_alta" to "SIM"), answers["02"])
@@ -227,9 +227,9 @@ class MonitoringNeonatalProfileTest {
         // As respostas importadas passam na validação do perfil neonatal.
         MonitoringEntryData("patient", "2026-10", neonatalSector, "PF", "12345", answers = answers).validate(fields.forSector("UTI NEONATAL", "2026-10"))
         // Na unidade padrão, as colunas novas não valem: nada é gravado delas (nada muda nas demais unidades).
-        val standard = MonitoringWorkbookImport.read(listOf(sheet("02", "UTI PEDIÁTRICA", titles02.take(2), listOf("sim", "SIM"))), fields)
+        val standard = MonitoringWorkbookImport.read(listOf(sheet("02", "UTI PEDIÁTRICA", titles02.take(2), listOf("sim", "SIM"))), fields, profileOf = legacyProfileOf())
         assertEquals(mapOf("apresentam" to "SIM"), standard.patients.single().answers["02"])
-        val pews = MonitoringWorkbookImport.read(listOf(sheet("06", "UTI PEDIÁTRICA", listOf("ESCALA DE PEWS NA ADMISSÃO"), listOf("PONTUAÇÃO 1"))), fields)
+        val pews = MonitoringWorkbookImport.read(listOf(sheet("06", "UTI PEDIÁTRICA", listOf("ESCALA DE PEWS NA ADMISSÃO"), listOf("PONTUAÇÃO 1"))), fields, profileOf = legacyProfileOf())
         assertTrue(pews.patients.single().answers["06"].orEmpty().isEmpty())
     }
 
@@ -243,11 +243,11 @@ class MonitoringNeonatalProfileTest {
             row(1, "NOME", "DATA DE ADMISSÃO", "UNIDADE", "REGISTRO", "EDEMAS"),
             row(2, "Pessoa Ficticia", "", "3B", "12345", "sim"),
         ))
-        val october = MonitoringWorkbookImport.read(listOf(meta02, care), fields, profileCompetence = "2026-10")
+        val october = MonitoringWorkbookImport.read(listOf(meta02, care), fields, profileCompetence = "2026-10", profileOf = legacyProfileOf())
         assertEquals(mapOf("apresentam" to "SIM"), october.patients.single().answers["02"])
         assertNull(october.patients.single().answers["71"])
         assertTrue(october.issues.any { it.message.startsWith("Meta 7.1 é só das unidades neonatais") })
-        val november = MonitoringWorkbookImport.read(listOf(meta02, care), fields, profileCompetence = "2026-11")
+        val november = MonitoringWorkbookImport.read(listOf(meta02, care), fields, profileCompetence = "2026-11", profileOf = legacyProfileOf())
         assertEquals(mapOf("apresentam" to "SIM", "vacinas" to "SIM"), november.patients.single().answers["02"])
         assertEquals(mapOf("edemas" to "SIM"), november.patients.single().answers["71"])
         assertTrue(november.issues.none { it.message.startsWith("Meta 7.1 é só das unidades neonatais") })
@@ -265,7 +265,7 @@ class MonitoringNeonatalProfileTest {
             row(1, "UNIDADE", "REGISTRO", "NOME", "PULSEIRA", "RESPONSÁVEL PELO LANÇAMENTO"),
             row(2, "UCINCO", "777", "Outra Ficticia", "SIM", "Colaboradora Ficticia"),
         ))
-        val reading = MonitoringWorkbookImport.read(listOf(meta01, care), fields)
+        val reading = MonitoringWorkbookImport.read(listOf(meta01, care), fields, profileOf = legacyProfileOf())
         val byRecord = reading.patients.associateBy { it.record }
         assertEquals(mapOf("lesao_mamas" to "SIM", "mamas_turgidas" to "NÃO", "edemas" to "SIM", "fototerapia" to "NÃO SE APLICA", "ferida_operatoria" to "NÃO", "orientacao_amamentacao" to "SIM"),
             byRecord.getValue("12345").answers["71"])
@@ -280,7 +280,7 @@ class MonitoringNeonatalProfileTest {
         assertTrue(reading.issues.none { it.message.startsWith("Colunas não reconhecidas") })
         // Em unidade padrão a aba 7.1 não vale.
         val standardCare = care.copy(rows = listOf(care.rows[0], row(2, "Pessoa Ficticia", "", "UTI PEDIÁTRICA", "12345", "sim", "não", "SIM", "n/a", "NÃO", "sim")))
-        val standard = MonitoringWorkbookImport.read(listOf(standardCare), fields)
+        val standard = MonitoringWorkbookImport.read(listOf(standardCare), fields, profileOf = legacyProfileOf())
         assertTrue(standard.patients.single().answers.isEmpty())
         assertTrue(standard.issues.any { it.message.startsWith("Meta 7.1 é só das unidades neonatais") })
     }

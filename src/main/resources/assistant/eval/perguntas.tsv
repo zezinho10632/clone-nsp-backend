@@ -61,3 +61,7 @@ deixei a conta admin aberta num tablet como desconecto de la	usuarios-acessos.md
 de quanto em quanto tempo o sistema pede login de novo	usuarios-acessos.md	Quanto tempo a sessão dura sem pedir login
 esqueci de sair no computador da enfermaria como saio de la	00-visao-geral.md	Como ver meus dispositivos e sair dos outros aparelhos
 apareceu na auditoria sessao encerrada pelo sistema token reapresentado o que e isso	usuarios-acessos.md	O que acontece quando alguém copia a sessão de um aparelho (sessão encerrada pelo sistema)
+como faço a 3C usar as perguntas neonatais	monitoramento-regras.md	Como mudar a regra de uma unidade
+a unidade nova aparece falta confirmar o que faço	monitoramento-regras.md	O que fazer quando a unidade nova aparece com "Falta confirmar"
+mudei a regra e nao deixou gravar mes aprovado	monitoramento-regras.md	Por que a mudança de regra não deixa gravar (mês aprovado)
+onde digo que a unidade é uti	monitoramento-regras.md	Qual é o efeito do tipo da unidade (UTI ou Enfermaria)

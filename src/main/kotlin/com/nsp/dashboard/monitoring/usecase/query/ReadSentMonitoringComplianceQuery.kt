@@ -26,10 +26,11 @@ class ReadSentMonitoringComplianceQuery(private val repository: MonitoringReposi
         if (sent.isEmpty()) return emptyList()
         val entries = repository.entries(sent.map { it.periodId }).groupBy { it.periodId }; val fields = repository.fields()
         val choices = repository.choices(sent.map { it.periodId })
-        // O ano inteiro mistura competências: o perfil de cada unidade vale pela competência dela (regra em MonitoringProfiles).
+        // O ano inteiro mistura competências: o perfil de cada unidade vale pela competência dela (regra em MonitoringSectorRules).
+        val sectorRules = repository.sectorRules()
         val sectorNames = periodList.associate { it.sector.id to it.sector.name }
         return sent.map { u ->
-            val profiles = mapOf(u.sectorId to MonitoringProfiles.of(sectorNames.getValue(u.sectorId), u.competence))
+            val profiles = mapOf(u.sectorId to sectorRules.of(u.sectorId, sectorNames.getValue(u.sectorId), u.competence).profile)
             SentMonitoringCompliance(u.competence, u.sectorId, MonitoringCalculations.calculate(entries[u.periodId].orEmpty().map { it.data }, fields, choices[u.periodId].orEmpty().mapValues { it.value.questionKey }, profiles).result.complianceIndicator)
         }
     }

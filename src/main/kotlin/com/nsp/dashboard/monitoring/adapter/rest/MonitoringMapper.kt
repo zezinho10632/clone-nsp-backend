@@ -16,7 +16,7 @@ object MonitoringMapper {
     fun approval(a: MonitoringApproval) = MonitoringApprovalResponse(a.at, a.by, a.byName)
     fun progress(p: MonitoringProgress) = MonitoringProgressResponse(p.metas.mapValues { MonitoringMetaProgressResponse(it.value.done, it.value.quota) }, p.done, p.quota)
     fun distribution(d: MonitoringDistribution) = MonitoringDistributionResponse(d.competence, d.sectorId, user(d.responsible), d.quotas, d.extra, d.sent?.let(::sent), d.approved?.let(::approval))
-    fun unit(u: MonitoringUnitView) = MonitoringUnitResponse(MonitoringSectorResponse(u.sector.id, u.sector.name), u.distribution.competence, u.distribution.quotas, user(u.distribution.responsible), u.distribution.sent?.let(::sent), u.distribution.approved?.let(::approval), u.closed, progress(u.progress), u.changes, result(u.calculation.result), choices(u.choices))
+    fun unit(u: MonitoringUnitView) = MonitoringUnitResponse(MonitoringSectorResponse(u.sector.id, u.sector.name), u.distribution.competence, u.distribution.quotas, user(u.distribution.responsible), u.distribution.sent?.let(::sent), u.distribution.approved?.let(::approval), u.closed, progress(u.progress), u.changes, result(u.calculation.result), choices(u.choices), u.rules.profile, u.rules.intensiveCare)
     fun choices(c: Map<String, MonitoringIndicatorChoice>) = c.mapValues { MonitoringIndicatorChoiceResponse(it.value.questionKey, it.value.by, it.value.byName, it.value.at) }
     fun choice(r: ChooseMonitoringIndicatorResult) = MonitoringIndicatorChoiceResultResponse(choices(r.choices), result(r.result))
     fun offlineUsage(u: MonitoringOfflineUsage) = MonitoringOfflineUsageResponse(u.competence, u.total, u.offline, u.units.map { unit ->
@@ -29,7 +29,7 @@ object MonitoringMapper {
     fun fix(f: MonitoringFix) = MonitoringFixResponse(f.id, f.entryId, f.sectorId, f.sector, f.competence, f.patient, f.field, f.question, f.before, f.after, f.reason, f.afterSend, f.userId, f.userName, f.userEmail, f.at)
     fun entries(e: MonitoringUnitEntries): MonitoringEntriesResponse {
         val u = unit(e.unit)
-        return MonitoringEntriesResponse(u.sector, u.quotas, u.sent, u.approved, u.closed, u.responsible, e.users, e.entries.map(::entry), e.fixes.map(::fix), u.progress)
+        return MonitoringEntriesResponse(u.sector, u.quotas, u.sent, u.approved, u.closed, u.responsible, e.users, e.entries.map(::entry), e.fixes.map(::fix), u.progress, u.profile, u.intensiveCare)
     }
     private fun questions(metas: Map<String, List<MonitoringQuestion>>) = metas.mapValues { (_, questions) -> questions.map { MonitoringQuestionResponse(it.key, it.text, it.type, it.percentage, it.options, it.active, it.optional, it.group, it.`when`, it.locked) } }
     fun fields(f: MonitoringFields, changes: List<String> = emptyList()) = MonitoringFieldsResponse(f.version, questions(f.metas), f.updatedBy?.let(::user), f.updatedAt, changes, questions(f.profileMetas(MonitoringProfiles.neonatal)))
@@ -55,4 +55,15 @@ object MonitoringMapper {
     }
     fun send(r: SendMonitoringUnitResult) = MonitoringSendResponse(sent(r.sent), progress(r.progress), result(r.result))
     fun approve(r: ApproveMonitoringUnitResult) = MonitoringApproveResponse(approval(r.approved), result(r.result))
+    fun sectorRule(row: MonitoringSectorRuleRow) = MonitoringSectorRuleRowResponse(MonitoringSectorResponse(row.sector.id, row.sector.name), row.states.entries.associate { (kind, state) ->
+        val value = when (kind) {
+            MonitoringSectorRuleKind.UNIT_TYPE -> if (row.rules.intensiveCare) MonitoringUnitTypes.intensiveCare else MonitoringUnitTypes.ward
+            MonitoringSectorRuleKind.QUESTION_PROFILE -> row.rules.profile
+        }
+        kind.name to MonitoringSectorRuleStateResponse(value, state.inForce?.validFrom, state.inForce != null,
+            state.history.map { MonitoringSectorRuleEntryResponse(it.value, it.validFrom, it.byName, it.at) })
+    })
+    fun sectorRuleChange(c: MonitoringSectorRuleChange) = MonitoringSectorRuleChangeResponse(c.affected.map { MonitoringSectorRuleAffectedMonthResponse(it.competence, it.entries, it.sent, it.approved) }, c.blocked)
+    fun sectorRuleInput(sectorId: UUID, rule: String, r: SetMonitoringSectorRuleRequest) = SetMonitoringSectorRuleInput(sectorId,
+        MonitoringSectorRuleKind.entries.find { it.name == rule } ?: throw com.nsp.dashboard.shared.domain.ValidationException("rule", "Regra inválida"), r.value, r.validFrom)
 }

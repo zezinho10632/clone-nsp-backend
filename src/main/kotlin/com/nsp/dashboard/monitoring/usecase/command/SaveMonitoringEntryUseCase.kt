@@ -35,7 +35,7 @@ class SaveMonitoringEntryUseCase(
         val fields = repository.fields()
         val sectorName = access.period(unit.competence, unit.sectorId).sector.name
         // O lançamento é validado e rotulado pela configuração do perfil da unidade (neonatal ou padrão).
-        val profileFields = fields.forSector(sectorName, unit.competence)
+        val profileFields = fields.forProfile(repository.sectorRules().of(unit.sectorId, sectorName, unit.competence).profile)
         entry.validate(profileFields, old?.data)
         if (old?.deleted == true) throw ConflictException("Lançamento excluído não pode ser recriado")
         // Repetição de PUT já aplicado é um no-op: conserva autoria, horários e histórico.

@@ -77,6 +77,18 @@ nomes e a modelagem seguem o padrão acima, não os do site original.
 
 ## Decisões
 
+- 22/11/2026 — Zezinho (migration V35 autorizada): as regras por unidade do monitoramento saem do código e viram configuração.
+  Tabela `monitoring_sector_rules` (unidade, regra, valor, "vale a partir de", quem e quando); regras `UNIT_TYPE` (UTI ou Enfermaria) e
+  `QUESTION_PROFILE` (Padrão ou Neonatal) em `MonitoringSectorRules`/`MonitoringSectorRule`/`MonitoringSectorRuleKind`
+  (`monitoring/domain/MonitoringSectors.kt`). A regra em vigor num mês é a mais recente com início até ele; "desde sempre" só na primeira
+  definição. Use cases `ListMonitoringSectorRulesQuery` e `SetMonitoringSectorRuleUseCase`; rotas `GET /monitoring/sector-rules?competence=`,
+  `POST .../{sectorId}/{rule}/check` (ensaio: meses afetados e lançamentos de cada um) e `PUT .../{sectorId}/{rule}`, com a permissão
+  `MONITORING_FIELDS_MANAGE`. Mudança que alcança mês já aprovado é recusada; mês não aprovado passa a ser lido com a regra nova; tudo vai
+  para a Auditoria (recurso `MonitoringSectorRule`). `MonitoringUnitResponse` e `MonitoringEntriesResponse` ganharam `profile` e `intensiveCare`
+  já resolvidos. A V35 gravou as regras antigas (neonatal fixo em UTI NEONATAL, UCINCO e UCINCA; 3A desde 10/2026; 3B desde 11/2026) e o tipo que
+  o nome indicava, sem mudar nenhum número; unidade sem tipo definido ainda usa a sugestão pelo nome até alguém definir. Testes:
+  `MonitoringSectorRulesTest`, `MonitoringSectorRuleUseCaseTest` e `MonitoringSectorRulesMigrationTest` (mesmo resultado do código antigo em
+  vários meses); suíte com 755 testes, 0 falhas. Manual do assistente: `monitoramento-regras.md`.
 - 17/11/2026 — Douglas (pedido "site caiu por RAM", sem migration): leitores de Monitoramento, Cirurgia (Forms/anual),
   Parto e planilha geral passam por `CompactWorkbook`: compactação StAX de células vazias em disco, corte só do fim vazio,
   POI por arquivo em `use`; fórmulas recalculadas, strings vazias preservadas e `CELL` usa o original para conservar estilos.

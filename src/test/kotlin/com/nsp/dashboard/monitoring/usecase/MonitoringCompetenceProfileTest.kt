@@ -60,6 +60,7 @@ class MonitoringCompetenceProfileTest {
         every { repository.distributions(any()) } returns emptyList()
         every { aliases.aliases() } returns emptyMap()
         every { organization.listSectors() } returns listOf(sector.copy(name = sectorName))
+        every { repository.sectorRules() } returns legacySectorRules(sector.id to sectorName)
         return PreviewMonitoringImportQuery(mockk<MonitoringAccessPolicy>(relaxed = true), reader, repository, aliases, organization).execute(ByteArray(0), fileName)
     }
 
@@ -113,6 +114,7 @@ class MonitoringCompetenceProfileTest {
         val reader = mockk<MonitoringWorkbookReaderPort>()
         val access = mockk<MonitoringAccessPolicy>(relaxed = true)
         val repo = mockk<MonitoringRepositoryPort>(relaxed = true)
+        every { repo.sectorRules() } returns legacySectorRules(sector3A.id to sector3A.name)
         val users = mockk<GetUserReferenceQuery>()
         val extra = if (source == "ENFERMARIA 3A") listOf(ImportSheet("META 06", listOf(
             row(1, *text("UNIDADE", "REGISTRO", "NOME", "ESCALA ADMISSÃO MEOWS", "ESCALA DIARIA MEOWS", "Recebeu o folder de orientação de queda?")),
@@ -167,6 +169,7 @@ class MonitoringCompetenceProfileTest {
         every { repository.distributions(any()) } answers { when (firstArg<String>()) {
             "2026-09" -> listOf(sent(september, "2026-09")); "2026-10" -> listOf(sent(october, "2026-10")); "2026-11" -> listOf(sent(november, "2026-11")); else -> emptyList() } }
         every { organization.listPeriods(any()) } returns listOf(september, october, november)
+        every { repository.sectorRules() } returns legacySectorRules(september.sector.id to september.sector.name)
         val current = mockk<CurrentUserProvider>()
         every { current.require() } returns AuthenticatedUser(F.user.id, F.user.email, F.user.name, Role.ADMIN, setOf("XRAY_MANAGE"))
 

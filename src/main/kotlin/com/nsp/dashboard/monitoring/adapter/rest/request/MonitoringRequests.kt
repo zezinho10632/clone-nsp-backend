@@ -34,3 +34,5 @@ data class MonitoringQuestionRequest(
 )
 @JsonIgnoreProperties(value = ["updatedBy", "updatedAt", "changes", "neonatal"])
 data class SaveMonitoringFieldsRequest(val version: Long, val metas: Map<String, List<MonitoringQuestionRequest>>, /** `standard` (padrão) ou `neonatal`: qual perfil `metas` substitui. */ val profile: String = "standard")
+/** `validFrom` = "AAAA-MM"; nulo (desde sempre) só na primeira definição da regra na unidade. */
+data class SetMonitoringSectorRuleRequest(val value: String, val validFrom: String? = null)

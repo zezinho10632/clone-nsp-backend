@@ -30,13 +30,15 @@ class PreviewMonitoringImportQuery(
         val fields = repository.fields()
         val sectors = organization.listSectors().filter { it.active }.map { it.id to it.name }
         val known = aliases.aliases()
-        val sectorName: (String) -> String? = { source ->
+        val sectorRules = repository.sectorRules()
+        // Unidade da planilha que não casa com nenhuma cadastrada segue o perfil padrão.
+        val profileOf: (String, String) -> String = { source, competence ->
             val match = SectorNameMatcher.match(source, sectors, known)
-            sectors.find { it.first == match.sectorId }?.second
+            sectors.find { it.first == match.sectorId }?.let { sectorRules.of(it.first, it.second, competence).profile } ?: MonitoringProfiles.standard
         }
-        // A competência vem das datas da planilha; com ela já conhecida, relê com o perfil que a unidade tem nesse mês (regra em MonitoringProfiles).
-        val first = MonitoringWorkbookImport.read(sheets, fields, fileName, sectorName = sectorName)
-        val reading = first.competence?.let { MonitoringWorkbookImport.read(sheets, fields, fileName, it, sectorName) } ?: first
+        // A competência vem das datas da planilha; com ela já conhecida, relê com o perfil que a unidade tem nesse mês (regra em MonitoringSectorRules).
+        val first = MonitoringWorkbookImport.read(sheets, fields, fileName, profileOf = profileOf)
+        val reading = first.competence?.let { MonitoringWorkbookImport.read(sheets, fields, fileName, it, profileOf) } ?: first
         MonitoringWorkbookImport.unusable(reading, sheets, fileName)?.let { throw ValidationException("file", it) }
         val distributions = reading.competence?.let(repository::distributions).orEmpty()
         val units = reading.units.map { source ->

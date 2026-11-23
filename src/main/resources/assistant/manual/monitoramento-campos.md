@@ -8,6 +8,8 @@ No topo aparecem a versão da configuração e "Última alteração por [nome] e
 
 Quem abre: quem tem a tela Campos das metas liberada em Acessos.
 
+Qual conjunto de perguntas cada unidade usa (Padrão ou Neonatal) e quando isso vale é escolhido na tela **Regras por unidade** (menu Monitoramento → Regras por unidade); aqui se edita o texto das perguntas.
+
 ## Como acrescentar ou editar uma pergunta da meta
 Na tela Campos das metas (menu Monitoramento → Campos das metas), escolha a meta e clique em **Nova pergunta**, ou no lápis de uma pergunta para editar. Na janela, preencha:
 - **Texto da pergunta**: de 2 a 160 caracteres;

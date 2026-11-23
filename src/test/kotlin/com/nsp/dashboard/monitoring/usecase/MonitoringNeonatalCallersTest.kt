@@ -38,6 +38,7 @@ class MonitoringNeonatalCallersTest {
         every { repository.entries(any()) } returns listOf(entry)
         every { repository.choices(any()) } returns emptyMap()
         every { repository.fields(any()) } returns fields
+        every { repository.sectorRules() } returns legacySectorRules(sector.id to sector.name)
         every { repository.distributions(any()) } answers { if (firstArg<String>() == "2026-10") listOf(unit) else emptyList() }
         every { organization.resolveSector(sector.id) } returns sector
         every { organization.listPeriods(any()) } returns listOf(period)

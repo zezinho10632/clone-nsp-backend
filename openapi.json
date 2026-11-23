@@ -157,6 +157,50 @@
         }
       }
     },
+    "/monitoring/sector-rules/{sectorId}/{rule}" : {
+      "put" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringSectorRuleSet",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "rule",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetMonitoringSectorRuleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringSectorRuleChangeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/monitoring/indicator-choice" : {
       "put" : {
         "tags" : [ "monitoring" ],
@@ -1691,6 +1735,50 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseMonitoringSendResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/sector-rules/{sectorId}/{rule}/check" : {
+      "post" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringSectorRuleCheck",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "rule",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetMonitoringSectorRuleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringSectorRuleChangeResponse"
                 }
               }
             }
@@ -4283,6 +4371,32 @@
         }
       }
     },
+    "/monitoring/sector-rules" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "operationId" : "monitoringSectorRules",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMonitoringSectorRuleRowResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/monitoring/panel" : {
       "get" : {
         "tags" : [ "monitoring" ],
@@ -4967,6 +5081,67 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "SetMonitoringSectorRuleRequest" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string"
+          },
+          "validFrom" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "ApiResponseMonitoringSectorRuleChangeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringSectorRuleChangeResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringSectorRuleAffectedMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "entries" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sent" : {
+            "type" : "boolean"
+          },
+          "approved" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringSectorRuleChangeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "affected" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringSectorRuleAffectedMonthResponse"
+            }
+          },
+          "blocked" : {
+            "type" : "boolean"
           }
         }
       },
@@ -11602,6 +11777,87 @@
           }
         }
       },
+      "ApiResponseListMonitoringSectorRuleRowResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringSectorRuleRowResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringSectorResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "MonitoringSectorRuleEntryResponse" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string"
+          },
+          "validFrom" : {
+            "type" : [ "string", "null" ]
+          },
+          "changedBy" : {
+            "type" : "string"
+          },
+          "changedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "MonitoringSectorRuleRowResponse" : {
+        "type" : "object",
+        "properties" : {
+          "sector" : {
+            "$ref" : "#/components/schemas/MonitoringSectorResponse"
+          },
+          "rules" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "$ref" : "#/components/schemas/MonitoringSectorRuleStateResponse"
+            }
+          }
+        }
+      },
+      "MonitoringSectorRuleStateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "string"
+          },
+          "validFrom" : {
+            "type" : [ "string", "null" ]
+          },
+          "defined" : {
+            "type" : "boolean"
+          },
+          "history" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringSectorRuleEntryResponse"
+            }
+          }
+        }
+      },
       "ApiResponseMonitoringPanelResponse" : {
         "type" : "object",
         "properties" : {
@@ -11932,18 +12188,6 @@
           }
         }
       },
-      "MonitoringSectorResponse" : {
-        "type" : "object",
-        "properties" : {
-          "id" : {
-            "type" : "string",
-            "format" : "uuid"
-          },
-          "name" : {
-            "type" : "string"
-          }
-        }
-      },
       "MonitoringUnitResponse" : {
         "type" : "object",
         "properties" : {
@@ -11995,6 +12239,12 @@
             "additionalProperties" : {
               "$ref" : "#/components/schemas/MonitoringIndicatorChoiceResponse"
             }
+          },
+          "profile" : {
+            "type" : "string"
+          },
+          "intensiveCare" : {
+            "type" : "boolean"
           }
         }
       },
@@ -12172,6 +12422,12 @@
           },
           "progress" : {
             "$ref" : "#/components/schemas/MonitoringProgressResponse"
+          },
+          "profile" : {
+            "type" : "string"
+          },
+          "intensiveCare" : {
+            "type" : "boolean"
           }
         }
       },

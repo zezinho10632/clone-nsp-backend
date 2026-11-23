@@ -26,6 +26,7 @@ class MonitoringController(
     private val saveFields: SaveMonitoringFieldsUseCase, private val saveDistribution: SaveMonitoringDistributionUseCase,
     private val deleteDistribution: DeleteMonitoringDistributionUseCase, private val copyDistribution: CopyMonitoringDistributionUseCase,
     private val offlineUsage: GetMonitoringOfflineUsageQuery, private val approve: ApproveMonitoringUnitUseCase, private val chooseIndicator: ChooseMonitoringIndicatorUseCase,
+    private val sectorRules: ListMonitoringSectorRulesQuery, private val setSectorRule: SetMonitoringSectorRuleUseCase,
 ) {
     @GetMapping("/export") @RequiresPermission("MONITORING_PANEL_VIEW") @Operation(operationId = "monitoringExport")
     fun export(@RequestParam competence: String): ResponseEntity<ByteArray> {
@@ -85,4 +86,16 @@ class MonitoringController(
     }
     @PostMapping("/distribution/copy") @RequiresPermission("MONITORING_DISTRIBUTION_MANAGE") @Operation(operationId = "monitoringDistributionCopy")
     fun copyDistribution(@RequestBody request: CopyMonitoringDistributionRequest): ApiResponse<List<MonitoringDistributionResponse>> = ApiResponse.ok(copyDistribution.execute(request.competence).map(MonitoringMapper::distribution), "Distribuição copiada do mês anterior")
+
+    @GetMapping("/sector-rules") @RequiresPermission("MONITORING_FIELDS_MANAGE") @Operation(operationId = "monitoringSectorRules")
+    fun sectorRules(@RequestParam competence: String): ApiResponse<List<MonitoringSectorRuleRowResponse>> = ApiResponse.ok(sectorRules.execute(competence).map(MonitoringMapper::sectorRule))
+
+    /** Ensaio: os meses que a mudança alcança, sem gravar. */
+    @PostMapping("/sector-rules/{sectorId}/{rule}/check") @RequiresPermission("MONITORING_FIELDS_MANAGE") @Operation(operationId = "monitoringSectorRuleCheck")
+    fun checkSectorRule(@PathVariable sectorId: UUID, @PathVariable rule: String, @RequestBody request: SetMonitoringSectorRuleRequest): ApiResponse<MonitoringSectorRuleChangeResponse> =
+        ApiResponse.ok(MonitoringMapper.sectorRuleChange(setSectorRule.execute(MonitoringMapper.sectorRuleInput(sectorId, rule, request), dry = true)))
+
+    @PutMapping("/sector-rules/{sectorId}/{rule}") @RequiresPermission("MONITORING_FIELDS_MANAGE") @Operation(operationId = "monitoringSectorRuleSet")
+    fun setSectorRule(@PathVariable sectorId: UUID, @PathVariable rule: String, @RequestBody request: SetMonitoringSectorRuleRequest): ApiResponse<MonitoringSectorRuleChangeResponse> =
+        ApiResponse.ok(MonitoringMapper.sectorRuleChange(setSectorRule.execute(MonitoringMapper.sectorRuleInput(sectorId, rule, request))), "Regra da unidade gravada")
 }

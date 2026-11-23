@@ -22,4 +22,8 @@ interface MonitoringRepositoryPort {
     fun fields(lock: Boolean = false): MonitoringFields
     fun fieldVersions(versions: Set<Long>): Map<Long, MonitoringFields>
     fun saveFields(fields: MonitoringFields)
+    /** Todas as regras por unidade (tabela pequena: poucas linhas por unidade). */
+    fun sectorRules(): MonitoringSectorRules
+    /** Grava o valor para aquele início; o mesmo início na mesma regra é substituído. */
+    fun saveSectorRule(rule: MonitoringSectorRule)
 }

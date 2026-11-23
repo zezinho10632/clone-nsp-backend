@@ -44,6 +44,7 @@ class MonitoringNeonatalProgressTest {
         every { repository.entries(any()) } returns entries
         every { repository.choices(any()) } returns emptyMap()
         every { repository.fields(any()) } returns fields
+        every { repository.sectorRules() } returns legacySectorRules(sector.id to sector.name, standardSector.id to standardSector.name)
         every { repository.fixes(any()) } returns emptyList()
         every { repository.distributions("2026-10") } returns listOf(unit)
         every { repository.saveDistribution(any()) } just Runs

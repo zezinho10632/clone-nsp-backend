@@ -36,7 +36,7 @@ class Monitoring3AWorkbookTest {
         )),
     )
     private fun read(sheets: List<ImportSheet>, month: String = "2026-10", sector: String = "3A") =
-        MonitoringWorkbookImport.read(sheets, fields, profileCompetence = month, sectorName = { sector })
+        MonitoringWorkbookImport.read(sheets, fields, profileCompetence = month, profileOf = legacyProfileOf { sector })
 
     @Test fun `xlsx mapeia por titulo sem deslocamento LGPD e erros nao bloqueiam demais linhas`() {
         // Inclui o adaptador POI para conferir que as posições das células são preservadas.
@@ -90,7 +90,7 @@ class Monitoring3AWorkbookTest {
 
     @Test fun `sem pergunta de ferida operatoria configurada coluna continua desconhecida`() {
         val configured = fields.copy(neonatal = fields.neonatal + ("71" to fields.neonatal.getValue("71").filter { it.key != "ferida_operatoria" }))
-        val result = MonitoringWorkbookImport.read(sheets(), configured, profileCompetence = "2026-10", sectorName = { "3A" })
+        val result = MonitoringWorkbookImport.read(sheets(), configured, profileCompetence = "2026-10", profileOf = legacyProfileOf { "3A" })
         assertNull(result.patients.first().answers["71"]?.get("ferida_operatoria"))
         assertTrue(result.issues.single { it.message.startsWith("Colunas não reconhecidas") }.message.contains("FERIDA OPERATÓRIA"))
     }

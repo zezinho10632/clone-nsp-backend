@@ -85,7 +85,7 @@ Na tela da unidade, aba **Higiene das mãos**, toque em **Nova observação de h
 - os 5 momentos: Antes do contato com o paciente; Antes de procedimento asséptico; Após risco de exposição a fluidos corporais; Após o contato com o paciente; Após contato com áreas próximas ao paciente. Em cada um marque **Água e sabão**, **Álcool gel** ou **Não higienizou**. Momento não observado fica vazio (toque de novo para desmarcar);
 - **Técnica**: Correta, Incorreta ou Não se aplica.
 
-A ficha mostra "Higienizou em X de Y". Desde 03/11/2026, a observação salva conta como concluída, mesmo com campos em branco. A exceção são as UTIs: nelas a observação só conta quando tem categoria, turno, adorno, técnica e pelo menos um momento; senão aparece "salva, mas incompleta".
+A ficha mostra "Higienizou em X de Y". Desde 03/11/2026, a observação salva conta como concluída, mesmo com campos em branco. A exceção são as unidades do tipo UTI (o tipo é definido na tela Regras por unidade): nelas a observação só conta quando tem categoria, turno, adorno, técnica e pelo menos um momento; senão aparece "salva, mas incompleta".
 
 ## Como navegar entre pacientes e sair da ficha sem perder dados
 Na ficha do paciente ou da observação (Monitoramento → unidade):
