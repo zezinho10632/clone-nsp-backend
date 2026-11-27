@@ -478,3 +478,16 @@ não tem (ex.: seta do 2B no Dashboard, metas 80/90/95); nesse caso, a regra nov
   MonitoringImportAcceptanceTest (aviso sem registro não bloqueante e N/A agregado; contagem/persistência das demais linhas continuam exigidas).
   Validação desta alteração: `./gradlew test --offline --console=plain` passou com **680 testes, 0 falhas, 0 erros, 0 pulados**,
   incluindo integração/Testcontainers; sem alteração de contrato OpenAPI nem frontend.
+
+## Responsável próprio da Meta 05 por unidade e mês (V37)
+
+Exceção à regra de um colaborador por unidade: `MonitoringDistribution.hygieneResponsible` opcional no payload jsonb.
+Vazio mantém o comportamento anterior. Preenchido dá ao colaborador indicado acesso apenas à higiene nessa unidade/competência;
+não libera pacientes (403 inclusive na consulta com `kind=patient`), envio nem escolha do Dashboard.
+O responsável da unidade mantém pacientes, envio e leitura das observações; não cria novas observações (403).
+Autoria, justificativa e fechamento continuam valendo nas edições/exclusões. Gestor e administrador conservam seus acessos.
+`ReadMonitoringSnapshotQuery` remove pacientes e seu histórico da visão exclusiva da higiene, com progresso só da Meta 05.
+`CopyMonitoringDistributionUseCase` não copia o campo. API expõe `hygieneResponsible` e `hygieneOnly`.
+V37: atribuições só em 2026-11 por IDs, setor 2C por nome normalizado e autoria transferida apenas com exatamente 10 observações ativas
+do autor/setor/mês pedidos. Usuário e nome vêm de `users`; auditoria Sistema, sem reescrever histórico, aprovação ou indicadores.
+Testes fictícios: `MonitoringEntryUseCaseTest`, `MonitoringDistributionHygieneTest`, `MonitoringHygieneResponsibleMigrationTest`.

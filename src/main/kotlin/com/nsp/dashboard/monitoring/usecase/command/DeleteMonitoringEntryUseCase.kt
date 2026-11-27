@@ -24,6 +24,7 @@ class DeleteMonitoringEntryUseCase(
         val unit = access.unit(found.data.competence, found.data.sectorId, lock = true)
         repository.lockEntry(id)
         val old = repository.entry(id) ?: throw NotFoundException("MonitoringEntry", id)
+        access.requireKind(unit, old.data.kind)
         access.requireAuthor(old)
         if (old.deleted) return old
         val author = access.user(); val now = clock.instant().truncatedTo(ChronoUnit.MICROS)

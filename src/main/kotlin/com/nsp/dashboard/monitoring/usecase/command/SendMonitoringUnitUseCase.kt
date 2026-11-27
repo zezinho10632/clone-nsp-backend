@@ -17,6 +17,7 @@ class SendMonitoringUnitUseCase(private val repository: MonitoringRepositoryPort
     fun execute(competence: String, sectorId: UUID): SendMonitoringUnitResult {
         access.require("SEND")
         val unit = access.unit(competence, sectorId, lock = true)
+        access.requireUnitSend(unit)
         val entries = repository.entries(listOf(unit.periodId)).map { it.data }; val fields = repository.fields()
         val sectorName = access.period(competence, sectorId).sector.name
         val rules = repository.sectorRules().of(sectorId, sectorName, competence)

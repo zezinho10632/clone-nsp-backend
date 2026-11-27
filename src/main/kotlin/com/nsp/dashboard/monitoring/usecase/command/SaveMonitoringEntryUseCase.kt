@@ -31,6 +31,7 @@ class SaveMonitoringEntryUseCase(
             input.entry.name else input.entry.name?.let(com.nsp.dashboard.shared.domain.PatientInitials::of))
         access.require(if (old == null) "ENTRY_CREATE" else "ENTRY_UPDATE")
         if (old != null && (old.periodId != unit.periodId || old.data.kind != entry.kind)) throw ConflictException("Lançamento pertence a outra unidade, competência ou tipo")
+        access.requireKind(unit, entry.kind, creating = old == null)
         old?.let(access::requireAuthor)
         val fields = repository.fields()
         val sectorName = access.period(unit.competence, unit.sectorId).sector.name

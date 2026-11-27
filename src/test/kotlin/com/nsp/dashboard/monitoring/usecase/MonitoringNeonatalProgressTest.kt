@@ -51,6 +51,8 @@ class MonitoringNeonatalProgressTest {
         every { access.require(any()) } just Runs
         every { access.requireEntryRead() } just Runs
         every { access.visible(any()) } returns true
+        every { access.hygieneOnly(any()) } returns false
+        every { access.requireUnitSend(any()) } just Runs
         every { access.unit("2026-10", sector.id, any()) } returns unit
         every { access.period("2026-10", sector.id, any()) } returns period
         every { access.user() } returns F.user

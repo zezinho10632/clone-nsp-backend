@@ -41,7 +41,7 @@ class MonitoringController(
     fun me(@RequestParam competence: String): ApiResponse<List<MonitoringUnitResponse>> = ApiResponse.ok(me.execute(competence).map(MonitoringMapper::unit))
 
     @GetMapping("/entries") @Operation(operationId = "monitoringEntries")
-    fun entries(@RequestParam competence: String, @RequestParam sectorId: UUID): ApiResponse<MonitoringEntriesResponse> = ApiResponse.ok(MonitoringMapper.entries(entries.execute(competence, sectorId)))
+    fun entries(@RequestParam competence: String, @RequestParam sectorId: UUID, @RequestParam(required = false) kind: String?): ApiResponse<MonitoringEntriesResponse> = ApiResponse.ok(MonitoringMapper.entries(entries.execute(competence, sectorId, kind)))
 
     @PutMapping("/entries/{id}") @Operation(operationId = "monitoringEntrySave")
     fun saveEntry(@PathVariable id: UUID, @RequestBody request: SaveMonitoringEntryRequest): ApiResponse<MonitoringEntryResponse> = ApiResponse.ok(MonitoringMapper.entry(saveEntry.execute(MonitoringMapper.input(id, request))), "Lançamento salvo")

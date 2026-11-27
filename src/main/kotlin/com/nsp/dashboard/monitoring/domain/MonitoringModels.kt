@@ -33,6 +33,7 @@ data class MonitoringDistribution(
     val periodId: UUID, val competence: String, val sectorId: UUID, val responsible: MonitoringUser,
     val quotas: Map<String, Int> = MonitoringMetas.defaultQuotas,
     val extra: Set<UUID> = emptySet(), val sent: MonitoringSent? = null, val approved: MonitoringApproval? = null,
+    val hygieneResponsible: MonitoringUser? = null,
 ) {
     fun validate() {
         MonitoringCompetence.parse(competence)

@@ -27,6 +27,7 @@ class ChooseMonitoringIndicatorUseCase(private val repository: MonitoringReposit
         access.requireAny("SEND", "DISTRIBUTION_MANAGE")
         if (meta !in MonitoringMetas.choosable) throw ValidationException("meta", "Meta inválida para escolher o que vai ao Dashboard")
         val unit = access.unit(competence, sectorId, lock = true)
+        access.requireUnitSend(unit)
         if (unit.approved != null) throw MonitoringUnitApprovedException()
         val fields = repository.fields()
         val sectorName = access.period(competence, sectorId).sector.name

@@ -208,4 +208,51 @@ class MonitoringEntryUseCaseTest {
         assertFailsWith<ConflictException> { save(first.id) }
         verify(exactly = 1) { repository.saveEntry(any()) }
     }
+    @Test fun `responsavel Meta 05 so le higiene nao abre salva exclui paciente nem envia`() {
+        val patient = save()
+        save(patient.id, patient.data.copy(bed = "FIC-HIST"))
+        val specialist = F.user.copy(id = UUID.randomUUID(), name = "Monitor Fictício")
+        unit = unit.copy(hygieneResponsible = specialist, extra = setOf(specialist.id))
+        actor = actor.copy(id = specialist.id, name = specialist.name)
+        assertTrue(access.visible(unit))
+        assertFailsWith<AccessDeniedException> { save() }
+        assertFailsWith<AccessDeniedException> { delete.execute(patient.id, null) }
+        assertFailsWith<AccessDeniedException> { SendMonitoringUnitUseCase(repository, access, clock).execute("2026-10", F.sectorId) }
+        val snapshot = com.nsp.dashboard.monitoring.usecase.query.ReadMonitoringSnapshotQuery(repository, access)
+        val query = com.nsp.dashboard.monitoring.usecase.query.GetMonitoringEntriesQuery(snapshot, access)
+        assertFailsWith<AccessDeniedException> { query.execute("2026-10", F.sectorId, "patient") }
+        val hygiene = save(data = F.hygiene(emptyMap()))
+        save(hygiene.id, hygiene.data.copy(adornment = "SIM"))
+        val data = query.execute("2026-10", F.sectorId)
+        assertEquals(listOf(hygiene.id), data.entries.map { it.id })
+        assertTrue(data.fixes.all { it.entryId == hygiene.id })
+        assertTrue(data.unit.hygieneOnly)
+        assertEquals(setOf("05"), data.unit.progress.metas.keys)
+        assertEquals(unit.quotas.getValue("05"), data.unit.progress.quota)
+        actor = actor.copy(id = UUID.randomUUID())
+        unit = unit.copy(hygieneResponsible = specialist.copy(id = actor.id))
+        assertFailsWith<AccessDeniedException> { save(hygiene.id, hygiene.data.copy(adornment = "NÃO")) }
+    }
+    @Test fun `responsavel da unidade continua pacientes e envio mas nao cria higiene atribuida a outra pessoa`() {
+        val old = save(data = F.hygiene(emptyMap()))
+        unit = unit.copy(hygieneResponsible = F.user.copy(id = UUID.randomUUID()))
+        assertFailsWith<AccessDeniedException> { save(data = F.hygiene(emptyMap())) }
+        save()
+        val snapshot = com.nsp.dashboard.monitoring.usecase.query.ReadMonitoringSnapshotQuery(repository, access).execute("2026-10", F.sectorId)
+        assertTrue(snapshot.entries.any { it.id == old.id })
+        assertFalse(snapshot.units.single().hygieneOnly)
+        SendMonitoringUnitUseCase(repository, access, clock).execute("2026-10", F.sectorId)
+        assertNotNull(unit.sent)
+    }
+    @Test fun `sem responsavel Meta 05 conserva acesso e autoria atuais`() {
+        val patient = save()
+        val hygiene = save(data = F.hygiene(emptyMap()))
+        assertFalse(access.hygieneOnly(unit))
+        save(hygiene.id, hygiene.data.copy(adornment = "SIM"))
+        delete.execute(patient.id, null)
+        manager()
+        unit = unit.copy(hygieneResponsible = F.user.copy(id = UUID.randomUUID()))
+        save(data = F.hygiene(emptyMap()))
+    }
+
 }

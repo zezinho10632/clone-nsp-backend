@@ -36,7 +36,7 @@ class MonitoringAccessPolicy(
     }
     fun visible(distribution: MonitoringDistribution): Boolean {
         val user = current.require()
-        return user.role != Role.COLLABORATOR || distribution.responsible.id == user.id || user.id in distribution.extra
+        return user.role != Role.COLLABORATOR || distribution.responsible.id == user.id || user.id in distribution.extra || distribution.hygieneResponsible?.id == user.id
     }
     /** Tela só de leitura do Painel (Assistente): vê todas as unidades no Painel, sem ganhar escopo para lançar, enviar ou aprovar. */
     private fun readsWholePanel() = PANEL_READ_SCREEN in current.require().screens
@@ -60,6 +60,18 @@ class MonitoringAccessPolicy(
         if (!visible(distribution)) throw AccessDeniedException()
         if (lock && period.status.name == "CLOSED" && current.require().role != Role.ADMIN) throw MonitoringClosedException()
         return distribution
+    }
+    /** A atribuição da Meta 05 não libera fichas de pacientes, nem mesmo pelo acesso extra. */
+    fun hygieneOnly(unit: MonitoringDistribution) = current.require().let {
+        it.role == Role.COLLABORATOR && unit.hygieneResponsible?.id == it.id && unit.responsible.id != it.id
+    }
+    fun requireKind(unit: MonitoringDistribution, kind: String, creating: Boolean = false) {
+        if (kind == "patient" && hygieneOnly(unit)) throw AccessDeniedException()
+        if (creating && kind == "hygiene" && current.require().role == Role.COLLABORATOR &&
+            unit.hygieneResponsible != null && unit.hygieneResponsible.id != current.require().id) throw AccessDeniedException()
+    }
+    fun requireUnitSend(unit: MonitoringDistribution) {
+        if (hygieneOnly(unit)) throw AccessDeniedException()
     }
     fun requireAuthor(entry: MonitoringEntry) {
         if (current.require().role == Role.COLLABORATOR && entry.createdBy.id != current.require().id) throw AccessDeniedException()

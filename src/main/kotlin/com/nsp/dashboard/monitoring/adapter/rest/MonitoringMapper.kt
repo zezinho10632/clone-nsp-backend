@@ -9,14 +9,14 @@ import java.util.UUID
 
 object MonitoringMapper {
     fun input(id: UUID, r: SaveMonitoringEntryRequest) = SaveMonitoringEntryInput(id, MonitoringEntryData(r.kind, r.competence, r.sectorId, r.name, r.record, r.bed, r.admissionDate, r.monitoringDate, r.answers, r.notApplicable, r.professional, r.shift, r.adornment, r.moments, r.technique), r.reason, r.baseUpdatedAt, r.offline == true, if (r.offline == true) r.deviceAt else null)
-    fun input(r: SaveMonitoringDistributionRequest) = SaveMonitoringDistributionInput(r.competence, r.sectorId, r.collaboratorId, r.quotas ?: MonitoringMetas.defaultQuotas, r.extra, r.replaceExisting)
+    fun input(r: SaveMonitoringDistributionRequest) = SaveMonitoringDistributionInput(r.competence, r.sectorId, r.collaboratorId, r.quotas ?: MonitoringMetas.defaultQuotas, r.extra, r.replaceExisting, r.hygieneResponsible)
     fun question(r: MonitoringQuestionRequest) = MonitoringQuestion(r.key, r.text, r.type, r.percentage, r.options, r.active, r.optional, r.group, r.`when`, r.locked)
     fun user(u: MonitoringUser) = MonitoringUserResponse(u.id, u.name, u.email)
     fun sent(s: MonitoringSent) = MonitoringSentResponse(s.at, s.by, s.byName, s.done, s.quota)
     fun approval(a: MonitoringApproval) = MonitoringApprovalResponse(a.at, a.by, a.byName)
     fun progress(p: MonitoringProgress) = MonitoringProgressResponse(p.metas.mapValues { MonitoringMetaProgressResponse(it.value.done, it.value.quota) }, p.done, p.quota)
-    fun distribution(d: MonitoringDistribution) = MonitoringDistributionResponse(d.competence, d.sectorId, user(d.responsible), d.quotas, d.extra, d.sent?.let(::sent), d.approved?.let(::approval))
-    fun unit(u: MonitoringUnitView) = MonitoringUnitResponse(MonitoringSectorResponse(u.sector.id, u.sector.name), u.distribution.competence, u.distribution.quotas, user(u.distribution.responsible), u.distribution.sent?.let(::sent), u.distribution.approved?.let(::approval), u.closed, progress(u.progress), u.changes, result(u.calculation.result), choices(u.choices), u.rules.profile, u.rules.intensiveCare)
+    fun distribution(d: MonitoringDistribution) = MonitoringDistributionResponse(d.competence, d.sectorId, user(d.responsible), d.quotas, d.extra, d.sent?.let(::sent), d.approved?.let(::approval), d.hygieneResponsible?.let(::user))
+    fun unit(u: MonitoringUnitView) = MonitoringUnitResponse(MonitoringSectorResponse(u.sector.id, u.sector.name), u.distribution.competence, u.distribution.quotas, user(u.distribution.responsible), u.distribution.sent?.let(::sent), u.distribution.approved?.let(::approval), u.closed, progress(u.progress), u.changes, result(u.calculation.result), choices(u.choices), u.rules.profile, u.rules.intensiveCare, u.distribution.hygieneResponsible?.let(::user), u.hygieneOnly)
     fun choices(c: Map<String, MonitoringIndicatorChoice>) = c.mapValues { MonitoringIndicatorChoiceResponse(it.value.questionKey, it.value.by, it.value.byName, it.value.at) }
     fun choice(r: ChooseMonitoringIndicatorResult) = MonitoringIndicatorChoiceResultResponse(choices(r.choices), result(r.result))
     fun offlineUsage(u: MonitoringOfflineUsage) = MonitoringOfflineUsageResponse(u.competence, u.total, u.offline, u.units.map { unit ->
@@ -29,7 +29,7 @@ object MonitoringMapper {
     fun fix(f: MonitoringFix) = MonitoringFixResponse(f.id, f.entryId, f.sectorId, f.sector, f.competence, f.patient, f.field, f.question, f.before, f.after, f.reason, f.afterSend, f.userId, f.userName, f.userEmail, f.at)
     fun entries(e: MonitoringUnitEntries): MonitoringEntriesResponse {
         val u = unit(e.unit)
-        return MonitoringEntriesResponse(u.sector, u.quotas, u.sent, u.approved, u.closed, u.responsible, e.users, e.entries.map(::entry), e.fixes.map(::fix), u.progress, u.profile, u.intensiveCare)
+        return MonitoringEntriesResponse(u.sector, u.quotas, u.sent, u.approved, u.closed, u.responsible, e.users, e.entries.map(::entry), e.fixes.map(::fix), u.progress, u.profile, u.intensiveCare, u.hygieneResponsible, u.hygieneOnly)
     }
     private fun questions(metas: Map<String, List<MonitoringQuestion>>) = metas.mapValues { (_, questions) -> questions.map { MonitoringQuestionResponse(it.key, it.text, it.type, it.percentage, it.options, it.active, it.optional, it.group, it.`when`, it.locked) } }
     fun fields(f: MonitoringFields, changes: List<String> = emptyList()) = MonitoringFieldsResponse(f.version, questions(f.metas), f.updatedBy?.let(::user), f.updatedAt, changes, questions(f.profileMetas(MonitoringProfiles.neonatal)))

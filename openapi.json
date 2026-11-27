@@ -4758,6 +4758,13 @@
             "type" : "string",
             "format" : "uuid"
           }
+        }, {
+          "name" : "kind",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "responses" : {
           "200" : {
@@ -6128,6 +6135,10 @@
           },
           "replaceExisting" : {
             "type" : "boolean"
+          },
+          "hygieneResponsible" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
           }
         }
       },
@@ -6203,6 +6214,13 @@
           "approved" : {
             "oneOf" : [ {
               "$ref" : "#/components/schemas/MonitoringApprovalResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "hygieneResponsible" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringUserResponse"
             }, {
               "type" : "null"
             } ]
@@ -13478,6 +13496,16 @@
           },
           "intensiveCare" : {
             "type" : "boolean"
+          },
+          "hygieneResponsible" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringUserResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "hygieneOnly" : {
+            "type" : "boolean"
           }
         }
       },
@@ -13660,6 +13688,16 @@
             "type" : "string"
           },
           "intensiveCare" : {
+            "type" : "boolean"
+          },
+          "hygieneResponsible" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringUserResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "hygieneOnly" : {
             "type" : "boolean"
           }
         }

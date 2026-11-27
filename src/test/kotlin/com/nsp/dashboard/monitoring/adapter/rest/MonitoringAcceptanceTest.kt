@@ -86,6 +86,41 @@ class MonitoringAcceptanceTest {
     private fun fixes() = data(unit())["fixes"] as List<*>
     private fun close() { status(call("PATCH", "/periods/${period().id}", admin, mapOf("status" to "CLOSED")), 200) }
 
+
+    @Test fun `Meta 05 tem responsavel proprio com escopo e proibicoes HTTP sem expor pacientes`() {
+        val patientId = UUID.randomUUID(); status(save(patientId), 200)
+        status(save(patientId, patient() + mapOf("bed" to "FIC-HIST")), 200)
+        val hygiene = mapOf<String, Any?>("kind" to "hygiene", "competence" to competence, "sectorId" to sector)
+        val existing = UUID.randomUUID(); status(save(existing, hygiene), 200)
+        status(call("PUT", "/monitoring/distribution", admin, mapOf("competence" to competence, "sectorId" to sector,
+            "collaboratorId" to collaboratorId, "hygieneResponsible" to otherId, "extra" to setOf(otherId))), 200)
+        status(call("GET", "/monitoring/me?competence=$competence", other), 200)
+        val scoped = unit(other); status(scoped, 200)
+        assertEquals(true, data(scoped)["hygieneOnly"])
+        assertFalse(scoped.response.contentAsString.contains("FIC-17017"))
+        assertFalse(scoped.response.contentAsString.contains("FIC-HIST"))
+        assertEquals(setOf("05"), ((data(scoped)["progress"] as Map<*, *>)["metas"] as Map<*, *>).keys)
+        status(call("GET", "/monitoring/entries?competence=$competence&sectorId=$sector&kind=patient", other), 403)
+        status(save(UUID.randomUUID(), patient(), other), 403)
+        status(save(patientId, patient(), other), 403)
+        status(call("DELETE", "/monitoring/entries/$patientId", other), 403)
+        status(send(other), 403)
+        status(call("PUT", "/monitoring/indicator-choice", other, mapOf("competence" to competence, "sectorId" to sector, "meta" to "05", "questionKey" to "adesao")), 403)
+        status(save(UUID.randomUUID(), hygiene), 403)
+        val own = UUID.randomUUID(); status(save(own, hygiene, other), 200)
+        status(save(own, hygiene + mapOf("adornment" to "SIM"), other), 200)
+        status(save(existing, hygiene + mapOf("adornment" to "SIM"), other), 403)
+        status(save(UUID.randomUUID()), 200)
+        assertTrue(unit().response.contentAsString.contains(own.toString()))
+        status(send(), 200)
+    }
+    @Test fun `copia mensal pela API nao leva atribuicao da Meta 05`() {
+        status(call("PUT", "/monitoring/distribution", admin, mapOf("competence" to competence, "sectorId" to sector,
+            "collaboratorId" to collaboratorId, "hygieneResponsible" to otherId)), 200)
+        val copied = call("POST", "/monitoring/distribution/copy", admin, mapOf("competence" to "2026-11"))
+        status(copied, 200)
+        assertTrue(mapper.readTree(copied.response.contentAsString)["data"].single()["hygieneResponsible"].isNull)
+    }
     private fun usage(token: String = admin) = data(call("GET", "/monitoring/offline-usage?competence=$competence", token))
     @Test fun `uso offline conta por unidade e pessoa o ultimo envio e nao traz paciente`() {
         val offlineId = UUID.randomUUID(); val directId = UUID.randomUUID(); val fixedId = UUID.randomUUID()
