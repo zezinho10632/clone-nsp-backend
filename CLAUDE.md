@@ -491,3 +491,18 @@ Autoria, justificativa e fechamento continuam valendo nas edições/exclusões. 
 V37: atribuições só em 2026-11 por IDs, setor 2C por nome normalizado e autoria transferida apenas com exatamente 10 observações ativas
 do autor/setor/mês pedidos. Usuário e nome vêm de `users`; auditoria Sistema, sem reescrever histórico, aprovação ou indicadores.
 Testes fictícios: `MonitoringEntryUseCaseTest`, `MonitoringDistributionHygieneTest`, `MonitoringHygieneResponsibleMigrationTest`.
+
+## Melhorias do Douglas (01/12/2026, branch `melhorias-douglas`)
+
+Migrações novas, só criam tabelas/permissões e não mudam dado existente: **V38** pedidos ao NSP (`ASSISTANT_REQUEST_MANAGE`, sort_order 79),
+**V39** cargas do monitoramento (itens com valor anterior e apelidos de coluna por aba), **V40** cargas da planilha mensal e da lista do ano,
+**V41** metas do Dashboard (`DASHBOARD_GOALS_MANAGE`, sort_order 80; grava os valores de hoje desde sempre). O ADMIN tem 80 permissões.
+- Permissão nova depois do catálogo V2 entra em `addedAfterV2` de `ImportIdentityPersistenceAdapter`, senão a carga do acervo aborta.
+- Teste de migração de uma versão migra até **a própria versão** (`target`), não até o fim, para não contar o que as seguintes criam.
+- Controlador novo entra no `@Import` e os casos de uso dele no `@MockitoBean` de `OpenApiSnapshotTest`; rodar esse teste regrava `openapi.json`
+  (depois, no frontend, `npm run api:types`).
+- Desfazer carga (Cirurgia, Parto, monitoramento, planilha mensal, lista do ano): o que a carga criou é apagado, o que trocou volta ao valor anterior,
+  o que alguém mexeu depois, mês fechado ou unidade aprovada fica como está; ensaio antes, tudo ou nada, uma vez só; auditoria só com contagens.
+- Monitoramento: o id do paciente vem da pessoa escrita na planilha (não de quem carregou); ids antigos continuam reconhecidos.
+- `GetNumberOriginQuery` (só leitura) diz por mês se o número veio do monitoramento aprovado, da planilha mensal ou de Indicadores.
+- Pedidos ao NSP: chave `nsp.assistant.support-requests.enabled` (padrão true); guarda pergunta, tela e até 8 mensagens, sem anexo.
