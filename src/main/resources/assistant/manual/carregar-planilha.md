@@ -85,3 +85,7 @@ Passo a passo:
 O que a carga faz: nas unidades e meses da lista, grava o **total de notificações**, a **auto-notificação** (quando o setor notificador é o mesmo setor notificado, como no sistema antigo), a **classificação**, a **categoria profissional** e, se você quiser, a **descrição**. O que já estava nesses meses é substituído, e mês sem nenhuma linha da unidade fica com zero notificações. Linhas sem setor notificado não entram. Carregar o mesmo arquivo de novo atualiza, não duplica.
 
 Com o ano anterior carregado, a taxa de crescimento do Dashboard passa a ser calculada pelas notificações dos mesmos meses.
+
+## Como ver as cargas feitas e desfazer uma carga na tela Carregar planilha
+Tela: /spreadsheet-import
+Na tela Carregar planilha existe **Cargas feitas e desfazer**, para a planilha mensal e para a **lista de notificações do ano**: mostra quem carregou, quando e o que entrou, e permite desfazer uma carga. Para carregar a lista do ano direto na janela, o atalho é Carregar planilha → modo **Lista de notificações do ano**. Desfazer nunca é automático: você confere e confirma na janela.
