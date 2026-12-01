@@ -9,7 +9,7 @@ Regras:
 - só aparecem para escolha usuários ativos com o cargo **Colaborador de monitoramento**. Se não houver nenhum, aparece "Nenhum usuário com o cargo "Colaborador de monitoramento". Cadastre em Usuários.";
 - as quantidades são o número de pacientes (metas 01, 02, 03, 06 e 07) e de observações (Meta 05).
 
-A tela também tem os botões **Carregar planilha**, para trazer a planilha preenchida no tablet, e **Cargas feitas**, para ver e desfazer as cargas. No topo, a **faixa do mês** mostra, por exemplo, "Novembro 2026: 5 unidades · 3 lançando · 1 para aprovar · 1 aprovada"; cada parte é um link para a tela certa. No Painel, o administrador chega aqui pelo botão "Distribuição do mês".
+A tela também tem os botões **Carregar planilha**, para trazer a planilha preenchida no tablet, e **Cargas feitas e desfazer**, para ver e desfazer as cargas. No topo, a **faixa do mês** mostra, por exemplo, "Novembro 2026: 5 unidades · 3 lançando · 1 para aprovar · 1 aprovada"; cada parte é um link para a tela certa. No Painel, o administrador chega aqui pelo botão "Distribuição do mês".
 
 ## Como distribuir uma unidade para um colaborador
 Na tela Distribuição (menu Monitoramento → Distribuição):
@@ -57,7 +57,7 @@ Com tudo escolhido, a prévia compara a planilha com o que já está no sistema:
 
 Se a planilha tiver uma coluna que o sistema não conhece, a seção **O sistema não conhece esta coluna** aparece abaixo da tabela (veja "Como ensinar uma coluna nova da planilha do tablet"). Enquanto houver coluna sem resposta, o botão de carregar espera.
 
-Depois clique em **Carregar X pacientes e Y observações**. Só esse botão grava. Aparece "Planilha carregada em [mês]" e a frase "Se esta carga saiu errada, abra Cargas feitas e clique em Desfazer.".
+Depois clique em **Carregar X pacientes e Y observações**. Só esse botão grava. Aparece "Planilha carregada em [mês]" e a frase "Se esta carga saiu errada, abra Cargas feitas e desfazer e clique em Desfazer.".
 
 ## Como escolher a unidade de cada aba na prévia da planilha do tablet
 Na janela "Carregar planilha do monitoramento" (Monitoramento → Distribuição → Carregar planilha), a tabela mostra cada unidade como está **Na planilha**, a **Unidade no sistema**, quantos **Pacientes** e **Meta 05**, e **Neste mês** (o responsável e "já enviada", ou "sem colaborador").
@@ -99,12 +99,12 @@ Quando a planilha tem uma coluna que o sistema não conhece, a janela "Carregar 
 2. Enquanto houver coluna sem resposta, o botão **Carregar** fica desligado.
 3. Ao carregar, a escolha é lembrada: nas próximas planilhas a coluna é reconhecida sozinha e aparece em "Reconhecidas porque foram ensinadas". A resposta da coluna entra no lançamento; antes dessa escolha ela se perdia, com o aviso "Colunas não reconhecidas".
 
-Para ver ou esquecer o que foi lembrado, clique em **Cargas feitas** e abra a aba **Colunas ensinadas**. **Esquecer** pede confirmação e diz que os lançamentos já carregados não mudam; na próxima carga o sistema volta a perguntar. Quem pode carregar planilha pode ensinar e esquecer. Fica na Auditoria só quem fez e a quantidade, sem o conteúdo.
+Para ver ou esquecer o que foi lembrado, clique em **Cargas feitas e desfazer** e abra a aba **Colunas ensinadas**. **Esquecer** pede confirmação e diz que os lançamentos já carregados não mudam; na próxima carga o sistema volta a perguntar. Quem pode carregar planilha pode ensinar e esquecer. Fica na Auditoria só quem fez e a quantidade, sem o conteúdo.
 
 ## Como ver as cargas feitas e desfazer uma carga da planilha do tablet
 Tela: /monitoring/distribution
-O botão **Cargas feitas**, ao lado de "Carregar planilha", lista cada carga gravada (o ensaio não conta): arquivo, meses, quem carregou, quando e quantos lançamentos foram novos, atualizados, ficaram iguais ou não entraram. A carga mais recente que ainda vale tem o selo "Última carga". Quem pode carregar planilha pode desfazer.
-1. Clique em **Cargas feitas** e, na carga errada, em **Desfazer**.
+O botão **Cargas feitas e desfazer**, ao lado de "Carregar planilha", lista cada carga gravada (o ensaio não conta): arquivo, meses, quem carregou, quando e quantos lançamentos foram novos, atualizados, ficaram iguais ou não entraram. A carga mais recente que ainda vale tem o selo "Última carga". Quem pode carregar planilha pode desfazer.
+1. Clique em **Cargas feitas e desfazer** e, na carga errada, em **Desfazer**.
 2. A janela "Desfazer esta carga?" mostra, sem mudar nada, frases como "Vai apagar 12 lançamentos que esta carga criou.", "3 lançamentos voltam ao que eram antes da carga.", "1 fica como está porque foi corrigido depois." e "1 fica como está porque a unidade já foi aprovada ou o mês está fechado.". Se o lançamento foi mexido na tela depois da carga, ele fica como está.
 3. Clique em **Desfazer esta carga**. Aparece "Carga desfeita: 12 apagados e 3 voltaram ao que eram." (as partes mudam conforme o caso). Para desistir, clique em **Voltar**.
 Unidade já aprovada (já no Dashboard) não é mexida: o lançamento fica e a janela avisa. Uma carga desfeita continua na lista com o selo "Desfeita" e não pode ser desfeita de novo. Desfazer vai para a Auditoria só com o número da carga e as contagens, sem nomes de pacientes. Os números do Painel, da Aprovação, do Boletim e do Dashboard só mudam pelos lançamentos que voltam ou saem.
