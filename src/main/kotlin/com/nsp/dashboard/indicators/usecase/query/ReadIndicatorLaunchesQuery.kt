@@ -32,5 +32,7 @@ class ReadIndicatorLaunchesQuery(private val records: IndicatorRepositoryPort, p
         val periods = organization.listPeriods(sectorId, year).associateBy { it.id }
         return records.findByPeriods(kind, periods.keys.toList()).map { reference(it, periods.getValue(it.periodId).month, year) }.sortedBy { it.month }
     }
+    /** A competência é do monitoramento aprovado (o lançamento do mês veio do cálculo, não de digitação ou planilha). */
+    fun monitoringOwned(periodId: UUID): Boolean = records.isMonitoringOwned(periodId)
     private fun reference(r: IndicatorRecord, month: Int, year: Int) = IndicatorLaunchReference(r.id, r.periodId, r.sectorId, month, year, r.values().toMap(), r.createdBy, r.createdAt, r.updatedAt)
 }

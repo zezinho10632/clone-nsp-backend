@@ -83,7 +83,7 @@ class ImportBatchesMigrationTest {
         val roles = jdbc.queryForList("""SELECT p.name || ':' || rp.role FROM permissions p LEFT JOIN role_permissions rp ON rp.permission_id = p.id
             WHERE p.name IN ('SURGERY_MONTH_DELETE','BIRTH_MONTH_DELETE') ORDER BY 1""", String::class.java)
         assertEquals(listOf("BIRTH_MONTH_DELETE:ADMIN","SURGERY_MONTH_DELETE:ADMIN"), roles)
-        assertEquals(78, jdbc.queryForObject("SELECT count(*) FROM permissions", Int::class.java))
+        assertEquals(78, jdbc.queryForObject("SELECT count(*) FROM permissions WHERE name <> 'DASHBOARD_GOALS_MANAGE'", Int::class.java))
         // Item "criado" não pode ter registro anterior; "atualizado" precisa ter.
         val batch = UUID.randomUUID()
         jdbc.update("INSERT INTO surgery_import_batches(id,file_name,loaded_by,loaded_by_name,loaded_at) VALUES (?,'f.xlsx',?,'Admin Fictício',now())", batch, admin.id)

@@ -24,6 +24,8 @@ object ScreenCatalog {
         AccessScreen("auditoria", "Auditoria", "Dashboard", setOf("AUDIT_LOG_VIEW"), false),
         AccessScreen("raio-x", "Raio-X", "Dashboard", setOf("PERIOD_VIEW", "SECTOR_VIEW", "XRAY_MANAGE"), false),
         AccessScreen("usuarios", "Usuários e permissões", "Dashboard", setOf("PERMISSION_VIEW", "ROLE_PERMISSION_DELETE", "ROLE_PERMISSION_UPDATE", "ROLE_PERMISSION_VIEW", "ROLE_VIEW", "USER_CREATE", "USER_DELETE", "USER_UPDATE", "USER_VIEW"), true),
+        // Metas do Dashboard (V41, Q1 do Douglas): só o administrador.
+        AccessScreen("metas-dashboard", "Metas do Dashboard", "Dashboard", setOf("DASHBOARD_GOALS_MANAGE"), true),
         AccessScreen("acessos", "Acessos", "Dashboard", setOf("ACCESS_MANAGE"), true),
         AccessScreen("monitoramento-painel", "Painel", "Monitoramento", setOf("MONITORING_ENTRY_CREATE", "MONITORING_ENTRY_DELETE", "MONITORING_ENTRY_UPDATE", "MONITORING_PANEL_VIEW", "SECTOR_VIEW"), false),
         AccessScreen("monitoramento-painel-leitura", "Painel (somente leitura)", "Monitoramento", setOf("MONITORING_PANEL_VIEW"), false),
