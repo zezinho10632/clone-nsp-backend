@@ -1,6 +1,8 @@
 package com.nsp.dashboard.monitoring.domain
 
 import com.nsp.dashboard.shared.domain.SameName
+import com.nsp.dashboard.shared.domain.ValidationException
+import com.nsp.dashboard.shared.spreadsheet.*
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -29,6 +31,8 @@ data class ImportedHygiene(
 data class MonitoringImportReading(
     val person: String?, val competence: String?, val patients: List<ImportedPatient>,
     val hygiene: List<ImportedHygiene>, val issues: List<ImportIssue>, val metaSheets: Int = 0,
+    /** Colunas desconhecidas, ensinadas e perguntas sem coluna (01/12/2026; "ensinar coluna"). A chave da coluna leva a aba: "M06 TITULO". */
+    val columns: ImportColumnsReading = ImportColumnsReading.NONE,
 ) { val units get() = (patients.map { it.unit } + hygiene.map { it.unit }).distinct() }
 
 /**
@@ -98,8 +102,10 @@ object MonitoringWorkbookImport {
      * `profileCompetence` = competência da carga; `profileOf` devolve o perfil de perguntas da unidade escrita na planilha, na competência.
      * Sem competência, 3A/3B usam padrão. Chamadores sem cadastro (testes de domínio) usam nomes já canônicos.
      */
-    fun read(sheets: List<ImportSheet>, fields: MonitoringFields, fileName: String = "", profileCompetence: String = "", profileOf: (unit: String, competence: String) -> String = { _, _ -> MonitoringProfiles.standard }): MonitoringImportReading {
+    fun read(sheets: List<ImportSheet>, fields: MonitoringFields, fileName: String = "", profileCompetence: String = "", profileOf: (unit: String, competence: String) -> String = { _, _ -> MonitoringProfiles.standard },
+        choices: ImportColumnChoices = ImportColumnChoices()): MonitoringImportReading {
         val issues = mutableListOf<ImportIssue>()
+        val teach = ColumnsCollector()
         val people = mutableListOf<String>()
         val monitored = mutableListOf<LocalDate>()
         val patients = linkedMapOf<String, PatientDraft>()
@@ -118,12 +124,13 @@ object MonitoringWorkbookImport {
             val columns = mainColumns(sheet.rows[headerIndex])
             val body = sheet.rows.drop(headerIndex + 1)
             if (meta == "05") hygiene += readHygiene(sheet.name, columns, body, issues, people, monitored)
-            else readPatients(meta, sheet.name, columns, sheet.rows[headerIndex], body, fields, issues, people, monitored, patients, profileCompetence, profileOf)
+            else readPatients(meta, sheet.name, columns, sheet.rows[headerIndex], body, fields, issues, people, monitored, patients, profileCompetence, profileOf, choices, teach)
         }
         val imported = patients.values.mapNotNull { it.finish(fields, issues, profileCompetence, profileOf) }
         val person = people.groupingBy { SameName.key(it) }.eachCount().maxByOrNull { it.value }?.key
             ?.let { key -> people.first { SameName.key(it) == key } }
-        return MonitoringImportReading(person?.uppercase(), competence(monitored, fileName), imported, hygiene, issues, metaSheets)
+        return MonitoringImportReading(person?.uppercase(), competence(monitored, fileName), imported, hygiene, issues + teach.warnings.map { ImportIssue(null, null, null, null, it) }, metaSheets,
+            ImportColumnsReading(true, teach.unknown, teach.taught, teach.pending))
     }
 
     /** Colunas do lançamento: da primeira até a primeira vazia ou "TOTAL" (à direita ficam as tabelas de resumo). */
@@ -135,6 +142,12 @@ object MonitoringWorkbookImport {
             result += index to key
         }
         return result
+    }
+
+    /** Junta o que as abas dizem sobre colunas: desconhecidas, ensinadas, perguntas sem coluna e avisos. */
+    private class ColumnsCollector {
+        val unknown = mutableListOf<UnknownImportColumn>(); val taught = mutableListOf<TaughtImportColumn>()
+        val pending = mutableListOf<PendingImportQuestion>(); val warnings = mutableListOf<String>()
     }
 
     private class PatientDraft(val record: String) {
@@ -171,7 +184,7 @@ object MonitoringWorkbookImport {
     private fun readPatients(
         meta: String, sheet: String, columns: List<Pair<Int, String>>, header: ImportRow, body: List<ImportRow>, fields: MonitoringFields,
         issues: MutableList<ImportIssue>, people: MutableList<String>, monitored: MutableList<LocalDate>, patients: MutableMap<String, PatientDraft>,
-        competence: String, profileOf: (String, String) -> String,
+        competence: String, profileOf: (String, String) -> String, choices: ImportColumnChoices, teach: ColumnsCollector,
     ) {
         fun first(vararg keys: String) = columns.firstOrNull { (_, key) -> keys.any { key == it } }?.first
         fun starting(prefix: String) = columns.firstOrNull { it.second.startsWith(prefix) }?.first
@@ -187,16 +200,54 @@ object MonitoringWorkbookImport {
         val responsibleColumn = starting("RESPONSAVEL")
         // Cada perfil lê suas perguntas; a linha usa o setor resolvido e a competência (a 7.1 é conferida ao finalizar).
         val used = setOfNotNull(unitColumn, recordColumn, nameColumn, bedColumn, admissionColumn, monitoringColumn, responsibleColumn)
-        val mappedByProfile = (if (meta == MonitoringMetas.careMeta) listOf(MonitoringProfiles.neonatal) else MonitoringProfiles.all).associateWith { profile ->
+        val profiles = if (meta == MonitoringMetas.careMeta) listOf(MonitoringProfiles.neonatal) else MonitoringProfiles.all
+        val recognizedByProfile = profiles.associateWith { profile ->
             mapQuestions(meta, columns, fields.forProfile(profile).metas[meta].orEmpty(), used, if (profile == MonitoringProfiles.neonatal) neonatalHeaders[meta].orEmpty() else emptyMap())
+        }
+        // Ensinar coluna: título dentro da área de perguntas que a pessoa pode ligar a uma pergunta (ou ignorar).
+        val teachable = columns.filter { (col, key) -> col !in used && key.isNotEmpty() && (responsibleColumn == null || col < responsibleColumn) &&
+            !key.startsWith("DATA DE ADMISSAO") && !key.startsWith("DATA DO MONITORAMENTO") }
+            .mapNotNull { (col, _) -> header.at(col)?.text?.trim()?.replace(Regex("\\s+"), " ")?.takeIf { it.isNotEmpty() }?.let { title ->
+                TaughtColumns.Header(col, title, MonitoringColumnTargets.key(meta, ImportColumnKey.of(title))) } }
+        val teachKeys = teachable.map { it.key }.toSet()
+        val applies = choices.explicit.keys.any { it in teachKeys } || choices.remembered.keys.any { it in teachKeys }
+        var ignored = emptySet<Int>()
+        val mappedByProfile = if (!applies) recognizedByProfile else {
+            val recognized = linkedMapOf<Int, String>()
+            recognizedByProfile.values.forEach { list -> list.forEach { (col, q) -> recognized.putIfAbsent(col, MonitoringColumnTargets.target(meta, q.key)) } }
+            val resolution = TaughtColumns.resolve(teachable, recognized.filterKeys { col -> teachable.any { it.index == col } },
+                ImportColumnChoices(choices.explicit.filterKeys { it in teachKeys }, choices.remembered.filterKeys { it in teachKeys }),
+                { MonitoringColumnTargets.canonical(fields, it) }, { MonitoringColumnTargets.label(fields, it) })
+            resolution.taught.firstOrNull { it.target != IGNORE_COLUMN && MonitoringColumnTargets.metaOf(it.target) != meta }?.let {
+                throw ValidationException("columns", "A coluna ${it.letter} (\"${it.title}\") está na aba META ${meta}, mas a pergunta escolhida é da Meta ${MonitoringMetas.display(MonitoringColumnTargets.metaOf(it.target))}")
+            }
+            ignored = resolution.ignored
+            teach.warnings += resolution.warnings
+            teach.taught += resolution.taught
+            profiles.associateWith { profile ->
+                val questions = fields.forProfile(profile).metas[meta].orEmpty().associateBy { it.key }
+                val fromTeaching = resolution.targets.mapNotNull { (col, target) -> questions[MonitoringColumnTargets.questionOf(target)]?.let { col to it } }
+                fromTeaching + recognizedByProfile.getValue(profile).filter { (col, _) -> teachable.none { it.index == col } }
+            }
         }
         val mappedColumns = mappedByProfile.values.flatMap { list -> list.map { it.first } }.toSet()
         // Título dentro da área de perguntas (antes de RESPONSÁVEL; as colunas de resumo à direita não contam) que não virou pergunta.
-        val unknown = columns.filter { (col, key) -> (responsibleColumn == null || col < responsibleColumn) && col !in mappedColumns &&
+        val unknown = columns.filter { (col, key) -> (responsibleColumn == null || col < responsibleColumn) && col !in mappedColumns && col !in ignored &&
             col !in setOfNotNull(unitColumn, recordColumn, nameColumn, bedColumn, admissionColumn, monitoringColumn) &&
             !key.startsWith("DATA DE ADMISSAO") && !key.startsWith("DATA DO MONITORAMENTO") }
             .map { (col, _) -> header.at(col)?.text.orEmpty().trim().replace(Regex("\\s+"), " ") }
         if (unknown.isNotEmpty()) issues += ImportIssue(sheet, 0, null, null, "Colunas não reconhecidas: ${unknown.joinToString(", ")}")
+        teachable.filter { it.index !in mappedColumns && it.index !in ignored }.forEach { h ->
+            val sample = ImportColumnSample()
+            body.forEach { row -> sample.add(row.at(h.index)?.text.orEmpty()) }
+            teach.unknown += sample.result(columnLetter(h.index), "${h.title} (aba META ${MonitoringMetas.display(meta)})", h.key)
+        }
+        // Perguntas desta aba que nenhuma coluna alimentou (`expected` = o perfil padrão tem a pergunta).
+        val fed = mappedByProfile.values.flatMap { list -> list.map { MonitoringColumnTargets.target(meta, it.second.key) } }.toSet()
+        profiles.flatMap { profile -> fields.forProfile(profile).metas[meta].orEmpty().filter { it.active && it.key != "infusao" }.map { profile to it } }
+            .distinctBy { it.second.key }.filter { MonitoringColumnTargets.target(meta, it.second.key) !in fed }
+            .forEach { (profile, q) -> teach.pending += PendingImportQuestion(MonitoringColumnTargets.target(meta, q.key), MonitoringColumnTargets.label(fields, MonitoringColumnTargets.target(meta, q.key)),
+                null, null, profile == MonitoringProfiles.standard) }
         val seen = mutableSetOf<String>()
         var notApplicable = 0
         for (row in body) {
@@ -368,14 +419,49 @@ object MonitoringWorkbookImport {
     }
 
     /** Id estável: carregar a mesma planilha de novo atualiza o lançamento em vez de duplicar. */
-    /** Inclui quem lançou: dois colaboradores que monitoraram o mesmo paciente no mês têm dois lançamentos, como nas planilhas. */
-    fun patientId(competence: String, sectorId: UUID, author: UUID, record: String): UUID = UUID.nameUUIDFromBytes("monitoring-import|patient|$competence|$sectorId|$author|$record".toByteArray())
-    fun hygieneIds(competence: String, sectorId: UUID, author: UUID, observations: List<ImportedHygiene>): List<UUID> {
+    fun patientId(competence: String, sectorId: UUID, author: UUID, record: String): UUID = patientId(competence, sectorId, author.toString(), record)
+    fun patientId(competence: String, sectorId: UUID, owner: String, record: String): UUID =
+        UUID.nameUUIDFromBytes("monitoring-import|patient|$competence|$sectorId|$owner|$record".toByteArray())
+    fun hygieneIds(competence: String, sectorId: UUID, author: UUID, observations: List<ImportedHygiene>): List<UUID> = hygieneIds(competence, sectorId, author.toString(), observations)
+    fun hygieneIds(competence: String, sectorId: UUID, owner: String, observations: List<ImportedHygiene>): List<UUID> {
         val seen = mutableMapOf<String, Int>()
         return observations.map { item ->
             val occurrence = seen.merge(item.content(), 1, Int::plus)!!
-            UUID.nameUUIDFromBytes("monitoring-import|hygiene|$competence|$sectorId|$author|${item.content()}|$occurrence".toByteArray())
+            UUID.nameUUIDFromBytes("monitoring-import|hygiene|$competence|$sectorId|$owner|${item.content()}|$occurrence".toByteArray())
         }
+    }
+}
+
+/**
+ * Dono do lançamento que a planilha cria (defeito de 01/12/2026: a mesma planilha carregada com outro "quem lançou" duplicava os pacientes).
+ *
+ * A causa: o id estável do lançamento levava o id de QUEM CARREGOU, e quem carrega pode ser a pessoa errada na primeira vez ou outra
+ * (gestora, administrador) na segunda. O dono passa a ser a pessoa que preencheu a planilha (a coluna RESPONSÁVEL, `person`), que não muda
+ * de uma carga para a outra. Dois colaboradores que monitoraram o mesmo paciente continuam com dois lançamentos (donos diferentes).
+ *
+ * Ids já gravados não mudam: antes de criar, procura o lançamento com o id do dono novo, depois o id antigo de quem está carregando
+ * (`author`) e o das pessoas que já criaram lançamentos desta unidade e mês com o mesmo primeiro nome da planilha. Sem pessoa na planilha,
+ * vale o comportamento de sempre (o autor da carga).
+ */
+class ImportOwners(person: String?, private val author: UUID, existing: List<MonitoringEntry>) {
+    private val personKey = person?.let(SameName::key)?.takeIf { it.isNotEmpty() }
+    /** Dono dos lançamentos novos. */
+    val primary: String = personKey?.let { "planilha:$it" } ?: author.toString()
+    private val candidates: List<String> = buildList {
+        add(primary); add(author.toString())
+        if (personKey != null) {
+            val first = personKey.substringBefore(' ')
+            existing.map { it.createdBy }.distinctBy { it.id }.filter { SameName.key(it.name).substringBefore(' ') == first }.forEach { add(it.id.toString()) }
+        }
+    }.distinct()
+    private val existingIds = existing.map { it.id }.toSet()
+
+    fun patientId(competence: String, sectorId: UUID, record: String): UUID =
+        candidates.map { MonitoringWorkbookImport.patientId(competence, sectorId, it, record) }.firstOrNull { it in existingIds }
+            ?: MonitoringWorkbookImport.patientId(competence, sectorId, primary, record)
+    fun hygieneIds(competence: String, sectorId: UUID, observations: List<ImportedHygiene>): List<UUID> {
+        val byOwner = candidates.map { MonitoringWorkbookImport.hygieneIds(competence, sectorId, it, observations) }
+        return observations.indices.map { i -> byOwner.map { it[i] }.firstOrNull { it in existingIds } ?: byOwner.first()[i] }
     }
 }
 

@@ -61,7 +61,7 @@ class MonitoringCompetenceProfileTest {
         every { aliases.aliases() } returns emptyMap()
         every { organization.listSectors() } returns listOf(sector.copy(name = sectorName))
         every { repository.sectorRules() } returns legacySectorRules(sector.id to sectorName)
-        return PreviewMonitoringImportQuery(mockk<MonitoringAccessPolicy>(relaxed = true), reader, repository, aliases, organization).execute(ByteArray(0), fileName)
+        return PreviewMonitoringImportQuery(mockk<MonitoringAccessPolicy>(relaxed = true), reader, repository, aliases, organization, mockk(relaxed = true)).execute(ByteArray(0), fileName)
     }
 
     // A prévia não mostra as respostas, e as colunas da Meta 02/PEWS são reconhecidas pelos dois perfis; o que ela expõe por perfil
@@ -131,7 +131,7 @@ class MonitoringCompetenceProfileTest {
         every { access.user() } returns F.user
         every { users.execute(F.user.id) } returns UserReference(F.user.id, F.user.name, F.user.email, Role.COLLABORATOR, true)
         val importer = ImportMonitoringWorkbookUseCase(access, reader, repo, mockk(relaxed = true), organization, users,
-            mockk(relaxed = true), mockk(relaxed = true), Clock.fixed(F.at, java.time.ZoneOffset.UTC))
+            mockk(relaxed = true), mockk(relaxed = true), Clock.fixed(F.at, java.time.ZoneOffset.UTC), mockk(relaxed = true), mockk(relaxed = true))
         val input = ImportMonitoringWorkbookInput(ByteArray(0), "planilha.xlsx", "2026-10", F.user.id, mapOf(source to sector3A.id), null)
         val dry = importer.execute(input.copy(dryRun = true))
         assertEquals(1, dry.created)
@@ -144,7 +144,7 @@ class MonitoringCompetenceProfileTest {
         }
         verify(exactly = 0) { repo.saveEntry(any()) }
         val saved = importer.execute(input)
-        assertEquals(dry, saved)
+        assertEquals(dry, saved.copy(batchId = null))
         verify(exactly = 1) { repo.saveEntry(match {
             it.data.competence == "2026-10" && it.data.sectorId == sector3A.id &&
                 it.data.answers["02"] == mapOf("apresentam" to "SIM", "vacinas" to "SIM") &&

@@ -9,7 +9,7 @@ Regras:
 - só aparecem para escolha usuários ativos com o cargo **Colaborador de monitoramento**. Se não houver nenhum, aparece "Nenhum usuário com o cargo "Colaborador de monitoramento". Cadastre em Usuários.";
 - as quantidades são o número de pacientes (metas 01, 02, 03, 06 e 07) e de observações (Meta 05).
 
-A tela também tem o botão **Carregar planilha**, para trazer a planilha preenchida no tablet. No Painel, o administrador chega aqui pelo botão "Distribuição do mês".
+A tela também tem os botões **Carregar planilha**, para trazer a planilha preenchida no tablet, e **Cargas feitas**, para ver e desfazer as cargas. No topo, a **faixa do mês** mostra, por exemplo, "Novembro 2026: 5 unidades · 3 lançando · 1 para aprovar · 1 aprovada"; cada parte é um link para a tela certa. No Painel, o administrador chega aqui pelo botão "Distribuição do mês".
 
 ## Como distribuir uma unidade para um colaborador
 Na tela Distribuição (menu Monitoramento → Distribuição):
@@ -55,7 +55,9 @@ Na prévia, confira:
 
 Com tudo escolhido, a prévia compara a planilha com o que já está no sistema: a coluna **No sistema** mostra, por unidade, quantos lançamentos são novos, quantos mudam e quantos já estão iguais, e a linha **Ao carregar** resume o total. Se tudo já estiver igual, aparece "Esta planilha já foi carregada" e o botão vira **Nada novo para carregar**.
 
-Depois clique em **Carregar X pacientes e Y observações**. Só esse botão grava.
+Se a planilha tiver uma coluna que o sistema não conhece, a seção **O sistema não conhece esta coluna** aparece abaixo da tabela (veja "Como ensinar uma coluna nova da planilha do tablet"). Enquanto houver coluna sem resposta, o botão de carregar espera.
+
+Depois clique em **Carregar X pacientes e Y observações**. Só esse botão grava. Aparece "Planilha carregada em [mês]" e a frase "Se esta carga saiu errada, abra Cargas feitas e clique em Desfazer.".
 
 ## Como escolher a unidade de cada aba na prévia da planilha do tablet
 Na janela "Carregar planilha do monitoramento" (Monitoramento → Distribuição → Carregar planilha), a tabela mostra cada unidade como está **Na planilha**, a **Unidade no sistema**, quantos **Pacientes** e **Meta 05**, e **Neste mês** (o responsável e "já enviada", ou "sem colaborador").
@@ -74,7 +76,7 @@ Na janela "Carregar planilha do monitoramento" (Monitoramento → Distribuição
 Se quem lançou é um colaborador e a unidade não tinha distribuição, ele vira o responsável. Se a unidade já é de outro colaborador, quem lançou ganha acesso adicional a ela, para continuar vendo e corrigindo o que lançou.
 
 ## Carregar a mesma planilha do tablet de novo duplica os lançamentos
-Não. **Carregar o mesmo arquivo de novo atualiza, não duplica.** O sistema reconhece cada paciente pelo mês, pela unidade, por quem lançou e pelo número de registro. Por isso, ao recarregar, mantenha a mesma competência, a mesma unidade e a mesma pessoa em "Quem lançou".
+Não. **Carregar o mesmo arquivo de novo atualiza, não duplica.** O sistema reconhece cada paciente pelo mês, pela unidade, pela pessoa escrita na própria planilha (coluna do responsável pelo lançamento) e pelo número de registro. Por isso, trocar o campo **Quem lançou** ao recarregar **não** cria pacientes repetidos: o paciente continua o mesmo. Para recarregar, mantenha a mesma competência e a mesma unidade.
 
 Ao final aparece "Planilha carregada em [mês]: X lançamentos novos, Y atualizados, Z já estavam iguais" (e quantos ficaram de fora). Cada valor que mudou entra no histórico do lançamento e nas Correções do Painel com a justificativa "Planilha [arquivo] carregada de novo". Se a unidade já tinha sido enviada, os indicadores do mês são recalculados.
 
@@ -90,6 +92,23 @@ Na janela "Carregar planilha do monitoramento" (Monitoramento → Distribuição
 
 Se o período do mês não existir para a unidade, ele é criado. Erros que impedem a leitura: "Não foi possível abrir a planilha; envie o arquivo .xlsx original" e, quando o arquivo é de outro sistema (por exemplo, a planilha da Cirurgia Segura), "Esta planilha não é a do monitoramento das metas: ela não tem as abas META 01 a META 07". Use **Ver todos** para a lista completa e **Carregar outra** para outro arquivo.
 
+## Como ensinar uma coluna nova da planilha do tablet
+Tela: /monitoring/distribution
+Quando a planilha tem uma coluna que o sistema não conhece, a janela "Carregar planilha do monitoramento" mostra a seção "O sistema não conhece esta coluna" (ou "estas colunas"). Cada coluna aparece com o título da planilha e até 3 exemplos de resposta (SIM, NÃO...); texto livre nunca aparece, só "e outros textos".
+1. Em cada coluna, abra **Qual pergunta é a coluna X?** e escolha a pergunta da meta a que ela corresponde, ou **Não usar esta coluna**. A linha confirma o que a escolha faz ("Vai para: 4. Alergia" ou "Não será usada") e o ensaio abaixo é refeito na hora.
+2. Enquanto houver coluna sem resposta, o botão **Carregar** fica desligado.
+3. Ao carregar, a escolha é lembrada: nas próximas planilhas a coluna é reconhecida sozinha e aparece em "Reconhecidas porque foram ensinadas". A resposta da coluna entra no lançamento; antes dessa escolha ela se perdia, com o aviso "Colunas não reconhecidas".
+
+Para ver ou esquecer o que foi lembrado, clique em **Cargas feitas** e abra a aba **Colunas ensinadas**. **Esquecer** pede confirmação e diz que os lançamentos já carregados não mudam; na próxima carga o sistema volta a perguntar. Quem pode carregar planilha pode ensinar e esquecer. Fica na Auditoria só quem fez e a quantidade, sem o conteúdo.
+
+## Como ver as cargas feitas e desfazer uma carga da planilha do tablet
+Tela: /monitoring/distribution
+O botão **Cargas feitas**, ao lado de "Carregar planilha", lista cada carga gravada (o ensaio não conta): arquivo, meses, quem carregou, quando e quantos lançamentos foram novos, atualizados, ficaram iguais ou não entraram. A carga mais recente que ainda vale tem o selo "Última carga". Quem pode carregar planilha pode desfazer.
+1. Clique em **Cargas feitas** e, na carga errada, em **Desfazer**.
+2. A janela "Desfazer esta carga?" mostra, sem mudar nada, frases como "Vai apagar 12 lançamentos que esta carga criou.", "3 lançamentos voltam ao que eram antes da carga.", "1 fica como está porque foi corrigido depois." e "1 fica como está porque a unidade já foi aprovada ou o mês está fechado.". Se o lançamento foi mexido na tela depois da carga, ele fica como está.
+3. Clique em **Desfazer esta carga**. Aparece "Carga desfeita: 12 apagados e 3 voltaram ao que eram." (as partes mudam conforme o caso). Para desistir, clique em **Voltar**.
+Unidade já aprovada (já no Dashboard) não é mexida: o lançamento fica e a janela avisa. Uma carga desfeita continua na lista com o selo "Desfeita" e não pode ser desfeita de novo. Desfazer vai para a Auditoria só com o número da carga e as contagens, sem nomes de pacientes. Os números do Painel, da Aprovação, do Boletim e do Dashboard só mudam pelos lançamentos que voltam ou saem.
+
 ## Como carregar a planilha do tablet pelo assistente
 No assistente (botão redondo no canto da tela), clique no clipe ao lado da caixa de texto e escolha a planilha .xlsx do tablet. O sistema lê a planilha sem gravar nada e o assistente monta a **Ficha de carregamento**: mês, quem lançou e a unidade do sistema de cada unidade da planilha.
 
@@ -99,7 +118,7 @@ Depois clique em **Conferir e carregar**: abre a mesma janela "Carregar planilha
 
 
 ## Como aprovar o monitoramento antes de ir para o Dashboard
-Pedido da reunião de 26/10/2026: nada do monitoramento vai para o Dashboard sem a conferência do administrador. A tela **Aprovar monitoramento** (menu Monitoramento → Aprovar monitoramento, só para quem distribui o monitoramento) mostra cada unidade do mês com:
+Pedido da reunião de 26/10/2026: nada do monitoramento vai para o Dashboard sem a conferência do administrador. A tela **Aprovar monitoramento** (menu Monitoramento → Aprovar monitoramento, só para quem distribui o monitoramento) mostra, no topo, a faixa do mês e o resumo (por exemplo "1 para aprovar · 3 lançando") e depois cada unidade do mês, **na ordem do que pede ação**: primeiro as que esperam aprovação, depois as que ainda estão lançando e por último as aprovadas. Cada unidade traz:
 - o colaborador responsável e quem mais lançou na unidade;
 - em quantos dias houve lançamento e quando foi o último (para ver se o monitoramento foi feito de fato);
 - a situação: **Em andamento**, **Enviado com X de Y · aguardando aprovação** ou **Aprovado**;
@@ -107,4 +126,4 @@ Pedido da reunião de 26/10/2026: nada do monitoramento vai para o Dashboard sem
 
 Filtros: **Competência**, **Colaborador** (Edson, Maria, Joana...) e **Situação** (Aguardando aprovação, Aprovadas, Ainda não enviadas). **Ver pacientes** abre o Painel na aba Pacientes daquela unidade.
 
-Para aprovar, clique em **Aprovar e enviar ao Dashboard** e confirme. Aparece "[unidade] aprovada. O Dashboard de [mês] foi atualizado.". Se alguém corrigir a unidade depois, ela volta para aguardando aprovação e o Dashboard fica com os números aprovados até a nova aprovação. As unidades enviadas antes de 27/10/2026 já estavam no Dashboard e aparecem como aguardando aprovação; aprovar de novo confirma os mesmos números.
+O endereço aceita o mês (`?competence=AAAA-MM`). Para aprovar, clique em **Aprovar e enviar ao Dashboard** e confirme. Aparece "[unidade] aprovada. O Dashboard de [mês] foi atualizado." com o link **Ver no Dashboard**, que abre o Dashboard naquela unidade, no ano e no mês da competência. Se alguém corrigir a unidade depois, ela volta para aguardando aprovação e o Dashboard fica com os números aprovados até a nova aprovação. As unidades enviadas antes de 27/10/2026 já estavam no Dashboard e aparecem como aguardando aprovação; aprovar de novo confirma os mesmos números.
