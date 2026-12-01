@@ -183,12 +183,12 @@ class IdentityAcceptanceTest {
         assertFalse(output.all.contains(account.passwordHash))
     }
 
-    @Test fun `criterio nove permissoes ADMIN catalogo tem 79 ADMIN 79 MANAGER 63 COLLABORATOR 6 diferenca exata`() {
+    @Test fun `criterio nove permissoes ADMIN catalogo tem 80 ADMIN 80 MANAGER 63 COLLABORATOR 6 diferenca exata`() {
         val admin = token(user())
         val result = call("GET", "/permissions?size=200", admin)
         status(result, 200)
-        assertEquals(79, (data(result)["content"] as List<*>).size)
-        assertEquals(79, (data(result)["totalElements"] as Number).toInt())
+        assertEquals(80, (data(result)["content"] as List<*>).size)
+        assertEquals(80, (data(result)["totalElements"] as Number).toInt())
         val a = permissions.findNamesByRole(Role.ADMIN)
         val m = permissions.findNamesByRole(Role.MANAGER)
         assertEquals(80, a.size)
@@ -200,7 +200,7 @@ class IdentityAcceptanceTest {
             val rolePermissions = call("GET", "/roles/$role/permissions", admin)
             status(rolePermissions, 200)
             assertTrue(json(rolePermissions)["data"] is List<*>)
-            assertEquals(when (role) { Role.ADMIN -> 79; Role.MANAGER -> 63; Role.COLLABORATOR -> 6 }, (json(rolePermissions)["data"] as List<*>).size)
+            assertEquals(when (role) { Role.ADMIN -> 80; Role.MANAGER -> 63; Role.COLLABORATOR -> 6 }, (json(rolePermissions)["data"] as List<*>).size)
         }
     }
 

@@ -86,6 +86,18 @@ import kotlin.test.*
     com.nsp.dashboard.monitoring.usecase.query.ListMonitoringSectorRulesQuery::class,
     com.nsp.dashboard.monitoring.usecase.command.SetMonitoringSectorRuleUseCase::class,
     com.nsp.dashboard.monitoring.usecase.query.GetMonitoringDistributionQuery::class,
+    com.nsp.dashboard.monitoring.usecase.query.ListMonitoringImportBatchesQuery::class,
+    com.nsp.dashboard.monitoring.usecase.command.UndoMonitoringImportBatchUseCase::class,
+    com.nsp.dashboard.monitoring.usecase.query.ListMonitoringColumnAliasesQuery::class,
+    com.nsp.dashboard.monitoring.usecase.command.ForgetMonitoringColumnAliasUseCase::class,
+    com.nsp.dashboard.assistant.usecase.command.SendSupportRequestUseCase::class,
+    com.nsp.dashboard.assistant.usecase.command.ResolveSupportRequestUseCase::class,
+    com.nsp.dashboard.assistant.usecase.command.ListSupportRequestsQuery::class,
+    com.nsp.dashboard.files.usecase.query.ListDataImportBatchesQuery::class,
+    com.nsp.dashboard.files.usecase.command.UndoDataImportBatchUseCase::class,
+    com.nsp.dashboard.reporting.usecase.query.GetDashboardGoalsQuery::class,
+    com.nsp.dashboard.reporting.usecase.command.SetDashboardGoalUseCase::class,
+    com.nsp.dashboard.reporting.usecase.query.GetNumberOriginQuery::class,
 
     com.nsp.dashboard.audit.usecase.query.ListAuditLogsQuery::class,
     com.nsp.dashboard.audit.usecase.query.GetLastEditQuery::class,
@@ -260,6 +272,9 @@ class OpenApiSnapshotTest {
     com.nsp.dashboard.notifications.adapter.rest.NotificationTotalController::class,
     com.nsp.dashboard.files.adapter.rest.SpreadsheetImportController::class,
     com.nsp.dashboard.files.adapter.rest.NotificationListImportController::class,
+    com.nsp.dashboard.files.adapter.rest.DataImportController::class,
+    com.nsp.dashboard.assistant.adapter.rest.SupportRequestController::class,
+    com.nsp.dashboard.reporting.adapter.rest.DashboardGoalsController::class,
     com.nsp.dashboard.files.config.FilesWebConfig::class,
     com.nsp.dashboard.files.adapter.rest.SpreadsheetUploadResolver::class
 )

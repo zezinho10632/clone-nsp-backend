@@ -30,7 +30,7 @@ class AssistantSupportRequestsMigrationTest {
         val (source, jdbc) = database("v38_estrutura")
         val permissionsBefore = jdbc.queryForObject("SELECT count(*) FROM permissions", Int::class.java)!!
         val grantsBefore = jdbc.queryForObject("SELECT count(*) FROM role_permissions", Int::class.java)!!
-        Flyway.configure().dataSource(source).load().migrate()
+        Flyway.configure().dataSource(source).target("38").load().migrate()
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM assistant_support_requests", Int::class.java))
         assertEquals(permissionsBefore + 1, jdbc.queryForObject("SELECT count(*) FROM permissions", Int::class.java))
         assertEquals(grantsBefore + 1, jdbc.queryForObject("SELECT count(*) FROM role_permissions", Int::class.java))

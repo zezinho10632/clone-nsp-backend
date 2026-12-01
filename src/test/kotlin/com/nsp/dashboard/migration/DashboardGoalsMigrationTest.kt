@@ -29,7 +29,7 @@ class DashboardGoalsMigrationTest {
     @Test fun `a V41 grava os valores de hoje desde sempre, so o ADMIN gerencia e nada existente muda`() {
         JdbcTemplate(DriverManagerDataSource(postgres.jdbcUrl, postgres.username, postgres.password)).execute("CREATE DATABASE metas")
         val source = DriverManagerDataSource(postgres.jdbcUrl.replace("/${postgres.databaseName}", "/metas"), postgres.username, postgres.password)
-        Flyway.configure().dataSource(source).target("37").load().migrate()
+        Flyway.configure().dataSource(source).target("40").load().migrate()
         val jdbc = JdbcTemplate(source)
         val sector = UUID.randomUUID()
         jdbc.update("INSERT INTO sectors(id, name, active, created_at, updated_at) VALUES (?, 'Unidade Fictícia', true, now(), now())", sector)

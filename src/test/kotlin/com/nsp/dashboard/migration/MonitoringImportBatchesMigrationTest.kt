@@ -34,7 +34,7 @@ class MonitoringImportBatchesMigrationTest {
     private fun databaseAt38(name: String): Pair<DriverManagerDataSource, JdbcTemplate> {
         JdbcTemplate(DriverManagerDataSource(postgres.jdbcUrl, postgres.username, postgres.password)).execute("CREATE DATABASE $name")
         val source = DriverManagerDataSource(postgres.jdbcUrl.replace("/${postgres.databaseName}", "/$name"), postgres.username, postgres.password)
-        Flyway.configure().dataSource(source).target("37").load().migrate()
+        Flyway.configure().dataSource(source).target("38").load().migrate()
         val jdbc = JdbcTemplate(source)
         jdbc.update("INSERT INTO users(id,name,email,password_hash,role,created_at,updated_at) VALUES (?,?,?,'ficticio','COLLABORATOR',now(),now())", person, user.name, user.email)
         jdbc.update("INSERT INTO sectors(id,name,created_at,updated_at) VALUES (?,'Unidade Fictícia',now(),now())", sector)
@@ -51,7 +51,7 @@ class MonitoringImportBatchesMigrationTest {
         repository.saveEntry(entry(UUID.randomUUID(), "SIM"))
         jdbc.update("INSERT INTO monitoring_fixes VALUES (?,?,?,'{}'::jsonb)", UUID.randomUUID(), jdbc.queryForObject("SELECT id FROM monitoring_entries", UUID::class.java), period)
         val before = snapshot(jdbc); val permissions = jdbc.queryForObject("SELECT count(*) FROM permissions", Int::class.java)
-        Flyway.configure().dataSource(source).load().migrate()
+        Flyway.configure().dataSource(source).target("39").load().migrate()
         assertEquals(before, snapshot(jdbc))
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM monitoring_fixes", Int::class.java))
         assertEquals(permissions, jdbc.queryForObject("SELECT count(*) FROM permissions", Int::class.java), "a permissão é a da carga: nenhuma nova")

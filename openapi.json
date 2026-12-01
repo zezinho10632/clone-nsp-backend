@@ -157,6 +157,42 @@
         }
       }
     },
+    "/reports/goals/{indicator}" : {
+      "put" : {
+        "tags" : [ "dashboard-goals-controller" ],
+        "operationId" : "reportingGoalSet",
+        "parameters" : [ {
+          "name" : "indicator",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetDashboardGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDashboardGoalChangeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/monitoring/sector-rules/{sectorId}/{rule}" : {
       "put" : {
         "tags" : [ "monitoring" ],
@@ -1156,6 +1192,42 @@
         }
       }
     },
+    "/reports/goals/{indicator}/check" : {
+      "post" : {
+        "tags" : [ "dashboard-goals-controller" ],
+        "operationId" : "reportingGoalCheck",
+        "parameters" : [ {
+          "name" : "indicator",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SetDashboardGoalRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDashboardGoalChangeResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/reports/analysis" : {
       "post" : {
         "tags" : [ "reporting-controller" ],
@@ -1899,6 +1971,13 @@
             "type" : "string",
             "format" : "uuid"
           }
+        }, {
+          "name" : "columns",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -1935,6 +2014,14 @@
         "tags" : [ "monitoring" ],
         "summary" : "Ler a planilha do tablet sem gravar",
         "operationId" : "monitoringImportPreview",
+        "parameters" : [ {
+          "name" : "columns",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "multipart/form-data" : {
@@ -2001,6 +2088,13 @@
             "type" : "string",
             "format" : "uuid"
           }
+        }, {
+          "name" : "columns",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
         } ],
         "requestBody" : {
           "content" : {
@@ -2025,6 +2119,62 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseMonitoringImportResultResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/import/batches/{id}/undo" : {
+      "post" : {
+        "tags" : [ "monitoring" ],
+        "summary" : "Desfazer uma carga",
+        "operationId" : "monitoringImportUndo",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringImportUndoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/import/batches/{id}/undo/check" : {
+      "post" : {
+        "tags" : [ "monitoring" ],
+        "summary" : "Ensaio de desfazer uma carga (não grava)",
+        "operationId" : "monitoringImportUndoCheck",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseMonitoringImportUndoResponse"
                 }
               }
             }
@@ -2493,6 +2643,63 @@
         }
       }
     },
+    "/files/import-batches/{id}/undo" : {
+      "post" : {
+        "tags" : [ "files" ],
+        "summary" : "Desfazer uma carga",
+        "description" : "O que a carga criou é apagado; o que alterou ou apagou volta ao que era. O que mudou depois da carga, em mês fechado ou já lançado de novo fica como está. Carga já desfeita: 409 IMPORT_ALREADY_UNDONE.",
+        "operationId" : "dataImportUndo",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDataImportUndoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/files/import-batches/{id}/undo/check" : {
+      "post" : {
+        "tags" : [ "files" ],
+        "summary" : "Ensaio de desfazer uma carga (não grava)",
+        "operationId" : "dataImportUndoCheck",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDataImportUndoResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/classifications" : {
       "get" : {
         "tags" : [ "classification-controller" ],
@@ -2872,6 +3079,88 @@
           }
         },
         "security" : [ ]
+      }
+    },
+    "/assistant/support-requests" : {
+      "get" : {
+        "tags" : [ "assistant" ],
+        "summary" : "Listar os pedidos ao NSP",
+        "operationId" : "assistantListSupportRequests",
+        "parameters" : [ {
+          "name" : "status",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListSupportRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post" : {
+        "tags" : [ "assistant" ],
+        "summary" : "Mandar um pedido ao NSP",
+        "operationId" : "assistantSendSupportRequest",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SendSupportRequestRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "description" : "Created",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSupportRequestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/assistant/support-requests/{id}/resolve" : {
+      "post" : {
+        "tags" : [ "assistant" ],
+        "summary" : "Marcar um pedido ao NSP como resolvido",
+        "operationId" : "assistantResolveSupportRequest",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSupportRequestResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/assistant/ask" : {
@@ -4190,6 +4479,57 @@
         }
       }
     },
+    "/reports/number-origin" : {
+      "get" : {
+        "tags" : [ "dashboard-goals-controller" ],
+        "operationId" : "reportingNumberOrigin",
+        "parameters" : [ {
+          "name" : "sectorId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "name" : "year",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "from",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }, {
+          "name" : "to",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListNumberOriginMonthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/reports/notifications/total" : {
       "get" : {
         "tags" : [ "reporting-controller" ],
@@ -4527,6 +4867,32 @@
         }
       }
     },
+    "/reports/goals" : {
+      "get" : {
+        "tags" : [ "dashboard-goals-controller" ],
+        "operationId" : "reportingGoals",
+        "parameters" : [ {
+          "name" : "competence",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseDashboardGoalsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/reports/dashboard" : {
       "get" : {
         "tags" : [ "reporting-controller" ],
@@ -4712,6 +5078,44 @@
         }
       }
     },
+    "/monitoring/import/columns" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "summary" : "Colunas ensinadas",
+        "operationId" : "monitoringImportColumns",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMonitoringColumnAliasResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/monitoring/import/batches" : {
+      "get" : {
+        "tags" : [ "monitoring" ],
+        "summary" : "Cargas gravadas, da mais recente para a mais antiga",
+        "operationId" : "monitoringImportBatches",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListMonitoringImportBatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/monitoring/export" : {
       "get" : {
         "tags" : [ "monitoring" ],
@@ -4809,6 +5213,25 @@
               "*/*" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/ApiResponseListRiskSumIssueResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/files/import-batches" : {
+      "get" : {
+        "tags" : [ "files" ],
+        "summary" : "Cargas gravadas (planilha do mês e lista do ano), da mais recente para a mais antiga",
+        "operationId" : "dataImportBatches",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseListDataImportBatchResponse"
                 }
               }
             }
@@ -5298,6 +5721,26 @@
         }
       }
     },
+    "/monitoring/import/columns/{key}" : {
+      "delete" : {
+        "tags" : [ "monitoring" ],
+        "summary" : "Esquecer uma coluna ensinada",
+        "operationId" : "monitoringImportColumnForget",
+        "parameters" : [ {
+          "name" : "key",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        }
+      }
+    },
     "/birth/months/{competence}" : {
       "delete" : {
         "tags" : [ "birth-month-controller" ],
@@ -5499,6 +5942,85 @@
             "additionalProperties" : {
               "type" : "string"
             }
+          }
+        }
+      },
+      "SetDashboardGoalRequest" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "validFrom" : {
+            "type" : "string"
+          }
+        }
+      },
+      "ApiResponseDashboardGoalChangeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DashboardGoalChangeResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "DashboardGoalChangeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "indicator" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "validFrom" : {
+            "type" : "string"
+          },
+          "previousValue" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          },
+          "untilCompetence" : {
+            "type" : [ "string", "null" ]
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DashboardGoalMonthChangeResponse"
+            }
+          }
+        }
+      },
+      "DashboardGoalMonthChangeResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "value" : {
+            "type" : "number",
+            "format" : "double"
+          },
+          "before" : {
+            "type" : "string"
+          },
+          "after" : {
+            "type" : "string"
           }
         }
       },
@@ -8782,6 +9304,32 @@
           }
         }
       },
+      "MonitoringImportColumnsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "canTeach" : {
+            "type" : "boolean"
+          },
+          "unknown" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringUnknownColumnResponse"
+            }
+          },
+          "taught" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringTaughtColumnResponse"
+            }
+          },
+          "pending" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringPendingQuestionResponse"
+            }
+          }
+        }
+      },
       "MonitoringImportIssueResponse" : {
         "type" : "object",
         "properties" : {
@@ -8840,6 +9388,13 @@
           "filled" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "columns" : {
+            "$ref" : "#/components/schemas/MonitoringImportColumnsResponse"
+          },
+          "batchId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
           }
         }
       },
@@ -8864,6 +9419,86 @@
           "skipped" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "filled" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "MonitoringPendingQuestionResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "number" : {
+            "type" : [ "string", "null" ]
+          },
+          "column" : {
+            "type" : [ "string", "null" ]
+          },
+          "expected" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringTaughtColumnResponse" : {
+        "type" : "object",
+        "properties" : {
+          "letter" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "string"
+          },
+          "targetLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "ignored" : {
+            "type" : "boolean"
+          },
+          "explicit" : {
+            "type" : "boolean"
+          },
+          "taughtAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "taughtByName" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "MonitoringUnknownColumnResponse" : {
+        "type" : "object",
+        "properties" : {
+          "letter" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "examples" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "otherValues" : {
+            "type" : "boolean"
           },
           "filled" : {
             "type" : "integer",
@@ -8920,6 +9555,9 @@
             "items" : {
               "$ref" : "#/components/schemas/MonitoringImportIssueResponse"
             }
+          },
+          "columns" : {
+            "$ref" : "#/components/schemas/MonitoringImportColumnsResponse"
           }
         }
       },
@@ -8949,6 +9587,182 @@
           },
           "sent" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "ApiResponseMonitoringImportUndoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/MonitoringImportUndoResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringImportBatchMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "MonitoringImportBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringImportBatchMonthResponse"
+            }
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "unchanged" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "skipped" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "loadedById" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "loadedByName" : {
+            "type" : "string"
+          },
+          "loadedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "undone" : {
+            "type" : "boolean"
+          },
+          "undoneAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "undoneById" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "undoneByName" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "MonitoringImportUndoMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "restored" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kept" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gone" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "MonitoringImportUndoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "batch" : {
+            "$ref" : "#/components/schemas/MonitoringImportBatchResponse"
+          },
+          "executed" : {
+            "type" : "boolean"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "restored" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kept" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "keptChangedLater" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "keptClosedMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "keptApproved" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gone" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringImportUndoMonthResponse"
+            }
+          },
+          "restoredChanges" : {
+            "$ref" : "#/components/schemas/ImportChangesResponse"
+          },
+          "deletedItems" : {
+            "$ref" : "#/components/schemas/ImportChecklistRefsResponse"
           }
         }
       },
@@ -9592,6 +10406,10 @@
             "items" : {
               "$ref" : "#/components/schemas/SpreadsheetPendingResponse"
             }
+          },
+          "batchId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
           }
         }
       },
@@ -9661,6 +10479,12 @@
           },
           "summary" : {
             "$ref" : "#/components/schemas/SpreadsheetSummaryResponse"
+          },
+          "warnings" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SpreadsheetWarningResponse"
+            }
           }
         }
       },
@@ -9779,6 +10603,20 @@
           }
         }
       },
+      "SpreadsheetWarningResponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          }
+        }
+      },
       "ApiResponseNotificationListImportResponse" : {
         "type" : "object",
         "properties" : {
@@ -9824,6 +10662,10 @@
             "items" : {
               "$ref" : "#/components/schemas/NotificationListKindResponse"
             }
+          },
+          "batchId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
           }
         }
       },
@@ -10064,6 +10906,181 @@
           "currentMonths" : {
             "type" : "integer",
             "format" : "int32"
+          }
+        }
+      },
+      "ApiResponseDataImportUndoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DataImportUndoResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "DataImportBatchMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "DataImportBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "fileName" : {
+            "type" : "string"
+          },
+          "year" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DataImportBatchMonthResponse"
+            }
+          },
+          "created" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "updated" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "loadedById" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "loadedByName" : {
+            "type" : "string"
+          },
+          "loadedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "undone" : {
+            "type" : "boolean"
+          },
+          "undoneAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "undoneById" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "undoneByName" : {
+            "type" : [ "string", "null" ]
+          }
+        }
+      },
+      "DataImportUndoMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "restored" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reinserted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kept" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gone" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "DataImportUndoResponse" : {
+        "type" : "object",
+        "properties" : {
+          "batch" : {
+            "$ref" : "#/components/schemas/DataImportBatchResponse"
+          },
+          "executed" : {
+            "type" : "boolean"
+          },
+          "deleted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "restored" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "reinserted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kept" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "keptChangedLater" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "keptClosedMonth" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gone" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "months" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DataImportUndoMonthResponse"
+            }
           }
         }
       },
@@ -10588,6 +11605,106 @@
           }
         }
       },
+      "AssistantTurnRequest" : {
+        "type" : "object",
+        "properties" : {
+          "role" : {
+            "type" : "string",
+            "minLength" : 1
+          },
+          "text" : {
+            "type" : "string",
+            "maxLength" : 8000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "role" ]
+      },
+      "SendSupportRequestRequest" : {
+        "type" : "object",
+        "properties" : {
+          "message" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "screen" : {
+            "type" : [ "string", "null" ],
+            "maxLength" : 200,
+            "minLength" : 0
+          },
+          "conversation" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssistantTurnRequest"
+            },
+            "maxItems" : 20,
+            "minItems" : 0
+          }
+        },
+        "required" : [ "message" ]
+      },
+      "ApiResponseSupportRequestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SupportRequestResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SupportRequestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "requestedBy" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "requestedByName" : {
+            "type" : "string"
+          },
+          "requestedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "screen" : {
+            "type" : [ "string", "null" ]
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "conversation" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "resolvedBy" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "resolvedByName" : {
+            "type" : [ "string", "null" ]
+          },
+          "resolvedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        }
+      },
       "AskAssistantRequest" : {
         "type" : "object",
         "properties" : {
@@ -10729,21 +11846,6 @@
             "format" : "uuid"
           }
         }
-      },
-      "AssistantTurnRequest" : {
-        "type" : "object",
-        "properties" : {
-          "role" : {
-            "type" : "string",
-            "minLength" : 1
-          },
-          "text" : {
-            "type" : "string",
-            "maxLength" : 8000,
-            "minLength" : 0
-          }
-        },
-        "required" : [ "role" ]
       },
       "NotificationListAttachmentRequest" : {
         "type" : "object",
@@ -10965,6 +12067,9 @@
             }, {
               "type" : "null"
             } ]
+          },
+          "canSendToNsp" : {
+            "type" : "boolean"
           }
         }
       },
@@ -12700,6 +13805,59 @@
           }
         }
       },
+      "ApiResponseListNumberOriginMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/NumberOriginMonthResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "NumberOriginMonthResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "month" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "kind" : {
+            "type" : "string"
+          },
+          "byName" : {
+            "type" : [ "string", "null" ]
+          },
+          "at" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "responsibleName" : {
+            "type" : [ "string", "null" ]
+          },
+          "approvedByName" : {
+            "type" : [ "string", "null" ]
+          },
+          "approvedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "lastChangeAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        }
+      },
       "ApiResponseConsistencyAuditResponse" : {
         "type" : "object",
         "properties" : {
@@ -12771,6 +13929,81 @@
             "items" : {
               "type" : "object",
               "additionalProperties" : { }
+            }
+          }
+        }
+      },
+      "ApiResponseDashboardGoalsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DashboardGoalsResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "DashboardGoalResponse" : {
+        "type" : "object",
+        "properties" : {
+          "value" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "validFrom" : {
+            "type" : [ "string", "null" ]
+          },
+          "changedByName" : {
+            "type" : "string"
+          },
+          "changedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "DashboardGoalStateResponse" : {
+        "type" : "object",
+        "properties" : {
+          "indicator" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "inForce" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/DashboardGoalResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "history" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DashboardGoalResponse"
+            }
+          }
+        }
+      },
+      "DashboardGoalsResponse" : {
+        "type" : "object",
+        "properties" : {
+          "competence" : {
+            "type" : "string"
+          },
+          "goals" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/DashboardGoalStateResponse"
             }
           }
         }
@@ -13612,6 +14845,71 @@
           }
         }
       },
+      "ApiResponseListMonitoringColumnAliasResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringColumnAliasResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "MonitoringColumnAliasResponse" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : "string"
+          },
+          "targetLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "ignored" : {
+            "type" : "boolean"
+          },
+          "taughtById" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "taughtByName" : {
+            "type" : "string"
+          },
+          "taughtAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        }
+      },
+      "ApiResponseListMonitoringImportBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/MonitoringImportBatchResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
       "ApiResponseMonitoringEntriesResponse" : {
         "type" : "object",
         "properties" : {
@@ -13748,6 +15046,23 @@
           "sum" : {
             "type" : "number",
             "format" : "double"
+          }
+        }
+      },
+      "ApiResponseListDataImportBatchResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/DataImportBatchResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
           }
         }
       },
@@ -14649,6 +15964,23 @@
           },
           "resource" : {
             "type" : "string"
+          }
+        }
+      },
+      "ApiResponseListSupportRequestResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "type" : [ "array", "null" ],
+            "items" : {
+              "$ref" : "#/components/schemas/SupportRequestResponse"
+            }
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
           }
         }
       },
