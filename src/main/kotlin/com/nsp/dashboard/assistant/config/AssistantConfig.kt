@@ -5,6 +5,7 @@ import com.nsp.dashboard.assistant.adapter.data.MonitoringImportDrafts
 import com.nsp.dashboard.assistant.adapter.data.NotificationListDrafts
 import com.nsp.dashboard.assistant.adapter.data.SystemDataTools
 import com.nsp.dashboard.assistant.adapter.persistence.JdbcEmbeddingCache
+import com.nsp.dashboard.assistant.adapter.persistence.JdbcSupportRequests
 import com.nsp.dashboard.assistant.usecase.port.*
 import com.nsp.dashboard.assistant.usecase.query.AskAssistantQuery
 import com.nsp.dashboard.assistant.usecase.query.SearchManualQuery
@@ -78,9 +79,11 @@ class AssistantConfig {
         { categories.execute(PageRequest.of(0, 1000)).content.filter { it.active }.map { it.id to it.name } },
         { classifications.execute(PageRequest.of(0, 1000)).content.filter { it.active }.map { it.id to it.name } }, mapper)
 
+    @Bean fun supportRequests(jdbc: NamedParameterJdbcTemplate): SupportRequestPort = JdbcSupportRequests(jdbc)
+
     @Bean fun askAssistant(manual: SearchManualQuery, data: AssistantDataPort, chat: AssistantChatPort, current: CurrentUserProvider,
         clock: Clock, properties: AssistantProperties, drafts: ImportDraftPort, listDrafts: NotificationListDraftPort) =
-        AskAssistantQuery(manual, data, chat, current, clock, properties.maxRequestsPerUserPerHour, drafts, listDrafts)
+        AskAssistantQuery(manual, data, chat, current, clock, properties.maxRequestsPerUserPerHour, drafts, listDrafts, properties.supportRequests.enabled)
 
     /** Prepara os vetores do manual sem atrasar a subida; se não terminar, as perguntas tentam de novo a cada 10 minutos. */
     @EventListener(ApplicationReadyEvent::class)

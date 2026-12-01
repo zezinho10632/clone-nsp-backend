@@ -99,6 +99,8 @@ Depois clique em **Conferir e carregar**: abre a mesma janela "Carregar planilha
 
 
 ## Como aprovar o monitoramento antes de ir para o Dashboard
+Tela: /monitoring/approval
+Onde eu aprovo o monitoramento do mês? No menu Monitoramento → **Aprovar monitoramento**. É aqui que o administrador aprova o monitoramento do mês de cada unidade.
 Pedido da reunião de 26/10/2026: nada do monitoramento vai para o Dashboard sem a conferência do administrador. A tela **Aprovar monitoramento** (menu Monitoramento → Aprovar monitoramento, só para quem distribui o monitoramento) mostra cada unidade do mês com:
 - o colaborador responsável e quem mais lançou na unidade;
 - em quantos dias houve lançamento e quando foi o último (para ver se o monitoramento foi feito de fato);

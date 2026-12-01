@@ -40,6 +40,7 @@ class AssistantController(private val ask: AskAssistantQuery) {
         return ApiResponse.ok(AssistantAnswerResponse(answer.status.name, answer.text,
             answer.sources.map { AssistantSourceResponse(it.area, it.title, it.route) }, answer.provider, answer.model,
             answer.draft?.let { AssistantImportDraftResponse(it.competence, it.authorId, it.authorName, it.units, it.collaboratorId, it.collaboratorName, it.problems) },
-            answer.notificationListDraft?.let { AssistantNotificationListDraftResponse(it.year, it.units, it.categories, it.classifications, it.descriptions, it.problems) }))
+            answer.notificationListDraft?.let { AssistantNotificationListDraftResponse(it.year, it.units, it.categories, it.classifications, it.descriptions, it.problems) },
+            answer.canSendToNsp))
     }
 }

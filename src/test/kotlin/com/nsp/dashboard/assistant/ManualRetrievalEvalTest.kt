@@ -42,6 +42,13 @@ class ManualRetrievalEvalTest {
         assertTrue(hitRate >= 0.85, "acerto da busca abaixo de 85%: ${"%.0f".format(hitRate * 100)}%")
     }
 
+    @Test fun `o nome da tela aberta puxa a area dela na busca`() {
+        val search = SearchManualQuery(ClasspathManualSource(), noVectors, noCache, Clock.systemUTC())
+        val question = "como carrego a planilha aqui"
+        assertTrue(search.execute(question, 3, "Lançamentos do Parto Seguro").first().file == "parto-seguro.md", "tela do Parto deveria puxar o manual do Parto")
+        assertTrue(search.execute(question, 3, "Lançamentos da Cirurgia Segura").first().file == "cirurgia-segura.md", "tela da Cirurgia deveria puxar o manual da Cirurgia")
+    }
+
     @Test fun `parser ignora texto antes do primeiro titulo de area`() {
         assertTrue(ManualParser.parse("x.md", "solto\n# Área\n## Seção\ntexto da seção").single().title == "Seção")
     }

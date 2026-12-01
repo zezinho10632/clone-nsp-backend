@@ -14,4 +14,8 @@ class AssistantProperties {
     @field:Min(1) var maxRequestsPerUserPerHour: Int = 40
     var embeddingModel: String = "gemini-embedding-001"
     var embeddingDimensions: Int = 768
+    val supportRequests = SupportRequests()
+
+    /** `nsp.assistant.support-requests.enabled`: desligado, o chat volta a só sugerir falar com o NSP. */
+    class SupportRequests { var enabled: Boolean = true }
 }
