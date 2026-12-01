@@ -312,7 +312,8 @@ class NotificationsAcceptanceTest {
         assertEquals((1..12).map(Int::toString), months.keys.toList()); assertEquals(data(adverse), months["1"]!!["adverseEvent"]); assertNull(months["2"]!!["adverseEvent"])
         assertEquals(1, launches.byPeriod(kinds[0], p.id).size)
         assertEquals(1, launches.bySectorAndYear(kinds[5], p.sector.id, 2030).size)
-        failure(call("GET", "/notifications/growth-rates?sectorId=${p.sector.id}&year=2030"), 404, "NOT_FOUND")
+        val semTaxa = call("GET", "/notifications/growth-rates?sectorId=${p.sector.id}&year=2030"); assertStatus(semTaxa, 200); assertNull(json(semTaxa)["data"])
+        failure(call("GET", "/notifications/growth-rates?sectorId=${UUID.randomUUID()}&year=2030"), 404, "NOT_FOUND")
     }
     @Test fun `permissoes seguem validacao 400 depois 403 depois busca 404`() {
         fixtures()

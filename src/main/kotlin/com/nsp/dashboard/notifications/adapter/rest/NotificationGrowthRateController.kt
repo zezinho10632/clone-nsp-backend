@@ -37,5 +37,5 @@ class NotificationGrowthRateController(private val create: CreateNotificationUse
     @GetMapping
     @RequiresPermission("NOTIFICATION_GROWTH_RATE_VIEW")
     @io.swagger.v3.oas.annotations.Operation(operationId = "notificationGrowthRateList")
-    fun list(@RequestParam sectorId: UUID, @RequestParam year: Int) = ApiResponse.ok(mapper.toNotificationGrowthRateResponse(get.growthRate(sectorId, year)))
+    fun list(@RequestParam sectorId: UUID, @RequestParam year: Int) = ApiResponse.ok(get.growthRate(sectorId, year)?.let(mapper::toNotificationGrowthRateResponse))
 }
