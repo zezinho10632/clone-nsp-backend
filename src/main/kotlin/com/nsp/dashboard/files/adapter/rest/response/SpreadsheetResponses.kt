@@ -12,10 +12,12 @@ data class SpreadsheetSectorResponse(val sectorId: UUID?, val sectorName: String
 @JsonPropertyOrder("units", "resolvedUnits", "notificationRows", "notificationTotal", "adverseCases", "adverseNotifications", "goalAverages", "goalAverage", "existingRecords")
 data class SpreadsheetSummaryResponse(val units: Int, val resolvedUnits: Int, val notificationRows: Int, val notificationTotal: Int,
     val adverseCases: Int, val adverseNotifications: Int, val goalAverages: Map<String, Double?>, val goalAverage: Double?, val existingRecords: Int)
-@JsonPropertyOrder("month", "year", "sectors", "unrecognized", "pending", "summary")
+@JsonPropertyOrder("code", "sector", "message")
+data class SpreadsheetWarningResponse(val code: String, val sector: String?, val message: String)
+@JsonPropertyOrder("month", "year", "sectors", "unrecognized", "pending", "summary", "warnings")
 data class SpreadsheetPreviewResponse(val month: Int, val year: Int, val sectors: List<SpreadsheetSectorResponse>, val unrecognized: List<String>,
-    val pending: List<SpreadsheetPendingResponse>, val summary: SpreadsheetSummaryResponse)
+    val pending: List<SpreadsheetPendingResponse>, val summary: SpreadsheetSummaryResponse, val warnings: List<SpreadsheetWarningResponse> = emptyList())
 @JsonPropertyOrder("block", "created", "updated", "pending")
 data class SpreadsheetBlockResultResponse(val block: String, val created: Int, val updated: Int, val pending: Int)
-@JsonPropertyOrder("month", "year", "blocks", "pending")
-data class SpreadsheetImportResponse(val month: Int, val year: Int, val blocks: List<SpreadsheetBlockResultResponse>, val pending: List<SpreadsheetPendingResponse>)
+@JsonPropertyOrder("month", "year", "blocks", "pending", "batchId")
+data class SpreadsheetImportResponse(val month: Int, val year: Int, val blocks: List<SpreadsheetBlockResultResponse>, val pending: List<SpreadsheetPendingResponse>, val batchId: UUID? = null)

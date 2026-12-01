@@ -74,7 +74,7 @@ class NotificationListUseCaseTest {
     }
 
     @Test fun `gravacao recusa pendencia, exige permissao e substitui as linhas dos meses`() {
-        val user = mockk<AuthenticatedUser> { every { has(any()) } returns true }
+        val user = mockk<AuthenticatedUser>(relaxed = true) { every { has(any()) } returns true }
         val current = mockk<CurrentUserProvider> { every { require() } returns user }
         val batch = mockk<UpsertNotificationBatchUseCase>()
         val prune = mockk<PruneNotificationRowsUseCase> { every { execute(any(), any(), any(), any()) } returns 2 }
@@ -83,7 +83,7 @@ class NotificationListUseCaseTest {
         val record = NotificationTotal(UUID.randomUUID(), UUID.randomUUID(), norte.id, 1, null, Instant.EPOCH, Instant.EPOCH)
         every { batch.execute(any(), any()) } answers { NotificationBatchResult(secondArg<List<NotificationInput>>().size, secondArg<List<NotificationInput>>().size, 0, 0,
             secondArg<List<NotificationInput>>().mapIndexed { i, _ -> NotificationBatchItem(i, NotificationItemStatus.CREATED, record) }) }
-        val importer = ImportNotificationListUseCase(query(), current, batch, prune, organization, audit)
+        val importer = ImportNotificationListUseCase(query(), current, batch, prune, organization, audit, recorderFor(InMemoryDataImportBatches(), current))
         assertFailsWith<ValidationException> { importer.execute(NotificationListInput(list, "NOTIFICAÇÃO 2031.xlsx")) }
         verify { batch wasNot Called }
         val choices = NotificationListChoices(units = mapOf("5 A" to beta.id.toString()), categories = mapOf("OUTRAS CATEGORIAS" to "skip"), descriptions = true)

@@ -82,4 +82,32 @@ class SpreadsheetPolicyTest {
         assertEquals("UTI CIRÚRGICA", SectorNames.canonical("UTI CIRÚRGICA", emptyMap()))
         assertNotEquals(SectorNames.catalogKey("UTI CIRURGICA"), SectorNames.catalogKey("UTI CIRÚRGICA"))
     }
+    @Test fun `valor ruim diz aba, linha e coluna como o Excel mostra`() {
+        val data = cells(); data["METAS"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "0,91", "abc", "93", "94", "95", "96", "97", "98"))
+        val ex = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(data, mapOf("METAS" to listOf(1, 5)))) }
+        val text = ex.details.toString()
+        assertTrue(text.contains("METAS, linha 5, coluna C"), text); assertTrue(text.contains("abc")); assertTrue(text.contains("BAD_NUMBER"))
+        val ratio = cells(); ratio["RISCO QUEDA"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "10", "20", "30", "9", "4"))
+        assertTrue(assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(ratio)) }.details.toString().contains("RISCO QUEDA, linha 2, coluna E"))
+    }
+    @Test fun `aba ou coluna que falta diz onde procurar`() {
+        val noSheet = cells(); noSheet.remove("EVENTOS ADVERSOS")
+        val sheet = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(noSheet)) }.details.toString()
+        assertTrue(sheet.contains("MISSING_SHEET") && sheet.contains("Abas encontradas: NOTIFICACOES, METAS, RISCO QUEDA, RISCO LP"), sheet)
+        val noColumn = cells(); noColumn["NOTIFICACOES"] = listOf(listOf("OUTRA"), listOf("x"))
+        val column = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(noColumn)) }.details.toString()
+        assertTrue(column.contains("MISSING_COLUMN") && column.contains("na aba NOTIFICACOES (linha dos títulos)"), column)
+    }
+    @Test fun `lista de notificacoes do ano enviada como planilha do mes e reconhecida`() {
+        val list = linkedMapOf("NOTIFICAÇÃO 2025" to listOf(listOf("MÊS", "SETOR NOTIFICADO", "CLASSIFICAÇÃO DO EVENTO"), listOf("JAN", "Ala Fictícia", "INCIDENTE")))
+        val ex = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(list)) }
+        assertTrue(ex.details.toString().contains("NOTIFICATION_LIST") && ex.details.toString().contains("lista de notificações do ano"))
+    }
+    @Test fun `a planilha diz de que mes e`() {
+        val titled = cells(); titled["EVENTOS ADVERSOS"] = listOf(listOf("AGOSTO (2026)", "", ""), listOf("SETOR", "Casos", "Notificações"), listOf("Ala Fictícia", "5", "12"))
+        assertEquals(8 to 2026, SpreadsheetPolicy.parse(SpreadsheetCells(titled)).let { it.sheetMonth!! to it.sheetYear!! })
+        val dated = cells(); dated["NOTIFICACOES"] = listOf(listOf("SETOR NOTIFICADOR", "DATA DA NOTIFICAÇÃO"), listOf("Ala Fictícia", "46091.0"), listOf("Ala Fictícia", "10/03/2026"), listOf("Ala Fictícia", "46092"))
+        assertEquals(3 to 2026, SpreadsheetPolicy.parse(SpreadsheetCells(dated)).let { it.sheetMonth!! to it.sheetYear!! })
+        assertNull(SpreadsheetPolicy.parse(SpreadsheetCells(cells())).sheetMonth)
+    }
 }

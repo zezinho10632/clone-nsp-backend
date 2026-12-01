@@ -63,3 +63,6 @@ No Raio-X (menu Dashboard → Raio-X), a aba **Leitura da IA** traz a "Leitura p
 A tela mostra quem gerou e quando, e se foi "IA" ou "Automática (regras)". Hipóteses não são conclusões: servem para orientar a conversa com as equipes; os números vêm sempre dos achados.
 
 O botão **Baixar relatório**, no topo da execução, baixa o relatório da execução em PDF. A aba **Histórico** lista execuções, tratamentos, reaberturas, leituras e relatórios, com filtro **Tipo**.
+
+## Como corrigir um achado do Raio-X
+Na aba **Consistência**, os achados aparecem **agrupados por causa** (por exemplo "Níveis de risco que não somam 100%"), com a quantidade de cada tipo. Cada achado de lançamento tem o botão **Corrigir em Indicadores (unidade · mês)** ou **Corrigir em Notificações (unidade · mês)**, que abre a tela já na unidade e no mês do achado (endereço `?setor=...&mes=AAAA-MM`). Corrija, volte ao Raio-X e rode de novo para o achado sair. O botão não aparece para destaques positivos nem para achados já resolvidos.

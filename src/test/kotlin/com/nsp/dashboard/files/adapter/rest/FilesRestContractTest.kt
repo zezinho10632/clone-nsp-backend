@@ -50,7 +50,7 @@ class FilesRestContractTest {
             assertEquals(400,result.response.status,result.response.contentAsString)
             val root=mapper.readTree(result.response.contentAsString); val error=root["error"]
             assertFalse(root["success"].asBoolean()); assertEquals("VALIDATION_ERROR",error["code"].asString())
-            assertEquals("Erro de validação",error["message"].asString()); assertEquals(message,error["details"]["fields"][0]["message"].asString())
+            assertEquals("Erro de validação",error["message"].asString()); assertTrue(error["details"]["fields"][0]["message"].asString().startsWith(message))
             assertEquals("file",error["details"]["fields"][0]["field"].asString())
             assertEquals(result.response.getHeader("X-Request-Id"),error["requestId"].asString())
         }
@@ -100,7 +100,7 @@ class FilesRestContractTest {
         val result=mvc.perform(upload()).andReturn(); assertEquals(200,result.response.status,result.response.contentAsString)
         val root=mapper.readTree(result.response.contentAsString)
         assertEquals(listOf("data","message","success"),root.properties().map { it.key })
-        assertEquals(listOf("month","year","sectors","unrecognized","pending","summary"),root["data"].properties().map { it.key })
+        assertEquals(listOf("month","year","sectors","unrecognized","pending","summary","warnings"),root["data"].properties().map { it.key })
         assertEquals(SpreadsheetMessages.READY,root["message"].asString())
         verify(exactly=1) { reader.read(any()); preview.execute(match { it.spreadsheet.rows.size==3 && it.month==1 && it.year==2030 }) }
         verify { importer wasNot Called }

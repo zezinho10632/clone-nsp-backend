@@ -34,6 +34,9 @@ object NotificationListPolicy {
     private fun isCategory(key: String) = key.startsWith("CATEGORIA")
     private fun isDescription(key: String) = key.startsWith("DESCRICAO")
 
+    /** O arquivo tem a forma de lista de notificações do ano (aba com MÊS, setor notificado e classificação)? */
+    fun looksLikeList(cells: SpreadsheetCells): Boolean = runCatching { parse(cells, "") }.isSuccess
+
     fun parse(cells: SpreadsheetCells, fileName: String): NotificationList {
         for ((sheet, rows) in cells.sheets) {
             val headerIndex = rows.take(5).indexOfFirst { row ->

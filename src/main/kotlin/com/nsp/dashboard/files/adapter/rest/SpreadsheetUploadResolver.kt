@@ -26,6 +26,6 @@ class SpreadsheetUploadResolver(private val reader: SpreadsheetReaderPort) : Han
         if (file.originalFilename?.endsWith(".xlsx", ignoreCase = true) != true)
             throw SpreadsheetValidationException("file", "deve ser um arquivo .xlsx")
         val parsed = SpreadsheetPolicy.parse(reader.read(file.bytes))
-        return SpreadsheetImportRequest(month, year, parsed)
+        return SpreadsheetImportRequest(month, year, parsed, file.originalFilename.orEmpty())
     }
 }
