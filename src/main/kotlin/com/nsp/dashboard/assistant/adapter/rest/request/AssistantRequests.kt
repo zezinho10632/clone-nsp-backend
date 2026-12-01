@@ -38,3 +38,10 @@ data class AskAssistantRequest(
     @field:Valid val attachment: AssistantAttachmentRequest? = null,
     @field:Valid val notificationList: NotificationListAttachmentRequest? = null,
 )
+
+/** Pedido ao NSP: o que a pessoa quer, a tela aberta e as últimas mensagens (só texto). */
+data class SendSupportRequestRequest(
+    @field:NotBlank @field:Size(max = 2000) val message: String,
+    @field:Size(max = 200) val screen: String? = null,
+    @field:Valid @field:Size(max = 20) val conversation: List<AssistantTurnRequest> = emptyList(),
+)

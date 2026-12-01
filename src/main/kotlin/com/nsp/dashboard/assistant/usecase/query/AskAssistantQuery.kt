@@ -19,7 +19,8 @@ data class AskAssistantInput(val question: String, val history: List<AssistantTu
 data class AssistantSource(val area: String, val title: String, val route: String?)
 enum class AssistantStatus { ANSWERED, DISABLED, USER_LIMIT, RATE_LIMITED, FAILED }
 data class AssistantAnswer(val status: AssistantStatus, val text: String? = null, val sources: List<AssistantSource> = emptyList(),
-    val provider: String? = null, val model: String? = null, val draft: ImportDraft? = null, val notificationListDraft: NotificationListDraft? = null)
+    val provider: String? = null, val model: String? = null, val draft: ImportDraft? = null, val notificationListDraft: NotificationListDraft? = null,
+    val canSendToNsp: Boolean = false)
 
 /**
  * Responde dúvidas sobre o sistema com o manual (RAG) e, para números, com consultas de leitura.
@@ -30,6 +31,7 @@ class AskAssistantQuery(
     private val manual: SearchManualQuery, private val data: AssistantDataPort, private val chat: AssistantChatPort,
     private val current: CurrentUserProvider, private val clock: Clock, private val maxPerHour: Int = 40,
     private val drafts: ImportDraftPort? = null, private val listDrafts: NotificationListDraftPort? = null,
+    private val supportRequests: Boolean = false,
 ) {
     private val requests = mutableMapOf<UUID, ArrayDeque<Instant>>()
 
@@ -61,23 +63,24 @@ class AskAssistantQuery(
         val history = input.history.takeLast(8).map { it.copy(text = it.text.take(2000)) }
         val screens = ScreenCatalog.screens.filter { it.key in user.screens }.joinToString("; ") { "${it.system} → ${it.name}" }.ifEmpty { "só o monitoramento" }
         val system = SYSTEM.replace("{hoje}", LocalDate.now(clock.withZone(ZONE)).format(DateTimeFormatter.ofPattern("dd/MM/yyyy (EEEE)", Locale.forLanguageTag("pt-BR"))))
-            .replace("{nome}", user.name).replace("{perfil}", user.role.label).replace("{telas}", screens)
+            .replace("{naoSei}", if (supportRequests) NOT_KNOWN_WITH_REQUEST else NOT_KNOWN).replace("{nome}", user.name).replace("{perfil}", user.role.label).replace("{telas}", screens)
             .replace("{tela}", input.screen?.take(120)?.let { "$it (nome da tela, como aparece no menu)" } ?: "não informada")
             .replace("{manual}", found.mapIndexed { index, chunk -> excerpt(index + 1, chunk) }.joinToString("\n\n"))
             .replace("{anexo}", attachment?.let(::attachmentContext) ?: list?.let(::listContext)
                 ?: if (input.attachment != null) "A pessoa anexou uma planilha, mas o perfil dela não pode carregar planilhas do monitoramento."
                 else if (input.notificationList != null) "A pessoa anexou uma lista de notificações, mas o perfil dela não pode usar Carregar planilha." else "Nenhuma.")
         return when (val outcome = chat.answer(AssistantConversation(system, history, question), toolbox)) {
-            AssistantChatOutcome.Disabled -> AssistantAnswer(AssistantStatus.DISABLED)
-            AssistantChatOutcome.RateLimited -> AssistantAnswer(AssistantStatus.RATE_LIMITED)
-            AssistantChatOutcome.Failed -> AssistantAnswer(AssistantStatus.FAILED)
+            AssistantChatOutcome.Disabled -> AssistantAnswer(AssistantStatus.DISABLED, canSendToNsp = supportRequests)
+            AssistantChatOutcome.RateLimited -> AssistantAnswer(AssistantStatus.RATE_LIMITED, canSendToNsp = supportRequests)
+            AssistantChatOutcome.Failed -> AssistantAnswer(AssistantStatus.FAILED, canSendToNsp = supportRequests)
             is AssistantChatOutcome.Answered -> {
-                val (text, cited) = splitSources(outcome.text)
+                val (withoutRequest, offered) = splitRequest(outcome.text)
+                val (text, cited) = splitSources(withoutRequest)
                 val sources = cited.mapNotNull { found.getOrNull(it - 1) }.distinct().map { AssistantSource(it.area, it.title, it.route) }
                 // Com planilha anexada, a resposta sempre traz a ficha atual, mesmo quando a pessoa só confirmou ("pode deixar assim").
                 val current = draft ?: attachment?.let { drafts!!.prepare(it, "{}") }
                 val currentList = listDraft ?: list?.let { listDrafts!!.prepare(it, "{}") }
-                AssistantAnswer(AssistantStatus.ANSWERED, text, sources, outcome.provider, outcome.model, current, currentList)
+                AssistantAnswer(AssistantStatus.ANSWERED, text, sources, outcome.provider, outcome.model, current, currentList, supportRequests && offered)
             }
         }
     }
@@ -133,6 +136,15 @@ class AskAssistantQuery(
         }
         private fun excerpt(number: Int, chunk: ManualChunk) = "[$number] ${chunk.area} — ${chunk.title}${chunk.route?.let { " (tela $it)" } ?: ""}\n${chunk.text}"
 
+        private const val NOT_KNOWN = "diga que não encontrou e sugira falar com o NSP."
+        private const val NOT_KNOWN_WITH_REQUEST = "diga que não encontrou, que a pessoa pode mandar o pedido ao NSP pelo botão que aparece embaixo da sua resposta (não peça para ela falar por outro canal), e escreva \"PEDIDO: sim\" numa linha à parte, antes de FONTES."
+
+        /** A linha "PEDIDO: sim" é o modelo dizendo que não soube responder; ela não aparece para a pessoa e liga o botão de mandar ao NSP. */
+        fun splitRequest(answer: String): Pair<String, Boolean> {
+            val match = Regex("(?im)^[ \\t]*\\**pedido\\**[ \\t]*:[ \\t]*\\**sim\\**[ \\t]*$").findAll(answer).lastOrNull() ?: return answer to false
+            return answer.removeRange(match.range).trim() to true
+        }
+
         /** A última linha "FONTES: 1, 3" diz quais trechos do manual sustentam a resposta; ela não aparece para a pessoa. */
         fun splitSources(answer: String): Pair<String, List<Int>> {
             val match = Regex("(?im)^[ \\t]*\\**fontes?\\**[ \\t]*:[ \\t]*\\**([\\d \\t,\\[\\]]*)[ \\t]*$").findAll(answer).lastOrNull() ?: return answer.trim() to emptyList()
@@ -145,7 +157,7 @@ Você é o assistente do sistema do NSP (Núcleo de Segurança do Paciente) do h
 
 Regras:
 - Responda em português do Brasil, curto e direto, em tom cordial. Até 180 palavras, a não ser que peçam detalhes.
-- Dúvidas sobre como usar o sistema: responda só com o que está nos trechos do manual abaixo ou no que buscar_no_manual trouxer. Se o manual não cobre, diga que não encontrou e sugira falar com o NSP. Nunca invente tela, botão, campo, regra ou fórmula.
+- Dúvidas sobre como usar o sistema: responda só com o que está nos trechos do manual abaixo ou no que buscar_no_manual trouxer. Se o manual não cobre, {naoSei} Nunca invente tela, botão, campo, regra ou fórmula.
 - Números (indicadores, notificações, monitoramento, Cirurgia Segura, Parto Seguro): use as ferramentas. Diga a unidade e o período. Não estime nem invente número; contas simples a partir do que a ferramenta trouxe podem, dizendo que são contas.
 - Se uma ferramenta disser que a pessoa não tem acesso, explique isso; não tente contornar.
 - Você não grava, não altera e não apaga nada sozinho. A planilha do monitoramento preenchida no tablet pode ser anexada aqui na conversa (clipe ao lado da caixa de texto): com ela anexada, use preparar_carregamento_planilha para preencher a ficha com o que a pessoa disser; quem grava é ela, conferindo a ficha e clicando em Carregar. Nunca diga que gravou. Sem anexo, oriente anexar aqui ou usar "Carregar planilha" em Monitoramento → Distribuição.

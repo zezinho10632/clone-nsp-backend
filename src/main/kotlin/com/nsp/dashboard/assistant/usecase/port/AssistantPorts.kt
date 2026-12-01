@@ -80,3 +80,12 @@ data class NotificationListDraft(val year: Int?, val units: Map<String, String>,
     val classifications: Map<String, String>, val descriptions: Boolean?, val problems: List<String>, val summary: String)
 
 interface NotificationListDraftPort { fun prepare(attachment: NotificationListAttachment, argumentsJson: String): NotificationListDraft }
+
+/** Pedidos mandados ao NSP pelo chat (V38). */
+interface SupportRequestPort {
+    fun save(request: com.nsp.dashboard.assistant.domain.SupportRequest)
+    fun find(id: java.util.UUID): com.nsp.dashboard.assistant.domain.SupportRequest?
+    fun update(request: com.nsp.dashboard.assistant.domain.SupportRequest)
+    /** Os mais novos primeiro; `status` nulo traz todos. */
+    fun list(status: com.nsp.dashboard.assistant.domain.SupportRequestStatus?, limit: Int): List<com.nsp.dashboard.assistant.domain.SupportRequest>
+}

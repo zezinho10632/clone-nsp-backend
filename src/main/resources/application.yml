@@ -79,6 +79,9 @@ nsp:
     max-requests-per-user-per-hour: ${NSP_ASSISTANT_MAX_PER_HOUR:40}
     # Vetores do manual (RAG); vazio desliga e a busca fica só por palavras.
     embedding-model: ${NSP_ASSISTANT_EMBEDDING_MODEL:gemini-embedding-001}
+    # "Mandar este pedido ao NSP" quando o chat não resolve (V38); desligado, o chat só sugere falar com o NSP.
+    support-requests:
+      enabled: ${NSP_ASSISTANT_SUPPORT_REQUESTS_ENABLED:true}
   security:
     # Somente para desenvolvimento local. Em produção, defina NSP_JWT_SECRET.
     jwt-secret: ${NSP_JWT_SECRET:dev-only-secret-nao-use-em-producao-comprido-o-suficiente-para-hs512}

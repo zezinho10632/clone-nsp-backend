@@ -183,24 +183,24 @@ class IdentityAcceptanceTest {
         assertFalse(output.all.contains(account.passwordHash))
     }
 
-    @Test fun `criterio nove permissoes ADMIN catalogo tem 78 ADMIN 78 MANAGER 63 COLLABORATOR 6 diferenca exata`() {
+    @Test fun `criterio nove permissoes ADMIN catalogo tem 79 ADMIN 79 MANAGER 63 COLLABORATOR 6 diferenca exata`() {
         val admin = token(user())
         val result = call("GET", "/permissions?size=200", admin)
         status(result, 200)
-        assertEquals(78, (data(result)["content"] as List<*>).size)
-        assertEquals(78, (data(result)["totalElements"] as Number).toInt())
+        assertEquals(79, (data(result)["content"] as List<*>).size)
+        assertEquals(79, (data(result)["totalElements"] as Number).toInt())
         val a = permissions.findNamesByRole(Role.ADMIN)
         val m = permissions.findNamesByRole(Role.MANAGER)
-        assertEquals(78, a.size)
+        assertEquals(79, a.size)
         assertEquals(63, m.size)
         assertEquals(adminOnly + setOf("MONITORING_DISTRIBUTION_MANAGE", "MONITORING_SEND", "XRAY_MANAGE", "ACCESS_MANAGE",
-            "SURGERY_MONTH_DELETE", "BIRTH_MONTH_DELETE"), a - m)
+            "SURGERY_MONTH_DELETE", "BIRTH_MONTH_DELETE", "ASSISTANT_REQUEST_MANAGE"), a - m)
         assertTrue(a.containsAll(m))
         for (role in Role.entries) {
             val rolePermissions = call("GET", "/roles/$role/permissions", admin)
             status(rolePermissions, 200)
             assertTrue(json(rolePermissions)["data"] is List<*>)
-            assertEquals(when (role) { Role.ADMIN -> 78; Role.MANAGER -> 63; Role.COLLABORATOR -> 6 }, (json(rolePermissions)["data"] as List<*>).size)
+            assertEquals(when (role) { Role.ADMIN -> 79; Role.MANAGER -> 63; Role.COLLABORATOR -> 6 }, (json(rolePermissions)["data"] as List<*>).size)
         }
     }
 
