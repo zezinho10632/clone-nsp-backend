@@ -73,8 +73,8 @@ class AssistantReadOnlyAccessTest {
             "/reports/notifications/professional-category?$q", "/reports/self-notifications?$q",
             "/reports/indicators/compliance?$q", "/reports/indicators/fall-risk?$q", "/reports/indicators/pressure-injury?$q",
             "/periods").forEach { assertEquals(200, status(it, bot), it) }
-        // Taxa de crescimento: sem lançamento fictício o corpo é 404, mas a permissão passa (não é 403).
-        assertEquals(404, status("/notifications/growth-rates?$q", bot))
+        // Taxa de crescimento: sem lançamento fictício responde 200 com data nula (desde cf17993); a permissão passa (não é 403).
+        assertEquals(200, status("/notifications/growth-rates?$q", bot))
     }
 
     @Test fun `assistente nao escreve em notificacoes indicadores periodos setores nem usuarios`() {
