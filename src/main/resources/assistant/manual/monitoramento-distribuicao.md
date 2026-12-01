@@ -110,3 +110,7 @@ Pedido da reunião de 26/10/2026: nada do monitoramento vai para o Dashboard sem
 Filtros: **Competência**, **Colaborador** (Edson, Maria, Joana...) e **Situação** (Aguardando aprovação, Aprovadas, Ainda não enviadas). **Ver pacientes** abre o Painel na aba Pacientes daquela unidade.
 
 Para aprovar, clique em **Aprovar e enviar ao Dashboard** e confirme. Aparece "[unidade] aprovada. O Dashboard de [mês] foi atualizado.". Se alguém corrigir a unidade depois, ela volta para aguardando aprovação e o Dashboard fica com os números aprovados até a nova aprovação. As unidades enviadas antes de 27/10/2026 já estavam no Dashboard e aparecem como aguardando aprovação; aprovar de novo confirma os mesmos números.
+
+## Como ver as cargas feitas e desfazer uma carga da planilha do tablet
+Tela: /monitoring/distribution
+Na Distribuição, junto de **Carregar planilha**, existe **Cargas feitas e desfazer** para a planilha do tablet: mostra quem carregou, quando e o que entrou, e permite desfazer uma carga. Desfazer só acontece depois que você confere e confirma na janela.

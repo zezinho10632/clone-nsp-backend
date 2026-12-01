@@ -18,13 +18,13 @@ Na tela Usuários (menu Dashboard → Usuários), clique no botão flutuante **N
 - **Nome**: de 1 a 120 caracteres;
 - **E-mail**: um endereço de e-mail válido;
 - **Senha**: entre 8 e 128 caracteres;
-- **Cargo**: Administrador, Gestor ou Colaborador de monitoramento (vem marcado Gestor).
+- **Cargo**: nenhum vem marcado; é preciso escolher um. **Administrador** abre todas as telas, inclusive Usuários e Acessos. **Gestor** acompanha: vê o Dashboard, o Painel e as Centrais (o que mais ele abre você ajusta em Acessos). **Colaborador de monitoramento** lança o monitoramento das unidades dele no tablet e os checklists de Cirurgia e Parto.
 
 Clique em **Salvar**. Aparece "Usuário criado com sucesso".
 
 Mensagens de erro comuns: "nome deve ter entre 1 e 120 caracteres", "deve ser um endereço de e-mail válido", "senha deve ter entre 8 e 128 caracteres" e "Cargo é obrigatório". Se o e-mail já está cadastrado, o erro aparece no campo E-mail.
 
-Para quem vai lançar o monitoramento no tablet, escolha o cargo **Colaborador de monitoramento**: só pessoas com esse cargo aparecem na Distribuição do monitoramento. Depois de criar a conta, confira as telas liberadas na tela Acessos.
+Para quem vai lançar o monitoramento no tablet, escolha o cargo **Colaborador de monitoramento**: só pessoas com esse cargo aparecem na Distribuição do monitoramento. Depois de criar a conta, confira as telas liberadas na tela Acessos. Ao criar um colaborador aparece o aviso **Falta escolher as unidades**: a pessoa já pode entrar, mas só lança as unidades que você distribuir a ela, e o link **Escolher as unidades** abre a Distribuição.
 
 ## Como editar um usuário ou definir uma nova senha
 Na tela Usuários (menu Dashboard → Usuários), clique no lápis **Editar** na linha da pessoa. A janela "Editar usuário" permite mudar:
