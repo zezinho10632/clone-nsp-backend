@@ -8,6 +8,10 @@ No topo ficam os filtros **Competência** (o mês) e **Unidade** ("Todas as unid
 
 Se aparecer "Nenhuma unidade distribuída em [mês].", o administrador ainda não distribuiu as unidades daquele mês.
 
+## Faixa do mês no topo do monitoramento
+Tela: /monitoring/panel
+No topo do Painel, da Distribuição e do Aprovar aparece a **faixa do mês**, por exemplo "Novembro 2026: 5 unidades · 3 lançando · 1 para aprovar · 1 aprovada". Ela usa os dados que a tela já carregou e mostra só o que a pessoa pode abrir: cada parte é um link (todas as unidades vão à Distribuição; "lançando", "para aprovar" e "aprovada" vão ao Aprovar já filtrado; quem não tem acesso ao Aprovar vê os links levando ao Painel). Quando todas as unidades estão aprovadas, a faixa diz "Mês completo". Os números não mudam por causa da faixa: ela só conta.
+
 ## O que mostra a aba Visão geral do Painel do monitoramento
 No Painel do monitoramento (menu Monitoramento → Painel do monitoramento), aba **Visão geral**:
 - **Unidades no mês**: tabela com Unidade, Monitoramento de (colaborador responsável), Lançados (barra), Situação (Em andamento, Enviado com X de Y · aguardando aprovação, Aprovado ou Competência fechada), Alter. (número de alterações) e o percentual de cada meta, de M01 a M07, com cor. Clique na linha para abrir a unidade.

@@ -41,7 +41,7 @@ class MonitoringImportAcceptanceTest {
     private lateinit var sector: UUID
 
     @BeforeEach fun setup() {
-        jdbc.update("DELETE FROM monitoring_sector_aliases"); jdbc.update("DELETE FROM periods"); jdbc.update("DELETE FROM sectors")
+        jdbc.update("DELETE FROM monitoring_import_batches"); jdbc.update("DELETE FROM monitoring_column_aliases"); jdbc.update("DELETE FROM monitoring_sector_aliases"); jdbc.update("DELETE FROM periods"); jdbc.update("DELETE FROM sectors")
         fun account(role: Role): Pair<UUID, String> {
             val user = users.save(User.create("Pessoa Fictícia $role", "${UUID.randomUUID()}@exemplo.test", passwords.hash("senha-ficticia-123"), role, null, Instant.now()))
             val login = call("POST", "/auth/login", null, mapOf("email" to user.email, "password" to "senha-ficticia-123"))
@@ -162,6 +162,62 @@ class MonitoringImportAcceptanceTest {
         assertEquals(1, data(blank)["updated"], "pulseira=SIM da planilha difere da edição NÃO: segue a regra de 'muda'"); assertEquals(0, data(blank)["filled"])
         val same = upload("/monitoring/import/check", admin, params, mini("NÃO", "SIM", "NÃO")); status(same, 200)
         assertEquals(1, data(same)["unchanged"]); assertEquals(0, data(same)["filled"])
+    }
+
+    @Test fun `ensinar coluna, cargas feitas e desfazer pela API`() {
+        val params = mapOf("competence" to "2026-10", "authorId" to collaboratorId.toString(), "units" to mapper.writeValueAsString(mapOf("UNID. FIC. ALFA" to sector)))
+        val key = "M01 COLUNA SEM PERGUNTA"
+        val taught = mapper.writeValueAsString(mapOf(key to "01:pulseira_alergia"))
+        val file = mini("SIM", "SIM", "SIM", "NÃO")
+        @Suppress("UNCHECKED_CAST") fun columns(r: MvcResult) = data(r)["columns"] as Map<String, Any?>
+        @Suppress("UNCHECKED_CAST") fun list(r: MvcResult, field: String) = columns(r)[field] as List<Map<String, Any?>>
+
+        val before = upload("/monitoring/import/preview", admin, file = file); status(before, 200)
+        assertEquals(key, list(before, "unknown").single()["key"])
+        assertTrue(list(before, "pending").any { it["key"] == "01:pulseira_alergia" })
+        val shown = upload("/monitoring/import/preview", admin, mapOf("columns" to taught), file); status(shown, 200)
+        assertTrue(list(shown, "unknown").isEmpty())
+        assertEquals(listOf("01:pulseira_alergia", true), list(shown, "taught").single().let { listOf(it["target"], it["explicit"]) })
+        assertTrue(call("GET", "/monitoring/import/columns").let { status(it, 200); (mapper.readValue(it.response.contentAsString, Map::class.java)["data"] as List<*>).isEmpty() }, "ensaio não lembra")
+
+        val load = upload("/monitoring/import", admin, params + ("columns" to taught), file); status(load, 200)
+        val batchId = data(load)["batchId"] as String
+        assertEquals("NÃO", mapper.readTree(jdbc.queryForObject("SELECT payload::text FROM monitoring_entries", String::class.java))["data"]["answers"]["01"]["pulseira_alergia"].asString())
+        val remembered = call("GET", "/monitoring/import/columns"); status(remembered, 200)
+        @Suppress("UNCHECKED_CAST") val alias = (mapper.readValue(remembered.response.contentAsString, Map::class.java)["data"] as List<Map<String, Any?>>).single()
+        assertEquals(listOf(key, "01:pulseira_alergia", false), listOf(alias["key"], alias["target"], alias["ignored"]))
+        assertTrue((alias["targetLabel"] as String).contains("Pulseira"))
+        assertTrue(list(upload("/monitoring/import/preview", admin, file = file).also { status(it, 200) }, "unknown").isEmpty(), "a próxima planilha já vem ligada")
+
+        // Cargas feitas
+        val batches = call("GET", "/monitoring/import/batches"); status(batches, 200)
+        @Suppress("UNCHECKED_CAST") val rows = mapper.readValue(batches.response.contentAsString, Map::class.java)["data"] as List<Map<String, Any?>>
+        assertEquals(listOf(batchId, 1, false), rows.single().let { listOf(it["id"], it["created"], it["undone"]) })
+        status(call("GET", "/monitoring/import/batches", collaborator), 403)
+        status(call("POST", "/monitoring/import/batches/$batchId/undo", collaborator), 403)
+        val check = call("POST", "/monitoring/import/batches/$batchId/undo/check"); status(check, 200)
+        assertEquals(listOf(1, false), data(check).let { listOf(it["deleted"], it["executed"]) })
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java), "o ensaio não grava")
+        val undone = call("POST", "/monitoring/import/batches/$batchId/undo"); status(undone, 200)
+        assertEquals(listOf(1, true), data(undone).let { listOf(it["deleted"], it["executed"]) })
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM monitoring_entries", Int::class.java))
+        status(call("POST", "/monitoring/import/batches/$batchId/undo"), 409)
+
+        status(call("DELETE", "/monitoring/import/columns/$key"), 204)
+        status(call("DELETE", "/monitoring/import/columns/$key"), 404)
+        assertEquals(key, list(upload("/monitoring/import/preview", admin, file = file).also { status(it, 200) }, "unknown").single()["key"])
+    }
+
+    @Test fun `recarregar a planilha com outro quem lancou nao duplica os pacientes`() {
+        val units = mapper.writeValueAsString(mapOf("UNID. FIC. ALFA" to sector))
+        val params = { author: UUID -> mapOf("competence" to "2026-10", "authorId" to author.toString(), "units" to units, "collaboratorId" to collaboratorId.toString()) }
+        val file = mini("SIM", "SIM", "SIM")
+        status(upload("/monitoring/import", admin, params(collaboratorId), file), 200)
+        val ids = jdbc.queryForList("SELECT id::text FROM monitoring_entries", String::class.java).toSet()
+        val manager = users.save(User.create("Gestora Fictícia", "${UUID.randomUUID()}@exemplo.test", passwords.hash("senha-ficticia-123"), Role.MANAGER, null, Instant.now()))
+        val again = upload("/monitoring/import", admin, params(manager.id), file); status(again, 200)
+        assertEquals(0, data(again)["created"])
+        assertEquals(ids, jdbc.queryForList("SELECT id::text FROM monitoring_entries", String::class.java).toSet())
     }
 
     @Test fun `planilha de outro sistema e recusada na previa com o aviso`() {
