@@ -1,0 +1,5 @@
+# O assistente do sistema (o que faz e o que não faz)
+
+## O que o assistente faz e não faz
+O assistente (botão redondo no canto da tela) **faz**: tira dúvidas pelo manual do sistema; consulta números que a pessoa já pode ver nas telas (Dashboard, monitoramento, Cirurgia Segura, Parto Seguro); diz em que tela você está e leva às tarefas mais pedidas (carregar planilha da Cirurgia ou do Parto, apagar um mês, cargas feitas e desfazer, carregar a planilha do tablet, lista de notificações do ano, boletim, aprovar o monitoramento, conferir o mês); e, com a planilha do tablet ou a lista de notificações anexada pelo clipe, preenche a **ficha** de carregamento.
+Ele **não faz**: gravar, apagar ou desfazer nada sozinho (quem grava é você, conferindo a janela da tela e clicando em Carregar, Apagar ou Desfazer); mudar regra de cálculo, metas, setas ou o visual de um boletim (isso é mudança no sistema: peça ao NSP); mostrar o que a sua conta não pode abrir. A planilha da **Cirurgia** e a do **Parto** o chat não preenche: ele leva você à tela de Lançamentos com a janela **Carregar planilha** já aberta.

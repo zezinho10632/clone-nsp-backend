@@ -39,7 +39,7 @@ class AskAssistantQuery(
         if (question.length > 1500) throw ValidationException("question", "A pergunta pode ter até 1500 caracteres")
         val user = current.require()
         if (!allow(user.id)) return AssistantAnswer(AssistantStatus.USER_LIMIT)
-        val found = manual.execute(question).toMutableList()
+        val found = manual.execute(question, screen = input.screen?.take(120)).toMutableList()
         val attachment = input.attachment?.takeIf { drafts != null && user.has("MONITORING_DISTRIBUTION_MANAGE") }
         var draft: ImportDraft? = null
         // Lista de notificações: só para quem pode usar "Carregar planilha" (a gravação exige a mesma permissão).
@@ -53,7 +53,7 @@ class AskAssistantQuery(
                 if (name == PREPARE_LIST.name && list != null) return listDrafts!!.prepare(list, argumentsJson).also { listDraft = it }.summary
                 if (name != "buscar_no_manual") return data.run(name, argumentsJson)
                 val query = Regex("\"pergunta\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"").find(argumentsJson)?.groupValues?.get(1) ?: question
-                val more = manual.execute(query).filter { chunk -> found.none { it.id == chunk.id } }
+                val more = manual.execute(query, screen = input.screen?.take(120)).filter { chunk -> found.none { it.id == chunk.id } }
                 found += more
                 return if (more.isEmpty()) "Nenhum trecho novo." else more.joinToString("\n\n") { excerpt(found.indexOf(it) + 1, it) }
             }
@@ -62,7 +62,7 @@ class AskAssistantQuery(
         val screens = ScreenCatalog.screens.filter { it.key in user.screens }.joinToString("; ") { "${it.system} → ${it.name}" }.ifEmpty { "só o monitoramento" }
         val system = SYSTEM.replace("{hoje}", LocalDate.now(clock.withZone(ZONE)).format(DateTimeFormatter.ofPattern("dd/MM/yyyy (EEEE)", Locale.forLanguageTag("pt-BR"))))
             .replace("{nome}", user.name).replace("{perfil}", user.role.label).replace("{telas}", screens)
-            .replace("{tela}", input.screen?.take(120) ?: "não informada")
+            .replace("{tela}", input.screen?.take(120)?.let { "$it (nome da tela, como aparece no menu)" } ?: "não informada")
             .replace("{manual}", found.mapIndexed { index, chunk -> excerpt(index + 1, chunk) }.joinToString("\n\n"))
             .replace("{anexo}", attachment?.let(::attachmentContext) ?: list?.let(::listContext)
                 ?: if (input.attachment != null) "A pessoa anexou uma planilha, mas o perfil dela não pode carregar planilhas do monitoramento."

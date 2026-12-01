@@ -94,9 +94,9 @@ object VectorMath {
 
 /** Junta rankings diferentes (palavras e significado) pela posição de cada trecho, sem precisar comparar as notas. */
 object RankFusion {
-    fun reciprocal(rankings: List<List<String>>, k: Int = 60): List<String> {
+    fun reciprocal(rankings: List<List<String>>, k: Int = 60, weights: List<Double> = rankings.map { 1.0 }): List<String> {
         val scores = mutableMapOf<String, Double>()
-        for (ranking in rankings) ranking.forEachIndexed { position, id -> scores[id] = (scores[id] ?: 0.0) + 1.0 / (k + position + 1) }
+        rankings.forEachIndexed { index, ranking -> ranking.forEachIndexed { position, id -> scores[id] = (scores[id] ?: 0.0) + weights[index] / (k + position + 1) } }
         return scores.entries.sortedByDescending { it.value }.map { it.key }
     }
 }

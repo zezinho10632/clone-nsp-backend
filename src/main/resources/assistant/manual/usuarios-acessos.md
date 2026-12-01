@@ -13,6 +13,7 @@ No topo há dois filtros:
 Cada conta aparece com o nome, o cargo, o e-mail e, se estiver desativada, o selo **Inativo**. Se nada aparece, a mensagem é "Nenhum usuário encontrado para este filtro." ou "Nenhum usuário cadastrado.".
 
 ## Como cadastrar um novo usuário
+Para dar acesso a uma pessoa nova, crie a conta dela e escolha o cargo; depois, se precisar, ajuste as telas em Acessos.
 Na tela Usuários (menu Dashboard → Usuários), clique no botão flutuante **Novo usuário**. Na janela "Novo usuário", preencha:
 - **Nome**: de 1 a 120 caracteres;
 - **E-mail**: um endereço de e-mail válido;
