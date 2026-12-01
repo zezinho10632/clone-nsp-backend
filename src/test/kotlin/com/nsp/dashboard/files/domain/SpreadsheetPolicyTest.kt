@@ -96,7 +96,7 @@ class SpreadsheetPolicyTest {
         assertTrue(sheet.contains("MISSING_SHEET") && sheet.contains("Abas encontradas: NOTIFICACOES, METAS, RISCO QUEDA, RISCO LP"), sheet)
         val noColumn = cells(); noColumn["NOTIFICACOES"] = listOf(listOf("OUTRA"), listOf("x"))
         val column = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(noColumn)) }.details.toString()
-        assertTrue(column.contains("MISSING_COLUMN") && column.contains("Aba NOTIFICACOES, linha 1"), column)
+        assertTrue(column.contains("MISSING_COLUMN") && column.contains("na aba NOTIFICACOES (linha dos títulos)"), column)
     }
     @Test fun `lista de notificacoes do ano enviada como planilha do mes e reconhecida`() {
         val list = linkedMapOf("NOTIFICAÇÃO 2025" to listOf(listOf("MÊS", "SETOR NOTIFICADO", "CLASSIFICAÇÃO DO EVENTO"), listOf("JAN", "Ala Fictícia", "INCIDENTE")))

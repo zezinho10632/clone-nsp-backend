@@ -22,7 +22,7 @@ class SpreadsheetBadRequest : DomainException("BAD_REQUEST", "Dados ausentes ou 
 
 object SpreadsheetMessages {
     const val NO_NOTIFICATIONS = "Nenhuma aba de notificações com o cabeçalho SETOR NOTIFICADOR foi encontrada."
-    const val NO_SECTOR_COLUMN = "A aba de notificações não contém a coluna SETOR NOTIFICADOR."
+    const val NO_SECTOR_COLUMN = "Falta a coluna SETOR NOTIFICADOR"
     const val EMPTY_NOTIFICATIONS = "A planilha não contém linhas de notificação."
     const val EMPTY_INDICATORS = "As abas METAS/RISCO QUEDA/RISCO LP não contêm dados válidos."
     const val NO_ADVERSE_EVENTS = "Aba \"EVENTOS ADVERSOS\" não encontrada na planilha."
@@ -65,7 +65,7 @@ object SpreadsheetPolicy {
             ?: sheets.values.firstOrNull { it.firstOrNull()?.any { c -> SectorNames.aliasKey(c) == "SETOR NOTIFICADOR" } == true }
             ?: failMonthly(cells, if (named == null) "MISSING_SHEET" else "MISSING_COLUMN",
                 if (named == null) "${SpreadsheetMessages.NO_NOTIFICATIONS} Abas encontradas: $found."
-                else "${SpreadsheetMessages.NO_SECTOR_COLUMN} Aba ${sheetNames["NOTIFICACOES"]}, linha ${rowNumbers["NOTIFICACOES"]?.firstOrNull() ?: 1}.")
+                else "${SpreadsheetMessages.NO_SECTOR_COLUMN} na aba ${sheetNames["NOTIFICACOES"]} (linha dos títulos).")
         val header = notificationSheet.first().map(SectorNames::aliasKey)
         val notificationKey = sheets.entries.first { it.value === notificationSheet }.key
         fun text(row: List<String>, column: String) = row.getOrNull(header.indexOf(column))?.trim()?.takeIf { it.isNotEmpty() }
