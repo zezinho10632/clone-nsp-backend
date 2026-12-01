@@ -13,9 +13,9 @@ import java.util.UUID
 @Transactional(readOnly = true)
 class GetNotificationQuery(private val records: NotificationRepositoryPort, private val organization: OrganizationLookupPort) {
     fun execute(kind: NotificationKind, id: UUID) = records.findById(kind, id) ?: throw NotFoundException(kind.resource, id)
-    fun growthRate(sectorId: UUID, year: Int): NotificationRecord {
+    /** Setor sem taxa no ano não é erro: devolve null (a tela consulta antes de lançar). Setor inexistente segue 404. */
+    fun growthRate(sectorId: UUID, year: Int): NotificationRecord? {
         organization.resolveGrowthSector(sectorId)
         return records.findByKey(NotificationKind.GROWTH, NotificationInput(sectorId, year = year, values = emptyMap()))
-            ?: throw NotFoundException("NotificationGrowthRate", "$sectorId/$year") // não observado: ausência anual segue NOT_FOUND.
     }
 }
