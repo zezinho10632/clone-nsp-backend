@@ -69,13 +69,13 @@ Se em algum mês a soma das descrições não bate com o total de notificações
 Na página 2 do Dashboard (menu Dashboard → Dashboard):
 - **Ranking de categorias profissionais notificantes**: as 8 categorias que mais notificaram no intervalo; as demais são somadas em "Demais". Fica do maior para o menor.
 - **Comparativo de nº de casos de eventos adversos gerenciados x nº de notificações**: por mês. A legenda explica que os eventos adversos são os registrados pela enfermagem na planilha de indicadores de qualidade: LP, perda de CVC, sonda, PCR, queda, extubação acidental.
-- **Conformidade da meta de identificação** e **Conformidade de medicamentos identificados corretamente**: gráficos por mês com a linha da meta de 90% (desde 27/10/2026).
+- **Conformidade da meta de identificação** e **Conformidade de medicamentos identificados corretamente**: gráficos por mês com a linha da meta do mês final do período (hoje 90%; o administrador muda em Metas do Dashboard).
 
 ## O que mostra a página Risco e higiene
 Na página 3 do Dashboard (menu Dashboard → Dashboard):
 - **Avaliação de risco de queda na admissão**: o percentual avaliado por mês e as barras "Risco de queda no período" com ALTO, MÉDIO e BAIXO.
 - **Avaliação de risco de LP na admissão**: o percentual avaliado por mês e as barras "Risco de LP no período" com MUITO ALTO, ALTO, MODERADO, MÉDIO, BAIXO e SEM RISCO.
-- **Conformidade de higiene de mãos**: por mês, com a linha da meta de 90% (desde 27/10/2026).
+- **Conformidade de higiene de mãos**: por mês, com a linha da meta do mês final do período (hoje 90%; o administrador muda em Metas do Dashboard).
 
 As barras de nível de risco mostram a média simples dos meses com dado. Na higiene das mãos aparece também uma seta que compara os dois últimos meses com dado: verde quando subiu, vermelha quando caiu, e "estável" quando não mudou (por exemplo "+5% SET vs AGO").
 
@@ -103,3 +103,6 @@ O botão fica desabilitado enquanto o painel não carregou.
 No Dashboard (menu Dashboard → Dashboard), clique em **PowerPoint** ("Baixar como PowerPoint editável"). O sistema gera um arquivo .pptx com os mesmos dados do painel, usando gráficos do próprio PowerPoint, que podem ser editados depois. O nome do arquivo começa com "gestao-a-vista-", seguido do setor e do período.
 
 Se der erro, aparece "Não foi possível gerar o PowerPoint. Tente novamente.". O botão fica desabilitado enquanto o painel não carregou ou enquanto outra exportação está em andamento.
+
+## Como ver de onde vem um número do Dashboard
+Toque ou clique num dos 8 cartões coloridos. Abre um painel pequeno, "De onde vem este número", que diz, mês a mês, como o indicador da unidade chegou ao sistema: aprovado no Monitoramento (por quem e quando), planilha mensal carregada (por quem e quando) ou lançado em Indicadores (por quem e quando). Se nada ficou gravado, o painel diz **"Origem não registrada"**; o sistema não adivinha. Cada mês tem o link **Corrigir em Indicadores**, que abre Indicadores já na unidade e no mês. Com o filtro Setor em **Geral** o número junta todas as unidades e o painel pede para escolher uma unidade. O painel só abre quando alguém toca; o quadro não muda.

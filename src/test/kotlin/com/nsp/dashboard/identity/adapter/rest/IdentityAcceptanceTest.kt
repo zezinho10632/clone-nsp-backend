@@ -191,10 +191,10 @@ class IdentityAcceptanceTest {
         assertEquals(79, (data(result)["totalElements"] as Number).toInt())
         val a = permissions.findNamesByRole(Role.ADMIN)
         val m = permissions.findNamesByRole(Role.MANAGER)
-        assertEquals(79, a.size)
+        assertEquals(80, a.size)
         assertEquals(63, m.size)
         assertEquals(adminOnly + setOf("MONITORING_DISTRIBUTION_MANAGE", "MONITORING_SEND", "XRAY_MANAGE", "ACCESS_MANAGE",
-            "SURGERY_MONTH_DELETE", "BIRTH_MONTH_DELETE", "ASSISTANT_REQUEST_MANAGE"), a - m)
+            "SURGERY_MONTH_DELETE", "BIRTH_MONTH_DELETE", "ASSISTANT_REQUEST_MANAGE", "DASHBOARD_GOALS_MANAGE"), a - m)
         assertTrue(a.containsAll(m))
         for (role in Role.entries) {
             val rolePermissions = call("GET", "/roles/$role/permissions", admin)

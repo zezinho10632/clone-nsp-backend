@@ -24,6 +24,8 @@ class GetLastEditQuery(private val repository: AuditLogRepositoryPort, private v
     companion object {
         // Nomes atuais e os do sistema original (tabelas), que vieram na migração da auditoria.
         val areas = mapOf(
+            // "De onde vem este número" (Dashboard): além dos lançamentos, a planilha mensal que grava os indicadores.
+            "indicator-origin" to setOf("ComplianceIndicator", "FallRiskAssessment", "PressureInjuryRiskAssessment", "SpreadsheetImport"),
             "notifications" to setOf("NotificationTotal", "SelfNotification", "AdverseEvent", "NotificationByClassification", "NotificationByDescription",
                 "NotificationByProfessionalCategory", "NotificationGrowthRate", "notifications_total", "self_notifications", "adverse_events",
                 "notifications_by_classification", "notifications_by_description", "notifications_by_professional_category"),
