@@ -16,4 +16,4 @@ data class NotificationListPreviewResponse(
     val sectors: List<CatalogOptionResponse>, val categoryCatalog: List<CatalogOptionResponse>, val classificationCatalog: List<CatalogOptionResponse>,
 )
 data class NotificationListKindResponse(val kind: String, val created: Int, val updated: Int, val removed: Int)
-data class NotificationListImportResponse(val year: Int, val months: List<Int>, val units: Int, val notifications: Int, val kinds: List<NotificationListKindResponse>)
+data class NotificationListImportResponse(val year: Int, val months: List<Int>, val units: Int, val notifications: Int, val kinds: List<NotificationListKindResponse>, val batchId: java.util.UUID? = null)

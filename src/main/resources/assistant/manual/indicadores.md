@@ -67,3 +67,8 @@ Se o salvamento falhar, a mensagem de erro aparece acima dos campos. Se a tela m
 Na tela Indicadores (menu Dashboard → Indicadores), o botão **Exportar planilha do mês** ("Baixar todos os lançamentos de um mês em uma planilha") abre uma janela com o campo **Mês**. Escolha o mês e clique em **Baixar planilha**. O arquivo traz tudo o que foi lançado no mês: notificações e indicadores de todas as unidades. Aparece "Planilha do mês baixada".
 
 Os meses oferecidos são os do ano escolhido no filtro; no ano atual, só até o mês corrente. O botão só aparece para quem tem a permissão de ver relatórios. O mesmo botão existe na tela Notificações.
+
+## O que significa quando um valor que digitei não é aceito na tela Indicadores
+Se você digita algo que o campo não aceita (maior que 100, mais de 2 casas depois da vírgula), o campo mantém o valor anterior e mostra "Use um valor de 0 a 100, com até 2 casas depois da vírgula". Se o **sistema** recusa o valor ao salvar, o motivo aparece embaixo do campo ("O sistema recusou este valor: ..."), o que você digitou **continua lá** e nada é descartado: corrija e salve de novo.
+
+A tela também abre já filtrada quando vem de outro lugar (Raio-X ou resultado de uma carga): o endereço `Indicadores?setor=...&mes=AAAA-MM` seleciona o setor e o mês. Se o setor ou o período não existe, a tela avisa em vez de abrir outro lugar.

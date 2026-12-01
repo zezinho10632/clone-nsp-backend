@@ -13,7 +13,7 @@ No menu Dashboard → Carregar planilha:
 1. **Upload**: escolha o **Mês de referência**, confira o **Ano** e arraste o arquivo .xlsx para a área indicada ou clique em "Clique para selecionar". Clique em **Continuar**. A tela mostra "Analisando a planilha…".
 2. **Revisão**: confira o que vai mudar e resolva as pendências (setores, classificações, categorias e períodos). Clique em **Avançar para conferência**.
 3. **Conferência**: confira os totais e clique em **Confirmar e Enviar**.
-4. **Resultado**: veja quantos lançamentos foram enviados. Clique em **Concluir** (abre a tela Notificações) ou em **Novo import**.
+4. **Resultado**: veja quantos lançamentos foram enviados. Clique em **Ver em Notificações** ou em **Carregar outro arquivo**. Se algo ficou de fora, cada item vem com a causa em uma frase e um botão **Corrigir** que abre a tela certa (Cadastros com o nome buscado, Indicadores ou Notificações do setor e do mês, Períodos).
 
 Se sair da tela no meio, o sistema pergunta "Sair agora descarta a planilha carregada. Deseja sair?".
 
@@ -24,7 +24,7 @@ Na tela Carregar planilha (menu Dashboard → Carregar planilha), o arquivo prec
 - "O arquivo passa de 10 MB.".
 - "Informe um ano entre 2000 e 2100.".
 
-Se a análise falhar, aparece "Erro ao preparar importação unificada:" seguido do motivo. O botão Continuar fica desabilitado até um arquivo válido ser escolhido.
+Se a análise falhar, a tela mostra **"Não consegui ler a planilha."**, o motivo (com a aba, a linha e a coluna, por exemplo "METAS, linha 5, coluna C: o valor "abc" não é um número") e o que fazer: confirmar o título da coluna, a aba, corrigir a célula no Excel, abrir o período em Cadastros, ou, quando o arquivo é a lista do ano, usar a opção **Lista do ano** (botão no próprio aviso). O botão Continuar fica desabilitado até um arquivo válido ser escolhido.
 
 ## Como ler a revisão Da planilha para o site
 No passo **Revisão** da tela Carregar planilha, o quadro **Da planilha para o site** mostra cada valor com:
@@ -57,6 +57,8 @@ No passo **Conferência** da tela Carregar planilha ("Conferência final — mê
 - **Total de notificações**, **Casos de eventos adversos** e **Notificações de eventos adversos**;
 - **Média das metas no mês**, meta por meta, e a média geral.
 
+Antes do botão, a conferência **avisa sem bloquear** quando: os níveis de risco de queda ou de LPP de uma unidade não somam 100% (com 1 ponto de folga); o total de notificações não bate com a soma das descrições; ou o mês que a planilha parece ter é diferente do mês escolhido. Você decide se grava assim mesmo. Se o botão está cinza, o motivo aparece logo abaixo dele.
+
 A gravação é feita de uma vez: ou todos os blocos entram, ou nenhum. Registros já existentes neste mês são atualizados.
 
 Se ainda há itens não mapeados, marque a caixa que diz que você pode continuar e enviar apenas o que foi resolvido, ou volte em **Voltar à revisão**. Depois clique em **Confirmar e Enviar**.
@@ -64,7 +66,7 @@ Se ainda há itens não mapeados, marque a caixa que diz que você pode continua
 ## O que acontece quando a importação dá erro ou termina
 Na tela Carregar planilha, se o envio falhar, aparece a mensagem de erro seguida de "**Nada foi gravado.**": nenhum dado do arquivo entrou, então é seguro corrigir e enviar de novo.
 
-Quando dá certo, o passo **Resultado** mostra "Importação concluída", o total de "lançamentos enviados" e de "pendência(s)", e cada bloco (Notificações, Metas, Risco de Queda, Risco de LPP, Eventos Adversos) com quantos foram enviados e quantos ficaram pendentes.
+Quando dá certo, o passo **Resultado** mostra "Carga feita" (ou "Carga feita, com itens que ficaram de fora"), o total de "lançamentos enviados" e de "pendência(s)", e cada bloco (Notificações, Metas, Risco de Queda, Risco de LPP, Eventos Adversos) com quantos foram enviados e quantos ficaram pendentes.
 
 Importar de novo a planilha do mesmo mês atualiza os registros existentes desse mês em vez de criar outros. A importação fica registrada na Auditoria como "Importação de planilha".
 
@@ -85,3 +87,11 @@ Passo a passo:
 O que a carga faz: nas unidades e meses da lista, grava o **total de notificações**, a **auto-notificação** (quando o setor notificador é o mesmo setor notificado, como no sistema antigo), a **classificação**, a **categoria profissional** e, se você quiser, a **descrição**. O que já estava nesses meses é substituído, e mês sem nenhuma linha da unidade fica com zero notificações. Linhas sem setor notificado não entram. Carregar o mesmo arquivo de novo atualiza, não duplica.
 
 Com o ano anterior carregado, a taxa de crescimento do Dashboard passa a ser calculada pelas notificações dos mesmos meses.
+
+## Como carregar a lista do ano direto pela tela Carregar planilha
+Além do assistente, a tela **Carregar planilha** tem duas abas no alto: **Planilha do mês** e **Lista do ano**. Em **Lista do ano**, escolha o arquivo e clique em **Ler a lista**: abre a mesma janela "Carregar lista de notificações" do assistente, com a conferência de unidades, categorias e classificações. O endereço `Carregar planilha?carregar=lista` abre já nessa aba. Se o arquivo escolhido não for uma lista (é a planilha do mês), a tela diz isso e oferece o botão **Ir para Planilha do mês**.
+
+## Como desfazer uma carga de planilha ou de lista
+Depois de gravar, o resultado traz **Desfazer esta carga**. Para ver as cargas antigas, use **Cargas feitas e desfazer** no alto da tela Carregar planilha: lista cada carga (planilha do mês ou lista do ano), quem fez, quando e quantos lançamentos criou ou trocou.
+
+Ao escolher desfazer, o sistema primeiro **mostra o que vai acontecer**, sem mexer em nada: o que a carga criou é apagado, o que ela trocou volta ao número de antes e, na lista do ano, as linhas que ela apagou (inclusive as lançadas à mão) são recolocadas. **O que alguém mudou depois da carga não é tocado**: fica como está e aparece como "ficou como estava", assim como lançamentos de período fechado. Só depois de confirmar o desfazer acontece, tudo ou nada. Cada carga só pode ser desfeita uma vez. A Auditoria registra o desfazer só com a quantidade de lançamentos. Precisa da permissão de importar planilha.

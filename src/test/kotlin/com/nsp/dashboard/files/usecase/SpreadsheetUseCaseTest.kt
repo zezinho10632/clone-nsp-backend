@@ -118,7 +118,7 @@ class SpreadsheetUseCaseTest {
         val preview = mockk<PreviewSpreadsheetImportQuery>()
         val user = mockk<CurrentUserProvider> { every { require() } returns AuthenticatedUser(UUID.randomUUID(),"x@exemplo.test","Fictício",Role.MANAGER,emptySet()) }
         val indicators = mockk<UpsertIndicatorBatchUseCase>(); val notifications = mockk<UpsertNotificationBatchUseCase>(); val audit = mockk<RegisterAuditEntryUseCase>()
-        val usecase = ImportSpreadsheetUseCase(preview,user,indicators,notifications,audit,organization)
+        val usecase = ImportSpreadsheetUseCase(preview,user,indicators,notifications,audit,organization,recorderFor(InMemoryDataImportBatches(),user))
         assertFailsWith<AccessDeniedException> { usecase.execute(SpreadsheetImportInput(1,2030,ParsedSpreadsheet(listOf(SpreadsheetRow(SpreadsheetBlock.COMPLIANCE,sector.name,emptyMap()))))) }
         verify { preview wasNot Called; indicators wasNot Called; notifications wasNot Called; organization wasNot Called; audit wasNot Called }
     }
@@ -131,7 +131,7 @@ class SpreadsheetUseCaseTest {
         every { preview.execute(input) } returns plan
         every { organization.resolvePeriodForLaunch(period.id) } returns period
         every { indicators.execute(any(),any()) } throws IllegalStateException("Falha fictícia")
-        assertFailsWith<IllegalStateException> { ImportSpreadsheetUseCase(preview,user,indicators,notifications,audit,organization).execute(input) }
+        assertFailsWith<IllegalStateException> { ImportSpreadsheetUseCase(preview,user,indicators,notifications,audit,organization,recorderFor(InMemoryDataImportBatches(),user)).execute(input) }
         verify { notifications wasNot Called; audit wasNot Called }
     }
     @Test fun `importacao soma criacoes sobrescritas e pendencias depois de travar competencias`() {
@@ -149,10 +149,28 @@ class SpreadsheetUseCaseTest {
         every { indicators.execute(IndicatorKind.COMPLIANCE,any()) } returns IndicatorBatchResult(1,0,1,0,emptyList())
         every { notifications.execute(NotificationKind.TOTAL,any()) } returns NotificationBatchResult(1,1,0,0,emptyList())
         every { notifications.execute(NotificationKind.SELF,any()) } returns NotificationBatchResult(1,0,1,0,emptyList())
-        val result=ImportSpreadsheetUseCase(preview,user,indicators,notifications,audit,organization).execute(input)
+        val result=ImportSpreadsheetUseCase(preview,user,indicators,notifications,audit,organization,recorderFor(InMemoryDataImportBatches(),user)).execute(input)
         assertEquals(1,result.blocks.sumOf { it.created }); assertEquals(2,result.blocks.sumOf { it.updated })
         assertEquals(plan.pending.size,result.blocks.sumOf { it.pending }); assertEquals(plan.pending,result.pending)
         verifyOrder { organization.resolvePeriodForLaunch(period.id); indicators.execute(any(),any()); notifications.execute(any(),any()); audit.execute(any()) }
         verify(exactly=1) { audit.execute(match { it.resource=="SpreadsheetImport" && it.periodMonth==1 && it.periodYear==2030 && it.details.contains("1 criações, 2 sobrescritas") }) }
+    }
+    @Test fun `conferencia avisa antes de gravar, riscos que nao somam 100, notificacoes sem descricao e mes diferente`() {
+        val query = query()
+        val clean = SpreadsheetImportInput(1, 2030, ParsedSpreadsheet(listOf(
+            SpreadsheetRow(SpreadsheetBlock.FALL_RISK, sector.name, mapOf("lowRisk" to 40.0, "mediumRisk" to 40.0, "highRisk" to 20.0)),
+            SpreadsheetRow(SpreadsheetBlock.PRESSURE_INJURY, sector.name, mapOf("notAssessed" to 10.0, "lowRisk" to 20.0, "moderateRisk" to 20.0, "mediumRisk" to 20.0, "highRisk" to 20.0, "veryHigh" to 10.0)),
+            SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS, sector.name, emptyMap(), sector.name, description = "Descrição fictícia"))))
+        assertTrue(query.execute(clean).warnings.isEmpty())
+        val bad = SpreadsheetImportInput(1, 2030, ParsedSpreadsheet(listOf(
+            SpreadsheetRow(SpreadsheetBlock.FALL_RISK, sector.name, mapOf("lowRisk" to 50.0, "mediumRisk" to 40.0, "highRisk" to 19.0)),            // 109%
+            SpreadsheetRow(SpreadsheetBlock.PRESSURE_INJURY, sector.name, mapOf("notAssessed" to 10.0, "lowRisk" to 20.0, "moderateRisk" to 20.0, "mediumRisk" to 20.0, "highRisk" to 21.0, "veryHigh" to 10.0)), // 101% dentro da folga de 1
+            SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS, sector.name, emptyMap(), sector.name, description = "Descrição fictícia"),
+            SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS, sector.name, emptyMap(), sector.name)), sheetMonth = 8, sheetYear = 2030))
+        val warnings = query.execute(bad).warnings
+        assertEquals(setOf("RISK_SUM", "NOTIFICATIONS_VS_DESCRIPTIONS", "MONTH_MISMATCH"), warnings.map { it.code }.toSet())
+        assertEquals(1, warnings.count { it.code == "RISK_SUM" }); assertTrue(warnings.first { it.code == "RISK_SUM" }.message.contains("109%"))
+        assertTrue(warnings.first { it.code == "NOTIFICATIONS_VS_DESCRIPTIONS" }.message.contains("2 notificações, mas só 1"))
+        assertTrue(warnings.first { it.code == "MONTH_MISMATCH" }.message.contains("agosto de 2030") && warnings.first { it.code == "MONTH_MISMATCH" }.message.contains("janeiro de 2030"))
     }
 }

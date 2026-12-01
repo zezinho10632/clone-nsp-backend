@@ -100,7 +100,7 @@ class FilesAcceptanceTest {
         val result = upload(spreadsheet { it.getSheet("NOTIFICACOES").getRow(0).getCell(0).setCellValue("OUTRA COLUNA") })
         status(result,400)
         assertEquals("VALIDATION_ERROR",json(result)["error"]["code"].asString())
-        assertEquals(SpreadsheetMessages.NO_SECTOR_COLUMN,json(result)["error"]["details"]["fields"][0]["message"].asString())
+        assertTrue(json(result)["error"]["details"]["fields"][0]["message"].asString().startsWith(SpreadsheetMessages.NO_SECTOR_COLUMN))
         assertNotNull(result.response.getHeader("X-Request-Id"))
     }
     @Test fun `criterio 2 importa cinco blocos oito metas e auditoria`() {

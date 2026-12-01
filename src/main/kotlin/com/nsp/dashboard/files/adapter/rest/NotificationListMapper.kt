@@ -19,5 +19,5 @@ object NotificationListMapper {
         p.categories.map(::name), p.classifications.map(::name), p.descriptions, p.descriptionExamples, p.loadDescriptions, p.selfNotifications,
         p.toLoad, p.replacedRows, p.problems, p.warnings, p.sectors.map(::option), p.categoryCatalog.map(::option), p.classificationCatalog.map(::option))
     fun toResponse(r: NotificationListImportResult) = NotificationListImportResponse(r.year, r.months, r.units, r.notifications,
-        r.kinds.map { NotificationListKindResponse(it.kind.name, it.created, it.updated, it.removed) })
+        r.kinds.map { NotificationListKindResponse(it.kind.name, it.created, it.updated, it.removed) }, r.batchId)
 }

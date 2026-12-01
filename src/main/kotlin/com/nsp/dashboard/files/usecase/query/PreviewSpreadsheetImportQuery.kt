@@ -4,6 +4,7 @@ import com.nsp.dashboard.files.domain.*
 import com.nsp.dashboard.files.usecase.port.SectorAliasesPort
 import com.nsp.dashboard.files.usecase.port.ExistingSpreadsheetRecordsPort
 import com.nsp.dashboard.indicators.domain.IndicatorKind
+import com.nsp.dashboard.indicators.domain.RiskLevels
 import com.nsp.dashboard.indicators.usecase.command.IndicatorInput
 import com.nsp.dashboard.notifications.domain.NotificationKind
 import com.nsp.dashboard.notifications.usecase.command.NotificationInput
@@ -13,8 +14,10 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
-data class SpreadsheetImportInput(val month: Int, val year: Int, val spreadsheet: ParsedSpreadsheet)
+data class SpreadsheetImportInput(val month: Int, val year: Int, val spreadsheet: ParsedSpreadsheet, val fileName: String = "planilha.xlsx")
 data class ImportPending(val block: SpreadsheetBlock, val sector: String, val field: String, val message: String)
+/** Aviso da conferência: não impede a carga, só diz o que parece errado antes de gravar (`code`: RISK_SUM, NOTIFICATIONS_VS_DESCRIPTIONS, MONTH_MISMATCH). */
+data class ImportWarning(val code: String, val sector: String?, val message: String)
 data class ImportSector(val sectorId: UUID?, val sectorName: String, val spellings: List<String>, val periodId: UUID?,
     val density: Int, val blocks: Map<SpreadsheetBlock, Map<String, Double?>>, val missing: Map<SpreadsheetBlock, List<String>>,
     val existing: Map<SpreadsheetBlock, Int>,
@@ -24,7 +27,8 @@ data class ImportSummary(val units: Int, val resolvedUnits: Int, val notificatio
     val adverseCases: Int, val adverseNotifications: Int, val goalAverages: Map<String, Double?>, val goalAverage: Double?, val existingRecords: Int)
 data class SpreadsheetPreview(val month: Int, val year: Int, val sectors: List<ImportSector>, val unrecognized: List<String>,
     val pending: List<ImportPending>, val summary: ImportSummary,
-    val indicators: Map<IndicatorKind, List<IndicatorInput>>, val notifications: Map<NotificationKind, List<NotificationInput>>)
+    val indicators: Map<IndicatorKind, List<IndicatorInput>>, val notifications: Map<NotificationKind, List<NotificationInput>>,
+    val warnings: List<ImportWarning> = emptyList())
 
 @Component
 class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookupPort, private val aliases: SectorAliasesPort,
@@ -48,6 +52,10 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
         val indicatorInputs = mutableMapOf<IndicatorKind, MutableList<IndicatorInput>>()
         val notificationInputs = mutableMapOf<NotificationKind, MutableList<NotificationInput>>()
         val sectors = mutableListOf<ImportSector>()
+        val warnings = mutableListOf<ImportWarning>()
+        val sheetMonth = input.spreadsheet.sheetMonth; val sheetYear = input.spreadsheet.sheetYear
+        if (sheetMonth != null && sheetYear != null && (sheetMonth != input.month || sheetYear != input.year))
+            warnings.add(ImportWarning("MONTH_MISMATCH", null, "A planilha parece ser de ${MONTHS[sheetMonth - 1]} de $sheetYear, mas você escolheu ${MONTHS[input.month - 1]} de ${input.year}. Confira o mês antes de gravar."))
         val grouped = input.spreadsheet.rows.groupBy { row ->
             val target = if (row.block == SpreadsheetBlock.NOTIFICATIONS) row.notifiedSector ?: row.sector else row.sector
             val resolved = resolve(target)
@@ -80,6 +88,9 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
                     "totalQuantity" to "$sheet: ${notificationRows.size} linha(s) com este setor notificado",
                     "notificationQuantity" to "$sheet: $self linha(s) em que o próprio setor notificou",
                     "notificationPercentage" to "$self ÷ ${notificationRows.size}")
+                val described = notificationRows.count { !it.description.isNullOrBlank() }
+                if (described != notificationRows.size) warnings.add(ImportWarning("NOTIFICATIONS_VS_DESCRIPTIONS", sector?.name ?: names.first(),
+                    "${sector?.name ?: names.first()}: ${notificationRows.size} notificações, mas só $described têm descrição (a soma das descrições não bate com o total)."))
                 notification(NotificationKind.TOTAL, mapOf("totalQuantity" to notificationRows.size))
                 notification(NotificationKind.SELF, mapOf("notificationQuantity" to self, "notificationPercentage" to percentage))
                 notificationRows.groupBy { it.classification }.forEach { (name, entries) ->
@@ -104,6 +115,11 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
                 val matching = rows.filter { it.block == block }
                 val values = matching.singleOrNull()?.values ?: SpreadsheetPolicy.fields(block).associateWith { null }
                 blocks[block] = values
+                riskKind(block)?.let { kind ->
+                    if (values.filterKeys { it in RiskLevels.fields(kind) }.values.any { it != null } && !RiskLevels.closes(kind, values))
+                        warnings.add(ImportWarning("RISK_SUM", sector?.name ?: names.first(),
+                            "${sector?.name ?: names.first()}: os níveis de ${if (kind == IndicatorKind.FALL_RISK) "risco de queda" else "risco de lesão por pressão"} somam ${SpreadsheetPolicy.round(RiskLevels.sum(kind, values)).toString().removeSuffix(".0")}%, e deveriam somar 100% (com 1 de folga)."))
+                }
                 matching.singleOrNull()?.sources?.takeIf { it.isNotEmpty() }?.let { sources[block] = it }
                 val absent = SpreadsheetPolicy.fields(block).filter { values[it] == null }
                 if (absent.isNotEmpty()) { missing[block] = absent; absent.forEach { pend(block, it, "Dado ausente na planilha") } }
@@ -133,9 +149,12 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
         return SpreadsheetPreview(input.month, input.year, sectors.sortedWith(compareByDescending<ImportSector> { it.density }.thenBy { it.sectorName }),
             unknown.toList(), pending.distinct(), ImportSummary(sectors.size, sectors.count { it.sectorId != null },
                 input.spreadsheet.rows.count { it.block == SpreadsheetBlock.NOTIFICATIONS }, sum(SpreadsheetBlock.NOTIFICATIONS, "totalQuantity"),
-                sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityCases"), sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityNotifications"), averages, average, sectors.sumOf { sector -> OVERWRITE_COUNTED_BLOCKS.sumOf { sector.existing[it] ?: 0 } }), indicatorInputs, notificationInputs)
+                sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityCases"), sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityNotifications"), averages, average, sectors.sumOf { sector -> OVERWRITE_COUNTED_BLOCKS.sumOf { sector.existing[it] ?: 0 } }), indicatorInputs, notificationInputs, warnings.distinct())
     }
 }
+
+private val MONTHS = listOf("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro")
+private fun riskKind(block: SpreadsheetBlock) = when (block) { SpreadsheetBlock.FALL_RISK -> IndicatorKind.FALL_RISK; SpreadsheetBlock.PRESSURE_INJURY -> IndicatorKind.PRESSURE_INJURY; else -> null }
 
 /** O original conta como "já existem" só conformidade, risco de queda e risco de LP (main.dart.js.recuperado:303147-303187). */
 val OVERWRITE_COUNTED_BLOCKS = listOf(SpreadsheetBlock.COMPLIANCE, SpreadsheetBlock.FALL_RISK, SpreadsheetBlock.PRESSURE_INJURY)

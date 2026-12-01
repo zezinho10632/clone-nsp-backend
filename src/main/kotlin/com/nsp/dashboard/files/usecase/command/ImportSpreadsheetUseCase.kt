@@ -15,12 +15,12 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 data class ImportBlockResult(val block: SpreadsheetBlock, val created: Int, val updated: Int, val pending: Int)
-data class SpreadsheetImportResult(val month: Int, val year: Int, val blocks: List<ImportBlockResult>, val pending: List<ImportPending>)
+data class SpreadsheetImportResult(val month: Int, val year: Int, val blocks: List<ImportBlockResult>, val pending: List<ImportPending>, val batchId: java.util.UUID? = null)
 
 @Component
 class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuery, private val user: CurrentUserProvider,
     private val indicators: UpsertIndicatorBatchUseCase, private val notifications: UpsertNotificationBatchUseCase,
-    private val audit: RegisterAuditEntryUseCase, private val organization: OrganizationLookupPort) {
+    private val audit: RegisterAuditEntryUseCase, private val organization: OrganizationLookupPort, private val recorder: RecordDataImportBatchUseCase) {
     @Transactional
     fun execute(input: SpreadsheetImportInput): SpreadsheetImportResult {
         // Autoriza antes de consultar cadastros; exige CREATE inclusive ao reimportar (contrato dos /batch).
@@ -45,7 +45,18 @@ class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuer
         permissions.forEach { if (!author.has(it)) throw AccessDeniedException(it) }
         val plan = preview.execute(input)
         val periodIds = plan.indicators.values.flatten().map { it.periodId } + plan.notifications.values.flatten().mapNotNull { it.periodId }
-        periodIds.distinct().sorted().forEach(organization::resolvePeriodForLaunch)
+        organization.lockForLaunch(periodIds)
+        // Foto antes e depois: o que a carga criou e alterou fica num lote para poder desfazer (V40).
+        val recorded = recorder.around(DataImportKind.MONTHLY, input.fileName, input.year, periodIds) { write(input, plan) }
+        val (counts, pending) = recorded.result
+        audit.execute(RegisterAuditEntryInput(AuditAction.UPSERT_BATCH, "SpreadsheetImport",
+            "Importou planilha: ${counts.values.sumOf { it[0] }} criações, ${counts.values.sumOf { it[1] }} sobrescritas e ${pending.size} pendências" +
+                (recorded.batchId?.let { " (carga $it)" } ?: ""), input.month, input.year))
+        return SpreadsheetImportResult(input.month, input.year, SpreadsheetBlock.entries.map { block ->
+            ImportBlockResult(block, counts.getValue(block)[0], counts.getValue(block)[1], pending.count { it.block == block }) }, pending, recorded.batchId)
+    }
+
+    private fun write(input: SpreadsheetImportInput, plan: SpreadsheetPreview): Pair<Map<SpreadsheetBlock, IntArray>, MutableList<ImportPending>> {
         val pending = plan.pending.toMutableList()
         val counts = SpreadsheetBlock.entries.associateWith { intArrayOf(0, 0) }
         // Locks em todos os lotes na mesma ordem dos contextos donos; falha em qualquer um reverte tudo.
@@ -63,10 +74,6 @@ class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuer
             val block = if (kind == NotificationKind.ADVERSE) SpreadsheetBlock.ADVERSE_EVENTS else SpreadsheetBlock.NOTIFICATIONS
             counts.getValue(block)[0] += result.created; counts.getValue(block)[1] += result.updated
         }
-        audit.execute(RegisterAuditEntryInput(AuditAction.UPSERT_BATCH, "SpreadsheetImport",
-            "Importou planilha: ${counts.values.sumOf { it[0] }} criações, ${counts.values.sumOf { it[1] }} sobrescritas e ${pending.size} pendências",
-            input.month, input.year))
-        return SpreadsheetImportResult(input.month, input.year, SpreadsheetBlock.entries.map { block ->
-            ImportBlockResult(block, counts.getValue(block)[0], counts.getValue(block)[1], pending.count { it.block == block }) }, pending)
+        return counts to pending
     }
 }
