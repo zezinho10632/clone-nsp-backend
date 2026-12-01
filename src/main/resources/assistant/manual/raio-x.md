@@ -20,8 +20,8 @@ Cada análise vira uma **execução** numerada ("EXECUÇÃO Nº"), guardada. Par
 
 ## O que significam os números do topo do Raio-X
 Numa execução do Raio-X (menu Dashboard → Raio-X), o cabeçalho mostra quantas unidades foram analisadas, os meses com dado, os meses "ainda sem carga completa" e quem rodou. Abaixo, quatro números:
-- **Completude dos dados**: quanto dos campos esperados está preenchido;
-- **Notificações conciliadas**: em quantos meses o total de notificações é igual às bases detalhadas;
+- **Campos preenchidos** (antes "Completude dos dados"): quanto dos campos esperados está preenchido;
+- **Total de notificações confere** (antes "Notificações conciliadas"): em quantos meses o total de notificações é igual às bases detalhadas;
 - **Indicadores na meta**: quantos indicadores estão na meta no último mês de cada unidade ("X de Y");
 - **Achados críticos**: quantos achados pedem ação imediata.
 
