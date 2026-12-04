@@ -35,3 +35,6 @@ Mês sem lançamento aparece como "sem dado" e não é tratado como zero.
 Na Série Histórica (menu Dashboard → Série Histórica), escolha o setor e o período e clique em **Exportar PDF**, no cabeçalho. O sistema passa por todas as 10 abas e gera um PDF com uma página por aba. O arquivo começa com "serie-historica-", seguido do setor e do ano.
 
 Espere a geração terminar; a tela volta para a aba em que você estava. O botão fica desabilitado quando não há dados. Se der erro: "Não foi possível gerar o PDF. Tente novamente.".
+
+## Como ver de onde vêm os números da Série Histórica
+Escolha a unidade no filtro Setor e toque em **De onde vêm estes números**. O painel mostra, mês a mês, se o número veio do Monitoramento aprovado, da planilha mensal ou de Indicadores, com quem fez e quando, e o link **Corrigir em Indicadores**. Sem registro, diz "Origem não registrada". Em **Geral** ele pede para escolher uma unidade. É aqui que se vê a origem: o Dashboard não tem esse botão.
