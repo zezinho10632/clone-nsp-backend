@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping("/surgery")
 class SurgeryController(private val catalog: GetSurgeryCatalogQuery, private val list: ListSurgeryChecklistsQuery,
     private val get: GetSurgeryChecklistQuery, private val save: SaveSurgeryChecklistUseCase, private val stats: GetSurgeryStatsQuery,
-    private val export: ExportSurgeryMonthUseCase) {
+    private val export: ExportSurgeryMonthUseCase, private val delete: DeleteSurgeryChecklistUseCase) {
     @GetMapping("/catalog") @RequiresPermission("SURGERY_CHECKLIST")
     fun catalog() = ApiResponse.ok(SurgeryMapper.catalog(catalog.execute()))
     @GetMapping("/checklists") @RequiresPermission("SURGERY_CHECKLIST")
@@ -25,6 +25,9 @@ class SurgeryController(private val catalog: GetSurgeryCatalogQuery, private val
     fun create(@RequestBody request: SaveSurgeryChecklistRequest) = ApiResponse.ok(SurgeryMapper.detail(save.execute(null,SurgeryMapper.input(request))))
     @PutMapping("/checklists/{id}") @RequiresPermission("SURGERY_CHECKLIST")
     fun update(@PathVariable id: String, @RequestBody request: SaveSurgeryChecklistRequest) = ApiResponse.ok(SurgeryMapper.detail(save.execute(id,SurgeryMapper.input(request))))
+    @DeleteMapping("/checklists/{id}") @RequiresPermission("SURGERY_MONTH_DELETE")
+    @io.swagger.v3.oas.annotations.Operation(operationId = "surgeryChecklistDelete", summary = "Apagar um checklist só (administrador)", description = "Guarda uma cópia antes de apagar. Mês fechado → 409 PERIOD_CLOSED; inexistente → 404.")
+    fun delete(@PathVariable id: String) = ApiResponse.ok(SurgeryImportMapper.checklistDeleted(delete.execute(id)),"Checklist apagado")
     @GetMapping("/stats") @RequiresPermission("SURGERY_CENTRAL_VIEW")
     fun stats(@RequestParam(required = false) from: String?, @RequestParam(required = false) to: String?, @RequestParam(required = false) sector: String?, @RequestParam(required = false) unit: String?) =
         ApiResponse.ok(SurgeryMapper.stats(stats.execute(SurgeryFilter(from,to,sector,unit))))

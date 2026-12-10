@@ -55,6 +55,7 @@ import kotlin.test.*
     com.nsp.dashboard.surgery.usecase.command.ForgetSurgeryColumnAliasUseCase::class,
     com.nsp.dashboard.surgery.usecase.query.CheckSurgeryMonthDeletionQuery::class,
     com.nsp.dashboard.surgery.usecase.command.DeleteSurgeryMonthUseCase::class,
+    com.nsp.dashboard.surgery.usecase.command.DeleteSurgeryChecklistUseCase::class,
     com.nsp.dashboard.birth.usecase.query.ListBirthImportBatchesQuery::class,
     com.nsp.dashboard.birth.usecase.command.UndoBirthImportBatchUseCase::class,
     com.nsp.dashboard.birth.usecase.query.ListBirthColumnAliasesQuery::class,
@@ -207,7 +208,7 @@ class OpenApiSnapshotTest {
         assertNull(document["components"]["schemas"]["XrayFindingResponse"]["properties"]["new"])
         for ((path,method,id) in listOf(Triple("/surgery/import/batches","get","surgeryImportBatches"),Triple("/surgery/import/batches/{id}/undo/check","post","surgeryImportUndoCheck"),
                 Triple("/surgery/import/batches/{id}/undo","post","surgeryImportUndo"),Triple("/surgery/import/columns/{key}","delete","surgeryImportColumnForget"),
-                Triple("/surgery/months/{competence}","delete","surgeryMonthDelete"),Triple("/birth/import/batches","get","birthImportBatches"),
+                Triple("/surgery/months/{competence}","delete","surgeryMonthDelete"),Triple("/surgery/checklists/{id}","delete","surgeryChecklistDelete"),Triple("/birth/import/batches","get","birthImportBatches"),
                 Triple("/birth/months/{competence}/delete-check","get","birthMonthDeleteCheck")))
             assertEquals(id,document["paths"][path][method]["operationId"].asString())
         assertNotNull(document["components"]["schemas"]["SurgeryImportColumnsResponse"]["properties"]["pending"])

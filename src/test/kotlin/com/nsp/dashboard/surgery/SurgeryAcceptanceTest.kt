@@ -91,6 +91,32 @@ class SurgeryAcceptanceTest {
         val detail = jdbc.queryForObject("SELECT details FROM audit_logs WHERE action='SURGERY_UPDATE' AND details LIKE 'Hospital do Homem · 1C%' AND user_id=?",String::class.java,managerId)
         assertEquals("Hospital do Homem · 1C · Sign in: parcial, Time out: pendente, Sign out: pendente, Assinaturas: pendente",detail)
     }
+    @Test fun `apagar um checklist so o administrador, com copia, auditoria, 404 e mes fechado recusado`() {
+        val password = "senha-ficticia-123"
+        val adminUser = users.save(User.create("Admin Fictício","${UUID.randomUUID()}@exemplo.test",passwords.hash(password),Role.ADMIN,null,Instant.now()))
+        val admin = call("/auth/login","POST",mapOf("email" to adminUser.email,"password" to password),token = null)["data"]["token"].asString()
+        val id = call("/surgery/checklists","POST",body(),expected = 201)["data"]["id"].asString()
+        val other = call("/surgery/checklists","POST",body() + ("procedureDate" to "2026-02-10"),expected = 201)["data"]["id"].asString()
+        call("/surgery/checklists/$id","DELETE",token = collaborator,expected = 403)
+        call("/surgery/checklists/$id","DELETE",token = manager,expected = 403)
+        call("/surgery/checklists/inexistente","DELETE",token = admin,expected = 404)
+        call("/surgery/checklists/$id")
+        val done = call("/surgery/checklists/$id","DELETE",token = admin)["data"]
+        assertEquals(id,done["id"].asString()); assertEquals("2026-01",done["competence"].asString()); assertEquals("HH",done["sector"].asString())
+        call("/surgery/checklists/$id",expected = 404)
+        // Mês fechado do setor: recusa e o checklist continua (fevereiro: o período de janeiro o JPA já leu, e não enxerga o UPDATE por JDBC).
+        val sectorId = jdbc.queryForList("SELECT id FROM sectors WHERE upper(name)='HOSPITAL DO HOMEM'",UUID::class.java).firstOrNull()
+            ?: UUID.randomUUID().also { jdbc.update("INSERT INTO sectors(id,name,active,created_at,updated_at) VALUES (?,'HOSPITAL DO HOMEM',true,now(),now())",it) }
+        val closed = jdbc.update("UPDATE periods SET status='CLOSED' WHERE sector_id=? AND month=2 AND year=2026",sectorId)
+        if (closed == 0) jdbc.update("INSERT INTO periods(id,sector_id,month,year,status,active,created_at,updated_at) VALUES (?,?,2,2026,'CLOSED',true,now(),now())",UUID.randomUUID(),sectorId)
+        assertEquals("PERIOD_CLOSED",call("/surgery/checklists/$other","DELETE",token = admin,expected = 409)["error"]["code"].asString())
+        call("/surgery/checklists/$other")
+        val copy = jdbc.queryForMap("SELECT deleted_count,competence,sector,records->0->>'id' AS rid FROM surgery_month_deletions WHERE id=?",UUID.fromString(done["backupId"].asString()))
+        assertEquals(listOf(1,"2026-01","HH",id),listOf(copy["deleted_count"],copy["competence"].toString().trim(),copy["sector"],copy["rid"]))
+        val details = jdbc.queryForObject("SELECT details FROM audit_logs WHERE action='DELETE' AND user_id=? ORDER BY created_at DESC LIMIT 1",String::class.java,adminUser.id)!!
+        assertTrue(details.startsWith("Apagou o checklist $id (2026-01, Hospital do Homem)"))
+        assertFalse(details.contains("F.I.C") || details.contains("123"))
+    }
     @Test fun `setor ausente devolve mensagem exata em 400 e nao cria checklist`() {
         val r = call("/surgery/checklists","POST",body() - "sector",expected = 400)
         assertEquals("Escolha o setor: Hospital do Homem ou Centro Cirúrgico",r["error"]["message"].asString())

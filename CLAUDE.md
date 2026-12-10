@@ -87,6 +87,15 @@ não tem (ex.: seta do 2B no Dashboard, metas 80/90/95); nesse caso, a regra nov
 
 ## Decisões
 
+- 04/12/2026 — Douglas (opção "B", sem migration): **apagar um checklist só** da Cirurgia Segura. `DELETE /surgery/checklists/{id}` (`SurgeryController`, operação
+  `surgeryChecklistDelete`) → `DeleteSurgeryChecklistUseCase`, com a permissão `SURGERY_MONTH_DELETE` (a do Apagar mês, só ADMIN; sem permissão nova, sem tela nova).
+  Guarda a cópia em `surgery_month_deletions` pelo mesmo `SurgeryMonthDeletionPort.archiveAndDelete` do apagar mês (competência e setor do checklist, `deleted_count` 1,
+  `records` com a linha inteira; exclusão física na mesma transação). Auditoria `DELETE` com id do checklist, competência, setor e id da cópia; nunca iniciais, registro ou nome.
+  Resposta `SurgeryChecklistDeleteResponse` (id, competência, setor, `backupId`), mensagem "Checklist apagado". Inexistente → 404; 403 antes do 404 (a permissão vem primeiro).
+  **Mês fechado → 409 `PERIOD_CLOSED`**, pela mesma checagem que a carga e o desfazer carga usam (`SurgeryImportPeriodPort.closed`, com trava). Divergência no pedido: o texto dizia
+  "como a edição pela tela recusa (`SaveSurgeryChecklistUseCase`)", mas esse use case NÃO confere mês fechado (nem a V30/o apagar mês); por isso a regra seguida foi a da carga.
+  Testes fictícios: `DeleteSurgeryChecklistUseCaseTest`, `SurgeryAcceptanceTest` (admin 200, gestor e colaboradora 403, 404, mês fechado 409, cópia e auditoria), `OpenApiSnapshotTest`.
+  Manual do assistente: `cirurgia-segura.md` ("Como apagar um checklist só da Cirurgia Segura"). Parto Seguro não muda.
 - 23/11/2026 — Zezinho (migration V36 autorizada): cargas de planilha da Cirurgia Segura e do Parto Seguro ganham **desfazer carga**,
   **recarga que respeita a correção da tela**, **ensinar coluna** e **apagar mês** (substitui as migrations de zerar mês, V22/V27–V30).
   (1) Toda carga gravada (o ensaio não) cria um lote (`surgery_import_batches`/`birth_import_batches`: arquivo, setor da carga só na Cirurgia, meses em jsonb

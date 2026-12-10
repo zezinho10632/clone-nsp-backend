@@ -6,6 +6,7 @@ import com.nsp.dashboard.shared.spreadsheet.MonthConfirmation
 import com.nsp.dashboard.shared.web.ImportChangesMapper
 import com.nsp.dashboard.surgery.adapter.rest.response.*
 import com.nsp.dashboard.surgery.domain.*
+import com.nsp.dashboard.surgery.usecase.command.SurgeryChecklistDeleted
 import com.nsp.dashboard.surgery.usecase.command.SurgeryImportResult
 import com.nsp.dashboard.surgery.usecase.command.SurgeryMonthDeleted
 
@@ -29,4 +30,5 @@ object SurgeryImportMapper {
         c.fromScreen,c.complete,c.inProgress,c.hh,c.cc,MonthConfirmation.text(c.competence))
     fun monthDeleted(d: SurgeryMonthDeleted) = SurgeryMonthDeleteResponse(d.count.competence,d.count.sector,d.count.sector?.let(SurgeryCatalog.sectors::get),
         d.deleted,d.count.fromSheet,d.count.fromScreen,d.backupId)
+    fun checklistDeleted(d: SurgeryChecklistDeleted) = SurgeryChecklistDeleteResponse(d.id,d.competence,d.sector,d.sector?.let(SurgeryCatalog.sectors::get),d.backupId)
 }

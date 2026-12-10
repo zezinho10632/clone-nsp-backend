@@ -101,6 +101,32 @@
             }
           }
         }
+      },
+      "delete" : {
+        "tags" : [ "surgery-controller" ],
+        "summary" : "Apagar um checklist só (administrador)",
+        "description" : "Guarda uma cópia antes de apagar. Mês fechado → 409 PERIOD_CLOSED; inexistente → 404.",
+        "operationId" : "surgeryChecklistDelete",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiResponseSurgeryChecklistDeleteResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/roles/{role}/permissions/{permissionId}" : {
@@ -16158,6 +16184,45 @@
           },
           "backupId" : {
             "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        }
+      },
+      "ApiResponseSurgeryChecklistDeleteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/SurgeryChecklistDeleteResponse"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "message" : {
+            "type" : [ "string", "null" ]
+          },
+          "success" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "SurgeryChecklistDeleteResponse" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string"
+          },
+          "competence" : {
+            "type" : "string"
+          },
+          "sector" : {
+            "type" : [ "string", "null" ]
+          },
+          "sectorLabel" : {
+            "type" : [ "string", "null" ]
+          },
+          "backupId" : {
+            "type" : "string",
             "format" : "uuid"
           }
         }
