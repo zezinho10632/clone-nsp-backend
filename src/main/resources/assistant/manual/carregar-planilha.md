@@ -2,7 +2,7 @@
 Tela: /spreadsheet-import
 
 ## Para que serve a tela Carregar planilha
-A tela **Carregar planilha** (menu Dashboard → Carregar planilha) importa a **planilha mensal** com Notificações, Metas, Risco de Queda, Risco de LPP e Eventos Adversos de todas as unidades, tudo num único arquivo .xlsx. Os dados entram nas telas Notificações e Indicadores e aparecem no Dashboard e na Série Histórica.
+A tela **Carregar planilha** (menu Dashboard → Carregar planilha) importa a **planilha mensal** com Notificações, Metas, Risco de Queda, Risco de LPP e Eventos Adversos de todas as unidades, num único arquivo .xlsx. Nenhuma aba é obrigatória: quem carrega escolhe quais abas entram (hoje, em geral, só Notificações e Eventos Adversos, porque metas e riscos vêm do monitoramento). Os dados entram nas telas Notificações e Indicadores e aparecem no Dashboard e na Série Histórica.
 
 Cada aba é opcional: dá para mandar só **NOTIFICAÇÕES** e **EVENTOS ADVERSOS** (metas e riscos agora vêm do monitoramento). Na Revisão, o quadro **O que carregar desta planilha** mostra as cinco abas e deixa escolher quais entram (veja "Como escolher quais abas da planilha carregar").
 
