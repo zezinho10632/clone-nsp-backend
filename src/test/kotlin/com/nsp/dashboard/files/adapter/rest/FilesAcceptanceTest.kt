@@ -68,17 +68,88 @@ class FilesAcceptanceTest {
         modify(workbook)
         ByteArrayOutputStream().use { output -> workbook.write(output); output.toByteArray() }
     }
-    private fun upload(bytes: ByteArray, preview: Boolean = false, auth: String = token, month: String? = "1"): MvcResult {
+    private fun upload(bytes: ByteArray, preview: Boolean = false, auth: String = token, month: String? = "1", blocks: String? = null): MvcResult {
         val request = multipart("/api/v1/files/spreadsheet-import${if (preview) "/preview" else ""}").contextPath("/api/v1")
             .file(MockMultipartFile("file","ficticia.xlsx","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",bytes))
             .param("year","2030").header("Authorization","Bearer $auth")
         month?.let { request.param("month",it) }
+        blocks?.let { request.param("blocks",it) }
         return mvc.perform(request).andReturn()
     }
     private fun json(result: MvcResult) = mapper.readTree(result.response.contentAsString)
     private fun data(result: MvcResult): JsonNode { status(result,200); return json(result)["data"] }
     private fun status(result: MvcResult, expected: Int) = assertEquals(expected,result.response.status,result.response.contentAsString)
     private fun count(table: String) = jdbc.queryForObject("SELECT count(*) FROM $table",Long::class.java)!!
+    private val notificationTables = listOf("notification_totals","self_notifications","notifications_by_classification","notifications_by_professional_category","notifications_by_description")
+    private val indicatorTables = listOf("compliance_indicators","fall_risk_assessments","pressure_injury_risk_assessments")
+    private fun XSSFWorkbook.drop(vararg names: String) = names.forEach { removeSheetAt(getSheetIndex(it)) }
+    /** Como o modelo baixado: a aba fica, só com a linha dos títulos. */
+    private fun XSSFWorkbook.empty(vararg names: String) = names.forEach { name -> getSheet(name).let { sheet -> (sheet.lastRowNum downTo 1).forEach { i -> sheet.getRow(i)?.let(sheet::removeRow) } } }
+    private fun blocks(node: JsonNode, field: String) = node[field].toList().map { it.asString() }
+    @Test fun `carga modular so com a aba de notificacoes`() {
+        val bytes = spreadsheet { it.drop("METAS","RISCO QUEDA","RISCO LP","EVENTOS ADVERSOS") }
+        val plan = data(upload(bytes, preview = true))
+        assertEquals(listOf("NOTIFICATIONS"), blocks(plan,"availableBlocks")); assertEquals(listOf("NOTIFICATIONS"), blocks(plan,"selectedBlocks"))
+        assertTrue(plan["pending"].isEmpty, plan["pending"].toString())
+        val result = data(upload(bytes))
+        assertEquals(listOf("NOTIFICATIONS"), blocks(result,"selectedBlocks")); assertEquals(5, result["blocks"].size())
+        for (table in notificationTables) assertEquals(1L,count(table),table)
+        for (table in indicatorTables + "adverse_events") assertEquals(0L,count(table),table)
+    }
+    @Test fun `carga modular so com a aba de eventos adversos`() {
+        val result = data(upload(spreadsheet { it.drop("NOTIFICACOES","METAS","RISCO QUEDA","RISCO LP") }))
+        assertEquals(listOf("ADVERSE_EVENTS"), blocks(result,"availableBlocks")); assertTrue(result["pending"].isEmpty, result["pending"].toString())
+        assertEquals(1L,count("adverse_events"))
+        for (table in indicatorTables + notificationTables) assertEquals(0L,count(table),table)
+    }
+    @Test fun `caso real notificacoes e eventos adversos com metas e riscos vazios`() {
+        val bytes = spreadsheet { it.empty("METAS","RISCO QUEDA","RISCO LP") }
+        val plan = data(upload(bytes, preview = true))
+        assertEquals(listOf("NOTIFICATIONS","ADVERSE_EVENTS"), blocks(plan,"availableBlocks")); assertEquals(listOf("NOTIFICATIONS","ADVERSE_EVENTS"), blocks(plan,"selectedBlocks"))
+        assertTrue(plan["pending"].isEmpty, plan["pending"].toString())
+        assertEquals(setOf("NOTIFICATIONS","ADVERSE_EVENTS"), plan["sectors"][0]["blocks"].properties().map { it.key }.toSet())
+        val result = data(upload(bytes))
+        assertEquals(6, result["blocks"].sumOf { it["created"].asInt() })
+        assertTrue(result["blocks"].filter { it["block"].asString() in setOf("COMPLIANCE","FALL_RISK","PRESSURE_INJURY") }.all { it["created"].asInt() + it["updated"].asInt() == 0 })
+        for (table in indicatorTables) assertEquals(0L,count(table),table)
+        assertEquals(1L,count("adverse_events")); assertEquals(1L,count("notification_totals"))
+    }
+    @Test fun `nenhuma aba com dado e recusada`() {
+        val result = upload(spreadsheet { it.empty("NOTIFICACOES","METAS","RISCO QUEDA","RISCO LP","EVENTOS ADVERSOS") }, preview = true)
+        status(result,400)
+        val field = json(result)["error"]["details"]["fields"][0]
+        assertEquals("EMPTY",field["kind"].asString()); assertTrue(field["message"].asString().startsWith(SpreadsheetMessages.NO_DATA))
+    }
+    @Test fun `blocks escolhe uma aba e so ela e gravada e so a permissao dela e exigida`() {
+        val keep = setOf("COMPLIANCE_INDICATOR_CREATE")
+        val revoked = permissions.findByRole(Role.ADMIN).filter { it.name.endsWith("_CREATE") && it.name !in keep &&
+            (it.name.contains("NOTIFICATION") || it.name.contains("RISK") || it.name.contains("INJURY") || it.name.contains("ADVERSE")) }
+        assertTrue(revoked.any { it.name == "ADVERSE_EVENT_CREATE" } && revoked.any { it.name == "NOTIFICATION_TOTAL_CREATE" })
+        revoked.forEach { permissions.revoke(Role.ADMIN, it.id) }
+        try {
+            status(upload(spreadsheet()),403)
+            val plan = data(upload(spreadsheet(), preview = true, blocks = "compliance"))
+            assertEquals(listOf("NOTIFICATIONS","COMPLIANCE","FALL_RISK","PRESSURE_INJURY","ADVERSE_EVENTS"), blocks(plan,"availableBlocks"))
+            assertEquals(listOf("COMPLIANCE"), blocks(plan,"selectedBlocks")); assertEquals(0, plan["summary"]["notificationRows"].asInt())
+            val result = data(upload(spreadsheet(), blocks = "COMPLIANCE"))
+            assertEquals(listOf("COMPLIANCE"), blocks(result,"selectedBlocks"))
+            assertEquals(1, result["blocks"].single { it["block"].asString() == "COMPLIANCE" }["created"].asInt())
+            assertEquals(1L,count("compliance_indicators"))
+            for (table in listOf("fall_risk_assessments","pressure_injury_risk_assessments","adverse_events") + notificationTables) assertEquals(0L,count(table),table)
+        } finally { revoked.forEach { permissions.grant(Role.ADMIN, it.id) } }
+    }
+    @Test fun `blocks com nome desconhecido ou sem nenhuma aba com dado e recusado no campo blocks`() {
+        val real = spreadsheet { it.empty("METAS","RISCO QUEDA","RISCO LP") }
+        for (preview in listOf(true, false)) {
+            val unknown = upload(real, preview = preview, blocks = "NOTIFICATIONS,METAS"); status(unknown,400)
+            assertEquals("blocks", json(unknown)["error"]["details"]["fields"][0]["field"].asString())
+            val none = upload(real, preview = preview, blocks = "COMPLIANCE, FALL_RISK"); status(none,400)
+            val field = json(none)["error"]["details"]["fields"][0]
+            assertEquals("VALIDATION_ERROR", json(none)["error"]["code"].asString())
+            assertEquals("blocks", field["field"].asString()); assertEquals(SpreadsheetMessages.NO_SELECTED_DATA, field["message"].asString())
+        }
+        for (table in indicatorTables + notificationTables + "adverse_events") assertEquals(0L,count(table),table)
+    }
     @Test fun `R15 importar METAS e riscos preserva mes enviado pelo monitoramento e informa origem`() {
         val collaborator = users.save(User.create("Colaborador Fictício", "${UUID.randomUUID()}@exemplo.test", passwords.hash("senha-ficticia-123"), Role.COLLABORATOR, null, Instant.now()))
         fun monitoring(method: String, route: String, body: Any): MvcResult = mvc.perform(

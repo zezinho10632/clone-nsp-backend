@@ -87,6 +87,20 @@ não tem (ex.: seta do 2B no Dashboard, metas 80/90/95); nesse caso, a regra nov
 
 ## Decisões
 
+- 13/12/2026 — Zezinho/Douglas (sem migration): **planilha mensal modular**. O Douglas passa a subir só NOTIFICAÇÕES e EVENTOS ADVERSOS
+  (metas e riscos vêm do monitoramento). `SpreadsheetPolicy.parse` lê tolerante: aba ausente, ou sem nenhuma linha de dado, é ignorada; METAS,
+  RISCO QUEDA, RISCO LP, EVENTOS ADVERSOS e notificações são blocos independentes ("com dado" = linha com setor e algum valor; notificações =
+  linha com SETOR NOTIFICADOR). Aba com dado e malformada continua recusada (NOTIFICAÇÕES com linhas sem SETOR NOTIFICADOR → `MISSING_COLUMN`;
+  `BAD_NUMBER` igual) — inclusive aba que não foi escolhida, porque o arquivo é lido inteiro. Nenhum bloco com dado → `EMPTY`
+  (`SpreadsheetMessages.NO_DATA`, por `failMonthly`); só notificações e cara de lista do ano → `NOTIFICATION_LIST`. `SheetPeriod.detect` aceita
+  qualquer uma das duas abas nula. Parâmetro multipart opcional `blocks` nas duas rotas `/files/spreadsheet-import{,/preview}` (nomes de
+  `SpreadsheetBlock` separados por vírgula, sem caixa/espaços; ausente/vazio = todos com dado; nome desconhecido ou escolha sem bloco com dado
+  → 400 `VALIDATION_ERROR` campo `blocks`). A escolha é do domínio (`ParsedSpreadsheet.available`/`selection`/`rowsOf`): prévia e gravação
+  usam só as linhas escolhidas para setores, pendências, avisos, resumo (`existingRecords` e `existing`/`current` só dos escolhidos), permissões
+  CREATE, gravação e lote de desfazer; bloco não escolhido não é tocado. Respostas ganham `availableBlocks` e `selectedBlocks`; na gravação
+  `blocks` segue com os cinco (os não escolhidos com zero). `MONITORING_PRESERVED` igual. Testes fictícios: `SpreadsheetPolicyTest`,
+  `SpreadsheetUseCaseTest`, `FilesRestContractTest`, `FilesAcceptanceTest` ("carga modular …", "blocks …"); suíte com 880 testes, 0 falhas.
+  Manual do assistente: `carregar-planilha.md`.
 - 23/11/2026 — Zezinho (migration V36 autorizada): cargas de planilha da Cirurgia Segura e do Parto Seguro ganham **desfazer carga**,
   **recarga que respeita a correção da tela**, **ensinar coluna** e **apagar mês** (substitui as migrations de zerar mês, V22/V27–V30).
   (1) Toda carga gravada (o ensaio não) cria um lote (`surgery_import_batches`/`birth_import_batches`: arquivo, setor da carga só na Cirurgia, meses em jsonb

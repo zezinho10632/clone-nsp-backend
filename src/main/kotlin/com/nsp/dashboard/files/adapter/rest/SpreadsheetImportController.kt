@@ -30,6 +30,8 @@ class SpreadsheetImportController(private val preview: PreviewSpreadsheetImportQ
     @RequiresPermission("FILE_VIEW", screenPermission = "SPREADSHEET_IMPORT")
     @OpenApiResponse(responseCode = "200", description = "Revisão e conferência da planilha")
     @Operation(operationId = "previewSpreadsheetImport", summary = "Revisar importação mensal sem gravar",
+        description = "Cada aba é opcional: aba ausente ou sem dado é ignorada. O parâmetro opcional blocks escolhe as abas que entram; " +
+            "a resposta traz availableBlocks (abas com dado) e selectedBlocks (as que entram), e todo o resto usa só as escolhidas.",
         requestBody = RequestBody(required = true, content = [Content(mediaType = "multipart/form-data", schema = Schema(implementation = SpreadsheetUploadRequest::class))]))
     fun preview(@SpreadsheetUpload @Parameter(hidden = true) request: SpreadsheetImportRequest) =
         preview.execute(SpreadsheetMapper.toInput(request)).let { result ->
@@ -42,8 +44,9 @@ class SpreadsheetImportController(private val preview: PreviewSpreadsheetImportQ
         OpenApiResponse(responseCode = "200", description = "Resultado por bloco e pendências"),
         OpenApiResponse(responseCode = "409", description = "PERIOD_CLOSED", content = [Content(mediaType = "application/json", schema = Schema(implementation = ApiErrorResponse::class))]),
     ])
-    @Operation(operationId = "importSpreadsheet", summary = "Importar todos os blocos resolvidos em uma transação",
-        description = "Exige as permissões CREATE dos recursos presentes no arquivo. Pendências são devolvidas; qualquer falha de persistência reverte todos os blocos e a auditoria.",
+    @Operation(operationId = "importSpreadsheet", summary = "Importar os blocos escolhidos e resolvidos em uma transação",
+        description = "Grava só as abas escolhidas em blocks (ausente = todas as que têm dado); as outras não são tocadas. Exige as permissões CREATE " +
+            "dos recursos dos blocos escolhidos. Pendências são devolvidas; qualquer falha de persistência reverte todos os blocos e a auditoria.",
         requestBody = RequestBody(required = true, content = [Content(mediaType = "multipart/form-data", schema = Schema(implementation = SpreadsheetUploadRequest::class))]))
     @RequiresPermission("SPREADSHEET_IMPORT")
     fun importSpreadsheet(@SpreadsheetUpload @Parameter(hidden = true) request: SpreadsheetImportRequest) =

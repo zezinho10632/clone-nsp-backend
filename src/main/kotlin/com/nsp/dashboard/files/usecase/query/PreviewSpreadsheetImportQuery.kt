@@ -14,7 +14,9 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
-data class SpreadsheetImportInput(val month: Int, val year: Int, val spreadsheet: ParsedSpreadsheet, val fileName: String = "planilha.xlsx")
+/** `blocks`: abas que entram na carga (nula ou vazia = todas as que têm dado no arquivo); ver `ParsedSpreadsheet.selection`. */
+data class SpreadsheetImportInput(val month: Int, val year: Int, val spreadsheet: ParsedSpreadsheet, val fileName: String = "planilha.xlsx",
+    val blocks: Set<SpreadsheetBlock>? = null)
 data class ImportPending(val block: SpreadsheetBlock, val sector: String, val field: String, val message: String)
 /** Aviso da conferência: não impede a carga, só diz o que parece errado antes de gravar (`code`: RISK_SUM, NOTIFICATIONS_VS_DESCRIPTIONS, MONTH_MISMATCH). */
 data class ImportWarning(val code: String, val sector: String?, val message: String)
@@ -28,7 +30,9 @@ data class ImportSummary(val units: Int, val resolvedUnits: Int, val notificatio
 data class SpreadsheetPreview(val month: Int, val year: Int, val sectors: List<ImportSector>, val unrecognized: List<String>,
     val pending: List<ImportPending>, val summary: ImportSummary,
     val indicators: Map<IndicatorKind, List<IndicatorInput>>, val notifications: Map<NotificationKind, List<NotificationInput>>,
-    val warnings: List<ImportWarning> = emptyList())
+    val warnings: List<ImportWarning> = emptyList(),
+    /** Blocos com dado no arquivo e os que efetivamente entram (escolhidos e com dado), na ordem do enum. */
+    val available: List<SpreadsheetBlock> = emptyList(), val selected: List<SpreadsheetBlock> = emptyList())
 
 @Component
 class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookupPort, private val aliases: SectorAliasesPort,
@@ -37,6 +41,9 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
     fun execute(input: SpreadsheetImportInput): SpreadsheetPreview {
         if (input.month !in 1..12) throw SpreadsheetValidationException("month", "deve estar entre 1 e 12")
         if (input.year !in 2000..2100) throw SpreadsheetValidationException("year", "deve estar entre 2000 e 2100")
+        // Carga modular: tudo daqui para baixo (setores, pendências, avisos, resumo e o que será gravado) usa só os blocos escolhidos.
+        val selected = input.spreadsheet.selection(input.blocks)
+        val selectedRows = input.spreadsheet.rowsOf(selected)
         val catalog = organization.listSectors().filter { it.active }
         val index = catalog.groupBy { SectorNames.catalogKey(it.name) }
         val pending = mutableListOf<ImportPending>()
@@ -56,7 +63,7 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
         val sheetMonth = input.spreadsheet.sheetMonth; val sheetYear = input.spreadsheet.sheetYear
         if (sheetMonth != null && sheetYear != null && (sheetMonth != input.month || sheetYear != input.year))
             warnings.add(ImportWarning("MONTH_MISMATCH", null, "A planilha parece ser de ${MONTHS[sheetMonth - 1]} de $sheetYear, mas você escolheu ${MONTHS[input.month - 1]} de ${input.year}. Confira o mês antes de gravar."))
-        val grouped = input.spreadsheet.rows.groupBy { row ->
+        val grouped = selectedRows.groupBy { row ->
             val target = if (row.block == SpreadsheetBlock.NOTIFICATIONS) row.notifiedSector ?: row.sector else row.sector
             val resolved = resolve(target)
             resolved?.id?.toString() ?: "unknown:${SectorNames.catalogKey(target)}"
@@ -107,11 +114,11 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
                     if (description.isNullOrBlank()) pend(SpreadsheetBlock.NOTIFICATIONS, "description", "Descrição ausente")
                     else notification(NotificationKind.DESCRIPTION, mapOf("description" to entries.first().description!!, "descriptionQuantity" to entries.size))
                 }
-            } else {
+            } else if (SpreadsheetBlock.NOTIFICATIONS in selected) {
                 missing[SpreadsheetBlock.NOTIFICATIONS] = listOf("totalQuantity")
                 pend(SpreadsheetBlock.NOTIFICATIONS, "totalQuantity", "Dado ausente na planilha")
             }
-            for (block in SpreadsheetBlock.entries.filter { it != SpreadsheetBlock.NOTIFICATIONS }) {
+            for (block in selected.filter { it != SpreadsheetBlock.NOTIFICATIONS }) {
                 val matching = rows.filter { it.block == block }
                 val values = matching.singleOrNull()?.values ?: SpreadsheetPolicy.fields(block).associateWith { null }
                 blocks[block] = values
@@ -133,9 +140,9 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
             }
             sectors.add(ImportSector(sector?.id, sector?.name ?: names.first(), names, period?.id,
                 blocks.values.sumOf { values -> values.values.count { it != null } }, blocks, missing,
-                if (sector != null && period != null) existingRecords.count(sector.id, period.id)
-                else SpreadsheetBlock.entries.associateWith { 0 },
-                if (sector != null && period != null) existingRecords.current(sector.id, period.id) else emptyMap(), sources))
+                if (sector != null && period != null) existingRecords.count(sector.id, period.id).filterKeys { it in selected }
+                else selected.associateWith { 0 },
+                if (sector != null && period != null) existingRecords.current(sector.id, period.id).filterKeys { it in selected } else emptyMap(), sources))
         }
         // Notificadores desconhecidos também aparecem explicitamente, mesmo quando o setor notificado resolve.
         unknown.forEach { name -> if (pending.none { it.field == "sector" && it.message.endsWith(name) })
@@ -148,8 +155,9 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
         val average = averages.values.filterNotNull().takeIf { it.isNotEmpty() }?.average()?.let(SpreadsheetPolicy::round)
         return SpreadsheetPreview(input.month, input.year, sectors.sortedWith(compareByDescending<ImportSector> { it.density }.thenBy { it.sectorName }),
             unknown.toList(), pending.distinct(), ImportSummary(sectors.size, sectors.count { it.sectorId != null },
-                input.spreadsheet.rows.count { it.block == SpreadsheetBlock.NOTIFICATIONS }, sum(SpreadsheetBlock.NOTIFICATIONS, "totalQuantity"),
-                sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityCases"), sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityNotifications"), averages, average, sectors.sumOf { sector -> OVERWRITE_COUNTED_BLOCKS.sumOf { sector.existing[it] ?: 0 } }), indicatorInputs, notificationInputs, warnings.distinct())
+                selectedRows.count { it.block == SpreadsheetBlock.NOTIFICATIONS }, sum(SpreadsheetBlock.NOTIFICATIONS, "totalQuantity"),
+                sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityCases"), sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityNotifications"), averages, average, sectors.sumOf { sector -> OVERWRITE_COUNTED_BLOCKS.sumOf { sector.existing[it] ?: 0 } }), indicatorInputs, notificationInputs, warnings.distinct(),
+            input.spreadsheet.available, selected)
     }
 }
 

@@ -42,18 +42,74 @@ class SpreadsheetPolicyTest {
         assertEquals(93.0, SpreadsheetPolicy.percentage("0,93", "x")); assertEquals(0.5, SpreadsheetPolicy.percentage("0,5%", "x"))
         assertEquals(33.33, SpreadsheetPolicy.ratio("1", "3", "x"))
     }
-    @Test fun `todas as seis falhas estruturais usam mensagens catalogadas`() {
-        fun error(message: String, mutate: (MutableMap<String, List<List<String>>>) -> Unit) {
+    @Test fun `falhas estruturais que sobraram usam mensagens catalogadas`() {
+        fun error(message: String, kind: String, mutate: (MutableMap<String, List<List<String>>>) -> Unit) {
             val data = cells(); mutate(data)
             val ex = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(data)) }
-            assertTrue(ex.details.toString().contains(message))
+            assertTrue(ex.details.toString().contains(message) && ex.details.toString().contains(kind), ex.details.toString())
         }
-        error(SpreadsheetMessages.NO_NOTIFICATIONS) { it.remove("NOTIFICACOES") }
-        error(SpreadsheetMessages.NO_SECTOR_COLUMN) { it["NOTIFICACOES"] = listOf(listOf("outra coluna")) }
-        error(SpreadsheetMessages.EMPTY_NOTIFICATIONS) { it["NOTIFICACOES"] = listOf(listOf("SETOR NOTIFICADOR")) }
-        error(SpreadsheetMessages.EMPTY_INDICATORS) { it.remove("METAS"); it.remove("RISCO QUEDA"); it.remove("RISCO LP") }
-        error(SpreadsheetMessages.NO_ADVERSE_EVENTS) { it.remove("EVENTOS ADVERSOS") }
-        error(SpreadsheetMessages.EMPTY_ADVERSE_EVENTS) { it["EVENTOS ADVERSOS"] = listOf(listOf("SETOR")) }
+        // Aba NOTIFICAÇÕES com linhas preenchidas mas sem a coluna chave continua erro de formato.
+        error(SpreadsheetMessages.NO_SECTOR_COLUMN, "MISSING_COLUMN") { it["NOTIFICACOES"] = listOf(listOf("outra coluna"), listOf("Ala Fictícia")) }
+        error(SpreadsheetMessages.NO_DATA, "EMPTY") { it.clear() }
+        error(SpreadsheetMessages.NO_DATA, "EMPTY") { data ->
+            data["NOTIFICACOES"] = listOf(listOf("SETOR NOTIFICADOR")); data["METAS"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "-", ""))
+            data["RISCO QUEDA"] = listOf(listOf("UNIDADE")); data.remove("RISCO LP"); data["EVENTOS ADVERSOS"] = listOf(listOf("SETOR"), listOf("Ala Fictícia", "", "-"))
+        }
+    }
+    private fun parse(data: Map<String, List<List<String>>>) = SpreadsheetPolicy.parse(SpreadsheetCells(data))
+    private fun only(vararg names: String) = cells().filterKeys { it in names }
+    @Test fun `so a aba de notificacoes basta`() {
+        val parsed = parse(only("NOTIFICACOES"))
+        assertEquals(listOf(SpreadsheetBlock.NOTIFICATIONS), parsed.available)
+        assertEquals(listOf("Ala Fictícia"), parsed.rows.map { it.sector })
+    }
+    @Test fun `so a aba de eventos adversos basta`() {
+        val parsed = parse(only("EVENTOS ADVERSOS"))
+        assertEquals(listOf(SpreadsheetBlock.ADVERSE_EVENTS), parsed.available)
+        assertEquals(5.0, parsed.rows.single().values["quantityCases"])
+    }
+    @Test fun `caso real notificacoes e eventos adversos com metas e riscos presentes mas vazios`() {
+        // O modelo baixado tem as cinco abas: METAS e riscos só com o título, ou com a unidade e células vazias/traço.
+        val data = cells()
+        data["METAS"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "", "-", "", "", "", "", "", ""))
+        data["RISCO QUEDA"] = listOf(listOf("UNIDADE"))
+        data["RISCO LP"] = listOf(listOf("UNIDADE"), listOf("TOTAL"))
+        val parsed = parse(data)
+        assertEquals(listOf(SpreadsheetBlock.NOTIFICATIONS, SpreadsheetBlock.ADVERSE_EVENTS), parsed.available)
+        assertEquals(setOf(SpreadsheetBlock.NOTIFICATIONS, SpreadsheetBlock.ADVERSE_EVENTS), parsed.rows.map { it.block }.toSet())
+    }
+    @Test fun `as cinco abas continuam como antes`() {
+        val parsed = parse(cells())
+        assertEquals(SpreadsheetBlock.entries, parsed.available)
+        assertEquals(SpreadsheetBlock.entries, parsed.selection(null))
+        assertEquals(5, parsed.rows.size)
+    }
+    @Test fun `metas e riscos sao blocos independentes`() {
+        val data = cells(); data["RISCO QUEDA"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "-", "-", "-", "", ""))
+        val parsed = parse(data)
+        assertEquals(listOf(SpreadsheetBlock.NOTIFICATIONS, SpreadsheetBlock.COMPLIANCE, SpreadsheetBlock.PRESSURE_INJURY, SpreadsheetBlock.ADVERSE_EVENTS), parsed.available)
+        assertTrue(parsed.rows.none { it.block == SpreadsheetBlock.FALL_RISK })
+    }
+    @Test fun `aba vazia nao afrouxa a validacao de valor das outras nem a dela quando tem dado`() {
+        val data = only("NOTIFICACOES", "METAS").toMutableMap(); data["METAS"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "", "101"))
+        assertTrue(assertFailsWith<SpreadsheetValidationException> { parse(data) }.details.toString().contains("BAD_NUMBER"))
+        val negative = only("EVENTOS ADVERSOS").toMutableMap(); negative["EVENTOS ADVERSOS"] = listOf(listOf("SETOR"), listOf("Ala Fictícia", "-1", ""))
+        assertTrue(assertFailsWith<SpreadsheetValidationException> { parse(negative) }.details.toString().contains("BAD_NUMBER"))
+    }
+    @Test fun `escolha das abas`() {
+        val parsed = parse(only("NOTIFICACOES", "METAS", "EVENTOS ADVERSOS"))
+        assertEquals(parsed.available, parsed.selection(emptySet()))
+        assertEquals(listOf(SpreadsheetBlock.COMPLIANCE), parsed.selection(setOf(SpreadsheetBlock.COMPLIANCE)))
+        // Escolhida sem dado é ignorada; a ordem é a do enum, não a da escolha.
+        assertEquals(listOf(SpreadsheetBlock.NOTIFICATIONS, SpreadsheetBlock.ADVERSE_EVENTS),
+            parsed.selection(linkedSetOf(SpreadsheetBlock.ADVERSE_EVENTS, SpreadsheetBlock.FALL_RISK, SpreadsheetBlock.NOTIFICATIONS)))
+        assertEquals(listOf(SpreadsheetBlock.COMPLIANCE), parsed.rowsOf(listOf(SpreadsheetBlock.COMPLIANCE)).map { it.block })
+        val ex = assertFailsWith<SpreadsheetValidationException> { parsed.selection(setOf(SpreadsheetBlock.FALL_RISK, SpreadsheetBlock.PRESSURE_INJURY)) }
+        assertTrue(ex.details.toString().contains("field=blocks") && ex.details.toString().contains(SpreadsheetMessages.NO_SELECTED_DATA), ex.details.toString())
+    }
+    @Test fun `lista do ano com SETOR NOTIFICADOR sozinha continua sendo reconhecida`() {
+        val list = mapOf("NOTIFICAÇÃO 2025" to listOf(listOf("MÊS", "SETOR NOTIFICADOR", "SETOR NOTIFICADO", "CLASSIFICAÇÃO DO EVENTO"), listOf("JAN", "Ala Fictícia", "Ala Fictícia", "INCIDENTE")))
+        assertTrue(assertFailsWith<SpreadsheetValidationException> { parse(list) }.details.toString().contains("NOTIFICATION_LIST"))
     }
     @Test fun `valores invalidos sao rejeitados sem truncar contagens`() {
         for (s in listOf("NaN", "Infinity", "texto", "-1", "101")) assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.percentage(s, "x") }
@@ -90,10 +146,14 @@ class SpreadsheetPolicyTest {
         val ratio = cells(); ratio["RISCO QUEDA"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "10", "20", "30", "9", "4"))
         assertTrue(assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(ratio)) }.details.toString().contains("RISCO QUEDA, linha 2, coluna E"))
     }
-    @Test fun `aba ou coluna que falta diz onde procurar`() {
+    @Test fun `aba que falta e ignorada e coluna que falta diz onde procurar`() {
         val noSheet = cells(); noSheet.remove("EVENTOS ADVERSOS")
-        val sheet = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(noSheet)) }.details.toString()
-        assertTrue(sheet.contains("MISSING_SHEET") && sheet.contains("Abas encontradas: NOTIFICACOES, METAS, RISCO QUEDA, RISCO LP"), sheet)
+        assertFalse(SpreadsheetBlock.ADVERSE_EVENTS in SpreadsheetPolicy.parse(SpreadsheetCells(noSheet)).available)
+        val empty = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(mapOf("OUTRA" to listOf(listOf("x"))))) }.details.toString()
+        assertTrue(empty.contains("EMPTY") && empty.contains("Abas encontradas: OUTRA"), empty)
+        // Aba NOTIFICAÇÕES só com o título errado e sem linhas: é aba vazia, ignorada.
+        val headerOnly = cells(); headerOnly["NOTIFICACOES"] = listOf(listOf("OUTRA"))
+        assertFalse(SpreadsheetBlock.NOTIFICATIONS in SpreadsheetPolicy.parse(SpreadsheetCells(headerOnly)).available)
         val noColumn = cells(); noColumn["NOTIFICACOES"] = listOf(listOf("OUTRA"), listOf("x"))
         val column = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(noColumn)) }.details.toString()
         assertTrue(column.contains("MISSING_COLUMN") && column.contains("na aba NOTIFICACOES (linha dos títulos)"), column)
@@ -109,5 +169,13 @@ class SpreadsheetPolicyTest {
         val dated = cells(); dated["NOTIFICACOES"] = listOf(listOf("SETOR NOTIFICADOR", "DATA DA NOTIFICAÇÃO"), listOf("Ala Fictícia", "46091.0"), listOf("Ala Fictícia", "10/03/2026"), listOf("Ala Fictícia", "46092"))
         assertEquals(3 to 2026, SpreadsheetPolicy.parse(SpreadsheetCells(dated)).let { it.sheetMonth!! to it.sheetYear!! })
         assertNull(SpreadsheetPolicy.parse(SpreadsheetCells(cells())).sheetMonth)
+        // Com uma só das duas abas o mês continua detectado.
+        val titledOnly = titled.filterKeys { it == "EVENTOS ADVERSOS" }
+        assertEquals(8 to 2026, SpreadsheetPolicy.parse(SpreadsheetCells(titledOnly)).let { it.sheetMonth!! to it.sheetYear!! })
+        val datedOnly = dated.filterKeys { it == "NOTIFICACOES" }
+        assertEquals(3 to 2026, SpreadsheetPolicy.parse(SpreadsheetCells(datedOnly)).let { it.sheetMonth!! to it.sheetYear!! })
+        assertEquals(8 to 2026, SheetPeriod.detect(null, titled.getValue("EVENTOS ADVERSOS")))
+        assertEquals(3 to 2026, SheetPeriod.detect(dated.getValue("NOTIFICACOES"), null))
+        assertNull(SheetPeriod.detect(null, null))
     }
 }

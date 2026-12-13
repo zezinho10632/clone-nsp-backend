@@ -2409,8 +2409,8 @@
     "/files/spreadsheet-import" : {
       "post" : {
         "tags" : [ "spreadsheet-import-controller" ],
-        "summary" : "Importar todos os blocos resolvidos em uma transação",
-        "description" : "Exige as permissões CREATE dos recursos presentes no arquivo. Pendências são devolvidas; qualquer falha de persistência reverte todos os blocos e a auditoria.",
+        "summary" : "Importar os blocos escolhidos e resolvidos em uma transação",
+        "description" : "Grava só as abas escolhidas em blocks (ausente = todas as que têm dado); as outras não são tocadas. Exige as permissões CREATE dos recursos dos blocos escolhidos. Pendências são devolvidas; qualquer falha de persistência reverte todos os blocos e a auditoria.",
         "operationId" : "importSpreadsheet",
         "requestBody" : {
           "content" : {
@@ -2490,6 +2490,7 @@
       "post" : {
         "tags" : [ "spreadsheet-import-controller" ],
         "summary" : "Revisar importação mensal sem gravar",
+        "description" : "Cada aba é opcional: aba ausente ou sem dado é ignorada. O parâmetro opcional blocks escolhe as abas que entram; a resposta traz availableBlocks (abas com dado) e selectedBlocks (as que entram), e todo o resto usa só as escolhidas.",
         "operationId" : "previewSpreadsheetImport",
         "requestBody" : {
           "content" : {
@@ -10311,6 +10312,11 @@
             "format" : "int32",
             "maximum" : 2100,
             "minimum" : 2000
+          },
+          "blocks" : {
+            "type" : [ "string", "null" ],
+            "description" : "Abas que entram na carga, separadas por vírgula (sem diferenciar caixa; espaços ignorados): NOTIFICATIONS, COMPLIANCE, FALL_RISK, PRESSURE_INJURY, ADVERSE_EVENTS. Ausente ou vazio = todas as que têm dado no arquivo. Aba escolhida sem dado é ignorada; nome desconhecido, ou escolha sem nenhuma aba com dado, → 400 VALIDATION_ERROR no campo blocks.",
+            "example" : "NOTIFICATIONS,ADVERSE_EVENTS"
           }
         },
         "required" : [ "file", "month", "year" ]
@@ -10397,6 +10403,7 @@
           },
           "blocks" : {
             "type" : "array",
+            "description" : "Os cinco blocos; os que não entraram na carga (fora de selectedBlocks) aparecem com zero",
             "items" : {
               "$ref" : "#/components/schemas/SpreadsheetBlockResultResponse"
             }
@@ -10410,6 +10417,22 @@
           "batchId" : {
             "type" : [ "string", "null" ],
             "format" : "uuid"
+          },
+          "availableBlocks" : {
+            "type" : "array",
+            "description" : "Abas com dado no arquivo, na ordem NOTIFICATIONS, COMPLIANCE, FALL_RISK, PRESSURE_INJURY, ADVERSE_EVENTS",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "NOTIFICATIONS", "COMPLIANCE", "FALL_RISK", "PRESSURE_INJURY", "ADVERSE_EVENTS" ]
+            }
+          },
+          "selectedBlocks" : {
+            "type" : "array",
+            "description" : "Abas que entraram na carga; as outras não foram lidas nem gravadas",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "NOTIFICATIONS", "COMPLIANCE", "FALL_RISK", "PRESSURE_INJURY", "ADVERSE_EVENTS" ]
+            }
           }
         }
       },
@@ -10484,6 +10507,22 @@
             "type" : "array",
             "items" : {
               "$ref" : "#/components/schemas/SpreadsheetWarningResponse"
+            }
+          },
+          "availableBlocks" : {
+            "type" : "array",
+            "description" : "Abas com dado no arquivo, na ordem NOTIFICATIONS, COMPLIANCE, FALL_RISK, PRESSURE_INJURY, ADVERSE_EVENTS",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "NOTIFICATIONS", "COMPLIANCE", "FALL_RISK", "PRESSURE_INJURY", "ADVERSE_EVENTS" ]
+            }
+          },
+          "selectedBlocks" : {
+            "type" : "array",
+            "description" : "Abas que entram na carga (escolhidas em blocks e com dado; sem escolha, todas as com dado), na mesma ordem",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "NOTIFICATIONS", "COMPLIANCE", "FALL_RISK", "PRESSURE_INJURY", "ADVERSE_EVENTS" ]
             }
           }
         }

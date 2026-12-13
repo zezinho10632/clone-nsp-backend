@@ -15,7 +15,9 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 
 data class ImportBlockResult(val block: SpreadsheetBlock, val created: Int, val updated: Int, val pending: Int)
-data class SpreadsheetImportResult(val month: Int, val year: Int, val blocks: List<ImportBlockResult>, val pending: List<ImportPending>, val batchId: java.util.UUID? = null)
+/** `blocks` traz os cinco blocos (os não escolhidos com zero); `available`/`selected` dizem quais tinham dado e quais entraram. */
+data class SpreadsheetImportResult(val month: Int, val year: Int, val blocks: List<ImportBlockResult>, val pending: List<ImportPending>, val batchId: java.util.UUID? = null,
+    val available: List<SpreadsheetBlock> = emptyList(), val selected: List<SpreadsheetBlock> = emptyList())
 
 @Component
 class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuery, private val user: CurrentUserProvider,
@@ -24,7 +26,10 @@ class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuer
     @Transactional
     fun execute(input: SpreadsheetImportInput): SpreadsheetImportResult {
         // Autoriza antes de consultar cadastros; exige CREATE inclusive ao reimportar (contrato dos /batch).
-        val indicatorKinds = input.spreadsheet.rows.mapNotNull { when (it.block) {
+        // Só as permissões dos blocos escolhidos: bloco que não entra não é gravado.
+        val selected = input.spreadsheet.selection(input.blocks)
+        val rows = input.spreadsheet.rowsOf(selected)
+        val indicatorKinds = rows.mapNotNull { when (it.block) {
             SpreadsheetBlock.COMPLIANCE -> IndicatorKind.COMPLIANCE
             SpreadsheetBlock.FALL_RISK -> IndicatorKind.FALL_RISK
             SpreadsheetBlock.PRESSURE_INJURY -> IndicatorKind.PRESSURE_INJURY
@@ -35,8 +40,8 @@ class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuer
             IndicatorKind.FALL_RISK -> "FALL_RISK_INDICATOR_CREATE"
             IndicatorKind.PRESSURE_INJURY -> "PRESSURE_INJURY_INDICATOR_CREATE"
         } }.toMutableSet()
-        if (input.spreadsheet.rows.any { it.block == SpreadsheetBlock.ADVERSE_EVENTS }) permissions.add("ADVERSE_EVENT_CREATE")
-        val notificationRows = input.spreadsheet.rows.filter { it.block == SpreadsheetBlock.NOTIFICATIONS }
+        if (rows.any { it.block == SpreadsheetBlock.ADVERSE_EVENTS }) permissions.add("ADVERSE_EVENT_CREATE")
+        val notificationRows = rows.filter { it.block == SpreadsheetBlock.NOTIFICATIONS }
         if (notificationRows.isNotEmpty()) permissions.addAll(listOf("NOTIFICATION_TOTAL_CREATE", "SELF_NOTIFICATION_CREATE"))
         if (notificationRows.any { !it.classification.isNullOrBlank() }) permissions.add("NOTIFICATION_BY_CLASSIFICATION_CREATE")
         if (notificationRows.any { !it.category.isNullOrBlank() }) permissions.add("NOTIFICATION_BY_PROFESSIONAL_CATEGORY_CREATE")
@@ -53,7 +58,8 @@ class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuer
             "Importou planilha: ${counts.values.sumOf { it[0] }} criações, ${counts.values.sumOf { it[1] }} sobrescritas e ${pending.size} pendências" +
                 (recorded.batchId?.let { " (carga $it)" } ?: ""), input.month, input.year))
         return SpreadsheetImportResult(input.month, input.year, SpreadsheetBlock.entries.map { block ->
-            ImportBlockResult(block, counts.getValue(block)[0], counts.getValue(block)[1], pending.count { it.block == block }) }, pending, recorded.batchId)
+            ImportBlockResult(block, counts.getValue(block)[0], counts.getValue(block)[1], pending.count { it.block == block }) }, pending, recorded.batchId,
+            input.spreadsheet.available, selected)
     }
 
     private fun write(input: SpreadsheetImportInput, plan: SpreadsheetPreview): Pair<Map<SpreadsheetBlock, IntArray>, MutableList<ImportPending>> {

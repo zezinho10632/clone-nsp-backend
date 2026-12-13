@@ -13,20 +13,36 @@ data class SpreadsheetRow(val block: SpreadsheetBlock, val sector: String, val v
     val notifiedSector: String? = null, val category: String? = null, val classification: String? = null, val description: String? = null,
     /** De onde saiu cada valor: campo → "ABA!B12" (aba como escrita na planilha). */
     val sources: Map<String, String> = emptyMap(), val sheet: String? = null, val line: Int? = null)
-/** `sheetMonth`/`sheetYear`: mês que a própria planilha diz ser (datas das notificações ou título do EVENTOS ADVERSOS); nulo se não dá para saber. */
-data class ParsedSpreadsheet(val rows: List<SpreadsheetRow>, val sheetMonth: Int? = null, val sheetYear: Int? = null)
+/**
+ * `sheetMonth`/`sheetYear`: mês que a própria planilha diz ser (datas das notificações ou título do EVENTOS ADVERSOS); nulo se não dá para saber.
+ * `available`: blocos (abas) com dado no arquivo, na ordem do enum. A carga é modular (13/12/2026): cada aba é opcional e quem carrega escolhe
+ * quais entram (`selection`); as outras não são lidas para a carga nem tocadas no banco.
+ */
+data class ParsedSpreadsheet(val rows: List<SpreadsheetRow>, val sheetMonth: Int? = null, val sheetYear: Int? = null,
+    val available: List<SpreadsheetBlock> = SpreadsheetBlock.entries.filter { block -> rows.any { it.block == block } }) {
+    /**
+     * Blocos que entram na carga, na ordem do enum: sem escolha (nula ou vazia), todos os que têm dado; com escolha, só os escolhidos que têm
+     * dado (bloco escolhido sem dado é ignorado). Escolha que não deixa nenhum bloco com dado é recusada.
+     */
+    fun selection(blocks: Set<SpreadsheetBlock>?): List<SpreadsheetBlock> {
+        if (blocks.isNullOrEmpty()) return available
+        return available.filter { it in blocks }.ifEmpty {
+            throw SpreadsheetValidationException("blocks", SpreadsheetMessages.NO_SELECTED_DATA, "EMPTY_SELECTION")
+        }
+    }
+    /** Só as linhas dos blocos escolhidos. */
+    fun rowsOf(blocks: Collection<SpreadsheetBlock>): List<SpreadsheetRow> = rows.filter { it.block in blocks }
+}
 /** `kind` diz que tipo de problema é (MISSING_SHEET, MISSING_COLUMN, BAD_NUMBER, EMPTY, NOT_MONTHLY_SHEET...) para a tela sugerir o que fazer. */
 class SpreadsheetValidationException(field: String, message: String, kind: String? = null) : DomainException("VALIDATION_ERROR", "Erro de validação",
     mapOf("fields" to listOf(listOfNotNull("field" to field, "message" to message, kind?.let { "kind" to it }).toMap())))
 class SpreadsheetBadRequest : DomainException("BAD_REQUEST", "Dados ausentes ou inválidos no corpo da requisição")
 
 object SpreadsheetMessages {
-    const val NO_NOTIFICATIONS = "Nenhuma aba de notificações com o cabeçalho SETOR NOTIFICADOR foi encontrada."
     const val NO_SECTOR_COLUMN = "Falta a coluna SETOR NOTIFICADOR"
-    const val EMPTY_NOTIFICATIONS = "A planilha não contém linhas de notificação."
-    const val EMPTY_INDICATORS = "As abas METAS/RISCO QUEDA/RISCO LP não contêm dados válidos."
-    const val NO_ADVERSE_EVENTS = "Aba \"EVENTOS ADVERSOS\" não encontrada na planilha."
-    const val EMPTY_ADVERSE_EVENTS = "A aba \"EVENTOS ADVERSOS\" não contém setores com dados válidos."
+    const val NO_DATA = "A planilha não tem dados em nenhuma das abas NOTIFICAÇÕES, METAS, RISCO QUEDA, RISCO LP ou EVENTOS ADVERSOS."
+    const val NO_SELECTED_DATA = "Escolha ao menos uma aba que tenha dados na planilha."
+    const val UNKNOWN_BLOCK = "Aba desconhecida:"
     const val IS_NOTIFICATION_LIST = "Este arquivo parece a lista de notificações do ano (tem a coluna MÊS), não a planilha do mês."
     const val READY = "Nenhuma pendência encontrada. A planilha está pronta para importação."
 }
@@ -52,6 +68,11 @@ object SpreadsheetPolicy {
         SpreadsheetBlock.ADVERSE_EVENTS -> listOf("quantityCases", "quantityNotifications")
         SpreadsheetBlock.NOTIFICATIONS -> emptyList()
     }
+    /**
+     * Leitura tolerante (13/12/2026): aba que não existe, ou que existe sem nenhuma linha de dado, é ignorada; METAS, RISCO QUEDA, RISCO LP,
+     * EVENTOS ADVERSOS e as notificações são blocos independentes. Aba com dado mas malformada continua recusada (coluna que falta, número
+     * inválido). Só falha se nenhum bloco tem dado.
+     */
     fun parse(cells: SpreadsheetCells): ParsedSpreadsheet {
         val sheets = cells.sheets.mapKeys { SectorNames.aliasKey(it.key) }
         val sheetNames = cells.sheets.keys.associateBy { SectorNames.aliasKey(it) }
@@ -59,23 +80,24 @@ object SpreadsheetPolicy {
         fun line(sheet: String, index: Int) = rowNumbers[sheet]?.getOrNull(index) ?: (index + 1)
         fun where(sheet: String, column: Int, index: Int) = "${sheetNames[sheet] ?: sheet}, linha ${line(sheet, index)}, coluna ${columnLetter(column)}"
         fun cell(sheet: String, column: Int, index: Int) = "${sheetNames[sheet] ?: sheet}!${columnLetter(column)}${line(sheet, index)}"
-        val named = sheets["NOTIFICACOES"]
         val found = cells.sheets.keys.joinToString(", ").ifEmpty { "nenhuma" }
-        val notificationSheet = named?.takeIf { it.firstOrNull()?.any { c -> SectorNames.aliasKey(c) == "SETOR NOTIFICADOR" } == true }
-            ?: sheets.values.firstOrNull { it.firstOrNull()?.any { c -> SectorNames.aliasKey(c) == "SETOR NOTIFICADOR" } == true }
-            ?: failMonthly(cells, if (named == null) "MISSING_SHEET" else "MISSING_COLUMN",
-                if (named == null) "${SpreadsheetMessages.NO_NOTIFICATIONS} Abas encontradas: $found."
-                else "${SpreadsheetMessages.NO_SECTOR_COLUMN} na aba ${sheetNames["NOTIFICACOES"]} (linha dos títulos).")
-        val header = notificationSheet.first().map(SectorNames::aliasKey)
-        val notificationKey = sheets.entries.first { it.value === notificationSheet }.key
-        fun text(row: List<String>, column: String) = row.getOrNull(header.indexOf(column))?.trim()?.takeIf { it.isNotEmpty() }
-        val notifications = notificationSheet.drop(1).mapIndexedNotNull { index, row ->
-            text(row, "SETOR NOTIFICADOR")?.let { sector -> SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS, sector, emptyMap(),
-                text(row, "SETOR NOTIFICADO"), text(row, "CATEGORIA DO PROFISSIONAL NOTIFICADOR"),
-                text(row, "CLASSIFICACAO DO EVENTO"), text(row, "DESCRICAO DO EVENTO COMPLEMENTAR"),
-                sheet = sheetNames[notificationKey] ?: notificationKey, line = line(notificationKey, index + 1)) }
-        }
-        if (notifications.isEmpty()) failMonthly(cells, "EMPTY", "${SpreadsheetMessages.EMPTY_NOTIFICATIONS} Confira a aba ${sheetNames[notificationKey] ?: notificationKey}: a partir da linha 2 a coluna SETOR NOTIFICADOR precisa ter o nome das unidades.")
+        fun hasNotifierColumn(sheet: List<List<String>>) = sheet.firstOrNull()?.any { c -> SectorNames.aliasKey(c) == "SETOR NOTIFICADOR" } == true
+        val named = sheets["NOTIFICACOES"]
+        val notificationSheet = named?.takeIf(::hasNotifierColumn) ?: sheets.values.firstOrNull(::hasNotifierColumn)
+        // A aba NOTIFICAÇÕES com linhas preenchidas mas sem a coluna chave é erro de formato, não aba vazia.
+        if (notificationSheet == null && named != null && named.drop(1).any { row -> row.any { it.isNotBlank() } })
+            failMonthly(cells, "MISSING_COLUMN", "${SpreadsheetMessages.NO_SECTOR_COLUMN} na aba ${sheetNames["NOTIFICACOES"]} (linha dos títulos).")
+        val notifications = notificationSheet?.let { sheet ->
+            val header = sheet.first().map(SectorNames::aliasKey)
+            val key = sheets.entries.first { it.value === sheet }.key
+            fun text(row: List<String>, column: String) = row.getOrNull(header.indexOf(column))?.trim()?.takeIf { it.isNotEmpty() }
+            sheet.drop(1).mapIndexedNotNull { index, row ->
+                text(row, "SETOR NOTIFICADOR")?.let { sector -> SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS, sector, emptyMap(),
+                    text(row, "SETOR NOTIFICADO"), text(row, "CATEGORIA DO PROFISSIONAL NOTIFICADOR"),
+                    text(row, "CLASSIFICACAO DO EVENTO"), text(row, "DESCRICAO DO EVENTO COMPLEMENTAR"),
+                    sheet = sheetNames[key] ?: key, line = line(key, index + 1)) }
+            }
+        }.orEmpty()
         fun indicator(sheet: String, block: SpreadsheetBlock, columns: List<String>, numerator: Int? = null, denominator: Int? = null): List<SpreadsheetRow> =
             sheets[sheet].orEmpty().mapIndexedNotNull { index, row ->
                 val sector = row.firstOrNull()?.trim().orEmpty()
@@ -87,15 +109,10 @@ object SpreadsheetPolicy {
                     SpreadsheetRow(block, sector, values, sources = sources, sheet = sheetNames[sheet] ?: sheet, line = line(sheet, index))
                 }
             }
-        val indicators = indicator("METAS", SpreadsheetBlock.COMPLIANCE, complianceFields) +
-            indicator("RISCO QUEDA", SpreadsheetBlock.FALL_RISK, fallFields, 4, 5) +
-            indicator("RISCO LP", SpreadsheetBlock.PRESSURE_INJURY, pressureFields, 7, 8)
-        if (indicators.none { it.values.values.any { v -> v != null } })
-            failMonthly(cells, "EMPTY", "${SpreadsheetMessages.EMPTY_INDICATORS} Confira se as abas METAS, RISCO QUEDA e RISCO LP têm números a partir da linha 2 (unidade na coluna A).")
-        val adverseSheet = sheets["EVENTOS ADVERSOS"] ?: failMonthly(cells, "MISSING_SHEET", "${SpreadsheetMessages.NO_ADVERSE_EVENTS} Abas encontradas: $found.")
+        val adverseSheet = sheets["EVENTOS ADVERSOS"]
         // O app original pula as duas primeiras linhas (título "MÊS (ANO)" e cabeçalho). O modelo fictício
         // tem só o cabeçalho, então aqui a linha de título é reconhecida pelo conteúdo: só a primeira célula preenchida.
-        val adverse = adverseSheet.mapIndexedNotNull { index, row ->
+        val adverse = adverseSheet.orEmpty().mapIndexedNotNull { index, row ->
             val sector = row.firstOrNull()?.trim().orEmpty()
             val titleRow = index < 2 && row.drop(1).all { it.isBlank() }
             if (titleRow || skip(sector) || SectorNames.aliasKey(sector) in setOf("SETOR", "SETORES", "EVENTOS ADVERSOS")) null
@@ -105,10 +122,17 @@ object SpreadsheetPolicy {
                 sources = mapOf("quantityCases" to cell("EVENTOS ADVERSOS", 1, index), "quantityNotifications" to cell("EVENTOS ADVERSOS", 2, index)),
                 sheet = sheetNames["EVENTOS ADVERSOS"], line = line("EVENTOS ADVERSOS", index))
         }
-        if (adverse.none { it.values.values.any { v -> v != null } })
-            failMonthly(cells, "EMPTY", "${SpreadsheetMessages.EMPTY_ADVERSE_EVENTS} Confira a aba ${sheetNames["EVENTOS ADVERSOS"]}: unidade na coluna A, casos na B e notificações na C.")
+        // Bloco com dado: notificações com ao menos um SETOR NOTIFICADOR; os outros com ao menos um valor. Sem dado, o bloco fica de fora.
+        fun withData(rows: List<SpreadsheetRow>) = rows.takeIf { it.any { row -> row.values.values.any { v -> v != null } } }.orEmpty()
+        val rows = notifications + withData(indicator("METAS", SpreadsheetBlock.COMPLIANCE, complianceFields)) +
+            withData(indicator("RISCO QUEDA", SpreadsheetBlock.FALL_RISK, fallFields, 4, 5)) +
+            withData(indicator("RISCO LP", SpreadsheetBlock.PRESSURE_INJURY, pressureFields, 7, 8)) + withData(adverse)
+        if (rows.isEmpty()) failMonthly(cells, "EMPTY", "${SpreadsheetMessages.NO_DATA} Abas encontradas: $found.")
+        // A lista do ano pode ter a coluna SETOR NOTIFICADOR: sozinha, sem nenhum outro bloco, é ela e não a planilha do mês.
+        if (rows.all { it.block == SpreadsheetBlock.NOTIFICATIONS } && NotificationListPolicy.looksLikeList(cells))
+            fail(SpreadsheetMessages.IS_NOTIFICATION_LIST, "NOTIFICATION_LIST")
         val period = SheetPeriod.detect(notificationSheet, adverseSheet)
-        return ParsedSpreadsheet(notifications + indicators + adverse, period?.first, period?.second)
+        return ParsedSpreadsheet(rows, period?.first, period?.second)
     }
     /** 0 → A, 25 → Z, 26 → AA. */
     fun columnLetter(index: Int): String = if (index < 26) ('A' + index).toString() else columnLetter(index / 26 - 1) + ('A' + index % 26)

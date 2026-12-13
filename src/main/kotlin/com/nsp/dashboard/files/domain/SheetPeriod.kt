@@ -6,11 +6,13 @@ import java.time.format.DateTimeFormatter
 /**
  * Mês e ano que a própria planilha mensal diz ser: o mês em que cai a maioria das datas da aba de notificações
  * (coluna "DATA DA NOTIFICAÇÃO") ou, sem datas, o título "MÊS (ANO)" da aba EVENTOS ADVERSOS. Nulo se a planilha não diz.
+ * Qualquer uma das duas abas pode faltar (carga modular): passe nulo.
  */
 object SheetPeriod {
     private val months = listOf("JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO")
 
-    fun detect(notifications: List<List<String>>, adverse: List<List<String>>): Pair<Int, Int>? = fromDates(notifications) ?: fromTitle(adverse)
+    fun detect(notifications: List<List<String>>?, adverse: List<List<String>>?): Pair<Int, Int>? =
+        notifications?.let(::fromDates) ?: adverse?.let(::fromTitle)
 
     fun fromDates(sheet: List<List<String>>): Pair<Int, Int>? {
         val header = sheet.firstOrNull()?.map(SectorNames::aliasKey) ?: return null

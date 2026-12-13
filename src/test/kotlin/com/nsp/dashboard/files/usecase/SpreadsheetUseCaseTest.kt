@@ -41,8 +41,10 @@ class SpreadsheetUseCaseTest {
             SpreadsheetRow(SpreadsheetBlock.COMPLIANCE, sector.name, emptyMap()),
             SpreadsheetRow(SpreadsheetBlock.FALL_RISK, sector.name.uppercase(), emptyMap()),
             SpreadsheetRow(SpreadsheetBlock.COMPLIANCE, "Ala Desconhecida", emptyMap())))))
-        assertEquals(3, plan.summary.existingRecords)
-        assertEquals(counts, plan.sectors.single { it.sectorId == sector.id }.existing)
+        // Carga modular: só contam os blocos que entram (aqui COMPLIANCE e FALL_RISK); o de LP não seria sobrescrito.
+        assertEquals(2, plan.summary.existingRecords)
+        assertEquals(counts.filterKeys { it in plan.selected }, plan.sectors.single { it.sectorId == sector.id }.existing)
+        assertEquals(listOf(SpreadsheetBlock.COMPLIANCE, SpreadsheetBlock.FALL_RISK), plan.selected)
         assertTrue(plan.sectors.single { it.sectorId == null }.existing.values.all { it == 0 })
         verify(exactly = 1) { existing.count(sector.id, period.id) }
         every { organization.listPeriods(listOf(2030)) } returns emptyList()
@@ -154,6 +156,56 @@ class SpreadsheetUseCaseTest {
         assertEquals(plan.pending.size,result.blocks.sumOf { it.pending }); assertEquals(plan.pending,result.pending)
         verifyOrder { organization.resolvePeriodForLaunch(period.id); indicators.execute(any(),any()); notifications.execute(any(),any()); audit.execute(any()) }
         verify(exactly=1) { audit.execute(match { it.resource=="SpreadsheetImport" && it.periodMonth==1 && it.periodYear==2030 && it.details.contains("1 criações, 2 sobrescritas") }) }
+    }
+    private val full = SpreadsheetPolicy.complianceFields.associateWith { 90.0 }
+    private fun allBlocks() = ParsedSpreadsheet(listOf(
+        SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS, sector.name, emptyMap(), sector.name, description = "Descrição fictícia"),
+        SpreadsheetRow(SpreadsheetBlock.COMPLIANCE, sector.name, full),
+        SpreadsheetRow(SpreadsheetBlock.FALL_RISK, sector.name, mapOf("lowRisk" to 50.0, "mediumRisk" to 40.0, "highRisk" to 19.0)),
+        SpreadsheetRow(SpreadsheetBlock.PRESSURE_INJURY, sector.name, mapOf("notAssessed" to 10.0)),
+        SpreadsheetRow(SpreadsheetBlock.ADVERSE_EVENTS, sector.name, mapOf("quantityCases" to 2.0, "quantityNotifications" to 3.0))))
+    @Test fun `previa com blocos escolhidos usa so as linhas deles para tudo`() {
+        val query = query()
+        every { existing.count(sector.id, period.id) } returns SpreadsheetBlock.entries.associateWith { 1 }
+        every { existing.current(sector.id, period.id) } returns SpreadsheetBlock.entries.associateWith { mapOf("x" to 1.0) }
+        val plan = query.execute(SpreadsheetImportInput(1, 2030, allBlocks(), blocks = setOf(SpreadsheetBlock.ADVERSE_EVENTS)))
+        assertEquals(SpreadsheetBlock.entries, plan.available); assertEquals(listOf(SpreadsheetBlock.ADVERSE_EVENTS), plan.selected)
+        val unit = plan.sectors.single()
+        assertEquals(setOf(SpreadsheetBlock.ADVERSE_EVENTS), unit.blocks.keys); assertEquals(setOf(SpreadsheetBlock.ADVERSE_EVENTS), unit.existing.keys)
+        assertEquals(setOf(SpreadsheetBlock.ADVERSE_EVENTS), unit.current.keys); assertTrue(unit.missing.isEmpty())
+        // Sem pendência "Dado ausente" de notificações ou LP, sem aviso de risco, nada de indicador a gravar.
+        assertTrue(plan.pending.isEmpty(), plan.pending.toString()); assertTrue(plan.warnings.isEmpty(), plan.warnings.toString())
+        assertTrue(plan.indicators.isEmpty()); assertEquals(setOf(NotificationKind.ADVERSE), plan.notifications.keys)
+        assertEquals(0, plan.summary.existingRecords); assertEquals(0, plan.summary.notificationRows); assertEquals(2, plan.summary.adverseCases)
+        assertNull(plan.summary.goalAverage)
+        // Sem escolha: todos os blocos, como antes (inclui o aviso de risco e a pendência do LP incompleto).
+        val all = query.execute(SpreadsheetImportInput(1, 2030, allBlocks()))
+        assertEquals(SpreadsheetBlock.entries, all.selected); assertEquals(3, all.summary.existingRecords)
+        assertTrue(all.warnings.any { it.code == "RISK_SUM" }); assertTrue(all.pending.any { it.block == SpreadsheetBlock.PRESSURE_INJURY })
+    }
+    @Test fun `escolha sem nenhum bloco com dado e recusada no campo blocks`() {
+        val ex = assertFailsWith<SpreadsheetValidationException> { query().execute(SpreadsheetImportInput(1, 2030,
+            ParsedSpreadsheet(listOf(SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS, sector.name, emptyMap(), sector.name))), blocks = setOf(SpreadsheetBlock.COMPLIANCE))) }
+        assertTrue(ex.details.toString().contains("field=blocks"))
+    }
+    @Test fun `gravacao exige so as permissoes dos blocos escolhidos e grava so eles`() {
+        val preview = query()
+        val user = mockk<CurrentUserProvider> { every { require() } returns AuthenticatedUser(UUID.randomUUID(),"x@exemplo.test","Fictício",Role.MANAGER,setOf("ADVERSE_EVENT_CREATE")) }
+        val indicators = mockk<UpsertIndicatorBatchUseCase>(); val notifications = mockk<UpsertNotificationBatchUseCase>()
+        val audit = mockk<RegisterAuditEntryUseCase>(relaxed = true)
+        every { organization.resolvePeriodForLaunch(period.id) } returns period
+        every { notifications.execute(NotificationKind.ADVERSE, any()) } returns NotificationBatchResult(1,1,0,0,emptyList())
+        val usecase = ImportSpreadsheetUseCase(preview,user,indicators,notifications,audit,organization,recorderFor(InMemoryDataImportBatches(),user))
+        // Sem escolha o arquivo inteiro exige as permissões de todos os blocos.
+        assertFailsWith<AccessDeniedException> { usecase.execute(SpreadsheetImportInput(1, 2030, allBlocks())) }
+        val result = usecase.execute(SpreadsheetImportInput(1, 2030, allBlocks(), blocks = setOf(SpreadsheetBlock.ADVERSE_EVENTS)))
+        assertEquals(listOf(SpreadsheetBlock.ADVERSE_EVENTS), result.selected); assertEquals(SpreadsheetBlock.entries, result.available)
+        assertEquals(SpreadsheetBlock.entries, result.blocks.map { it.block })
+        assertEquals(1, result.blocks.single { it.block == SpreadsheetBlock.ADVERSE_EVENTS }.created)
+        assertTrue(result.blocks.filter { it.block != SpreadsheetBlock.ADVERSE_EVENTS }.all { it.created == 0 && it.updated == 0 && it.pending == 0 })
+        verify(exactly = 1) { notifications.execute(NotificationKind.ADVERSE, any()) }
+        verify { indicators wasNot Called }
+        confirmVerified(notifications)
     }
     @Test fun `conferencia avisa antes de gravar, riscos que nao somam 100, notificacoes sem descricao e mes diferente`() {
         val query = query()
