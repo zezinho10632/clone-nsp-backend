@@ -4,17 +4,32 @@ Tela: /spreadsheet-import
 ## Para que serve a tela Carregar planilha
 A tela **Carregar planilha** (menu Dashboard → Carregar planilha) importa a **planilha mensal** com Notificações, Metas, Risco de Queda, Risco de LPP e Eventos Adversos de todas as unidades, tudo num único arquivo .xlsx. Os dados entram nas telas Notificações e Indicadores e aparecem no Dashboard e na Série Histórica.
 
-Cada aba é opcional: dá para mandar só **NOTIFICAÇÕES** e **EVENTOS ADVERSOS** (metas e riscos agora vêm do monitoramento). Aba que não existe, ou que ficou só com os títulos e sem números, é deixada de lado sem erro; só é recusado o arquivo sem dado em nenhuma das cinco abas ("A planilha não tem dados em nenhuma das abas NOTIFICAÇÕES, METAS, RISCO QUEDA, RISCO LP ou EVENTOS ADVERSOS."). Aba que entra na carga continua sendo conferida: número errado (por exemplo "METAS, linha 5, coluna C: o valor "abc" não é um número") ou a aba NOTIFICAÇÕES sem a coluna SETOR NOTIFICADOR impedem a carga. Se o problema está numa aba que você não precisa (por exemplo METAS com números velhos ou errados na planilha antiga), dá para carregar **sem essa aba**: ela fica de fora e não atrapalha as outras. Só as abas que entram na carga são gravadas; as outras não mudam nada no site.
+Cada aba é opcional: dá para mandar só **NOTIFICAÇÕES** e **EVENTOS ADVERSOS** (metas e riscos agora vêm do monitoramento). Na Revisão, o quadro **O que carregar desta planilha** mostra as cinco abas e deixa escolher quais entram (veja "Como escolher quais abas da planilha carregar").
 
 A importação tem quatro passos: **Upload**, **Revisão**, **Conferência** e **Resultado**. Nada é gravado antes da conferência final.
 
 Esta tela é diferente do botão "Carregar planilha" da Distribuição do monitoramento, que carrega a planilha preenchida no tablet.
 
+## Como escolher quais abas da planilha carregar
+Tela: /spreadsheet-import
+Posso carregar só notificações e eventos adversos? Sim. A planilha do mês pode ter só as abas que você for carregar (por exemplo **NOTIFICAÇÕES** e **EVENTOS ADVERSOS**); o modelo para baixar continua com as cinco abas. Aba que não existe, ou que ficou só com os títulos, é deixada de lado sem erro. Só é recusado o arquivo sem dado em nenhuma aba ("A planilha não tem dados em nenhuma das abas NOTIFICAÇÕES, METAS, RISCO QUEDA, RISCO LP ou EVENTOS ADVERSOS.").
+
+No passo **Revisão**, no alto, o quadro **O que carregar desta planilha** tem uma linha por aba (NOTIFICAÇÕES, METAS, RISCO QUEDA, RISCO LP e EVENTOS ADVERSOS):
+- **Com dados**: tem uma caixa para marcar ou desmarcar. Desmarque para deixar a aba de fora desta carga.
+- **Com problema**: aparece desmarcada e sem poder marcar, com o problema (por exemplo "METAS, linha 5, coluna C: o valor "abc" não é um número.") e a dica "Corrija na planilha e carregue de novo para incluir esta aba".
+- **Não veio nesta planilha**: a aba não existe no arquivo ou está sem dados; fica em cinza.
+
+O botão **Aceitar todas** marca todas as abas com dados (menos as com problema); ele não aparece quando não há nada a marcar. Pelo menos uma aba precisa ficar marcada. Ao marcar ou desmarcar, a revisão se atualiza sozinha em seguida ("Atualizando a revisão com as abas marcadas…"): setores, pendências, avisos e totais passam a contar só as abas marcadas. A **Conferência** diz em uma linha quais abas serão gravadas ("Serão gravadas as abas NOTIFICAÇÕES e EVENTOS ADVERSOS."), e no **Resultado** as abas que ficaram de fora aparecem como **não carregada**. As abas desmarcadas não mudam nada no site.
+
+## Como carregar a planilha quando uma aba tem problema
+Tela: /spreadsheet-import
+No primeiro passo (**Enviar arquivo**, o Upload), a planilha é lida com todas as abas que têm dados. Se uma delas tem problema (número errado, coluna que falta), aparece "Não consegui ler a planilha. Problema na aba METAS: …" com o que corrigir e o botão **Carregar sem a aba METAS** (com o nome da aba que deu problema). Ele lê a planilha de novo sem essa aba; as outras seguem normalmente. Se a nova leitura achar problema em outra aba, aparece o mesmo botão para ela, por exemplo **Carregar sem a aba RISCO QUEDA**, e as duas ficam de fora. Quando a aba com problema é a única com dados, não há o botão: corrija a planilha e carregue de novo. Na Revisão, a aba deixada de fora aparece no quadro **O que carregar desta planilha** como "Com problema". Para incluí-la, corrija na planilha e carregue o arquivo de novo.
+
 ## Como carregar a planilha mensal passo a passo
 No menu Dashboard → Carregar planilha:
 1. **Upload**: escolha o **Mês de referência**, confira o **Ano** e arraste o arquivo .xlsx para a área indicada ou clique em "Clique para selecionar". Clique em **Continuar**. A tela mostra "Analisando a planilha…".
-2. **Revisão**: confira o que vai mudar e resolva as pendências (setores, classificações, categorias e períodos). Clique em **Avançar para conferência**.
-3. **Conferência**: confira os totais e clique em **Confirmar e Enviar**.
+2. **Revisão**: no quadro **O que carregar desta planilha**, confira quais abas entram. Depois confira o que vai mudar e resolva as pendências (setores, classificações, categorias e períodos). Clique em **Avançar para conferência**.
+3. **Conferência**: confira quais abas serão gravadas e os totais, e clique em **Confirmar e Enviar**.
 4. **Resultado**: veja quantos lançamentos foram enviados. Clique em **Ver em Notificações** ou em **Carregar outro arquivo**. Se algo ficou de fora, cada item vem com a causa em uma frase e um botão **Corrigir** que abre a tela certa (Cadastros com o nome buscado, Indicadores ou Notificações do setor e do mês, Períodos).
 
 Se sair da tela no meio, o sistema pergunta "Sair agora descarta a planilha carregada. Deseja sair?".
@@ -26,7 +41,7 @@ Na tela Carregar planilha (menu Dashboard → Carregar planilha), o arquivo prec
 - "O arquivo passa de 10 MB.".
 - "Informe um ano entre 2000 e 2100.".
 
-Se a análise falhar, a tela mostra **"Não consegui ler a planilha."**, o motivo (com a aba, a linha e a coluna, por exemplo "METAS, linha 5, coluna C: o valor "abc" não é um número") e o que fazer: confirmar o título da coluna, a aba, corrigir a célula no Excel, abrir o período em Cadastros, ou, quando o arquivo é a lista do ano, usar a opção **Lista do ano** (botão no próprio aviso). O botão Continuar fica desabilitado até um arquivo válido ser escolhido.
+Se a análise falhar, a tela mostra **"Não consegui ler a planilha."**, o motivo (com a aba, a linha e a coluna, por exemplo "METAS, linha 5, coluna C: o valor "abc" não é um número") e o que fazer: confirmar o título da coluna, a aba, corrigir a célula no Excel, abrir o período em Cadastros, ou, quando o arquivo é a lista do ano, usar a opção **Lista do ano** (botão no próprio aviso). Quando o problema é de uma aba e há outras com dados, o aviso traz o botão **Carregar sem a aba X**. O botão Continuar fica desabilitado até um arquivo válido ser escolhido.
 
 ## Como ler a revisão Da planilha para o site
 No passo **Revisão** da tela Carregar planilha, o quadro **Da planilha para o site** mostra cada valor com:
@@ -56,19 +71,19 @@ Na lista "Ver por unidade", um setor nessa situação aparece com o selo "Sem pe
 No passo **Conferência** da tela Carregar planilha ("Conferência final — mês de ano"), aparecem o nome do arquivo e:
 - **Registros que serão sobrescritos**;
 - **Setores que serão gravados** (X de Y);
-- **Total de notificações**, **Casos de eventos adversos** e **Notificações de eventos adversos**;
-- **Média das metas no mês**, meta por meta, e a média geral.
+- **Total de notificações**, **Casos de eventos adversos** e **Notificações de eventos adversos** (só das abas que entram);
+- **Média das metas no mês**, meta por meta, e a média geral (só quando a aba METAS entra).
 
 Antes do botão, a conferência **avisa sem bloquear** quando: os níveis de risco de queda ou de LPP de uma unidade não somam 100% (com 1 ponto de folga); o total de notificações não bate com a soma das descrições; ou o mês que a planilha parece ter é diferente do mês escolhido. Você decide se grava assim mesmo. Se o botão está cinza, o motivo aparece logo abaixo dele.
 
-A gravação é feita de uma vez: ou todos os blocos entram, ou nenhum. Registros já existentes neste mês são atualizados.
+A conferência diz em uma linha quais abas serão gravadas. A gravação é feita de uma vez: ou todas as abas marcadas entram, ou nenhuma. As abas que ficaram de fora não mudam nada. Registros já existentes neste mês são atualizados.
 
 Se ainda há itens não mapeados, marque a caixa que diz que você pode continuar e enviar apenas o que foi resolvido, ou volte em **Voltar à revisão**. Depois clique em **Confirmar e Enviar**.
 
 ## O que acontece quando a importação dá erro ou termina
 Na tela Carregar planilha, se o envio falhar, aparece a mensagem de erro seguida de "**Nada foi gravado.**": nenhum dado do arquivo entrou, então é seguro corrigir e enviar de novo.
 
-Quando dá certo, o passo **Resultado** mostra "Carga feita" (ou "Carga feita, com itens que ficaram de fora"), o total de "lançamentos enviados" e de "pendência(s)", e cada bloco (Notificações, Metas, Risco de Queda, Risco de LPP, Eventos Adversos) com quantos foram enviados e quantos ficaram pendentes.
+Quando dá certo, o passo **Resultado** mostra "Carga feita" (ou "Carga feita, com itens que ficaram de fora"), o total de "lançamentos enviados" e de "pendência(s)", e cada bloco (Notificações, Metas, Risco de Queda, Risco de LPP, Eventos Adversos) com quantos foram enviados e quantos ficaram pendentes. A aba que não entrou nesta carga aparece como **não carregada**.
 
 Importar de novo a planilha do mesmo mês atualiza os registros existentes desse mês em vez de criar outros. A importação fica registrada na Auditoria como "Importação de planilha".
 
