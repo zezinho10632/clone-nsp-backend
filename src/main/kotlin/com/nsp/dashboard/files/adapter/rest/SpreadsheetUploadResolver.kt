@@ -27,6 +27,8 @@ class SpreadsheetUploadResolver(private val reader: SpreadsheetReaderPort) : Han
         if (file.originalFilename?.endsWith(".xlsx", ignoreCase = true) != true)
             throw SpreadsheetValidationException("file", "deve ser um arquivo .xlsx")
         val parsed = SpreadsheetPolicy.parse(reader.read(file.bytes))
+        // A regra é do domínio; chamada aqui só para que escolha ou aba inválida responda 400 antes da checagem de permissão (como antes).
+        parsed.selection(blocks)
         return SpreadsheetImportRequest(month, year, parsed, file.originalFilename.orEmpty(), blocks)
     }
 

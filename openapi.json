@@ -2490,7 +2490,7 @@
       "post" : {
         "tags" : [ "spreadsheet-import-controller" ],
         "summary" : "Revisar importação mensal sem gravar",
-        "description" : "Cada aba é opcional: aba ausente ou sem dado é ignorada. O parâmetro opcional blocks escolhe as abas que entram; a resposta traz availableBlocks (abas com dado) e selectedBlocks (as que entram), e todo o resto usa só as escolhidas.",
+        "description" : "Cada aba é opcional: aba ausente ou sem dado é ignorada. O parâmetro opcional blocks escolhe as abas que entram; a resposta traz availableBlocks (abas com dado), selectedBlocks (as que entram) e blockProblems (problemas das abas que ficaram de fora), e todo o resto usa só as escolhidas. Aba que entra com problema de conteúdo → 400 com block e availableBlocks no detalhe.",
         "operationId" : "previewSpreadsheetImport",
         "requestBody" : {
           "content" : {
@@ -10315,7 +10315,7 @@
           },
           "blocks" : {
             "type" : [ "string", "null" ],
-            "description" : "Abas que entram na carga, separadas por vírgula (sem diferenciar caixa; espaços ignorados): NOTIFICATIONS, COMPLIANCE, FALL_RISK, PRESSURE_INJURY, ADVERSE_EVENTS. Ausente ou vazio = todas as que têm dado no arquivo. Aba escolhida sem dado é ignorada; nome desconhecido, ou escolha sem nenhuma aba com dado, → 400 VALIDATION_ERROR no campo blocks.",
+            "description" : "Abas que entram na carga, separadas por vírgula (sem diferenciar caixa; espaços ignorados): NOTIFICATIONS, COMPLIANCE, FALL_RISK, PRESSURE_INJURY, ADVERSE_EVENTS. Ausente ou vazio = todas as que têm dado no arquivo. Aba escolhida sem dado é ignorada; nome desconhecido, ou escolha sem nenhuma aba com dado, → 400 VALIDATION_ERROR no campo blocks. Aba com problema de conteúdo (BAD_NUMBER, MISSING_COLUMN...) só recusa se entrar na carga (escolhida, ou sem escolha): 400 com o erro dela e block/availableBlocks no item de fields; aba não escolhida com problema não impede nada.",
             "example" : "NOTIFICATIONS,ADVERSE_EVENTS"
           }
         },
@@ -10367,6 +10367,26 @@
           },
           "success" : {
             "type" : "boolean"
+          }
+        }
+      },
+      "SpreadsheetBlockProblemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "block" : {
+            "type" : "string",
+            "enum" : [ "NOTIFICATIONS", "COMPLIANCE", "FALL_RISK", "PRESSURE_INJURY", "ADVERSE_EVENTS" ]
+          },
+          "field" : {
+            "type" : "string",
+            "description" : "Onde está o problema, como no erro (ex.: \"METAS, linha 5, coluna C\" ou \"file\")"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : [ "string", "null" ],
+            "description" : "BAD_NUMBER, MISSING_COLUMN..."
           }
         }
       },
@@ -10428,10 +10448,17 @@
           },
           "selectedBlocks" : {
             "type" : "array",
-            "description" : "Abas que entraram na carga; as outras não foram lidas nem gravadas",
+            "description" : "Abas que entraram na carga; as outras não foram gravadas",
             "items" : {
               "type" : "string",
               "enum" : [ "NOTIFICATIONS", "COMPLIANCE", "FALL_RISK", "PRESSURE_INJURY", "ADVERSE_EVENTS" ]
+            }
+          },
+          "blockProblems" : {
+            "type" : "array",
+            "description" : "Problemas de conteúdo das abas que ficaram de fora da carga; vazia quando não há problema",
+            "items" : {
+              "$ref" : "#/components/schemas/SpreadsheetBlockProblemResponse"
             }
           }
         }
@@ -10523,6 +10550,13 @@
             "items" : {
               "type" : "string",
               "enum" : [ "NOTIFICATIONS", "COMPLIANCE", "FALL_RISK", "PRESSURE_INJURY", "ADVERSE_EVENTS" ]
+            }
+          },
+          "blockProblems" : {
+            "type" : "array",
+            "description" : "Problemas de conteúdo das abas do arquivo que ficaram de fora da carga (só aparece aqui quem não foi escolhido; escolhido com problema dá 400). Vazia quando não há problema",
+            "items" : {
+              "$ref" : "#/components/schemas/SpreadsheetBlockProblemResponse"
             }
           }
         }

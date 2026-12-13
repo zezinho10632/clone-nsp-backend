@@ -13,29 +13,41 @@ data class SpreadsheetRow(val block: SpreadsheetBlock, val sector: String, val v
     val notifiedSector: String? = null, val category: String? = null, val classification: String? = null, val description: String? = null,
     /** De onde saiu cada valor: campo → "ABA!B12" (aba como escrita na planilha). */
     val sources: Map<String, String> = emptyMap(), val sheet: String? = null, val line: Int? = null)
+/** Erro de conteúdo de um bloco (número inválido, coluna que falta...): guardado na leitura e só lançado se o bloco entrar na carga. */
+data class SpreadsheetBlockProblem(val block: SpreadsheetBlock, val field: String, val message: String, val kind: String?)
 /**
  * `sheetMonth`/`sheetYear`: mês que a própria planilha diz ser (datas das notificações ou título do EVENTOS ADVERSOS); nulo se não dá para saber.
- * `available`: blocos (abas) com dado no arquivo, na ordem do enum. A carga é modular (13/12/2026): cada aba é opcional e quem carrega escolhe
- * quais entram (`selection`); as outras não são lidas para a carga nem tocadas no banco.
+ * `available`: blocos (abas) com dado no arquivo, na ordem do enum, inclusive os que têm problema (`problems`). A carga é modular (13/12/2026):
+ * cada aba é opcional e quem carrega escolhe quais entram (`selection`); as outras não entram na carga nem são tocadas no banco.
  */
 data class ParsedSpreadsheet(val rows: List<SpreadsheetRow>, val sheetMonth: Int? = null, val sheetYear: Int? = null,
-    val available: List<SpreadsheetBlock> = SpreadsheetBlock.entries.filter { block -> rows.any { it.block == block } }) {
+    val problems: List<SpreadsheetBlockProblem> = emptyList(),
+    val available: List<SpreadsheetBlock> = SpreadsheetBlock.entries.filter { block -> rows.any { it.block == block } || problems.any { it.block == block } }) {
     /**
-     * Blocos que entram na carga, na ordem do enum: sem escolha (nula ou vazia), todos os que têm dado; com escolha, só os escolhidos que têm
-     * dado (bloco escolhido sem dado é ignorado). Escolha que não deixa nenhum bloco com dado é recusada.
+     * Blocos que entram na carga, na ordem do enum. Sem escolha (nula ou vazia): todos os que têm dado, e qualquer problema de bloco é lançado
+     * (o primeiro na ordem do enum), como antes da carga modular. Com escolha: só os escolhidos que têm dado (escolhido sem dado é ignorado;
+     * nenhum → recusa); problema de bloco escolhido é lançado, o de bloco não escolhido não impede nada. O erro lançado traz `block` e
+     * `availableBlocks`, para a tela oferecer carregar sem a aba com problema.
      */
     fun selection(blocks: Set<SpreadsheetBlock>?): List<SpreadsheetBlock> {
-        if (blocks.isNullOrEmpty()) return available
-        return available.filter { it in blocks }.ifEmpty {
-            throw SpreadsheetValidationException("blocks", SpreadsheetMessages.NO_SELECTED_DATA, "EMPTY_SELECTION")
+        val chosen = if (blocks.isNullOrEmpty()) available else available.filter { it in blocks }.ifEmpty {
+            throw SpreadsheetValidationException("blocks", SpreadsheetMessages.NO_SELECTED_DATA, "EMPTY_SELECTION", mapOf("availableBlocks" to available.map { it.name }))
         }
+        problems.sortedBy { it.block.ordinal }.firstOrNull { it.block in chosen }?.let { problem ->
+            throw SpreadsheetValidationException(problem.field, problem.message, problem.kind,
+                mapOf("block" to problem.block.name, "availableBlocks" to available.map { it.name }))
+        }
+        return chosen
     }
     /** Só as linhas dos blocos escolhidos. */
     fun rowsOf(blocks: Collection<SpreadsheetBlock>): List<SpreadsheetRow> = rows.filter { it.block in blocks }
 }
-/** `kind` diz que tipo de problema é (MISSING_SHEET, MISSING_COLUMN, BAD_NUMBER, EMPTY, NOT_MONTHLY_SHEET...) para a tela sugerir o que fazer. */
-class SpreadsheetValidationException(field: String, message: String, kind: String? = null) : DomainException("VALIDATION_ERROR", "Erro de validação",
-    mapOf("fields" to listOf(listOfNotNull("field" to field, "message" to message, kind?.let { "kind" to it }).toMap())))
+/**
+ * `kind` diz que tipo de problema é (MISSING_COLUMN, BAD_NUMBER, EMPTY, EMPTY_SELECTION, NOTIFICATION_LIST...) para a tela sugerir o que fazer.
+ * `extra` entra no mesmo item de `fields` (ex.: `block` e `availableBlocks` do problema de um bloco).
+ */
+class SpreadsheetValidationException(val field: String, val reason: String, val kind: String? = null, extra: Map<String, Any> = emptyMap()) : DomainException("VALIDATION_ERROR", "Erro de validação",
+    mapOf("fields" to listOf(listOfNotNull("field" to field, "message" to reason, kind?.let { "kind" to it }).toMap() + extra)))
 class SpreadsheetBadRequest : DomainException("BAD_REQUEST", "Dados ausentes ou inválidos no corpo da requisição")
 
 object SpreadsheetMessages {
@@ -70,8 +82,9 @@ object SpreadsheetPolicy {
     }
     /**
      * Leitura tolerante (13/12/2026): aba que não existe, ou que existe sem nenhuma linha de dado, é ignorada; METAS, RISCO QUEDA, RISCO LP,
-     * EVENTOS ADVERSOS e as notificações são blocos independentes. Aba com dado mas malformada continua recusada (coluna que falta, número
-     * inválido). Só falha se nenhum bloco tem dado.
+     * EVENTOS ADVERSOS e as notificações são blocos independentes, lidos um a um. Erro de conteúdo de um bloco (coluna que falta, número inválido)
+     * não é lançado aqui: vira `problems` e só recusa a carga se o bloco entrar (`ParsedSpreadsheet.selection`). Erros do arquivo continuam
+     * lançados: nenhum bloco com dado (bloco com problema conta como com dado) e lista do ano.
      */
     fun parse(cells: SpreadsheetCells): ParsedSpreadsheet {
         val sheets = cells.sheets.mapKeys { SectorNames.aliasKey(it.key) }
@@ -81,25 +94,33 @@ object SpreadsheetPolicy {
         fun where(sheet: String, column: Int, index: Int) = "${sheetNames[sheet] ?: sheet}, linha ${line(sheet, index)}, coluna ${columnLetter(column)}"
         fun cell(sheet: String, column: Int, index: Int) = "${sheetNames[sheet] ?: sheet}!${columnLetter(column)}${line(sheet, index)}"
         val found = cells.sheets.keys.joinToString(", ").ifEmpty { "nenhuma" }
+        val problems = mutableListOf<SpreadsheetBlockProblem>()
+        /** Lê um bloco; erro de conteúdo vira problema do bloco (o bloco fica sem linhas) em vez de recusar o arquivo. */
+        fun guarded(block: SpreadsheetBlock, read: () -> List<SpreadsheetRow>): List<SpreadsheetRow> = try { read() }
+            catch (ex: SpreadsheetValidationException) { problems.add(SpreadsheetBlockProblem(block, ex.field, ex.reason, ex.kind)); emptyList() }
         fun hasNotifierColumn(sheet: List<List<String>>) = sheet.firstOrNull()?.any { c -> SectorNames.aliasKey(c) == "SETOR NOTIFICADOR" } == true
         val named = sheets["NOTIFICACOES"]
         val notificationSheet = named?.takeIf(::hasNotifierColumn) ?: sheets.values.firstOrNull(::hasNotifierColumn)
-        // A aba NOTIFICAÇÕES com linhas preenchidas mas sem a coluna chave é erro de formato, não aba vazia.
-        if (notificationSheet == null && named != null && named.drop(1).any { row -> row.any { it.isNotBlank() } })
-            failMonthly(cells, "MISSING_COLUMN", "${SpreadsheetMessages.NO_SECTOR_COLUMN} na aba ${sheetNames["NOTIFICACOES"]} (linha dos títulos).")
-        val notifications = notificationSheet?.let { sheet ->
-            val header = sheet.first().map(SectorNames::aliasKey)
-            val key = sheets.entries.first { it.value === sheet }.key
-            fun text(row: List<String>, column: String) = row.getOrNull(header.indexOf(column))?.trim()?.takeIf { it.isNotEmpty() }
-            sheet.drop(1).mapIndexedNotNull { index, row ->
-                text(row, "SETOR NOTIFICADOR")?.let { sector -> SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS, sector, emptyMap(),
-                    text(row, "SETOR NOTIFICADO"), text(row, "CATEGORIA DO PROFISSIONAL NOTIFICADOR"),
-                    text(row, "CLASSIFICACAO DO EVENTO"), text(row, "DESCRICAO DO EVENTO COMPLEMENTAR"),
-                    sheet = sheetNames[key] ?: key, line = line(key, index + 1)) }
-            }
-        }.orEmpty()
-        fun indicator(sheet: String, block: SpreadsheetBlock, columns: List<String>, numerator: Int? = null, denominator: Int? = null): List<SpreadsheetRow> =
-            sheets[sheet].orEmpty().mapIndexedNotNull { index, row ->
+        val notifications = guarded(SpreadsheetBlock.NOTIFICATIONS) {
+            // A aba NOTIFICAÇÕES com linhas preenchidas mas sem a coluna chave é erro de formato, não aba vazia.
+            if (notificationSheet == null && named != null && named.drop(1).any { row -> row.any { it.isNotBlank() } })
+                fail("${SpreadsheetMessages.NO_SECTOR_COLUMN} na aba ${sheetNames["NOTIFICACOES"]} (linha dos títulos).", "MISSING_COLUMN")
+            notificationSheet?.let { sheet ->
+                val header = sheet.first().map(SectorNames::aliasKey)
+                val key = sheets.entries.first { it.value === sheet }.key
+                fun text(row: List<String>, column: String) = row.getOrNull(header.indexOf(column))?.trim()?.takeIf { it.isNotEmpty() }
+                sheet.drop(1).mapIndexedNotNull { index, row ->
+                    text(row, "SETOR NOTIFICADOR")?.let { sector -> SpreadsheetRow(SpreadsheetBlock.NOTIFICATIONS, sector, emptyMap(),
+                        text(row, "SETOR NOTIFICADO"), text(row, "CATEGORIA DO PROFISSIONAL NOTIFICADOR"),
+                        text(row, "CLASSIFICACAO DO EVENTO"), text(row, "DESCRICAO DO EVENTO COMPLEMENTAR"),
+                        sheet = sheetNames[key] ?: key, line = line(key, index + 1)) }
+                }
+            }.orEmpty()
+        }
+        // Bloco com dado: notificações com ao menos um SETOR NOTIFICADOR; os outros com ao menos um valor. Sem dado, o bloco fica de fora.
+        fun withData(rows: List<SpreadsheetRow>) = rows.takeIf { it.any { row -> row.values.values.any { v -> v != null } } }.orEmpty()
+        fun indicator(sheet: String, block: SpreadsheetBlock, columns: List<String>, numerator: Int? = null, denominator: Int? = null): List<SpreadsheetRow> = guarded(block) {
+            withData(sheets[sheet].orEmpty().mapIndexedNotNull { index, row ->
                 val sector = row.firstOrNull()?.trim().orEmpty()
                 if (skip(sector)) null else {
                     val values = columns.mapIndexed { i, field -> field to percentage(row.getOrNull(i + 1).orEmpty(), where(sheet, i + 1, index)) }.toMap().toMutableMap()
@@ -108,11 +129,12 @@ object SpreadsheetPolicy {
                     if (numerator != null && denominator != null) sources["assessedOnAdmission"] = "${cell(sheet, numerator, index)} ÷ ${columnLetter(denominator)}${line(sheet, index)}"
                     SpreadsheetRow(block, sector, values, sources = sources, sheet = sheetNames[sheet] ?: sheet, line = line(sheet, index))
                 }
-            }
+            })
+        }
         val adverseSheet = sheets["EVENTOS ADVERSOS"]
         // O app original pula as duas primeiras linhas (título "MÊS (ANO)" e cabeçalho). O modelo fictício
         // tem só o cabeçalho, então aqui a linha de título é reconhecida pelo conteúdo: só a primeira célula preenchida.
-        val adverse = adverseSheet.orEmpty().mapIndexedNotNull { index, row ->
+        val adverse = guarded(SpreadsheetBlock.ADVERSE_EVENTS) { withData(adverseSheet.orEmpty().mapIndexedNotNull { index, row ->
             val sector = row.firstOrNull()?.trim().orEmpty()
             val titleRow = index < 2 && row.drop(1).all { it.isBlank() }
             if (titleRow || skip(sector) || SectorNames.aliasKey(sector) in setOf("SETOR", "SETORES", "EVENTOS ADVERSOS")) null
@@ -121,18 +143,17 @@ object SpreadsheetPolicy {
                 "quantityNotifications" to count(row.getOrNull(2).orEmpty(), where("EVENTOS ADVERSOS", 2, index))),
                 sources = mapOf("quantityCases" to cell("EVENTOS ADVERSOS", 1, index), "quantityNotifications" to cell("EVENTOS ADVERSOS", 2, index)),
                 sheet = sheetNames["EVENTOS ADVERSOS"], line = line("EVENTOS ADVERSOS", index))
-        }
-        // Bloco com dado: notificações com ao menos um SETOR NOTIFICADOR; os outros com ao menos um valor. Sem dado, o bloco fica de fora.
-        fun withData(rows: List<SpreadsheetRow>) = rows.takeIf { it.any { row -> row.values.values.any { v -> v != null } } }.orEmpty()
-        val rows = notifications + withData(indicator("METAS", SpreadsheetBlock.COMPLIANCE, complianceFields)) +
-            withData(indicator("RISCO QUEDA", SpreadsheetBlock.FALL_RISK, fallFields, 4, 5)) +
-            withData(indicator("RISCO LP", SpreadsheetBlock.PRESSURE_INJURY, pressureFields, 7, 8)) + withData(adverse)
-        if (rows.isEmpty()) failMonthly(cells, "EMPTY", "${SpreadsheetMessages.NO_DATA} Abas encontradas: $found.")
+        }) }
+        val rows = notifications + indicator("METAS", SpreadsheetBlock.COMPLIANCE, complianceFields) +
+            indicator("RISCO QUEDA", SpreadsheetBlock.FALL_RISK, fallFields, 4, 5) +
+            indicator("RISCO LP", SpreadsheetBlock.PRESSURE_INJURY, pressureFields, 7, 8) + adverse
+        val parsed = ParsedSpreadsheet(rows, problems = problems.sortedBy { it.block.ordinal })
+        if (parsed.available.isEmpty()) failMonthly(cells, "EMPTY", "${SpreadsheetMessages.NO_DATA} Abas encontradas: $found.")
         // A lista do ano pode ter a coluna SETOR NOTIFICADOR: sozinha, sem nenhum outro bloco, é ela e não a planilha do mês.
-        if (rows.all { it.block == SpreadsheetBlock.NOTIFICATIONS } && NotificationListPolicy.looksLikeList(cells))
+        if (parsed.available == listOf(SpreadsheetBlock.NOTIFICATIONS) && NotificationListPolicy.looksLikeList(cells))
             fail(SpreadsheetMessages.IS_NOTIFICATION_LIST, "NOTIFICATION_LIST")
         val period = SheetPeriod.detect(notificationSheet, adverseSheet)
-        return ParsedSpreadsheet(rows, period?.first, period?.second)
+        return parsed.copy(sheetMonth = period?.first, sheetYear = period?.second)
     }
     /** 0 → A, 25 → Z, 26 → AA. */
     fun columnLetter(index: Int): String = if (index < 26) ('A' + index).toString() else columnLetter(index / 26 - 1) + ('A' + index % 26)

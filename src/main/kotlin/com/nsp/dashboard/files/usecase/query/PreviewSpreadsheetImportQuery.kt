@@ -31,8 +31,9 @@ data class SpreadsheetPreview(val month: Int, val year: Int, val sectors: List<I
     val pending: List<ImportPending>, val summary: ImportSummary,
     val indicators: Map<IndicatorKind, List<IndicatorInput>>, val notifications: Map<NotificationKind, List<NotificationInput>>,
     val warnings: List<ImportWarning> = emptyList(),
-    /** Blocos com dado no arquivo e os que efetivamente entram (escolhidos e com dado), na ordem do enum. */
-    val available: List<SpreadsheetBlock> = emptyList(), val selected: List<SpreadsheetBlock> = emptyList())
+    /** Blocos com dado no arquivo e os que efetivamente entram (escolhidos e com dado), na ordem do enum; `problems`: os de todo o arquivo. */
+    val available: List<SpreadsheetBlock> = emptyList(), val selected: List<SpreadsheetBlock> = emptyList(),
+    val problems: List<SpreadsheetBlockProblem> = emptyList())
 
 @Component
 class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookupPort, private val aliases: SectorAliasesPort,
@@ -157,7 +158,7 @@ class PreviewSpreadsheetImportQuery(private val organization: OrganizationLookup
             unknown.toList(), pending.distinct(), ImportSummary(sectors.size, sectors.count { it.sectorId != null },
                 selectedRows.count { it.block == SpreadsheetBlock.NOTIFICATIONS }, sum(SpreadsheetBlock.NOTIFICATIONS, "totalQuantity"),
                 sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityCases"), sum(SpreadsheetBlock.ADVERSE_EVENTS, "quantityNotifications"), averages, average, sectors.sumOf { sector -> OVERWRITE_COUNTED_BLOCKS.sumOf { sector.existing[it] ?: 0 } }), indicatorInputs, notificationInputs, warnings.distinct(),
-            input.spreadsheet.available, selected)
+            input.spreadsheet.available, selected, input.spreadsheet.problems)
     }
 }
 

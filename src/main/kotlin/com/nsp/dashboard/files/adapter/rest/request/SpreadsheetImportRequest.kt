@@ -15,7 +15,9 @@ data class SpreadsheetUploadRequest(
     @field:Schema(minimum = "2000", maximum = "2100", requiredMode = Schema.RequiredMode.REQUIRED) val year: Int,
     @field:Schema(description = "Abas que entram na carga, separadas por vírgula (sem diferenciar caixa; espaços ignorados): " +
         "NOTIFICATIONS, COMPLIANCE, FALL_RISK, PRESSURE_INJURY, ADVERSE_EVENTS. Ausente ou vazio = todas as que têm dado no arquivo. " +
-        "Aba escolhida sem dado é ignorada; nome desconhecido, ou escolha sem nenhuma aba com dado, → 400 VALIDATION_ERROR no campo blocks.",
+        "Aba escolhida sem dado é ignorada; nome desconhecido, ou escolha sem nenhuma aba com dado, → 400 VALIDATION_ERROR no campo blocks. " +
+        "Aba com problema de conteúdo (BAD_NUMBER, MISSING_COLUMN...) só recusa se entrar na carga (escolhida, ou sem escolha): 400 com o erro dela " +
+        "e block/availableBlocks no item de fields; aba não escolhida com problema não impede nada.",
         example = "NOTIFICATIONS,ADVERSE_EVENTS", requiredMode = Schema.RequiredMode.NOT_REQUIRED) val blocks: String? = null,
 )
 

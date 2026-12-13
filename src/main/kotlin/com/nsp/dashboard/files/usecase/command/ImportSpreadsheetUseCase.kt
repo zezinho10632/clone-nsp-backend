@@ -17,7 +17,8 @@ import org.springframework.transaction.annotation.Transactional
 data class ImportBlockResult(val block: SpreadsheetBlock, val created: Int, val updated: Int, val pending: Int)
 /** `blocks` traz os cinco blocos (os não escolhidos com zero); `available`/`selected` dizem quais tinham dado e quais entraram. */
 data class SpreadsheetImportResult(val month: Int, val year: Int, val blocks: List<ImportBlockResult>, val pending: List<ImportPending>, val batchId: java.util.UUID? = null,
-    val available: List<SpreadsheetBlock> = emptyList(), val selected: List<SpreadsheetBlock> = emptyList())
+    val available: List<SpreadsheetBlock> = emptyList(), val selected: List<SpreadsheetBlock> = emptyList(),
+    val problems: List<SpreadsheetBlockProblem> = emptyList())
 
 @Component
 class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuery, private val user: CurrentUserProvider,
@@ -59,7 +60,7 @@ class ImportSpreadsheetUseCase(private val preview: PreviewSpreadsheetImportQuer
                 (recorded.batchId?.let { " (carga $it)" } ?: ""), input.month, input.year))
         return SpreadsheetImportResult(input.month, input.year, SpreadsheetBlock.entries.map { block ->
             ImportBlockResult(block, counts.getValue(block)[0], counts.getValue(block)[1], pending.count { it.block == block }) }, pending, recorded.batchId,
-            input.spreadsheet.available, selected)
+            input.spreadsheet.available, selected, input.spreadsheet.problems)
     }
 
     private fun write(input: SpreadsheetImportInput, plan: SpreadsheetPreview): Pair<Map<SpreadsheetBlock, IntArray>, MutableList<ImportPending>> {

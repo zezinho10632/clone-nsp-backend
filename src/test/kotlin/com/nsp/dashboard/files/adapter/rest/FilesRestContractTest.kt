@@ -83,6 +83,28 @@ class FilesRestContractTest {
         }
         verify { reader wasNot Called; preview wasNot Called; importer wasNot Called }
     }
+    @Test fun `aba com lixo nao escolhida nao impede e escolhida ou sem escolha da o erro dela com block e disponiveis`() {
+        val dirty=cells(); dirty["METAS"]=listOf(listOf("UNIDADE"),listOf("Ala Fictícia","0,91","abc"))
+        every { reader.read(any()) } returns SpreadsheetCells(dirty)
+        val problem=SpreadsheetBlockProblem(SpreadsheetBlock.COMPLIANCE,"METAS, linha 2, coluna C","x",  "BAD_NUMBER")
+        every { preview.execute(any()) } returns SpreadsheetPreview(1,2030,emptyList(),emptyList(),emptyList(),
+            ImportSummary(0,0,0,0,0,0,emptyMap(),null,0),emptyMap(),emptyMap(),problems=listOf(problem))
+        val ok=mvc.perform(upload(blocks="NOTIFICATIONS,ADVERSE_EVENTS")).andReturn(); assertEquals(200,ok.response.status,ok.response.contentAsString)
+        verify { preview.execute(match { it.blocks==setOf(SpreadsheetBlock.NOTIFICATIONS,SpreadsheetBlock.ADVERSE_EVENTS) && it.spreadsheet.problems.single().block==SpreadsheetBlock.COMPLIANCE }) }
+        val listed=mapper.readTree(ok.response.contentAsString)["data"]["blockProblems"][0]
+        assertEquals(listOf("block","field","message","kind"),listed.properties().map { it.key })
+        assertEquals("COMPLIANCE",listed["block"].asString()); assertEquals("BAD_NUMBER",listed["kind"].asString())
+        clearMocks(preview,answers=false)
+        for (blocks in listOf(null,"COMPLIANCE")) for (path in listOf("/preview","")) {
+            val bad=mvc.perform(upload(blocks=blocks,path=path)).andReturn(); assertEquals(400,bad.response.status,bad.response.contentAsString)
+            val field=mapper.readTree(bad.response.contentAsString)["error"]["details"]["fields"][0]
+            assertEquals(listOf("field","message","kind","block","availableBlocks"),field.properties().map { it.key })
+            assertEquals("METAS, linha 2, coluna C",field["field"].asString()); assertEquals("BAD_NUMBER",field["kind"].asString())
+            assertTrue(field["message"].asString().contains("abc")); assertEquals("COMPLIANCE",field["block"].asString())
+            assertEquals(listOf("NOTIFICATIONS","COMPLIANCE","ADVERSE_EVENTS"),field["availableBlocks"].toList().map { it.asString() })
+        }
+        verify { preview wasNot Called; importer wasNot Called }
+    }
     @Test fun `limites de data e extensao validam antes de ler arquivo`() {
         for (request in listOf(upload(month="0"),upload(month="13"),upload(year="1999"),upload(year="2101"),upload(name="ficticia.xls"))) {
             val result=mvc.perform(request).andReturn(); assertEquals(400,result.response.status)
@@ -117,7 +139,7 @@ class FilesRestContractTest {
         val result=mvc.perform(upload()).andReturn(); assertEquals(200,result.response.status,result.response.contentAsString)
         val root=mapper.readTree(result.response.contentAsString)
         assertEquals(listOf("data","message","success"),root.properties().map { it.key })
-        assertEquals(listOf("month","year","sectors","unrecognized","pending","summary","warnings","availableBlocks","selectedBlocks"),root["data"].properties().map { it.key })
+        assertEquals(listOf("month","year","sectors","unrecognized","pending","summary","warnings","availableBlocks","selectedBlocks","blockProblems"),root["data"].properties().map { it.key })
         assertEquals(SpreadsheetMessages.READY,root["message"].asString())
         verify(exactly=1) { reader.read(any()); preview.execute(match { it.spreadsheet.rows.size==3 && it.month==1 && it.year==2030 }) }
         verify { importer wasNot Called }

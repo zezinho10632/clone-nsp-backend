@@ -31,7 +31,8 @@ class SpreadsheetImportController(private val preview: PreviewSpreadsheetImportQ
     @OpenApiResponse(responseCode = "200", description = "Revisão e conferência da planilha")
     @Operation(operationId = "previewSpreadsheetImport", summary = "Revisar importação mensal sem gravar",
         description = "Cada aba é opcional: aba ausente ou sem dado é ignorada. O parâmetro opcional blocks escolhe as abas que entram; " +
-            "a resposta traz availableBlocks (abas com dado) e selectedBlocks (as que entram), e todo o resto usa só as escolhidas.",
+            "a resposta traz availableBlocks (abas com dado), selectedBlocks (as que entram) e blockProblems (problemas das abas que ficaram de fora), " +
+            "e todo o resto usa só as escolhidas. Aba que entra com problema de conteúdo → 400 com block e availableBlocks no detalhe.",
         requestBody = RequestBody(required = true, content = [Content(mediaType = "multipart/form-data", schema = Schema(implementation = SpreadsheetUploadRequest::class))]))
     fun preview(@SpreadsheetUpload @Parameter(hidden = true) request: SpreadsheetImportRequest) =
         preview.execute(SpreadsheetMapper.toInput(request)).let { result ->

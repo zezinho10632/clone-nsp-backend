@@ -45,7 +45,7 @@ class SpreadsheetPolicyTest {
     @Test fun `falhas estruturais que sobraram usam mensagens catalogadas`() {
         fun error(message: String, kind: String, mutate: (MutableMap<String, List<List<String>>>) -> Unit) {
             val data = cells(); mutate(data)
-            val ex = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(data)) }
+            val ex = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(data)).selection(null) }
             assertTrue(ex.details.toString().contains(message) && ex.details.toString().contains(kind), ex.details.toString())
         }
         // Aba NOTIFICAÇÕES com linhas preenchidas mas sem a coluna chave continua erro de formato.
@@ -90,11 +90,44 @@ class SpreadsheetPolicyTest {
         assertEquals(listOf(SpreadsheetBlock.NOTIFICATIONS, SpreadsheetBlock.COMPLIANCE, SpreadsheetBlock.PRESSURE_INJURY, SpreadsheetBlock.ADVERSE_EVENTS), parsed.available)
         assertTrue(parsed.rows.none { it.block == SpreadsheetBlock.FALL_RISK })
     }
-    @Test fun `aba vazia nao afrouxa a validacao de valor das outras nem a dela quando tem dado`() {
+    @Test fun `aba com dado continua com a validacao de valor quando entra na carga`() {
         val data = only("NOTIFICACOES", "METAS").toMutableMap(); data["METAS"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "", "101"))
-        assertTrue(assertFailsWith<SpreadsheetValidationException> { parse(data) }.details.toString().contains("BAD_NUMBER"))
+        assertTrue(assertFailsWith<SpreadsheetValidationException> { parse(data).selection(null) }.details.toString().contains("BAD_NUMBER"))
         val negative = only("EVENTOS ADVERSOS").toMutableMap(); negative["EVENTOS ADVERSOS"] = listOf(listOf("SETOR"), listOf("Ala Fictícia", "-1", ""))
-        assertTrue(assertFailsWith<SpreadsheetValidationException> { parse(negative) }.details.toString().contains("BAD_NUMBER"))
+        assertTrue(assertFailsWith<SpreadsheetValidationException> { parse(negative).selection(null) }.details.toString().contains("BAD_NUMBER"))
+    }
+    @Test fun `problema de conteudo fica no bloco e so recusa se o bloco entrar`() {
+        // Planilha antiga: METAS com lixo, as outras abas certas.
+        val data = cells(); data["METAS"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "0,91", "abc", "93"))
+        val parsed = parse(data)
+        assertEquals(SpreadsheetBlock.entries, parsed.available)
+        val problem = parsed.problems.single()
+        assertEquals(SpreadsheetBlock.COMPLIANCE, problem.block); assertEquals("BAD_NUMBER", problem.kind)
+        assertEquals("METAS, linha 2, coluna C", problem.field); assertTrue(problem.message.contains("abc"))
+        assertTrue(parsed.rows.none { it.block == SpreadsheetBlock.COMPLIANCE })
+        // Sem a aba com problema: passa.
+        assertEquals(listOf(SpreadsheetBlock.NOTIFICATIONS, SpreadsheetBlock.ADVERSE_EVENTS),
+            parsed.selection(setOf(SpreadsheetBlock.NOTIFICATIONS, SpreadsheetBlock.ADVERSE_EVENTS)))
+        // Sem escolha ou escolhendo a aba: o mesmo erro de antes, com block e availableBlocks no detalhe.
+        for (choice in listOf(null, setOf(SpreadsheetBlock.COMPLIANCE), setOf(SpreadsheetBlock.COMPLIANCE, SpreadsheetBlock.NOTIFICATIONS))) {
+            val ex = assertFailsWith<SpreadsheetValidationException> { parsed.selection(choice) }
+            assertEquals(mapOf("fields" to listOf(mapOf("field" to "METAS, linha 2, coluna C", "message" to problem.message, "kind" to "BAD_NUMBER",
+                "block" to "COMPLIANCE", "availableBlocks" to SpreadsheetBlock.entries.map { it.name }))), ex.details)
+        }
+    }
+    @Test fun `sem escolha lanca o primeiro problema na ordem do enum e bloco com problema conta como dado`() {
+        val data = only("NOTIFICACOES", "RISCO LP").toMutableMap()
+        data["NOTIFICACOES"] = listOf(listOf("OUTRA"), listOf("Ala Fictícia"))
+        data["RISCO LP"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "101"))
+        val parsed = parse(data)
+        assertEquals(listOf(SpreadsheetBlock.NOTIFICATIONS, SpreadsheetBlock.PRESSURE_INJURY), parsed.available); assertTrue(parsed.rows.isEmpty())
+        val first = assertFailsWith<SpreadsheetValidationException> { parsed.selection(null) }.details.toString()
+        assertTrue(first.contains("MISSING_COLUMN") && first.contains("block=NOTIFICATIONS") && first.contains("field=file"), first)
+        val lp = assertFailsWith<SpreadsheetValidationException> { parsed.selection(setOf(SpreadsheetBlock.PRESSURE_INJURY)) }.details.toString()
+        assertTrue(lp.contains("BAD_NUMBER") && lp.contains("block=PRESSURE_INJURY"), lp)
+        // Nada escolhido com dado: recusa no campo blocks, também com os disponíveis.
+        val none = assertFailsWith<SpreadsheetValidationException> { parsed.selection(setOf(SpreadsheetBlock.COMPLIANCE)) }.details.toString()
+        assertTrue(none.contains("field=blocks") && none.contains("availableBlocks=[NOTIFICATIONS, PRESSURE_INJURY]"), none)
     }
     @Test fun `escolha das abas`() {
         val parsed = parse(only("NOTIFICACOES", "METAS", "EVENTOS ADVERSOS"))
@@ -140,11 +173,11 @@ class SpreadsheetPolicyTest {
     }
     @Test fun `valor ruim diz aba, linha e coluna como o Excel mostra`() {
         val data = cells(); data["METAS"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "0,91", "abc", "93", "94", "95", "96", "97", "98"))
-        val ex = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(data, mapOf("METAS" to listOf(1, 5)))) }
+        val ex = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(data, mapOf("METAS" to listOf(1, 5)))).selection(null) }
         val text = ex.details.toString()
         assertTrue(text.contains("METAS, linha 5, coluna C"), text); assertTrue(text.contains("abc")); assertTrue(text.contains("BAD_NUMBER"))
         val ratio = cells(); ratio["RISCO QUEDA"] = listOf(listOf("UNIDADE"), listOf("Ala Fictícia", "10", "20", "30", "9", "4"))
-        assertTrue(assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(ratio)) }.details.toString().contains("RISCO QUEDA, linha 2, coluna E"))
+        assertTrue(assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(ratio)).selection(null) }.details.toString().contains("RISCO QUEDA, linha 2, coluna E"))
     }
     @Test fun `aba que falta e ignorada e coluna que falta diz onde procurar`() {
         val noSheet = cells(); noSheet.remove("EVENTOS ADVERSOS")
@@ -155,7 +188,7 @@ class SpreadsheetPolicyTest {
         val headerOnly = cells(); headerOnly["NOTIFICACOES"] = listOf(listOf("OUTRA"))
         assertFalse(SpreadsheetBlock.NOTIFICATIONS in SpreadsheetPolicy.parse(SpreadsheetCells(headerOnly)).available)
         val noColumn = cells(); noColumn["NOTIFICACOES"] = listOf(listOf("OUTRA"), listOf("x"))
-        val column = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(noColumn)) }.details.toString()
+        val column = assertFailsWith<SpreadsheetValidationException> { SpreadsheetPolicy.parse(SpreadsheetCells(noColumn)).selection(null) }.details.toString()
         assertTrue(column.contains("MISSING_COLUMN") && column.contains("na aba NOTIFICACOES (linha dos títulos)"), column)
     }
     @Test fun `lista de notificacoes do ano enviada como planilha do mes e reconhecida`() {

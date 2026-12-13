@@ -199,8 +199,9 @@ class OpenApiSnapshotTest {
         assertEquals("binary",request["properties"]["file"]["format"].asString())
         // Carga modular (13/12/2026): escolha opcional das abas e o que tinha dado / o que entrou.
         assertNotNull(request["properties"]["blocks"]); assertFalse(request["required"].any { it.asString() == "blocks" })
-        for (schema in listOf("SpreadsheetPreviewResponse","SpreadsheetImportResponse")) for (field in listOf("availableBlocks","selectedBlocks"))
+        for (schema in listOf("SpreadsheetPreviewResponse","SpreadsheetImportResponse")) for (field in listOf("availableBlocks","selectedBlocks","blockProblems"))
             assertNotNull(document["components"]["schemas"][schema]["properties"][field],"$schema.$field")
+        assertNotNull(document["components"]["schemas"]["SpreadsheetBlockProblemResponse"]["properties"]["kind"])
         assertEquals("sessionList", document["paths"]["/sessions"]["get"]["operationId"].asString())
         assertEquals("authLogout", document["paths"]["/auth/logout"]["post"]["operationId"].asString())
         assertNotNull(document["components"]["schemas"]["SessionResponse"]["properties"]["current"])

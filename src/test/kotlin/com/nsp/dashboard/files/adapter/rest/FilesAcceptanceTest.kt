@@ -138,6 +138,21 @@ class FilesAcceptanceTest {
             for (table in listOf("fall_risk_assessments","pressure_injury_risk_assessments","adverse_events") + notificationTables) assertEquals(0L,count(table),table)
         } finally { revoked.forEach { permissions.grant(Role.ADMIN, it.id) } }
     }
+    @Test fun `planilha antiga com lixo em METAS carrega sem a aba e sem escolha da o erro dela`() {
+        val bytes = spreadsheet { it.getSheet("METAS").getRow(1).getCell(2).setCellValue("abc") }
+        val refused = upload(bytes); status(refused,400)
+        val field = json(refused)["error"]["details"]["fields"][0]
+        assertEquals("BAD_NUMBER", field["kind"].asString()); assertEquals("COMPLIANCE", field["block"].asString())
+        assertEquals(listOf("NOTIFICATIONS","COMPLIANCE","FALL_RISK","PRESSURE_INJURY","ADVERSE_EVENTS"), blocks(field,"availableBlocks"))
+        status(upload(bytes, blocks = "COMPLIANCE,NOTIFICATIONS"),400)
+        val plan = data(upload(bytes, preview = true, blocks = "NOTIFICATIONS,ADVERSE_EVENTS"))
+        assertEquals("COMPLIANCE", plan["blockProblems"].single()["block"].asString())
+        val result = data(upload(bytes, blocks = "NOTIFICATIONS,ADVERSE_EVENTS"))
+        assertEquals(listOf("NOTIFICATIONS","ADVERSE_EVENTS"), blocks(result,"selectedBlocks"))
+        assertEquals("METAS, linha 2, coluna C", result["blockProblems"].single()["field"].asString())
+        for (table in notificationTables + "adverse_events") assertEquals(1L,count(table),table)
+        for (table in indicatorTables) assertEquals(0L,count(table),table)
+    }
     @Test fun `blocks com nome desconhecido ou sem nenhuma aba com dado e recusado no campo blocks`() {
         val real = spreadsheet { it.empty("METAS","RISCO QUEDA","RISCO LP") }
         for (preview in listOf(true, false)) {
