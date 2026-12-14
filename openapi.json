@@ -13109,6 +13109,10 @@
             "type" : "integer",
             "format" : "int32"
           },
+          "unfilled" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
           "base" : {
             "type" : "integer",
             "format" : "int32"

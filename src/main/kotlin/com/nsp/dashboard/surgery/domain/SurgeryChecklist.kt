@@ -27,7 +27,23 @@ data class SurgeryInput(val sector: String? = null, val unit: String? = null, va
     val record: String? = null, val answers: Map<String, String?> = emptyMap())
 data class SurgeryMomentState(val done: Int, val total: Int, val state: String)
 data class SurgeryScore(val yes: Int, val base: Int, val pct: Double?) { val failures get() = base - yes }
+/** Como uma resposta conta na conformidade. UNFILLED só existe a partir de [SurgeryRules.UNFILLED_FROM]; antes, vazio fica fora e o texto vira NÃO. */
+enum class SurgeryAnswerKind { YES, NO, NOT_APPLICABLE, UNFILLED, BLANK }
 object SurgeryRules {
+    /** Resposta própria "NÃO PREENCHIDO" (pedido do Douglas, 14/12/2026). */
+    const val UNFILLED = "NÃO PREENCHIDO"
+    /** Primeira competência da regra nova: Conformidade = SIM ÷ (Total − NÃO SE APLICA), com vazio e NÃO PREENCHIDO contados à parte. */
+    const val UNFILLED_FROM = "2026-11"
+    fun unfilledRule(competence: String) = competence >= UNFILLED_FROM
+    /** [conf]: só pergunta de conformidade tem a regra nova; as de perfil (`info`) continuam com vazio fora. */
+    fun kindOf(competence: String, value: String?, conf: Boolean = true): SurgeryAnswerKind = when {
+        value == "SIM" -> SurgeryAnswerKind.YES
+        value == "NÃO" -> SurgeryAnswerKind.NO
+        value == "NÃO SE APLICA" -> SurgeryAnswerKind.NOT_APPLICABLE
+        conf && unfilledRule(competence) -> SurgeryAnswerKind.UNFILLED
+        value == UNFILLED -> SurgeryAnswerKind.NO
+        else -> SurgeryAnswerKind.BLANK
+    }
     // JavaScript Math.round, rather than banker's rounding.
     fun pct(yes: Int, base: Int): Double? = if (base == 0) null else Math.round((yes.toDouble() / base * 100) * 10) / 10.0
     fun momentState(r: SurgeryChecklist, id: String): SurgeryMomentState {
@@ -38,7 +54,9 @@ object SurgeryRules {
     fun isComplete(r: SurgeryChecklist) = SurgeryCatalog.moments.all { momentState(r, it.id).state == "completo" }
     fun recordScore(r: SurgeryChecklist, moment: String? = null): SurgeryScore {
         val values = SurgeryCatalog.questions.filter { it.kind == "conf" && (moment == null || it.moment == moment) && it.applies(r.answers) }.map { r.answers[it.key] }
-        val yes = values.count { it == "SIM" }; val base = values.count { it == "SIM" || it == "NÃO" }
+        val kinds = values.map { kindOf(r.competence, it) }
+        val yes = kinds.count { it == SurgeryAnswerKind.YES }
+        val base = kinds.count { it == SurgeryAnswerKind.YES || it == SurgeryAnswerKind.NO || it == SurgeryAnswerKind.UNFILLED }
         return SurgeryScore(yes, base, pct(yes, base))
     }
     fun validate(input: SurgeryInput): SurgeryInput {
@@ -53,7 +71,7 @@ object SurgeryRules {
         for (q in SurgeryCatalog.questions) {
             val a = input.answers[q.key]
             if (a.isNullOrEmpty()) continue
-            if (a !in SurgeryCatalog.answers) fail("answers", "Resposta inválida em \"${q.label}\"")
+            if (a !in SurgeryCatalog.answers && a != UNFILLED) fail("answers", "Resposta inválida em \"${q.label}\"")
             answers[q.key] = a
         }
         for (q in SurgeryCatalog.questions) if (q.whenCondition != null && answers.containsKey(q.whenCondition.key) && !q.applies(answers)) answers[q.key] = "NÃO SE APLICA"

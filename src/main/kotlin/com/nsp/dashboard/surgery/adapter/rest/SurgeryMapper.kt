@@ -21,7 +21,7 @@ object SurgeryMapper {
             s.userId,s.userName,s.createdAt,s.updatedAt,s.updatedBy,s.invalidDates,s.sheet,s.row,s.moments,s.complete,s.compliance,s.failures,r.answers)
     }
     private fun score(s: SurgeryScore) = SurgeryScoreResponse(s.yes,s.base,s.pct)
-    private fun count(s: SurgeryCount) = SurgeryCountResponse(s.yes,s.no,s.na,s.empty,s.base,s.pct)
+    private fun count(s: SurgeryCount) = SurgeryCountResponse(s.yes,s.no,s.na,s.empty,s.unfilled,s.base,s.pct)
     fun stats(s: SurgeryStatistics) = SurgeryStatsResponse(s.competences,s.total,s.hh,s.cc,s.withoutSector,
         s.byMonth.map { SurgeryMonthResponse(it.competence,it.total,it.hh,it.cc,it.compliance) },
         SurgeryComplianceResponse(score(s.compliance.overall),score(s.compliance.hh),score(s.compliance.cc)),s.complete,s.inProgress,

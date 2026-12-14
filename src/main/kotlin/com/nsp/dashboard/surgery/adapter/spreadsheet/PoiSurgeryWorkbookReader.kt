@@ -111,16 +111,28 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
                 }
                 // A second column of the same question (the duplicated "15.") may already have supplied a real answer.
                 val defaulted = unfilled.filter { (_,keys) -> keys.any { it !in answers } }
-                defaulted.values.forEach { keys -> keys.forEach { answers.putIfAbsent(it,"NÃO") } }
-                if (defaulted.isNotEmpty()) issues += SurgeryImportIssue(r+1,"Pergunta ${defaulted.keys.joinToString(", ")} veio NÃO PREENCHIDO na planilha; gravada como NÃO")
+                // Competência >= 2026-11: o texto "NÃO PREENCHIDO" fica como resposta própria; até 2026-10 continua gravado como NÃO (decisão de 03/11).
+                val newRule = SurgeryRules.unfilledRule(competence)
+                defaulted.values.forEach { keys -> keys.forEach { answers.putIfAbsent(it,if (newRule) SurgeryRules.UNFILLED else "NÃO") } }
+                if (defaulted.isNotEmpty() && !newRule) issues += SurgeryImportIssue(r+1,"Pergunta ${defaulted.keys.joinToString(", ")} veio NÃO PREENCHIDO na planilha; gravada como NÃO")
                 val signatures = (1..4).map { get("ASSINATURA $it") }.filter { it.isNotEmpty() }
                 if (signatures.isNotEmpty()) {
-                    SIGNATURES.values.toSet().forEach { answers[it] = "NÃO" }
+                    val onlyUnfilled = newRule && signatures.all { norm(it) in UNFILLED }
+                    SIGNATURES.values.toSet().forEach { answers[it] = if (onlyUnfilled) SurgeryRules.UNFILLED else "NÃO" }
                     signatures.forEach { raw ->
                         val key = SIGNATURES[norm(raw)]
                         if (key != null) answers[key] = "SIM"
                         else if (norm(raw) !in UNFILLED) issues += SurgeryImportIssue(r+1,"Assinatura não reconhecida: $raw")
                     }
+                }
+                if (newRule) {
+                    // Célula vazia não é gravada: o cálculo já conta pergunta de conformidade sem resposta como Não preenchido. O aviso diz isso por linha.
+                    val missing = sortedMapOf<String,Boolean>(compareBy<String> { it.toDoubleOrNull() ?: Double.MAX_VALUE }.thenBy { it })
+                    headers.indices.filter { i -> questions[i].isNotEmpty() && !duplicate[i] }.forEach { i ->
+                        val blank = questions[i].any { k -> BY_KEY[k]?.let { q -> q.kind == "conf" && q.applies(answers) && answers[k].let { it.isNullOrEmpty() || it == SurgeryRules.UNFILLED } } == true }
+                        if (blank) missing[SurgeryFormsQuestions.number(targetOf.getValue(i)) ?: "coluna ${columnLetter(i)}"] = true
+                    }
+                    if (missing.isNotEmpty()) issues += SurgeryImportIssue(r+1,"Pergunta ${missing.keys.joinToString(", ")} veio sem resposta; contado como Não preenchido")
                 }
                 val hash = MessageDigest.getInstance("SHA-256").digest("$stamp|$record|${procedure.orEmpty()}".toByteArray()).joinToString("") { "%02x".format(it) }.take(38)
                 rows += SurgeryChecklist("P$hash",competence,"planilha",sector,unit,procedure,
@@ -155,6 +167,7 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
         }
         val MONTHS = listOf("JANEIRO","FEVEREIRO","MARCO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO")
             .withIndex().associate { (i,m) -> m to i+1 }
+        val BY_KEY = SurgeryCatalog.questions.associateBy { it.key }
         val UNFILLED = setOf("NAO PREENCHIDO", "NAO INFORMOU", "NAO INFORMADO")
         /** Known non-question columns; MES DA COLETA, "… 2" and DATA COLETA are read only for the new form (newForm); CIRURGIA DE EMERGENCIA has no field in the model. */
         val KNOWN = setOf("CARIMBO DE DATA/HORA", "NOME COMPLETO DO PACIENTE", "REGISTRO", "DATA DE NASCIMENTO", "DATA DO PROCEDIMENTO", "UNIDADE CIRURGICA",

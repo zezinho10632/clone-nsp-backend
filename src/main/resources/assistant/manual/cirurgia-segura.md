@@ -34,7 +34,7 @@ No checklist de Cirurgia Segura, o quadro **Conformidade até agora** mostra:
 
 **conformidade = respostas SIM ÷ (respostas SIM + NÃO) × 100**
 
-Só entram as perguntas marcadas "Conta na conformidade" e que se aplicam (as condicionais só contam quando aparecem). NÃO SE APLICA e perguntas em branco não entram. Perguntas marcadas "Perfil do procedimento (não conta na conformidade)" só descrevem o caso.
+Só entram as perguntas marcadas "Conta na conformidade" e que se aplicam (as condicionais só contam quando aparecem). NÃO SE APLICA não entra. **Até outubro de 2026:** perguntas em branco também não entram e a conformidade é SIM ÷ (SIM + NÃO). **De novembro de 2026 em diante:** pergunta em branco, ou "NÃO PREENCHIDO" na planilha, conta como **Não preenchido** (contado à parte, não vira NÃO) e entra no total como falha: conformidade = SIM ÷ (total − NÃO SE APLICA). Exemplo: 25 perguntas, 6 NÃO SE APLICA e 18 SIM dão 18 ÷ 19 = 94,7%. Um checklist com Não preenchido não é 100%. A Central mostra a coluna "Não preenchido" ao lado de SIM, NÃO e Não se aplica. Perguntas marcadas "Perfil do procedimento (não conta na conformidade)" só descrevem o caso.
 
 As cores comparam com a meta de 80%. Na Central, o mesmo cálculo é feito somando as respostas de todos os checklists do período.
 

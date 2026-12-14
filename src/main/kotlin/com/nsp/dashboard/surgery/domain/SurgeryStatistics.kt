@@ -6,7 +6,7 @@ data class SurgeryFilter(val from: String? = null, val to: String? = null, val s
     fun matches(r: SurgeryChecklist) = (from.isNullOrEmpty() || r.competence >= from) && (to.isNullOrEmpty() || r.competence <= to) &&
         (sector.isNullOrEmpty() || sector == "all" || r.sector == sector) && (unit.isNullOrEmpty() || unit == "all" || r.unit == unit)
 }
-data class SurgeryCount(val yes: Int, val no: Int, val na: Int, val empty: Int, val base: Int, val pct: Double?)
+data class SurgeryCount(val yes: Int, val no: Int, val na: Int, val empty: Int, val unfilled: Int, val base: Int, val pct: Double?)
 data class SurgeryCompliance(val overall: SurgeryScore, val hh: SurgeryScore, val cc: SurgeryScore)
 data class SurgeryMonthStatistics(val competence: String, val total: Int, val hh: Int, val cc: Int, val compliance: Double?)
 data class SurgeryPerfect(val n: Int, val pct: Double?, val hh: Double?, val cc: Double?)
@@ -26,9 +26,12 @@ object SurgeryStatisticsCalculator {
         return SurgeryScore(yes, base, SurgeryRules.pct(yes, base))
     }
     private fun count(rs: List<SurgeryChecklist>, q: SurgeryQuestion): SurgeryCount {
-        val values = rs.filter { q.applies(it.answers) }.map { it.answers[q.key] }
-        val yes = values.count { it == "SIM" }; val no = values.count { it == "NÃO" }; val na = values.count { it == "NÃO SE APLICA" }
-        return SurgeryCount(yes, no, na, values.size - yes - no - na, yes + no, SurgeryRules.pct(yes, yes + no))
+        // Cada checklist conta pela regra da sua competência (a nova vale a partir de 2026-11 e só nas perguntas de conformidade).
+        val kinds = rs.filter { q.applies(it.answers) }.map { SurgeryRules.kindOf(it.competence, it.answers[q.key], q.kind == "conf") }
+        fun of(kind: SurgeryAnswerKind) = kinds.count { it == kind }
+        val yes = of(SurgeryAnswerKind.YES); val no = of(SurgeryAnswerKind.NO); val unfilled = of(SurgeryAnswerKind.UNFILLED)
+        val base = yes + no + unfilled
+        return SurgeryCount(yes, no, of(SurgeryAnswerKind.NOT_APPLICABLE), of(SurgeryAnswerKind.BLANK), unfilled, base, SurgeryRules.pct(yes, base))
     }
     private fun jsTruthy(value: Any?): Boolean = when (value) {
         null -> false

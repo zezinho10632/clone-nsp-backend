@@ -30,6 +30,53 @@ class SurgeryRulesTest {
         assertEquals(16.7,SurgeryRules.pct(1,6))
         assertEquals(81.3,SurgeryRules.pct(13,16))
     }
+    /** 25 perguntas de conformidade sem condição: 18 SIM, 6 NÃO SE APLICA e 1 [last]. */
+    private fun twentyFive(last: String?, comp: String): SurgeryChecklist {
+        val keys = SurgeryCatalog.questions.filter { it.kind == "conf" && it.whenCondition == null }.take(25).map { it.key }
+        val answers = keys.mapIndexedNotNull { i, k -> when { i < 18 -> k to "SIM"; i < 24 -> k to "NÃO SE APLICA"; else -> last?.let { k to it } } }.toMap()
+        return rec(answers,comp = comp)
+    }
+    @Test fun `exemplo 25 total 6 NA 18 SIM da 94,74 a partir de 2026-11 com Nao preenchido ou com NAO`() {
+        // O catálogo tem 29 perguntas de conformidade sem condição: as 4 além das 25 ficam como NÃO SE APLICA para o exemplo fechar em 25.
+        val keys = SurgeryCatalog.questions.filter { it.kind == "conf" && it.whenCondition == null }.take(25).map { it.key }
+        val only = SurgeryCatalog.questions.filter { it.kind == "conf" && it.whenCondition == null && it.key !in keys }.map { it.key }
+        for (last in listOf("NÃO PREENCHIDO","NÃO")) {
+            val r = twentyFive(last,"2026-11").let { c -> c.copy(answers = c.answers + only.associateWith { "NÃO SE APLICA" }) }
+            val score = SurgeryRules.recordScore(r)
+            assertEquals(SurgeryScore(18,19,94.7),score)
+            assertEquals(94.74,Math.round(score.yes.toDouble() / score.base * 10000) / 100.0)
+        }
+        // Célula vazia conta como Não preenchido: mesmo resultado.
+        val blank = twentyFive(null,"2026-11").let { c -> c.copy(answers = c.answers + only.associateWith { "NÃO SE APLICA" }) }
+        assertEquals(SurgeryScore(18,19,94.7),SurgeryRules.recordScore(blank))
+    }
+    @Test fun `competencia 2026-10 mantem o calculo antigo e 2026-11 conta vazio e texto a parte`() {
+        val answers = mapOf("nome" to "SIM","termo_cir" to "NÃO PREENCHIDO","termo_anest" to "","sitio" to "NÃO SE APLICA")
+        // 2026-10: o texto da planilha era gravado como NÃO; vazio fica fora.
+        val old = SurgeryRules.recordScore(rec(answers,comp = "2026-10"),"signin")
+        assertEquals(SurgeryScore(1,2,50.0),old)
+        // 2026-11, no momento Sign in: as 11 perguntas de conformidade sem condição, menos 1 N/A, entram no denominador.
+        val new = SurgeryRules.recordScore(rec(answers,comp = "2026-11"),"signin")
+        assertEquals(1,new.yes)
+        assertEquals(SurgeryCatalog.moments.first { it.id == "signin" }.questions.count { it.kind == "conf" && it.whenCondition == null } - 1,new.base)
+        assertFalse(SurgeryRules.unfilledRule("2026-10")); assertTrue(SurgeryRules.unfilledRule("2026-11")); assertTrue(SurgeryRules.unfilledRule("2027-01"))
+    }
+    @Test fun `estatistica por pergunta mistura as duas regras por competencia e perfeito exige tudo respondido`() {
+        val all = SurgeryCatalog.questions.associate { it.key to "SIM" }
+        val oct = rec(all + ("termo_cir" to ""),comp = "2026-10",id = "O")
+        val nov = rec(all + ("termo_cir" to "NÃO PREENCHIDO") + ("termo_anest" to ""),comp = "2026-11",id = "N")
+        val s = SurgeryStatisticsCalculator.calculate(listOf(oct,nov))
+        val termo = s.questions.first { it.question.key == "termo_cir" }.overall
+        assertEquals(SurgeryCount(0,0,0,1,1,1,0.0),termo)   // out: vazio fora (empty); nov: texto Não preenchido
+        val anest = s.questions.first { it.question.key == "termo_anest" }.overall
+        assertEquals(SurgeryCount(1,0,0,0,1,2,50.0),anest)   // out: SIM; nov: vazio = Não preenchido
+        // Não preenchido impede o 100%, como o NÃO; em outubro o vazio continua fora da conta.
+        assertEquals(0,SurgeryRules.recordScore(oct).failures); assertEquals(2,SurgeryRules.recordScore(nov).failures)
+    }
+    @Test fun `tela aceita NAO PREENCHIDO como resposta guardada`() {
+        val v = SurgeryRules.validate(SurgeryInput("HH","1B","2026-11-06",answers = mapOf("termo_cir" to "NÃO PREENCHIDO")))
+        assertEquals("NÃO PREENCHIDO",v.answers["termo_cir"])
+    }
     @Test fun `momentos contam respostas de perfil mas so perguntas aplicaveis`() {
         assertEquals("pendente",SurgeryRules.momentState(rec(),"signin").state)
         val partial = rec(mapOf("ignorado" to "NÃO SE APLICA"))
@@ -72,7 +119,7 @@ class SurgeryRulesTest {
         assertEquals(listOf(16.7,100.0),s.worst.map { it.pct })
         assertEquals(5,s.worst.first().no)
         val conditional = s.questions.first { it.question.key == "vad_equip" }.overall
-        assertEquals(SurgeryCount(0,0,0,0,0,null),conditional)
+        assertEquals(SurgeryCount(0,0,0,0,0,0,null),conditional)
         assertEquals(listOf(4,2),s.units.map { it.n })
         assertEquals(0,s.complete); assertEquals(6,s.inProgress); assertNull(s.perfect.pct)
         assertEquals(listOf("1C"),SurgeryStatisticsCalculator.calculate(rs,SurgeryFilter(unit = "1C")).units.map { it.name })

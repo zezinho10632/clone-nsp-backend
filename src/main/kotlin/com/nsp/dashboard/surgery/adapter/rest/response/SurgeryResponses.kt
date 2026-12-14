@@ -17,7 +17,7 @@ data class ChecklistDetailResponse(val id: String, val competence: String, val o
     val userId: UUID?, val userName: String?, val createdAt: Instant?, val updatedAt: Instant?, val updatedBy: String?,
     val invalidDates: Any?, val sheet: String?, val row: Int?, val moments: Map<String,String>, val complete: Boolean, val compliance: Double?, val failures: Int, val answers: Map<String,String>)
 data class SurgeryScoreResponse(val yes: Int, val base: Int, val pct: Double?)
-data class SurgeryCountResponse(val yes: Int, val no: Int, val na: Int, val empty: Int, val base: Int, val pct: Double?)
+data class SurgeryCountResponse(val yes: Int, val no: Int, val na: Int, val empty: Int, val unfilled: Int, val base: Int, val pct: Double?)
 data class SurgeryComplianceResponse(val overall: SurgeryScoreResponse, val hh: SurgeryScoreResponse, val cc: SurgeryScoreResponse)
 data class SurgeryMonthResponse(val competence: String, val total: Int, val hh: Int, val cc: Int, val compliance: Double?)
 data class SurgeryPerfectResponse(val n: Int, val pct: Double?, val hh: Double?, val cc: Double?)

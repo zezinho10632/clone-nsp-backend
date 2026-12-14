@@ -87,6 +87,23 @@ não tem (ex.: seta do 2B no Dashboard, metas 80/90/95); nesse caso, a regra nov
 
 ## Decisões
 
+- 14/12/2026 — Douglas (sem migration, `answers` é jsonb sem constraint): **Cirurgia Segura, "NÃO PREENCHIDO" como resposta própria e conformidade nova, a partir da competência 2026-11**
+  (até 2026-10 nada muda: nem número, nem dado). Respostas: SIM, NÃO, NÃO SE APLICA e NÃO PREENCHIDO. **Conformidade = SIM ÷ (Total − NÃO SE APLICA)**, Total = SIM + NÃO + N/A + NÃO PREENCHIDO
+  (25 total, 6 N/A, 18 SIM → 18 ÷ 19 = 94,74%; os % continuam arredondados a 1 casa, como sempre: 94,7). Regra única em `SurgeryRules` (`UNFILLED`, `UNFILLED_FROM = "2026-11"`, `unfilledRule(competência)`,
+  `kindOf(competência, valor, conf)`): pergunta de conformidade **sem resposta (null/vazio) ou "NÃO PREENCHIDO"** conta como Não preenchido e entra no denominador; antes de 2026-11 vazio fica fora e
+  o texto, se existir, vale NÃO. **A regra é por competência do checklist**, então estatística que mistura meses (por pergunta, momento, geral, unidade, HH/CC, mensal), `recordScore`, perfeitos
+  ("Checklist 100%": Não preenchido impede, como o NÃO), Dashboard/Central, Boletim e exportação usam a mesma função. Perguntas de perfil (`info`) mantêm vazio fora. `SurgeryCount` e
+  `SurgeryCountResponse` ganharam `unfilled` (contagem à parte; `empty` passa a contar só o vazio que ficou fora da conta, isto é, competência antiga ou pergunta `info`); a Central mostra a coluna "Não preenchido".
+  **Dados já gravados não são alterados**: vazios de novembro/dezembro passam a contar como Não preenchido só pela regra de cálculo; o NÃO que veio de "NÃO PREENCHIDO" em novembro não dá para separar sem a planilha
+  (o Douglas desfaz a carga em "Cargas feitas e desfazer" e recarrega). **Importação (Forms)**: competência >= 2026-11 grava `NÃO PREENCHIDO` para o texto (e variações de `UNFILLED`) e deixa a célula vazia como está
+  (não grava texto para vazio: a recarga do mesmo arquivo continua igual e o cálculo já conta); o aviso por linha vira "Pergunta 2, 2.1 veio sem resposta; contado como Não preenchido" (vale para vazio e para o texto,
+  só em pergunta de conformidade que se aplica e tem coluna na planilha). Assinaturas: só texto "não preenchido" nas quatro células → as quatro ficam NÃO PREENCHIDO; com alguma função real, as ausentes continuam NÃO.
+  Competência <= 2026-10: decisão de 03/11 intacta (texto → NÃO, aviso "gravada como NÃO"). Segunda coluna da pergunta 15 continua só preenchendo quando a primeira não tem resposta real. A planilha anual não tem texto
+  "não preenchido" (não mudou): célula vazia ou não reconhecida segue em branco e conta pela regra de cálculo. **Tela**: pergunta em branco ao salvar não grava nada (vazio = Não preenchido pelo cálculo, sem obrigar o preenchimento);
+  `SurgeryRules.validate` aceita o texto "NÃO PREENCHIDO" para um checklist importado ser salvo sem perder a marca. **Limite conhecido**: perguntas que a planilha do Forms não traz (acesso, OPME, equip. anestésico,
+  medicações, leito, assinaturas quando todas vazias…) contam como Não preenchido em novembro em diante, porque o cálculo não sabe de onde o checklist veio; isso baixa a conformidade desses checklists. Exportação do mês
+  mostra "NÃO PREENCHIDO" nas perguntas de conformidade vazias de 2026-11 em diante. Parto Seguro não muda. Testes fictícios: `SurgeryRulesTest` (25/6/18 → 94,7 com Não preenchido, vazio e NÃO; fronteira 2026-10/2026-11;
+  estatística mista), `SurgeryWorkbookImportTest` (ensaio e carga com vazio e "NÃO PREENCHIDO" em 2026-10 e 2026-11; assinaturas), `OpenApiSnapshotTest`. Manual do assistente: `cirurgia-segura.md`.
 - 13/12/2026 — Zezinho/Douglas (sem migration): **planilha mensal modular**. O Douglas passa a subir só NOTIFICAÇÕES e EVENTOS ADVERSOS
   (metas e riscos vêm do monitoramento), às vezes na planilha antiga com METAS/RISCO meio preenchidas ou com lixo. `SpreadsheetPolicy.parse` lê
   cada bloco (NOTIFICATIONS, COMPLIANCE, FALL_RISK, PRESSURE_INJURY, ADVERSE_EVENTS) de forma independente: aba ausente, ou sem nenhuma linha de

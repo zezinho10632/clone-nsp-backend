@@ -7,6 +7,7 @@ import com.nsp.dashboard.identity.usecase.authorization.CurrentUserProvider
 import com.nsp.dashboard.shared.domain.AccessDeniedException
 import com.nsp.dashboard.shared.domain.ValidationException
 import com.nsp.dashboard.surgery.adapter.spreadsheet.PoiSurgeryWorkbookReader
+import com.nsp.dashboard.surgery.domain.SurgeryAnswerKind
 import com.nsp.dashboard.surgery.domain.SurgeryChecklist
 import com.nsp.dashboard.surgery.domain.SurgeryRules
 import com.nsp.dashboard.surgery.usecase.authorization.SurgeryAccessPolicy
@@ -305,6 +306,36 @@ class SurgeryWorkbookImportTest {
         val other = importer.execute(workbook(line("03/08/2026 10:00:00","MARIA","1","03/08/2026","03/08/2026",overrides = mapOf(12 to "NEGA"))),"fake.xlsx",false)
         assertTrue(other.issues.any { it.row == 2 && it.message.contains("Resposta não reconhecida") })
         assertFalse("materiais" in store.values.single().answers)
+    }
+    @Test fun `NAO PREENCHIDO e celula vazia - 2026-10 igual ao antigo, 2026-11 conta a parte`() {
+        // 2. Termo cirúrgico = texto NÃO PREENCHIDO; 2.1 Termo anestésico = célula vazia.
+        val overrides = mapOf(7 to "NÃO PREENCHIDO",8 to "")
+        for (day in listOf("05/10/2026","05/11/2026")) {
+            store.clear()
+            val result = importer.execute(workbook(line("05/12/2026 10:00:00","MARIA","1",day,day,overrides = overrides)),"fake.xlsx",true)
+            val preview = result.issues.filter { it.row == 2 }.map { it.message }
+            val saved = run { importer.execute(workbook(line("05/12/2026 10:00:00","MARIA","1",day,day,overrides = overrides)),"fake.xlsx",false); store.values.single() }
+            if (day.endsWith("10/2026")) {
+                assertEquals("NÃO",saved.answers["termo_cir"]); assertFalse("termo_anest" in saved.answers)
+                assertEquals(listOf("Pergunta 2 veio NÃO PREENCHIDO na planilha; gravada como NÃO"),preview)
+                assertEquals(1,saved.score.failures)   // vazio fica fora; o texto da planilha é NÃO
+            } else {
+                assertEquals("NÃO PREENCHIDO",saved.answers["termo_cir"]); assertFalse("termo_anest" in saved.answers)
+                assertTrue(preview.any { it.startsWith("Pergunta 2, 2.1") && it.endsWith("veio sem resposta; contado como Não preenchido") },preview.toString())
+                assertTrue(preview.none { it.contains("gravada como NÃO") })
+                // Os dois contam à parte como falha: termo_cir (texto) e termo_anest (vazio) + as perguntas sem coluna no Forms.
+                assertTrue(saved.score.failures >= 2); assertTrue(saved.score.pct!! < 100.0)
+                assertEquals(SurgeryAnswerKind.UNFILLED,SurgeryRules.kindOf(saved.competence,saved.answers["termo_anest"]))
+            }
+        }
+    }
+    @Test fun `2026-11 assinaturas so com NAO PREENCHIDO ficam como Nao preenchido e com funcao real vira NAO`() {
+        val nov = { cells: MutableList<String> -> cells.also { it[4] = "05/11/2026"; it[41] = "05/11/2026"; it[44] = "05/11/2026"; it[48] = "05/11/2026" } }
+        importer.execute(workbook(nov(signed("NÃO PREENCHIDO"))),"fake.xlsx",false)
+        assertEquals(signatureKeys.associateWith { "NÃO PREENCHIDO" },signatures())
+        store.clear()
+        importer.execute(workbook(nov(signed("NÃO PREENCHIDO","ENFERMEIRO"))),"fake.xlsx",false)
+        assertEquals(signatureKeys.associateWith { if (it == "ass_enfermeira") "SIM" else "NÃO" },signatures())
     }
     @Test fun `setor vem de UNIDADE CIRURGICA e unidade de origem de UNIDADE HOSPITALAR`() {
         importer.execute(workbook(a,line("04/09/2026 11:00:00","JOSE","654321","04/09/2026","04/09/2026",unit = "UTI CIRURGICA"),

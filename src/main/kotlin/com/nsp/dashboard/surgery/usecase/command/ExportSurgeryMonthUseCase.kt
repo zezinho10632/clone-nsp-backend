@@ -34,7 +34,7 @@ class ExportSurgeryMonthUseCase(private val repository: SurgeryRepositoryPort, p
                 SheetColumn("Alterado por", width = 24), SheetColumn("Alterado em", CellFormat.DATE_TIME, 18))
         val data = rows.map { r ->
             listOf(r.sector?.let { SurgeryCatalog.sectors[it] ?: it }, r.unit, day(r.procedureDate), day(r.admissionDate), day(r.collectionDate), r.initials, r.record) +
-                questions.map { q -> r.answers[q.key]?.ifEmpty { null } ?: if (!q.applies(r.answers)) "não se aplica (condicional)" else null } +
+                questions.map { q -> r.answers[q.key]?.ifEmpty { null } ?: if (!q.applies(r.answers)) "não se aplica (condicional)" else if (q.kind == "conf" && SurgeryRules.unfilledRule(r.competence)) SurgeryRules.UNFILLED else null } +
                 listOf(r.score.pct?.div(100), if (r.complete) "SIM" else "NÃO", r.origin, r.displayUserName, local(r.createdAt), r.updatedBy, local(r.updatedAt))
         }
         val title = MonthNames.title(month)
