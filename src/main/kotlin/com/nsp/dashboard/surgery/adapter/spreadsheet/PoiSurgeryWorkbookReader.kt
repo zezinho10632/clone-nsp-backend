@@ -91,7 +91,7 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
                 val answers = linkedMapOf<String,String>()
                 val staff = linkedMapOf<String,String>()
                 // Pergunta do Forms pelo número; coluna ensinada para item sem número aparece pela letra.
-                val unfilled = sortedMapOf<String,List<String>>(compareBy<String> { it.toDoubleOrNull() ?: Double.MAX_VALUE }.thenBy { it })
+                val unfilled = java.util.TreeMap<String, List<String>>(compareBy<String> { it.toDoubleOrNull() ?: Double.MAX_VALUE }.thenBy { it })
                 headers.forEachIndexed { i,h ->
                     val v = value(row,i)
                     if (h.startsWith("ASSINATURA") || h == "RESPONSAVEL PELA COLETA") staff[h] = v
@@ -127,7 +127,7 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
                 }
                 if (newRule) {
                     // Célula vazia de pergunta do Forms não é gravada: o cálculo já a conta como Não preenchido (o que o Forms não traz fica fora). O aviso diz isso por linha.
-                    val missing = sortedMapOf<String,Boolean>(compareBy<String> { it.toDoubleOrNull() ?: Double.MAX_VALUE }.thenBy { it })
+                    val missing = java.util.TreeMap<String, Boolean>(compareBy<String> { it.toDoubleOrNull() ?: Double.MAX_VALUE }.thenBy { it })
                     headers.indices.filter { i -> questions[i].isNotEmpty() && !duplicate[i] }.forEach { i ->
                         val blank = questions[i].any { k -> BY_KEY[k]?.let { q -> q.kind == "conf" && q.applies(answers) && answers[k].let { it.isNullOrEmpty() || it == SurgeryRules.UNFILLED } } == true }
                         if (blank) {
