@@ -132,7 +132,7 @@ internal class PoiSurgeryAnnualSheetReader {
         return "%s-%02d".format(match.groupValues[2],month+1)
     }
 
-    private companion object {
+    internal companion object {
         val MONTHS = listOf("JAN","FEV","MAR","ABR","MAI","JUN","JUL","AGO","SET","OUT","NOV","DEZ")
         /** Item do catálogo e trecho do cabeçalho (sem acento), na ordem de cada bloco. O item `nome` não tem coluna nesta planilha. */
         val LAYOUT: List<List<Pair<String,String>>> = listOf(

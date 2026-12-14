@@ -126,11 +126,16 @@ class PoiSurgeryWorkbookReader: SurgeryWorkbookReaderPort {
                     }
                 }
                 if (newRule) {
-                    // Célula vazia não é gravada: o cálculo já conta pergunta de conformidade sem resposta como Não preenchido. O aviso diz isso por linha.
+                    // Célula vazia de pergunta do Forms não é gravada: o cálculo já a conta como Não preenchido (o que o Forms não traz fica fora). O aviso diz isso por linha.
                     val missing = sortedMapOf<String,Boolean>(compareBy<String> { it.toDoubleOrNull() ?: Double.MAX_VALUE }.thenBy { it })
                     headers.indices.filter { i -> questions[i].isNotEmpty() && !duplicate[i] }.forEach { i ->
                         val blank = questions[i].any { k -> BY_KEY[k]?.let { q -> q.kind == "conf" && q.applies(answers) && answers[k].let { it.isNullOrEmpty() || it == SurgeryRules.UNFILLED } } == true }
-                        if (blank) missing[SurgeryFormsQuestions.number(targetOf.getValue(i)) ?: "coluna ${columnLetter(i)}"] = true
+                        if (blank) {
+                            missing[SurgeryFormsQuestions.number(targetOf.getValue(i)) ?: "coluna ${columnLetter(i)}"] = true
+                            // Coluna ensinada: o cálculo só conhece as colunas do Forms, então a ausência fica marcada no próprio checklist.
+                            questions[i].filter { it !in SurgeryFormsQuestions.keys && answers[it].isNullOrEmpty() && BY_KEY[it]?.let { q -> q.kind == "conf" && q.applies(answers) } == true }
+                                .forEach { answers[it] = SurgeryRules.UNFILLED }
+                        }
                     }
                     if (missing.isNotEmpty()) issues += SurgeryImportIssue(r+1,"Pergunta ${missing.keys.joinToString(", ")} veio sem resposta; contado como Não preenchido")
                 }

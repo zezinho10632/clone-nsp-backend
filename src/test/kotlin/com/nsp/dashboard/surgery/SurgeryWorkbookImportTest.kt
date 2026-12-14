@@ -8,6 +8,7 @@ import com.nsp.dashboard.shared.domain.AccessDeniedException
 import com.nsp.dashboard.shared.domain.ValidationException
 import com.nsp.dashboard.surgery.adapter.spreadsheet.PoiSurgeryWorkbookReader
 import com.nsp.dashboard.surgery.domain.SurgeryAnswerKind
+import com.nsp.dashboard.surgery.domain.SurgeryCatalog
 import com.nsp.dashboard.surgery.domain.SurgeryChecklist
 import com.nsp.dashboard.surgery.domain.SurgeryRules
 import com.nsp.dashboard.surgery.usecase.authorization.SurgeryAccessPolicy
@@ -323,9 +324,10 @@ class SurgeryWorkbookImportTest {
                 assertEquals("NÃO PREENCHIDO",saved.answers["termo_cir"]); assertFalse("termo_anest" in saved.answers)
                 assertTrue(preview.any { it.startsWith("Pergunta 2, 2.1") && it.endsWith("veio sem resposta; contado como Não preenchido") },preview.toString())
                 assertTrue(preview.none { it.contains("gravada como NÃO") })
-                // Os dois contam à parte como falha: termo_cir (texto) e termo_anest (vazio) + as perguntas sem coluna no Forms.
-                assertTrue(saved.score.failures >= 2); assertTrue(saved.score.pct!! < 100.0)
-                assertEquals(SurgeryAnswerKind.UNFILLED,SurgeryRules.kindOf(saved.competence,saved.answers["termo_anest"]))
+                // Contam à parte: termo_cir (texto), termo_anest (vazio) e as 4 assinaturas (colunas do Forms, vazias nesta linha). Acesso, OPME etc. não existem no Forms e ficam fora (decisão A, 14/12).
+                assertEquals(6,saved.score.failures); assertTrue(saved.score.pct!! < 100.0)
+                assertEquals(SurgeryAnswerKind.UNFILLED,SurgeryRules.kindOf(saved,SurgeryCatalog.questions.first { it.key == "termo_anest" }))
+                assertEquals(SurgeryAnswerKind.BLANK,SurgeryRules.kindOf(saved,SurgeryCatalog.questions.first { it.key == "acesso" }))
             }
         }
     }

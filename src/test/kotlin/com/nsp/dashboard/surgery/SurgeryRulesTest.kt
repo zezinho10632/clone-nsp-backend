@@ -8,8 +8,11 @@ import java.util.UUID
 import kotlin.test.*
 
 class SurgeryRulesTest {
-    private fun rec(answers: Map<String,String> = emptyMap(), sector: String? = "HH", unit: String? = "1B", comp: String = "2026-01", id: String = "F1") =
-        SurgeryChecklist(id,comp,"planilha",sector,unit,answers = answers)
+    private fun rec(answers: Map<String,String> = emptyMap(), sector: String? = "HH", unit: String? = "1B", comp: String = "2026-01", id: String = "F1", origin: String = "planilha") =
+        SurgeryChecklist(id,comp,origin,sector,unit,answers = answers)
+    /** Checklist lançado na tela: todas as perguntas aplicáveis contam. */
+    private fun screen(answers: Map<String,String> = emptyMap(), comp: String = "2026-11", id: String = "T1", sector: String? = "HH", unit: String? = "1B") = rec(answers,sector,unit,comp,id,"sistema")
+    private fun kind(r: SurgeryChecklist, key: String) = SurgeryRules.kindOf(r,SurgeryCatalog.questions.first { it.key == key })
     @Test fun `LGPD nome ficticio completo vira iniciais`() {
         assertEquals("ACE", SurgeryRules.validate(SurgeryInput("HH","1B","2026-11-03",initials = "Ágata de Çedro Élios")).initials)
     }
@@ -34,7 +37,7 @@ class SurgeryRulesTest {
     private fun twentyFive(last: String?, comp: String): SurgeryChecklist {
         val keys = SurgeryCatalog.questions.filter { it.kind == "conf" && it.whenCondition == null }.take(25).map { it.key }
         val answers = keys.mapIndexedNotNull { i, k -> when { i < 18 -> k to "SIM"; i < 24 -> k to "NÃO SE APLICA"; else -> last?.let { k to it } } }.toMap()
-        return rec(answers,comp = comp)
+        return screen(answers,comp)
     }
     @Test fun `exemplo 25 total 6 NA 18 SIM da 94,74 a partir de 2026-11 com Nao preenchido ou com NAO`() {
         // O catálogo tem 29 perguntas de conformidade sem condição: as 4 além das 25 ficam como NÃO SE APLICA para o exemplo fechar em 25.
@@ -53,13 +56,82 @@ class SurgeryRulesTest {
     @Test fun `competencia 2026-10 mantem o calculo antigo e 2026-11 conta vazio e texto a parte`() {
         val answers = mapOf("nome" to "SIM","termo_cir" to "NÃO PREENCHIDO","termo_anest" to "","sitio" to "NÃO SE APLICA")
         // 2026-10: o texto da planilha era gravado como NÃO; vazio fica fora.
-        val old = SurgeryRules.recordScore(rec(answers,comp = "2026-10"),"signin")
-        assertEquals(SurgeryScore(1,2,50.0),old)
-        // 2026-11, no momento Sign in: as 11 perguntas de conformidade sem condição, menos 1 N/A, entram no denominador.
-        val new = SurgeryRules.recordScore(rec(answers,comp = "2026-11"),"signin")
+        for (origin in listOf("planilha","sistema")) assertEquals(SurgeryScore(1,2,50.0),SurgeryRules.recordScore(rec(answers,comp = "2026-10",origin = origin),"signin"))
+        // 2026-11, tela, no momento Sign in: as perguntas de conformidade sem condição, menos 1 N/A, entram no denominador.
+        val new = SurgeryRules.recordScore(screen(answers),"signin")
         assertEquals(1,new.yes)
         assertEquals(SurgeryCatalog.moments.first { it.id == "signin" }.questions.count { it.kind == "conf" && it.whenCondition == null } - 1,new.base)
         assertFalse(SurgeryRules.unfilledRule("2026-10")); assertTrue(SurgeryRules.unfilledRule("2026-11")); assertTrue(SurgeryRules.unfilledRule("2027-01"))
+    }
+    @Test fun `Forms 2026-11 com acesso e OPME vazios deixa essas perguntas fora da conta`() {
+        val forms = rec(mapOf("nome" to "SIM"),comp = "2026-11",id = "Pabc")
+        for (key in listOf("acesso","opme","equip_anest","medicacoes")) assertEquals(SurgeryAnswerKind.BLANK,kind(forms,key),key)
+        // Pergunta que o Forms traz (2, 2.1, 5, assinaturas) e ficou vazia: Não preenchido.
+        for (key in listOf("termo_cir","termo_anest","materiais","ass_condutor")) assertEquals(SurgeryAnswerKind.UNFILLED,kind(forms,key),key)
+        // Coluna ensinada: a carga grava o texto na pergunta que o Forms não traz, e ele conta; em 2026-10 continua valendo NÃO.
+        assertEquals(SurgeryAnswerKind.UNFILLED,kind(forms.copy(answers = mapOf("acesso" to "NÃO PREENCHIDO")),"acesso"))
+        assertEquals(SurgeryAnswerKind.NO,kind(forms.copy(competence = "2026-10",answers = mapOf("acesso" to "NÃO PREENCHIDO")),"acesso"))
+        // Condicional que o Forms não traz continua fora mesmo com a mãe SIM; a que ele traz entra.
+        val mother = forms.copy(answers = forms.answers + ("vad" to "SIM") + ("hipotermia" to "SIM") + ("perda_sangue" to "NÃO"))
+        assertEquals(SurgeryAnswerKind.BLANK,kind(mother,"vad_equip")); assertEquals(SurgeryAnswerKind.UNFILLED,kind(mother,"aquecedor"))
+        val keys = SurgeryCatalog.questions.filter { it.kind == "conf" && it.applies(mother.answers) }.map { it.key }
+        // Base do checklist = só as perguntas de conformidade do Forms que se aplicam.
+        val expected = keys.count { it in SurgeryFormsQuestions.keys }
+        assertEquals(SurgeryScore(1,expected,SurgeryRules.pct(1,expected)),SurgeryRules.recordScore(mother))
+        // Pergunta condicional com mãe não SIM não se aplica: fica fora, mesmo no Forms.
+        assertFalse(SurgeryCatalog.questions.first { it.key == "aquecedor" }.applies(mapOf("hipotermia" to "NÃO")))    }
+    @Test fun `tela 2026-11 com acesso vazio conta Nao preenchido e ate 2026-10 nada muda`() {
+        assertEquals(SurgeryAnswerKind.UNFILLED,kind(screen(),"acesso"))
+        assertEquals(SurgeryAnswerKind.UNFILLED,kind(screen(),"opme"))
+        assertEquals(SurgeryAnswerKind.BLANK,kind(screen(),"alergia"))   // perfil (info) continua fora
+        // Condicional: só quando a mãe é SIM.
+        assertEquals(SurgeryAnswerKind.UNFILLED,kind(screen(mapOf("vad" to "SIM")),"vad_equip"))
+        assertFalse(SurgeryCatalog.questions.first { it.key == "vad_equip" }.applies(mapOf("vad" to "NÃO")))
+        // Fronteira: em 2026-10 vazio fica fora na tela e no Forms; em 2026-11 só muda onde a pergunta existe.
+        for (origin in listOf("sistema","planilha")) {
+            val oct = rec(comp = "2026-10",origin = origin)
+            assertTrue(SurgeryCatalog.questions.all { kind(oct,it.key) == SurgeryAnswerKind.BLANK })
+            assertNull(SurgeryRules.recordScore(oct).pct)
+        }
+        assertEquals(SurgeryAnswerKind.UNFILLED,kind(screen(comp = "2026-11"),"acesso"))
+        assertEquals(SurgeryAnswerKind.BLANK,kind(rec(comp = "2026-11",id = "Pabc"),"acesso"))
+        assertEquals(SurgeryAnswerKind.BLANK,kind(screen(comp = "2026-10"),"acesso"))
+    }
+    @Test fun `planilha anual 2026-11 conta so as perguntas que o leitor anual le`() {
+        val annual = rec(comp = "2026-11",id = "Aabc")
+        assertEquals(SurgeryForm.ANNUAL,annual.form)
+        for (key in listOf("acesso","opme","termo_cir")) assertEquals(SurgeryAnswerKind.UNFILLED,kind(annual,key),key)
+        assertEquals(SurgeryAnswerKind.BLANK,kind(annual,"nome"))   // a anual não tem coluna do nome
+        assertEquals(SurgeryAnswerKind.BLANK,kind(rec(comp = "2026-10",id = "Aabc"),"acesso"))
+        // As chaves do domínio são as do leitor anual.
+        assertEquals(com.nsp.dashboard.surgery.adapter.spreadsheet.PoiSurgeryAnnualSheetReader.LAYOUT.flatten().map { it.first }.toSet(),SurgeryAnnualQuestions.keys)
+    }
+    @Test fun `momento geral setor unidade mes pergunta e perfeitos usam a mesma regra`() {
+        // Tela 2026-11: 25 perguntas, 6 N/A, 18 SIM e 1 vazia => 18 ÷ 19 = 94,7. As outras 4 de conformidade sem condição ficam N/A.
+        val keys = SurgeryCatalog.questions.filter { it.kind == "conf" && it.whenCondition == null }.map { it.key }
+        val answers = keys.mapIndexedNotNull { i, k -> when { i < 18 -> k to "SIM"; i < 24 || i >= 25 -> k to "NÃO SE APLICA"; else -> null } }.toMap()
+        val tela = screen(answers)
+        val s = SurgeryStatisticsCalculator.calculate(listOf(tela))
+        assertEquals(SurgeryScore(18,19,94.7),SurgeryRules.recordScore(tela))
+        assertEquals(SurgeryScore(18,19,94.7),s.compliance.overall); assertEquals(SurgeryScore(18,19,94.7),s.compliance.hh); assertEquals(SurgeryScore(0,0,null),s.compliance.cc)
+        assertEquals(listOf(94.7),s.byMonth.map { it.compliance }); assertEquals(listOf(94.7),s.units.map { it.compliance })
+        assertEquals(18,s.moments.sumOf { it.overall.yes }); assertEquals(19,s.moments.sumOf { it.overall.base })
+        for (m in s.moments) assertEquals(SurgeryRules.recordScore(tela,m.id),m.overall,m.id)
+        val counts = s.questions.filter { it.question.kind == "conf" }.map { it.overall }
+        assertEquals(18,counts.sumOf { it.yes }); assertEquals(19,counts.sumOf { it.base }); assertEquals(1,counts.sumOf { it.unfilled })
+        assertEquals(0,s.perfect.n)
+        // Forms 2026-11 com a mesma resposta no que o Forms traz e vazio no resto: o resto não entra em nenhum agregado.
+        val forms = rec(SurgeryCatalog.questions.filter { it.key in SurgeryFormsQuestions.keys && it.kind == "conf" }.associate { it.key to "SIM" },comp = "2026-11",id = "Pabc")
+        val sf = SurgeryStatisticsCalculator.calculate(listOf(forms))
+        assertEquals(100.0,sf.compliance.overall.pct); assertEquals(SurgeryRules.recordScore(forms),sf.compliance.overall)
+        assertEquals(listOf(100.0),sf.byMonth.map { it.compliance }); assertEquals(listOf(100.0),sf.units.map { it.compliance })
+        for (m in sf.moments) assertEquals(SurgeryRules.recordScore(forms,m.id),m.overall,m.id)
+        assertEquals(0,sf.questions.first { it.question.key == "acesso" }.overall.unfilled)
+        assertEquals(0,sf.questions.first { it.question.key == "acesso" }.overall.base)
+        // Perfeito: checklist completo da tela com um NÃO PREENCHIDO guardado não é perfeito; todo SIM é.
+        val allYes = SurgeryCatalog.questions.associate { it.key to "SIM" }
+        val perfect = SurgeryStatisticsCalculator.calculate(listOf(screen(allYes,id = "T1"),screen(allYes + ("termo_cir" to "NÃO PREENCHIDO"),id = "T2"))).perfect
+        assertEquals(SurgeryPerfect(1,50.0,50.0,null),perfect)
     }
     @Test fun `estatistica por pergunta mistura as duas regras por competencia e perfeito exige tudo respondido`() {
         val all = SurgeryCatalog.questions.associate { it.key to "SIM" }

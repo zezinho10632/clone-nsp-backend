@@ -26,8 +26,8 @@ object SurgeryStatisticsCalculator {
         return SurgeryScore(yes, base, SurgeryRules.pct(yes, base))
     }
     private fun count(rs: List<SurgeryChecklist>, q: SurgeryQuestion): SurgeryCount {
-        // Cada checklist conta pela regra da sua competência (a nova vale a partir de 2026-11 e só nas perguntas de conformidade).
-        val kinds = rs.filter { q.applies(it.answers) }.map { SurgeryRules.kindOf(it.competence, it.answers[q.key], q.kind == "conf") }
+        // Cada checklist conta pela regra da sua competência e do seu formulário (a nova vale a partir de 2026-11, em pergunta de conformidade que o formulário traz).
+        val kinds = rs.filter { q.applies(it.answers) }.map { SurgeryRules.kindOf(it, q) }
         fun of(kind: SurgeryAnswerKind) = kinds.count { it == kind }
         val yes = of(SurgeryAnswerKind.YES); val no = of(SurgeryAnswerKind.NO); val unfilled = of(SurgeryAnswerKind.UNFILLED)
         val base = yes + no + unfilled

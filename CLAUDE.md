@@ -90,7 +90,7 @@ não tem (ex.: seta do 2B no Dashboard, metas 80/90/95); nesse caso, a regra nov
 - 14/12/2026 — Douglas (sem migration, `answers` é jsonb sem constraint): **Cirurgia Segura, "NÃO PREENCHIDO" como resposta própria e conformidade nova, a partir da competência 2026-11**
   (até 2026-10 nada muda: nem número, nem dado). Respostas: SIM, NÃO, NÃO SE APLICA e NÃO PREENCHIDO. **Conformidade = SIM ÷ (Total − NÃO SE APLICA)**, Total = SIM + NÃO + N/A + NÃO PREENCHIDO
   (25 total, 6 N/A, 18 SIM → 18 ÷ 19 = 94,74%; os % continuam arredondados a 1 casa, como sempre: 94,7). Regra única em `SurgeryRules` (`UNFILLED`, `UNFILLED_FROM = "2026-11"`, `unfilledRule(competência)`,
-  `kindOf(competência, valor, conf)`): pergunta de conformidade **sem resposta (null/vazio) ou "NÃO PREENCHIDO"** conta como Não preenchido e entra no denominador; antes de 2026-11 vazio fica fora e
+  `kindOf(checklist, pergunta)`, `inForm`): pergunta de conformidade **sem resposta (null/vazio, desde que exista no formulário de origem) ou "NÃO PREENCHIDO"** conta como Não preenchido e entra no denominador; antes de 2026-11 vazio fica fora e
   o texto, se existir, vale NÃO. **A regra é por competência do checklist**, então estatística que mistura meses (por pergunta, momento, geral, unidade, HH/CC, mensal), `recordScore`, perfeitos
   ("Checklist 100%": Não preenchido impede, como o NÃO), Dashboard/Central, Boletim e exportação usam a mesma função. Perguntas de perfil (`info`) mantêm vazio fora. `SurgeryCount` e
   `SurgeryCountResponse` ganharam `unfilled` (contagem à parte; `empty` passa a contar só o vazio que ficou fora da conta, isto é, competência antiga ou pergunta `info`); a Central mostra a coluna "Não preenchido".
@@ -100,10 +100,19 @@ não tem (ex.: seta do 2B no Dashboard, metas 80/90/95); nesse caso, a regra nov
   só em pergunta de conformidade que se aplica e tem coluna na planilha). Assinaturas: só texto "não preenchido" nas quatro células → as quatro ficam NÃO PREENCHIDO; com alguma função real, as ausentes continuam NÃO.
   Competência <= 2026-10: decisão de 03/11 intacta (texto → NÃO, aviso "gravada como NÃO"). Segunda coluna da pergunta 15 continua só preenchendo quando a primeira não tem resposta real. A planilha anual não tem texto
   "não preenchido" (não mudou): célula vazia ou não reconhecida segue em branco e conta pela regra de cálculo. **Tela**: pergunta em branco ao salvar não grava nada (vazio = Não preenchido pelo cálculo, sem obrigar o preenchimento);
-  `SurgeryRules.validate` aceita o texto "NÃO PREENCHIDO" para um checklist importado ser salvo sem perder a marca. **Limite conhecido**: perguntas que a planilha do Forms não traz (acesso, OPME, equip. anestésico,
-  medicações, leito, assinaturas quando todas vazias…) contam como Não preenchido em novembro em diante, porque o cálculo não sabe de onde o checklist veio; isso baixa a conformidade desses checklists. Exportação do mês
-  mostra "NÃO PREENCHIDO" nas perguntas de conformidade vazias de 2026-11 em diante. Parto Seguro não muda. Testes fictícios: `SurgeryRulesTest` (25/6/18 → 94,7 com Não preenchido, vazio e NÃO; fronteira 2026-10/2026-11;
-  estatística mista), `SurgeryWorkbookImportTest` (ensaio e carga com vazio e "NÃO PREENCHIDO" em 2026-10 e 2026-11; assinaturas), `OpenApiSnapshotTest`. Manual do assistente: `cirurgia-segura.md`.
+  `SurgeryRules.validate` aceita o texto "NÃO PREENCHIDO" para um checklist importado ser salvo sem perder a marca.
+  **Correção, decisão A do Douglas (14/12/2026, mesmo dia; sem migration): pergunta que NÃO existe na planilha de origem fica FORA da conta.** "Não preenchido" vale só para pergunta que existe no formulário e ficou sem
+  resposta. A origem sai do que o checklist já guarda (`SurgeryChecklist.form`): origem diferente de `planilha` = **tela** (toda pergunta aplicável conta); `planilha` com id `A…` = **anual** (só `SurgeryAnnualQuestions.keys`,
+  as do `PoiSurgeryAnnualSheetReader.LAYOUT`; um teste confere); `planilha` com id `P…` (ou outro) = **Forms** (só `SurgeryFormsQuestions.keys`: colunas numeradas 1 a 26 e as 4 assinaturas). Acesso, OPME, equip. anestésico,
+  medicações, leito etc. vazios em checklist do Forms ficam fora, como até outubro. **Coluna ensinada**: o cálculo não consulta o catálogo de colunas ensinadas; por isso o leitor do Forms, em competência >= 2026-11, grava
+  `NÃO PREENCHIDO` na pergunta de coluna ensinada (fora de `SurgeryFormsQuestions.keys`) cuja célula veio vazia, e `kindOf` conta o texto explícito sempre (conformidade). Condicional só quando a mãe é SIM (`applies`), como antes.
+  `kindOf`, `recordScore`, `SurgeryStatisticsCalculator.count` (por pergunta, mês, HH/CC) e `pooled` (geral, momento, unidade, mês, perfeitos) e a exportação passam todos por `SurgeryRules.kindOf(checklist, pergunta)`.
+  **Exportação do mês** (`ExportSurgeryMonthUseCase`): escreve "NÃO PREENCHIDO" só onde `kindOf` é `UNFILLED` (mesma regra; tela escreve em acesso/OPME, Forms não); até 2026-10 nada. Limite que sobra: checklist de planilha
+  aberto e editado na tela continua `planilha` (a regra segue a planilha, não quem editou); o frontend mostra a conformidade ao vivo dele sem a regra nova (o número salvo é do backend); id de checklist migrado antigo
+  que comece com "A" e seja `planilha` de competência >= 2026-11 seria lido como anual (não existe hoje: a migração só tem até 2026-10). Parto Seguro não muda. Testes fictícios: `SurgeryRulesTest` (25/6/18 na tela → 94,7;
+  Forms 2026-11 com acesso/OPME vazios fora, pergunta do Forms vazia = Não preenchido; tela 2026-11 com acesso vazio = Não preenchido; anual; fronteira 2026-10/2026-11; momento, geral, setor, unidade, mês, por pergunta e
+  perfeitos com a mesma regra), `SurgeryExportTest` (fronteira e Forms x tela), `SurgeryWorkbookImportTest` (ensaio e carga com vazio e "NÃO PREENCHIDO" em 2026-10 e 2026-11; assinaturas), `OpenApiSnapshotTest`.
+  Manual do assistente: `cirurgia-segura.md`.
 - 13/12/2026 — Zezinho/Douglas (sem migration): **planilha mensal modular**. O Douglas passa a subir só NOTIFICAÇÕES e EVENTOS ADVERSOS
   (metas e riscos vêm do monitoramento), às vezes na planilha antiga com METAS/RISCO meio preenchidas ou com lixo. `SpreadsheetPolicy.parse` lê
   cada bloco (NOTIFICATIONS, COMPLIANCE, FALL_RISK, PRESSURE_INJURY, ADVERSE_EVENTS) de forma independente: aba ausente, ou sem nenhuma linha de

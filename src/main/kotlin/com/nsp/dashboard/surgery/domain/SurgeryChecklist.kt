@@ -20,6 +20,8 @@ data class SurgeryChecklist(
     val momentStates: Map<String,String> get() = SurgeryCatalog.moments.associate { it.id to SurgeryRules.momentState(this,it.id).state }
     val complete: Boolean get() = SurgeryRules.isComplete(this)
     val score: SurgeryScore get() = SurgeryRules.recordScore(this)
+    /** De onde vieram as perguntas: planilha do Forms (id "P…"), planilha anual (id "A…") ou tela (qualquer origem que não seja planilha). */
+    val form: SurgeryForm get() = if (origin != "planilha") SurgeryForm.SCREEN else if (id.startsWith("A")) SurgeryForm.ANNUAL else SurgeryForm.FORMS
     val displayUserName: String? get() = userName?.ifEmpty { null } ?: if (origin == "planilha") "Planilha 2026" else null
 }
 data class SurgeryInput(val sector: String? = null, val unit: String? = null, val procedureDate: String? = null,
@@ -27,7 +29,8 @@ data class SurgeryInput(val sector: String? = null, val unit: String? = null, va
     val record: String? = null, val answers: Map<String, String?> = emptyMap())
 data class SurgeryMomentState(val done: Int, val total: Int, val state: String)
 data class SurgeryScore(val yes: Int, val base: Int, val pct: Double?) { val failures get() = base - yes }
-/** Como uma resposta conta na conformidade. UNFILLED só existe a partir de [SurgeryRules.UNFILLED_FROM]; antes, vazio fica fora e o texto vira NÃO. */
+enum class SurgeryForm { SCREEN, FORMS, ANNUAL }
+/** Como uma resposta conta na conformidade. UNFILLED só existe a partir de [SurgeryRules.UNFILLED_FROM] e só em pergunta que o formulário do checklist traz; antes, vazio fica fora e o texto vira NÃO. */
 enum class SurgeryAnswerKind { YES, NO, NOT_APPLICABLE, UNFILLED, BLANK }
 object SurgeryRules {
     /** Resposta própria "NÃO PREENCHIDO" (pedido do Douglas, 14/12/2026). */
@@ -35,14 +38,27 @@ object SurgeryRules {
     /** Primeira competência da regra nova: Conformidade = SIM ÷ (Total − NÃO SE APLICA), com vazio e NÃO PREENCHIDO contados à parte. */
     const val UNFILLED_FROM = "2026-11"
     fun unfilledRule(competence: String) = competence >= UNFILLED_FROM
-    /** [conf]: só pergunta de conformidade tem a regra nova; as de perfil (`info`) continuam com vazio fora. */
-    fun kindOf(competence: String, value: String?, conf: Boolean = true): SurgeryAnswerKind = when {
-        value == "SIM" -> SurgeryAnswerKind.YES
-        value == "NÃO" -> SurgeryAnswerKind.NO
-        value == "NÃO SE APLICA" -> SurgeryAnswerKind.NOT_APPLICABLE
-        conf && unfilledRule(competence) -> SurgeryAnswerKind.UNFILLED
-        value == UNFILLED -> SurgeryAnswerKind.NO
-        else -> SurgeryAnswerKind.BLANK
+    /** A pergunta existe no formulário de onde o checklist veio? Na tela, todas; na planilha, só as que o leitor daquela planilha lê. */
+    fun inForm(r: SurgeryChecklist, key: String) = when (r.form) {
+        SurgeryForm.SCREEN -> true
+        SurgeryForm.FORMS -> key in SurgeryFormsQuestions.keys
+        SurgeryForm.ANNUAL -> key in SurgeryAnnualQuestions.keys
+    }
+    /**
+     * Decisão A (14/12/2026): "Não preenchido" vale só para pergunta de conformidade que existe no formulário e ficou sem resposta
+     * (ou veio como o texto "NÃO PREENCHIDO", que a carga também grava nas colunas ensinadas). Pergunta que o formulário não traz, e as de
+     * perfil (`info`), mantêm vazio fora.
+     */
+    fun kindOf(r: SurgeryChecklist, q: SurgeryQuestion): SurgeryAnswerKind {
+        val value = r.answers[q.key]
+        return when {
+            value == "SIM" -> SurgeryAnswerKind.YES
+            value == "NÃO" -> SurgeryAnswerKind.NO
+            value == "NÃO SE APLICA" -> SurgeryAnswerKind.NOT_APPLICABLE
+            q.kind == "conf" && unfilledRule(r.competence) && (value == UNFILLED || inForm(r, q.key)) -> SurgeryAnswerKind.UNFILLED
+            value == UNFILLED -> SurgeryAnswerKind.NO
+            else -> SurgeryAnswerKind.BLANK
+        }
     }
     // JavaScript Math.round, rather than banker's rounding.
     fun pct(yes: Int, base: Int): Double? = if (base == 0) null else Math.round((yes.toDouble() / base * 100) * 10) / 10.0
@@ -53,8 +69,7 @@ object SurgeryRules {
     }
     fun isComplete(r: SurgeryChecklist) = SurgeryCatalog.moments.all { momentState(r, it.id).state == "completo" }
     fun recordScore(r: SurgeryChecklist, moment: String? = null): SurgeryScore {
-        val values = SurgeryCatalog.questions.filter { it.kind == "conf" && (moment == null || it.moment == moment) && it.applies(r.answers) }.map { r.answers[it.key] }
-        val kinds = values.map { kindOf(r.competence, it) }
+        val kinds = SurgeryCatalog.questions.filter { it.kind == "conf" && (moment == null || it.moment == moment) && it.applies(r.answers) }.map { kindOf(r, it) }
         val yes = kinds.count { it == SurgeryAnswerKind.YES }
         val base = kinds.count { it == SurgeryAnswerKind.YES || it == SurgeryAnswerKind.NO || it == SurgeryAnswerKind.UNFILLED }
         return SurgeryScore(yes, base, pct(yes, base))

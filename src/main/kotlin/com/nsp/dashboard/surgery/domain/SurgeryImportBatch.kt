@@ -22,6 +22,8 @@ object SurgeryFormsQuestions {
         "26" to listOf("cuidados_cir","cuidados_anest"))
     /** As assinaturas vêm do texto das colunas ASSINATURA 1..4 (decisão de 09/11): não são alvo de coluna ensinada. */
     private val derived = setOf("ass_condutor","ass_anestesista","ass_cirurgiao","ass_enfermeira")
+    /** Perguntas que o leitor do Forms lê (colunas numeradas e assinaturas). Coluna ensinada não entra: a carga marca a ausência no próprio checklist. */
+    val keys: Set<String> = groups.values.flatten().toSet() + derived
     private val groupOf: Map<String, String> = groups.flatMap { (n, keys) -> keys.map { it to n } }.toMap()
 
     /** Alvo canônico de uma coluna ensinada: a 1ª chave do grupo do Forms, ou a própria chave do catálogo; nulo se não vale. */
@@ -32,6 +34,15 @@ object SurgeryFormsQuestions {
     fun label(target: String): String = keys(target).joinToString(" / ") { k -> SurgeryCatalog.questions.first { it.key == k }.label }
     /** Todos os alvos que uma coluna pode receber, na ordem do catálogo. */
     val targets: List<String> get() = SurgeryCatalog.questions.mapNotNull { canonical(it.key) }.distinct()
+}
+
+/** Perguntas que o leitor da planilha anual lê (as de `PoiSurgeryAnnualSheetReader.LAYOUT`; um teste confere). */
+object SurgeryAnnualQuestions {
+    val keys: Set<String> = setOf("ignorado","termo_cir","termo_anest","sitio","procedimento","lateralidade","alergia","acesso","materiais","opme","atb_necessidade",
+        "equip_anest","monitorizacao","medicacoes","vad","vad_equip","perda_sangue","reserva_sangue","reserva_uti","leito","tev","hipotermia","aquecedor",
+        "equipe","to_sitio","to_procedimento","atb_60","esterilizacao","cont_compressas","cont_instrumentais","cont_perfuro",
+        "proc_realizado","so_compressas","so_instrumentais","so_perfuro","biopsia","biopsia_id","problema_equip","intercorrencia","cuidados_cir","cuidados_anest",
+        "ass_condutor","ass_anestesista","ass_cirurgiao","ass_enfermeira")
 }
 
 enum class SurgeryImportBatchAction(val code: String) { CREATED("created"), UPDATED("updated");
